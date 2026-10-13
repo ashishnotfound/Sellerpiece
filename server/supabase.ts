@@ -1,0 +1,202 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Request, Response } from "express";
+import { sessionAccessToken } from "./sessions";
+import type {
+  Workspace,
+  Product,
+  Order,
+  FinancialEvent,
+  Expense,
+  Campaign,
+  PurchaseOrder,
+} from "../src/domain/types";
+export function serviceClient() {
+  const url = process.env.SUPABASE_URL,
+    key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Supabase server configuration is missing");
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+export type Identity = {
+  userId: string;
+  tenantId: string;
+  role: string;
+  client: SupabaseClient;
+};
+export async function authenticate(
+  req: Request,
+  res: Response,
+): Promise<Identity> {
+  const bearer = await sessionAccessToken(req, res);
+  const url = process.env.SUPABASE_URL,
+    key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key)
+    throw Object.assign(new Error("Supabase is not configured"), {
+      status: 503,
+    });
+  const client = createClient(url, key, {
+    global: { headers: { Authorization: `Bearer ${bearer}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await client.auth.getUser(bearer);
+  if (error || !data.user)
+    throw Object.assign(new Error("Your session is invalid or expired"), {
+      status: 401,
+    });
+  let query = client
+    .from("memberships")
+    .select("tenant_id,role")
+    .eq("user_id", data.user.id)
+    .order("tenant_id");
+  const selected = req.headers["x-tenant-id"];
+  if (typeof selected === "string") query = query.eq("tenant_id", selected);
+  const { data: members, error: memberError } = await query;
+  if (memberError) throw memberError;
+  if (!members?.length)
+    throw Object.assign(
+      new Error("No seller workspace has been provisioned for this account"),
+      { status: 403 },
+    );
+  if (members.length > 1)
+    throw Object.assign(
+      new Error("Select a tenant with the X-Tenant-ID header"),
+      { status: 409 },
+    );
+  return {
+    client,
+    userId: data.user.id,
+    tenantId: members[0].tenant_id,
+    role: members[0].role,
+  };
+}
+export function requireWriter(identity: Identity) {
+  if (!["owner", "admin"].includes(identity.role))
+    throw Object.assign(
+      new Error("This action requires an owner or admin role"),
+      { status: 403 },
+    );
+}
+export async function readRows<T>(
+  client: SupabaseClient,
+  table: string,
+  tenantId: string,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; from < 200000; from += 1000) {
+    let query = client
+      .from(table)
+      .select("*")
+      .eq("tenant_id", tenantId)
+      .order("id")
+      .range(from, from + 999);
+    if (table === "financial_events")
+      query = query.order("marketplace").order("source");
+    if (table === "orders") query = query.order("marketplace");
+    if (table === "raw_imports") query = query.order("provider");
+    const { data, error } = await query;
+    if (error) throw error;
+    rows.push(...(data as T[]));
+    if (data.length < 1000) return rows;
+  }
+  throw new Error(
+    "Workspace exceeds interactive row limit; use paginated analytics",
+  );
+}
+export async function loadLiveWorkspace(
+  identity: Identity,
+): Promise<Workspace> {
+  const { client, tenantId } = identity;
+  const read = <T>(table: string) =>
+    readRows<{ id: string; data: T }>(client, table, tenantId).then((rows) =>
+      rows.map((r) => r.data),
+    );
+  const [
+    products,
+    orders,
+    events,
+    expenses,
+    campaigns,
+    purchaseOrders,
+    dismissed,
+    prefs,
+  ] = await Promise.all([
+    read<Product>("products"),
+    read<Order>("orders"),
+    read<FinancialEvent>("financial_events"),
+    read<Expense>("expenses"),
+    read<Campaign>("campaigns"),
+    read<PurchaseOrder>("purchase_orders"),
+    readRows<{ id: string }>(client, "dismissed_alerts", tenantId),
+    client
+      .from("preferences")
+      .select("data")
+      .eq("tenant_id", tenantId)
+      .maybeSingle(),
+  ]);
+  if (prefs.error) throw prefs.error;
+  const imports = await readRows<{ data: { unmapped?: unknown[] } }>(
+    client,
+    "raw_imports",
+    tenantId,
+  );
+  const costs = await readRows<{
+    product_id: string;
+    effective_date: string;
+    unit_cost: number;
+    currency: "INR" | "USD";
+  }>(client, "cost_history", tenantId);
+  const jobs = await client
+    .from("sync_jobs")
+    .select("finished_at")
+    .eq("tenant_id", tenantId)
+    .eq("status", "succeeded")
+    .order("finished_at", { ascending: false })
+    .limit(1);
+  if (jobs.error) throw jobs.error;
+  return {
+    version: 1,
+    mode: "live",
+    tenantId,
+    products,
+    orders,
+    events: events.map((e) => ({ ...e, tenantId })),
+    expenses,
+    campaigns,
+    purchaseOrders,
+    costPeriods: costs.map((c) => ({
+      productId: c.product_id,
+      date: c.effective_date,
+      cost: c.unit_cost,
+      currency: c.currency,
+    })),
+    preferences: prefs.data?.data ?? {
+      businessName: "Seller workspace",
+      timezone: "Asia/Calcutta",
+      lowStockDays: 30,
+    },
+    dismissedAlerts: dismissed.map((r) => r.id),
+    updatedAt: jobs.data?.[0]?.finished_at ?? null,
+    quality: {
+      unmappedComponents: imports.reduce(
+        (n, r) => n + (r.data.unmapped?.length ?? 0),
+        0,
+      ),
+      missingCosts: products.filter((p) => p.cost === 0).length,
+      lastSync: jobs.data?.[0]?.finished_at ?? null,
+    },
+  };
+}
+export async function audit(
+  identity: Identity,
+  action: string,
+  entity: string,
+) {
+  const { error } = await serviceClient().from("audit_logs").insert({
+    tenant_id: identity.tenantId,
+    actor_id: identity.userId,
+    action,
+    entity,
+  });
+  if (error) throw error;
+}

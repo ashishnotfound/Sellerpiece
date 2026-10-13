@@ -1,21 +1,274 @@
-import { useEffect,useState } from 'react';
-import { Activity,BarChart3,Bell,Boxes,CalendarClock,ChevronDown,Grid2X2,HelpCircle,LayoutDashboard,MapPin,Menu,Package,Receipt,RotateCcw,Settings as SettingsIcon,ShoppingCart,Table2,TrendingUp,UserRound,Wallet,X } from 'lucide-react';
-import { useWorkspace } from './context';
-import { Filters } from './components/Filters';
-import { ProductsTable } from './components/ProductsTable';
-import { Modal } from './components/Shared';
-import { Dashboard,type DashboardView } from './pages/Dashboard';
-import { Orders } from './pages/Orders';
-import { Inventory } from './pages/Inventory';
-import { Advertising } from './pages/Advertising';
-import { Expenses } from './pages/Expenses';
-import { Reports } from './pages/Reports';
-import { Settings } from './pages/Settings';
-import { Alerts } from './pages/Alerts';
-const nav=[{name:'Dashboard',icon:LayoutDashboard,group:'ANALYTICS'},{name:'Products',icon:Package},{name:'Orders',icon:ShoppingCart},{name:'Advertising',icon:TrendingUp},{name:'Inventory',icon:Boxes,group:'OPERATIONS'},{name:'Returns',icon:RotateCcw},{name:'Expenses',icon:Wallet},{name:'Reports',icon:Receipt},{name:'Alerts',icon:Bell},{name:'Settings',icon:SettingsIcon,group:'ACCOUNT'}];
-const views=[{name:'Tiles',icon:Grid2X2},{name:'Chart',icon:Activity},{name:'P&L',icon:Table2},{name:'Map',icon:MapPin},{name:'Trends',icon:TrendingUp}];
-export default function App(){const {workspace,notice,setNotice}=useWorkspace();const [page,setPage]=useState(()=>nav.some(n=>n.name===decodeURIComponent(window.location.hash.slice(1)))?decodeURIComponent(window.location.hash.slice(1)):'Dashboard');const [view,setView]=useState<DashboardView>('Tiles');const [menu,setMenu]=useState(false);const [help,setHelp]=useState(false);
- useEffect(()=>{const change=()=>{const name=decodeURIComponent(window.location.hash.slice(1));if(nav.some(n=>n.name===name))setPage(name);};window.addEventListener('hashchange',change);return ()=>window.removeEventListener('hashchange',change);},[]);
- function navigate(name:string){window.location.hash=name;setPage(name);setMenu(false);}
- return <div className="app"><a href="#main" className="skip-link">Skip to content</a>{menu&&<button className="sidebar-overlay" aria-label="Close navigation" onClick={()=>setMenu(false)}/>}<aside className={'sidebar '+(menu?'open':'')}><div className="brand"><span><BarChart3 size={22}/></span>ledgerboard<small>BETA</small></div><div className="workspace-label"><span className="workspace-avatar">DB</span><div><strong>{workspace.preferences.businessName}</strong><small>{workspace.mode==='fixture'?'Fixture workspace':'Live workspace'}</small></div></div><nav aria-label="Main navigation">{nav.map(item=><div key={item.name}>{item.group&&<p className="nav-group">{item.group}</p>}<a href={'#'+item.name} className={page===item.name?'nav-item active':'nav-item'} aria-current={page===item.name?'page':undefined} onClick={()=>setMenu(false)}><item.icon size={17}/><span>{item.name}</span>{item.name==='Dashboard'&&<ChevronDown size={12}/>}</a></div>)}</nav><div className="sidebar-bottom"><button onClick={()=>setHelp(true)}><HelpCircle size={17}/> Help & documentation</button><span><span className="status-dot"/> {workspace.mode==='fixture'?'Local fixture mode':'Live data mode'}</span><small>Independent seller analytics</small></div></aside><div className="app-main"><header className="topbar"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>setMenu(true)}><Menu size={20}/></button><h1>{page==='Returns'?'Returns & refunds':page}</h1>{page==='Dashboard'&&<nav className="view-tabs" aria-label="Dashboard views">{views.map(v=><button key={v.name} aria-pressed={view===v.name} className={view===v.name?'active':''} onClick={()=>setView(v.name as DashboardView)}><v.icon size={14}/>{v.name}</button>)}</nav>}<div className="topbar-right"><button className="icon-button help-icon" aria-label="Help" onClick={()=>setHelp(true)}><HelpCircle size={17}/></button><button className="icon-button" aria-label="Alerts" onClick={()=>navigate('Alerts')}><Bell size={16}/></button><button className="account-button" onClick={()=>navigate('Settings')}><span className="user-avatar"><UserRound size={15}/></span><span>{workspace.mode==='fixture'?'Demo account':workspace.preferences.businessName}</span><ChevronDown size={12}/></button></div></header><main id="main"><Filters/>{page==='Dashboard'?<Dashboard view={view}/>:page==='Products'?<ProductsTable title="Product profitability & costs"/>:page==='Orders'?<Orders/>:page==='Returns'?<Orders returns/>:page==='Inventory'?<Inventory/>:page==='Advertising'?<Advertising/>:page==='Expenses'?<Expenses/>:page==='Reports'?<Reports/>:page==='Alerts'?<Alerts/>:<Settings/>}</main><footer className="app-footer"><span>Ledgerboard · Independent Amazon seller analytics</span><span><CalendarClock size={12}/>{workspace.mode==='fixture'?'Fixture period: Jul–Oct 2026':'Data freshness available in connections'}</span></footer></div>{notice&&<div className="toast" role="status"><span>{notice}</span><button aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={16}/></button></div>}{help&&<Modal title="About this workspace" onClose={()=>setHelp(false)}><p>Ledgerboard is an independent seller analytics application built from publicly observable workflows. It is not affiliated with Sellerboard.</p><h3>Explore the dashboard</h3><p>Choose Tiles, Chart, P&L or Trends. Apply a date range, marketplace, currency or product filter. Select a product to inspect profitability and edit its cost. Exports include the active filters.</p><h3>Data & integration status</h3><p>This workspace uses clearly labeled fixtures. Live mode needs a dedicated Supabase database and authorized Amazon credentials. See the project README and feature matrix for setup and remaining parity gaps.</p><a href="https://help.sellerboard.com/" target="_blank" rel="noreferrer" className="text-button">Public reference documentation ↗</a></Modal>}</div>;
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  BarChart3,
+  Bell,
+  Boxes,
+  CalendarClock,
+  ChevronDown,
+  Grid2X2,
+  HelpCircle,
+  LayoutDashboard,
+  MapPin,
+  Menu,
+  Package,
+  Receipt,
+  RotateCcw,
+  Settings as SettingsIcon,
+  ShoppingCart,
+  Table2,
+  TrendingUp,
+  UserRound,
+  Wallet,
+  X,
+} from "lucide-react";
+import { useWorkspace } from "./context";
+import { Filters } from "./components/Filters";
+import { ProductsTable } from "./components/ProductsTable";
+import { Modal } from "./components/Shared";
+import { Dashboard, type DashboardView } from "./pages/Dashboard";
+import { Orders } from "./pages/Orders";
+import { Inventory } from "./pages/Inventory";
+import { Advertising } from "./pages/Advertising";
+import { Expenses } from "./pages/Expenses";
+import { Reports } from "./pages/Reports";
+import { Settings } from "./pages/Settings";
+import { Alerts } from "./pages/Alerts";
+const nav = [
+  { name: "Dashboard", icon: LayoutDashboard, group: "ANALYTICS" },
+  { name: "Products", icon: Package },
+  { name: "Orders", icon: ShoppingCart },
+  { name: "Advertising", icon: TrendingUp },
+  { name: "Inventory", icon: Boxes, group: "OPERATIONS" },
+  { name: "Returns", icon: RotateCcw },
+  { name: "Expenses", icon: Wallet },
+  { name: "Reports", icon: Receipt },
+  { name: "Alerts", icon: Bell },
+  { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
+];
+const views = [
+  { name: "Tiles", icon: Grid2X2 },
+  { name: "Chart", icon: Activity },
+  { name: "P&L", icon: Table2 },
+  { name: "Map", icon: MapPin },
+  { name: "Trends", icon: TrendingUp },
+];
+export default function App() {
+  const { workspace, notice, setNotice } = useWorkspace();
+  const [page, setPage] = useState(() =>
+    nav.some(
+      (n) => n.name === decodeURIComponent(window.location.hash.slice(1)),
+    )
+      ? decodeURIComponent(window.location.hash.slice(1))
+      : "Dashboard",
+  );
+  const [view, setView] = useState<DashboardView>("Tiles");
+  const [menu, setMenu] = useState(false);
+  const [help, setHelp] = useState(false);
+  useEffect(() => {
+    const change = () => {
+      const name = decodeURIComponent(window.location.hash.slice(1));
+      if (nav.some((n) => n.name === name)) setPage(name);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  function navigate(name: string) {
+    window.location.hash = name;
+    setPage(name);
+    setMenu(false);
+  }
+  return (
+    <div className="app">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      {menu && (
+        <button
+          className="sidebar-overlay"
+          aria-label="Close navigation"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <aside className={"sidebar " + (menu ? "open" : "")}>
+        <div className="brand">
+          <span>
+            <BarChart3 size={22} />
+          </span>
+          ledgerboard<small>BETA</small>
+        </div>
+        <div className="workspace-label">
+          <span className="workspace-avatar">DB</span>
+          <div>
+            <strong>{workspace.preferences.businessName}</strong>
+            <small>
+              {workspace.mode === "fixture"
+                ? "Fixture workspace"
+                : "Live workspace"}
+            </small>
+          </div>
+        </div>
+        <nav aria-label="Main navigation">
+          {nav.map((item) => (
+            <div key={item.name}>
+              {item.group && <p className="nav-group">{item.group}</p>}
+              <a
+                href={"#" + item.name}
+                className={page === item.name ? "nav-item active" : "nav-item"}
+                aria-current={page === item.name ? "page" : undefined}
+                onClick={() => setMenu(false)}
+              >
+                <item.icon size={17} />
+                <span>{item.name}</span>
+                {item.name === "Dashboard" && <ChevronDown size={12} />}
+              </a>
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <button onClick={() => setHelp(true)}>
+            <HelpCircle size={17} /> Help & documentation
+          </button>
+          <span>
+            <span className="status-dot" />{" "}
+            {workspace.mode === "fixture"
+              ? "Local fixture mode"
+              : "Live data mode"}
+          </span>
+          <small>Independent seller analytics</small>
+        </div>
+      </aside>
+      <div className="app-main">
+        <header className="topbar">
+          <button
+            className="icon-button mobile-menu"
+            aria-label="Open navigation"
+            onClick={() => setMenu(true)}
+          >
+            <Menu size={20} />
+          </button>
+          <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
+          {page === "Dashboard" && (
+            <nav className="view-tabs" aria-label="Dashboard views">
+              {views.map((v) => (
+                <button
+                  key={v.name}
+                  aria-pressed={view === v.name}
+                  className={view === v.name ? "active" : ""}
+                  onClick={() => setView(v.name as DashboardView)}
+                >
+                  <v.icon size={14} />
+                  {v.name}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className="topbar-right">
+            <button
+              className="icon-button help-icon"
+              aria-label="Help"
+              onClick={() => setHelp(true)}
+            >
+              <HelpCircle size={17} />
+            </button>
+            <button
+              className="icon-button"
+              aria-label="Alerts"
+              onClick={() => navigate("Alerts")}
+            >
+              <Bell size={16} />
+            </button>
+            <button
+              className="account-button"
+              onClick={() => navigate("Settings")}
+            >
+              <span className="user-avatar">
+                <UserRound size={15} />
+              </span>
+              <span>
+                {workspace.mode === "fixture"
+                  ? "Demo account"
+                  : workspace.preferences.businessName}
+              </span>
+              <ChevronDown size={12} />
+            </button>
+          </div>
+        </header>
+        <main id="main">
+          <Filters />
+          {page === "Dashboard" ? (
+            <Dashboard view={view} />
+          ) : page === "Products" ? (
+            <ProductsTable title="Product profitability & costs" />
+          ) : page === "Orders" ? (
+            <Orders />
+          ) : page === "Returns" ? (
+            <Orders returns />
+          ) : page === "Inventory" ? (
+            <Inventory />
+          ) : page === "Advertising" ? (
+            <Advertising />
+          ) : page === "Expenses" ? (
+            <Expenses />
+          ) : page === "Reports" ? (
+            <Reports />
+          ) : page === "Alerts" ? (
+            <Alerts />
+          ) : (
+            <Settings />
+          )}
+        </main>
+        <footer className="app-footer">
+          <span>Ledgerboard · Independent Amazon seller analytics</span>
+          <span>
+            <CalendarClock size={12} />
+            {workspace.mode === "fixture"
+              ? "Fixture period: Jul–Oct 2026"
+              : "Data freshness available in connections"}
+          </span>
+        </footer>
+      </div>
+      {notice && (
+        <div className="toast" role="status">
+          <span>{notice}</span>
+          <button
+            aria-label="Dismiss notification"
+            onClick={() => setNotice("")}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      {help && (
+        <Modal title="About this workspace" onClose={() => setHelp(false)}>
+          <p>
+            Ledgerboard is an independent seller analytics application built
+            from publicly observable workflows. It is not affiliated with
+            Sellerboard.
+          </p>
+          <h3>Explore the dashboard</h3>
+          <p>
+            Choose Tiles, Chart, P&L or Trends. Apply a date range, marketplace,
+            currency or product filter. Select a product to inspect
+            profitability and edit its cost. Exports include the active filters.
+          </p>
+          <h3>Data & integration status</h3>
+          <p>
+            This workspace uses clearly labeled fixtures. Live mode needs a
+            dedicated Supabase database and authorized Amazon credentials. See
+            the project README and feature matrix for setup and remaining parity
+            gaps.
+          </p>
+          <a
+            href="https://help.sellerboard.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-button"
+          >
+            Public reference documentation ↗
+          </a>
+        </Modal>
+      )}
+    </div>
+  );
 }

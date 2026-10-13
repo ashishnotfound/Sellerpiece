@@ -1,39 +1,229 @@
-import express from 'express';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import { randomUUID } from 'node:crypto';
-import { ZodError,z } from 'zod';
-import { FixtureStore } from './store';
-import { expenseSchema,preferencesSchema,productPatch,purchaseSchema } from './validation';
+import express from "express";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import { randomUUID } from "node:crypto";
+import { ZodError, z } from "zod";
+import { FixtureStore } from "./store";
+import { liveRouter } from "./live";
+import { authRouter } from "./sessions";
+import {
+  expenseSchema,
+  preferencesSchema,
+  productPatch,
+  purchaseSchema,
+} from "./validation";
 
-export function createApp(store=new FixtureStore()) {
- const app=express();app.disable('x-powered-by');app.use(helmet());app.use(express.json({limit:'256kb'}));
- app.use('/api',rateLimit({windowMs:60000,limit:300,standardHeaders:'draft-8',legacyHeaders:false}));
- app.get('/api/health',(_req,res)=>res.json({status:'ok',mode:process.env.APP_MODE==='live'?'live':'fixture'}));
- app.get('/api/config',(_req,res)=>res.json({mode:process.env.APP_MODE==='live'?'live':'fixture',supabaseUrl:process.env.SUPABASE_URL??null,publishableKey:process.env.SUPABASE_PUBLISHABLE_KEY??null}));
- app.use('/api/fixture',(req,res,next)=>{
-  if(process.env.APP_MODE==='live')return res.status(404).json({error:'Fixture mode is disabled'});
-  const ip=req.socket.remoteAddress;
-  if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(ip??''))return res.status(403).json({error:'Fixture workspace is local only'});
-  if(req.headers.origin&&!['http://127.0.0.1:5173','http://localhost:5173','http://127.0.0.1:3001','http://localhost:3001'].includes(req.headers.origin))return res.status(403).json({error:'Origin not allowed'});
-  next();
- });
- app.get('/api/fixture/workspace',async(_req,res)=>res.json(await store.read()));
- app.patch('/api/fixture/products/:id',async(req,res)=>{
-  const patch=productPatch.parse(req.body);let found=false;
-  const state=await store.update(s=>{const p=s.products.find(p=>p.id===req.params.id);if(!p)return;found=true;Object.assign(p,patch);
-   // Fixture cost edits recompute fixture COGS only; live history uses effective cost records.
-   if(patch.cost!==undefined)for(const e of s.events.filter(e=>e.productId===p.id&&e.kind==='cogs')){const order=s.orders.find(o=>o.id===e.orderId);if(order)e.amount=Math.sign(e.amount)*patch.cost*order.units;}
-  });if(!found)return res.status(404).json({error:'Product not found'});res.json(state);
- });
- app.post('/api/fixture/expenses',async(req,res)=>{const expense=expenseSchema.parse(req.body);if((expense.currency==='INR')!==(expense.marketplace==='IN'))return res.status(400).json({error:'Currency does not match marketplace'});res.status(201).json(await store.update(s=>s.expenses.push({...expense,id:randomUUID()})));});
- app.delete('/api/fixture/expenses/:id',async(req,res)=>res.json(await store.update(s=>{s.expenses=s.expenses.filter(e=>e.id!==req.params.id);})));
- app.patch('/api/fixture/preferences',async(req,res)=>{const preferences=preferencesSchema.parse(req.body);res.json(await store.update(s=>{s.preferences=preferences;}));});
- app.post('/api/fixture/alerts/:id/dismiss',async(req,res)=>res.json(await store.update(s=>{if(!s.dismissedAlerts.includes(String(req.params.id)))s.dismissedAlerts.push(String(req.params.id));})));
- app.post('/api/fixture/purchase-orders',async(req,res)=>{const order=purchaseSchema.parse(req.body);const state=await store.read();if(!state.products.some(p=>p.id===order.productId))return res.status(404).json({error:'Product not found'});res.status(201).json(await store.update(s=>s.purchaseOrders.push({...order,id:randomUUID(),created:new Date().toISOString().slice(0,10),status:'Draft'})));});
- app.patch('/api/fixture/purchase-orders/:id',async(req,res)=>{const {status}=z.object({status:z.enum(['Ordered','Received'])}).strict().parse(req.body);let found=false;
-  const state=await store.update(s=>{const order=s.purchaseOrders.find(o=>o.id===req.params.id);if(!order)return;found=true;if(order.status===status)return;if(order.status==='Received')throw new Error('Received purchase orders are final');const p=s.products.find(p=>p.id===order.productId)!;if(status==='Ordered')p.inbound+=order.quantity;if(status==='Received'){if(order.status==='Ordered')p.inbound=Math.max(0,p.inbound-order.quantity);p.stock+=order.quantity;}order.status=status;});if(!found)return res.status(404).json({error:'Purchase order not found'});res.json(state);
- });
- app.use((error:Error,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{if(error instanceof ZodError)return res.status(400).json({error:'Invalid input',details:error.issues.map(i=>i.message)});console.error(JSON.stringify({level:'error',event:'request_failed',type:error.name}));res.status(500).json({error:'The request could not be completed.'});});
- return app;
+export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          "connect-src": [
+            "'self'",
+            process.env.SUPABASE_URL ?? "http://127.0.0.1:54321",
+          ],
+        },
+      },
+    }),
+  );
+  app.use(express.json({ limit: "256kb" }));
+  app.use(
+    "/api",
+    rateLimit({
+      windowMs: 60000,
+      limit: 300,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+    }),
+  );
+  app.get("/api/health", (_req, res) =>
+    res.json({
+      status: "ok",
+      mode: process.env.APP_MODE === "live" ? "live" : "fixture",
+    }),
+  );
+  app.get("/api/config", (_req, res) =>
+    res.json({
+      mode: process.env.APP_MODE === "live" ? "live" : "fixture",
+      supabaseUrl: process.env.SUPABASE_URL ?? null,
+      publishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? null,
+    }),
+  );
+  app.use("/api/auth", authRouter);
+  app.use("/api/live", liveRouter);
+  app.use("/api/fixture", (req, res, next) => {
+    if (process.env.APP_MODE === "live")
+      return res.status(404).json({ error: "Fixture mode is disabled" });
+    const ip = req.socket.remoteAddress;
+    if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip ?? ""))
+      return res.status(403).json({ error: "Fixture workspace is local only" });
+    if (
+      req.headers.origin &&
+      ![
+        process.env.APP_URL ?? "http://127.0.0.1:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        "http://127.0.0.1:3001",
+        "http://localhost:3001",
+      ].includes(req.headers.origin)
+    )
+      return res.status(403).json({ error: "Origin not allowed" });
+    next();
+  });
+  app.get("/api/fixture/workspace", async (_req, res) =>
+    res.json(await store.read()),
+  );
+  app.patch("/api/fixture/products/:id", async (req, res) => {
+    const patch = productPatch.parse(req.body);
+    let found = false;
+    const state = await store.update((s) => {
+      const p = s.products.find((p) => p.id === req.params.id);
+      if (!p) return;
+      found = true;
+      s.costPeriods ??= s.products.map((product) => ({
+        productId: product.id,
+        date: "2026-07-01",
+        cost: product.cost,
+        currency: product.currency,
+      }));
+      const { effectiveDate, ...values } = patch;
+      Object.assign(p, values);
+      if (patch.cost !== undefined) {
+        const date = effectiveDate ?? "2026-07-01";
+        s.costPeriods = s.costPeriods.filter(
+          (c) => !(c.productId === p.id && c.date === date),
+        );
+        s.costPeriods.push({
+          productId: p.id,
+          date,
+          cost: patch.cost,
+          currency: p.currency,
+        });
+      }
+    });
+    if (!found) return res.status(404).json({ error: "Product not found" });
+    res.json(state);
+  });
+  app.post("/api/fixture/expenses", async (req, res) => {
+    const expense = expenseSchema.parse(req.body);
+    if (expense.productId) {
+      const state = await store.read();
+      if (
+        !state.products.some(
+          (p) =>
+            p.id === expense.productId &&
+            p.currency === expense.currency &&
+            p.marketplace === expense.marketplace,
+        )
+      )
+        return res.status(400).json({
+          error: "Expense product must belong to the selected marketplace",
+        });
+    }
+    if ((expense.currency === "INR") !== (expense.marketplace === "IN"))
+      return res
+        .status(400)
+        .json({ error: "Currency does not match marketplace" });
+    res
+      .status(201)
+      .json(
+        await store.update((s) =>
+          s.expenses.push({ ...expense, id: randomUUID() }),
+        ),
+      );
+  });
+  app.delete("/api/fixture/expenses/:id", async (req, res) =>
+    res.json(
+      await store.update((s) => {
+        s.expenses = s.expenses.filter((e) => e.id !== req.params.id);
+      }),
+    ),
+  );
+  app.patch("/api/fixture/preferences", async (req, res) => {
+    const preferences = preferencesSchema.parse(req.body);
+    res.json(
+      await store.update((s) => {
+        s.preferences = preferences;
+      }),
+    );
+  });
+  app.post("/api/fixture/alerts/:id/dismiss", async (req, res) =>
+    res.json(
+      await store.update((s) => {
+        if (!s.dismissedAlerts.includes(String(req.params.id)))
+          s.dismissedAlerts.push(String(req.params.id));
+      }),
+    ),
+  );
+  app.post("/api/fixture/purchase-orders", async (req, res) => {
+    const order = purchaseSchema.parse(req.body);
+    const state = await store.read();
+    if (!state.products.some((p) => p.id === order.productId))
+      return res.status(404).json({ error: "Product not found" });
+    res.status(201).json(
+      await store.update((s) =>
+        s.purchaseOrders.push({
+          ...order,
+          id: randomUUID(),
+          created: new Date().toISOString().slice(0, 10),
+          status: "Draft",
+        }),
+      ),
+    );
+  });
+  app.patch("/api/fixture/purchase-orders/:id", async (req, res) => {
+    const { status } = z
+      .object({ status: z.enum(["Ordered", "Received"]) })
+      .strict()
+      .parse(req.body);
+    let found = false;
+    const state = await store.update((s) => {
+      const order = s.purchaseOrders.find((o) => o.id === req.params.id);
+      if (!order) return;
+      found = true;
+      if (order.status === status) return;
+      if (order.status === "Received")
+        throw new Error("Received purchase orders are final");
+      const p = s.products.find((p) => p.id === order.productId)!;
+      if (status === "Ordered") p.inbound += order.quantity;
+      if (status === "Received") {
+        if (order.status === "Ordered")
+          p.inbound = Math.max(0, p.inbound - order.quantity);
+        p.stock += order.quantity;
+      }
+      order.status = status;
+    });
+    if (!found)
+      return res.status(404).json({ error: "Purchase order not found" });
+    res.json(state);
+  });
+  app.use(
+    (
+      error: Error,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction,
+    ) => {
+      if (error instanceof ZodError)
+        return res.status(400).json({
+          error: "Invalid input",
+          details: error.issues.map((i) => i.message),
+        });
+      const status = (error as Error & { status?: number }).status;
+      if (status && status >= 400 && status < 500)
+        return res.status(status).json({ error: error.message });
+      if (status === 503) return res.status(503).json({ error: error.message });
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "request_failed",
+          type: error.name,
+        }),
+      );
+      res.status(500).json({ error: "The request could not be completed." });
+    },
+  );
+  return app;
 }

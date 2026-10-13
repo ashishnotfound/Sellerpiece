@@ -1,0 +1,188 @@
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
+import { readFile, readdir } from "node:fs/promises";
+let db: PGlite;
+const tenantA = "11111111-1111-4111-8111-111111111111",
+  tenantB = "22222222-2222-4222-8222-222222222222";
+const userA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  userB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(
+    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`,
+  );
+  const files = (await readdir("supabase/migrations"))
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  for (const file of files)
+    await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
+  await db.exec(
+    `insert into auth.users values('${userA}'),('${userB}');insert into tenants(id,name) values('${tenantA}','A'),('${tenantB}','B');insert into memberships(tenant_id,user_id,role) values('${tenantA}','${userA}','owner'),('${tenantB}','${userB}','owner'); insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','p1','IN','INR','{"name":"A product"}'),('${tenantB}','p1','IN','INR','{"name":"B product"}');`,
+  );
+}, 30000);
+afterAll(async () => {
+  await db?.close();
+});
+async function asUser(user: string, sql: string) {
+  await db.exec(
+    `set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);`,
+  );
+  try {
+    return await db.query(sql);
+  } finally {
+    await db.exec("reset role;");
+  }
+}
+describe("Postgres tenant isolation", () => {
+  it("commits product costs and audit records atomically and rolls back invalid costs", async () => {
+    await db.exec(
+      `set role service_role;select public.store_product_configuration('${tenantA}','p1','{"cost":100}','2026-10-01','${userA}');reset role;`,
+    );
+    expect(
+      (
+        await db.query(
+          `select unit_cost from cost_history where tenant_id='${tenantA}'`,
+        )
+      ).rows,
+    ).toEqual([{ unit_cost: 100 }]);
+    await db.exec("set role service_role");
+    try {
+      await expect(
+        db.exec(
+          `select public.store_product_configuration('${tenantA}','p1','{"cost":-1}','2026-10-02','${userA}')`,
+        ),
+      ).rejects.toThrow();
+    } finally {
+      await db.exec("reset role");
+    }
+    const result = await db.query(
+      `select data->>'cost' as cost from products where tenant_id='${tenantA}' and id='p1'`,
+    );
+    expect(result.rows).toEqual([{ cost: "100" }]);
+  });
+  it("consumes OAuth state once and rejects expired state", async () => {
+    await db.exec(
+      `set role service_role;select public.store_oauth_state('hash1','${tenantA}','${userA}','sp','EU','IN');`,
+    );
+    try {
+      expect(
+        (await db.query("select * from public.consume_oauth_state('hash1')"))
+          .rows,
+      ).toHaveLength(1);
+      expect(
+        (await db.query("select * from public.consume_oauth_state('hash1')"))
+          .rows,
+      ).toHaveLength(0);
+      await db.exec(
+        `insert into private.oauth_states values('expired','${tenantA}','${userA}','sp',now()-interval '1 minute','EU','IN')`,
+      );
+      expect(
+        (await db.query("select * from public.consume_oauth_state('expired')"))
+          .rows,
+      ).toHaveLength(0);
+    } finally {
+      await db.exec("reset role");
+    }
+  });
+  it("denies client invocation of credential RPCs", async () => {
+    await expect(
+      asUser(userA, `select * from public.read_credential('${tenantA}','sp')`),
+    ).rejects.toThrow();
+  });
+  it("blocks viewer mutations", async () => {
+    const viewer = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    await db.exec(
+      `insert into auth.users values('${viewer}');insert into memberships values('${tenantA}','${viewer}','viewer');`,
+    );
+    await expect(
+      asUser(
+        viewer,
+        `insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','viewer-write','IN','INR','{}')`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("receives purchase orders atomically and only once", async () => {
+    await db.exec(
+      `update products set data='{"stock":5,"inbound":0}' where tenant_id='${tenantA}' and id='p1';insert into purchase_orders values('${tenantA}','po1','{"productId":"p1","quantity":3,"status":"Draft"}')`,
+    );
+    await asUser(
+      userA,
+      `select public.transition_purchase_order('${tenantA}','po1','Ordered')`,
+    );
+    await asUser(
+      userA,
+      `select public.transition_purchase_order('${tenantA}','po1','Received')`,
+    );
+    await asUser(
+      userA,
+      `select public.transition_purchase_order('${tenantA}','po1','Received')`,
+    );
+    const result = await asUser(
+      userA,
+      `select data from products where id='p1'`,
+    );
+    expect(result.rows).toEqual([{ data: { stock: 8, inbound: 0 } }]);
+  });
+  it("restricts reads to own tenant", async () => {
+    const result = await asUser(userA, "select tenant_id from products");
+    expect(result.rows).toEqual([{ tenant_id: tenantA }]);
+  });
+  it("prevents cross-tenant insert", async () => {
+    await expect(
+      asUser(
+        userA,
+        `insert into products(tenant_id,id,marketplace,currency,data) values('${tenantB}','attack','IN','INR','{}')`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("prevents moving a row to another tenant", async () => {
+    await expect(
+      asUser(
+        userA,
+        `update products set tenant_id='${tenantB}' where tenant_id='${tenantA}'`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("cannot grant itself membership in another tenant", async () => {
+    await expect(
+      asUser(
+        userA,
+        `insert into memberships values('${tenantB}','${userA}','owner')`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("isolates 20 seller accounts by indexed tenant keys", async () => {
+    for (let n = 3; n <= 20; n++) {
+      const id = `${String(n).padStart(8, "0")}-0000-4000-8000-000000000000`;
+      await db.exec(
+        `insert into tenants(id,name) values('${id}','Seller ${n}');insert into products(tenant_id,id,marketplace,currency,data) values('${id}','p1','IN','INR','{}');`,
+      );
+    }
+    expect((await asUser(userB, "select * from products")).rows).toHaveLength(
+      1,
+    );
+  });
+  it("blocks anonymous financial data access", async () => {
+    await db.exec("set role anon");
+    try {
+      await expect(db.query("select * from products")).rejects.toThrow();
+    } finally {
+      await db.exec("reset role");
+    }
+  });
+  it("enforces tenant-scoped event uniqueness and integral amounts", async () => {
+    await db.exec(
+      `insert into financial_events(tenant_id,id,marketplace,currency,source,component_key,kind,amount,event_date,status,data) values('${tenantA}','f1','IN','INR','amazon','sale','sale',100,'2026-10-01','actual','{}')`,
+    );
+    await expect(
+      db.exec(
+        `insert into financial_events(tenant_id,id,marketplace,currency,source,component_key,kind,amount,event_date,status,data) values('${tenantA}','f1','IN','INR','amazon','sale','sale',100,'2026-10-01','actual','{}')`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("keeps encrypted credentials outside the data API", async () => {
+    await expect(
+      asUser(userA, "select * from private.credentials"),
+    ).rejects.toThrow();
+  });
+});

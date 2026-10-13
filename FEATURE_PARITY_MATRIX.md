@@ -1,0 +1,46 @@
+# Feature parity matrix
+
+Status as of 13 October 2026. **The full replica acceptance criteria are not met.** “Local” means functioning with explicitly labeled fixtures. “Adapter” means server implementation exists but live authorization/import validation has not occurred. No private screen is claimed verified.
+
+| Capability | Reference evidence | Implementation status | Remaining work |
+|---|---|---|---|
+| Shell / navigation | Public dashboard crops and help categories | Local; independent sidebar | Verify exact expanded sidebar and private account shell |
+| Five period tiles / detail disclosure | Profit dashboard screenshot/article | Local | Per-tile custom periods, forecast tile and exact visual parity |
+| Custom periods / product search / marketplaces | Profit dashboard article | Local | Marketplace multiselect; FX conversion intentionally absent |
+| Profit chart / KPI / comparison / accessible data table | Chart screenshot/article | Local | Metric multiselect, weekly/monthly grouping, exact tooltip verification |
+| P&L / period comparison | P&L screenshot/article | Local; 3 calendar months + selected/previous | Flexible period columns and nested fee expansion |
+| Geographic map | Profit dashboard article | Partial: country totals table | Actual geographic map and US state data |
+| Product trends | Profit dashboard article | Local: numeric comparison | Sparkline and periodicity parity |
+| Sales, discounts, costs, refunds, profit, margin, ROI | Public profit documentation | Local integer ledger, tested | Settlement reconciliation and full tax/fee mapping |
+| Event deduplication / actual replaces estimate | Amazon integration requirements | Local/domain + database tests | Live duplicate/correction replay validation |
+| Products, SKU/ASIN, tags, groups, drilldown | Products article | Local | Bulk imports, visibility, variations, per-unit fee estimates |
+| Date-effective COGS | Products article | Local; atomic live period persistence + audit adapter tested | Validate on actual Supabase and imported orders |
+| FIFO / weighted average / cost batches | Products article | Not implemented | Batch receipt/consumption, return recovery, method configuration |
+| Orders / search / status / details / pagination | Orders help and task | Local; Orders 2026 API adapter | Multi-item order aggregation, true refund-state attribution |
+| COD / Easy Ship | Task + current Orders model | Local examples / basic imported classification | India payment execution and settlement reconciliation |
+| Shipping profiles / tiered pick-and-pack | Shipping/settings articles | Not implemented | Profiles, zones, package/unit allocation and order imports |
+| One-time / recurring expenses | Indirect expenses article | Local / live CRUD adapter | Editing and bulk import |
+| Expense amortization / product assignment | Indirect expenses article | Local; integer daily allocation tested | Recurring amortization beyond one-time allocation |
+| VAT/GST non-recoverable expenses | Task and settings article | Manual ledger kind supported | Jurisdiction/effective-date rules, recoverability and India settlement tests |
+| Inventory stock / velocity / days / reorder | Inventory planner article | Local 30-day method; live FBA adapter | Weighted velocity, out-of-stock exclusion, prep/AWD and channel splits |
+| Purchase orders | Purchase order article | Local Draft → Ordered → Received; atomic receipt SQL | Supplier links, partial deliveries, shipment/closed statuses, labels |
+| FBA shipments / suppliers / reseller workflow | Knowledge base categories | Not implemented | Complete workflows and official FBA inbound integration |
+| Campaign metrics / ACOS / TACOS / ROAS | PPC documentation | Local; Sponsored Products daily report adapter | All campaign types, keyword/ad-group/search-term hierarchy |
+| Product-level ad attribution | PPC documentation | Fixture attribution; live spend unallocated | SKU-level ad reports and profit allocation |
+| PPC recommendation / bid automation / logs | Knowledge base articles | Not implemented | Profit goals, preview, budget safeguards, authorized mutations |
+| Return tracking | Dashboard/returns docs | Local refund order list and ledger credits | Actual return reasons, status, unsellable salvage valuation |
+| Reimbursement detection / gap / support reports | Reimbursements articles | Reimbursement ledger kind only | Case detection, FBA fee changes, claim windows and workflows |
+| Alerts | Alerts articles | Local inventory forecast/dismissal | Listing/Buy Box/fee signals, recurring resolution and delivery |
+| Custom reports / exports | Reports article | Local custom products, daily, ledger and module CSVs | All 10 report types, Excel, background report jobs and email delivery |
+| Search terms / LTV / cashflow | Knowledge base articles | Not implemented | Required source data, analyses and workflows |
+| Review requests / autoresponder | Autoresponder articles | Not implemented | Eligible-order triggers, templates and authorized messaging |
+| Settings | Settings article | Local business/time zone/stock threshold; connection status UI | Tax/pick-pack/retention/account/user management parity |
+| Seller auth / tenant isolation | Task + Supabase docs | RLS tested for 20 sellers; encrypted server cookie session code | Real Supabase auth/refresh/signout E2E and multi-tenant chooser |
+| Official Amazon OAuth / encrypted tokens | Official authorization docs | Adapter; state replay/expiry/encryption tested | Registered application and authorized seller validation |
+| Orders / finances / listings / inventory import | Official current API models | Adapter with pagination, rate headers, retries and job history | Live schema behavior, full catalog, fixtures for every request and failed-import recovery |
+| Historical / incremental imports | Task | Date-range adapters use updated-after Orders and posted-after Finances | Persistent checkpoint scheduler, overlap policy and durable resumable worker |
+| Freshness / reconciliation | Amazon docs and task | Actual job completion timestamps, unknown-component/missing-cost flags | Full financial reconciliation; never describe known components as complete actual profit |
+| Production operations | Task | Build, CI file, Dockerfile, headers, logging, rate limits, migrations | Real deployment, backups/restore drill, monitoring, distributed limits/workers and load tests |
+| Visual regression | Task | Local Windows dashboard tile/chart baselines and screenshot diff tool | Full reference screen coverage; remaining visual mismatches |
+
+Largest external prerequisites: Docker/local Supabase runtime is not installed here, Amazon developer application and seller/Ads authorizations are absent, and demo access is gated. These do not imply that unimplemented modules are complete or only credential-blocked.

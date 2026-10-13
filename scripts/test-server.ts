@@ -1,0 +1,11 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { createFixture } from "../src/domain/fixtures";
+const file = path.resolve(".testdata/e2e-workspace.json");
+await mkdir(path.dirname(file), { recursive: true });
+await writeFile(file, JSON.stringify(createFixture()));
+process.env.APP_MODE = "fixture";
+process.env.PORT = "3002";
+process.env.APP_URL = "http://127.0.0.1:5174";
+process.env.FIXTURE_FILE = file;
+await import("../server/index");
