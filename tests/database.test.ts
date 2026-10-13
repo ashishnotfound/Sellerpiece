@@ -34,6 +34,94 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("isolates saved reports and rejects viewer or foreign writes", async () => {
+    await asUser(
+      userA,
+      `insert into saved_reports values('${tenantA}','r1','{"name":"A report"}')`,
+    );
+    expect(
+      (await asUser(userB, "select * from saved_reports")).rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(userA, `insert into saved_reports values('${tenantB}','r2','{}')`),
+    ).rejects.toThrow();
+  });
+  it("isolates cash records and blocks direct client writes", async () => {
+    await db.exec(
+      `insert into cash_entries values('${tenantA}','cash-a','{"amount":100,"currency":"INR","direction":"In"}'),('${tenantB}','cash-b','{"amount":200,"currency":"INR","direction":"In"}')`,
+    );
+    expect((await asUser(userA, "select id from cash_entries")).rows).toEqual([
+      { id: "cash-a" },
+    ]);
+    await db.exec(
+      `update cash_entries set data=data||'{"deleted":true}' where tenant_id='${tenantA}' and id='cash-a'`,
+    );
+    await expect(
+      db.exec(
+        `update cash_entries set data=data-'deleted' where tenant_id='${tenantA}' and id='cash-a'`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      asUser(
+        userA,
+        `insert into cash_entries values('${tenantA}','unaudited','{"amount":1,"currency":"INR","direction":"In"}')`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("receives settlements in one transaction, rejects changed retries and protects cash history", async () => {
+    await db.exec(
+      `insert into settlements values('${tenantA}','s1','ref1','IN','{"reference":"ref1","marketplace":"IN","currency":"INR","status":"Pending","expectedAmount":100}')`,
+    );
+    await db.exec("set role service_role");
+    try {
+      await db.exec(
+        `select receive_settlement('${tenantA}','s1','2026-10-01',90,'${userA}'); select receive_settlement('${tenantA}','s1','2026-10-01',90,'${userA}')`,
+      );
+      expect(
+        (
+          await db.query(
+            `select data->>'amount' as amount from cash_entries where id='settlement:s1'`,
+          )
+        ).rows,
+      ).toEqual([{ amount: "90" }]);
+      expect(
+        (
+          await db.query(
+            `select * from audit_logs where action='settlement_received'`,
+          )
+        ).rows,
+      ).toHaveLength(1);
+      await expect(
+        db.exec(
+          `select receive_settlement('${tenantA}','s1','2026-10-01',100,'${userA}')`,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        db.exec(`delete from cash_entries where id='settlement:s1'`),
+      ).rejects.toThrow();
+      await expect(
+        db.exec(
+          `update settlements set data=data||'{"expectedAmount":90}' where id='s1'`,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        db.exec(
+          `select receive_settlement('${tenantA}','s1','2026-10-01',90,'${userB}')`,
+        ),
+      ).rejects.toThrow();
+    } finally {
+      await db.exec("reset role");
+    }
+    expect(
+      (await asUser(userB, "select * from settlements")).rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(
+        userA,
+        `select receive_settlement('${tenantA}','s1','2026-10-01',90,'${userA}')`,
+      ),
+    ).rejects.toThrow();
+  });
   it("commits product costs and audit records atomically and rolls back invalid costs", async () => {
     await db.exec(
       `set role service_role;select public.store_product_configuration('${tenantA}','p1','{"cost":100}','2026-10-01','${userA}');reset role;`,

@@ -1,5 +1,96 @@
 import { z } from "zod";
+import { reportMetrics } from "../src/domain/reports";
 const money = z.number().int().min(0).max(100000000000);
+const marketCurrency = {
+  currency: z.enum(["INR", "USD"]),
+  marketplace: z.enum(["IN", "US"]),
+};
+export const cashSchema = z
+  .object({
+    requestId: z.uuid().optional(),
+    ...marketCurrency,
+    name: z.string().trim().min(1).max(150),
+    date: z.iso.date(),
+    amount: money.positive(),
+    direction: z.enum(["In", "Out"]),
+    category: z.enum([
+      "Amazon payout",
+      "Investment",
+      "Expense",
+      "Goods purchase",
+      "Dividend",
+      "Opening balance",
+      "Adjustment",
+    ]),
+  })
+  .strict()
+  .refine((e) => (e.currency === "INR") === (e.marketplace === "IN"), {
+    message: "Currency does not match marketplace",
+  });
+export const settlementSchema = z
+  .object({
+    ...marketCurrency,
+    reference: z.string().trim().min(1).max(100),
+    periodStart: z.iso.date(),
+    periodEnd: z.iso.date(),
+    expectedDate: z.iso.date(),
+    expectedAmount: z.number().int().min(-100000000000).max(100000000000),
+  })
+  .strict()
+  .refine((s) => s.periodStart <= s.periodEnd, {
+    message: "Settlement end must follow start",
+  })
+  .refine((s) => (s.currency === "INR") === (s.marketplace === "IN"), {
+    message: "Currency does not match marketplace",
+  });
+export const receiptSchema = z
+  .object({
+    date: z.iso.date(),
+    amount: z.number().int().min(-100000000000).max(100000000000),
+  })
+  .strict();
+export const reportSchema = z
+  .object({
+    name: z.string().trim().min(1).max(100),
+    kind: z.enum([
+      "products",
+      "daily",
+      "ledger",
+      "orders",
+      "inventory",
+      "advertising",
+      "refunds",
+      "settlements",
+      "profit",
+      "cashflow",
+    ]),
+    metrics: z
+      .array(
+        z
+          .string()
+          .refine(
+            (m) => reportMetrics.some((d) => d.key === m),
+            "Unknown report metric",
+          ),
+      )
+      .min(1)
+      .max(17)
+      .refine((m) => new Set(m).size === m.length, "Duplicate metrics"),
+    filter: z
+      .object({
+        start: z.iso.date(),
+        end: z.iso.date(),
+        currency: z.enum(["INR", "USD"]),
+        marketplace: z.enum(["all", "IN", "US"]),
+        search: z.string().max(200),
+      })
+      .strict()
+      .refine((f) => {
+        const days = (+new Date(f.end) - +new Date(f.start)) / 86400000;
+        return days >= 0 && days < 3650;
+      }, "Report range must be between 1 day and 10 years"),
+  })
+  .strict();
 export const productPatch = z
   .object({
     effectiveDate: z.iso.date().optional(),

@@ -24,3 +24,8 @@ Reviewed 13 October 2026 using the code-review-and-quality and security-and-hard
 - Do not use fixture mode for shared deployments. Docker defaults to live mode.
 
 No production security certification is claimed. Existing unrelated cloud projects were not changed.
+## Cash and report continuation
+
+Cash/settlement server mutations require an authenticated owner/admin. RLS restricts reads, direct client cash writes are denied, and receipt SQL separately verifies current membership. Tenant/reference uniqueness, stable create request IDs, row locks, one-receipt constraints and immutable received-record triggers protect replay and history. Manual removal retains request tombstones. Receipt and audit commit together; other CRUD audit writes remain separate operations and need a broader transactional audit design.
+
+Saved report definitions are tenant-isolated and writer-controlled. CSV formula-injection escaping remains active. Excel user strings remain literal cells; exports do not create formula objects from input. PDF generation uses text/table APIs and never HTML. No report is emailed or externally uploaded. New export libraries are pinned and lazy-loaded; the compatible UUID override resolves the installed advisory. Actual browser/DB workflow evidence does not replace live Supabase auth validation.

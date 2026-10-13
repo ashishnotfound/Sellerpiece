@@ -4,15 +4,15 @@
 
 | Check | Result | Evidence / scope |
 |---|---|---|
-| `npm test` | **60 passed**, 10 files | Financial arithmetic/precision, duplicate handling, cross-period estimates, COGS periods, expense allocation, historical charts, API persistence/input/origin boundaries, encrypted cookies/tokens, Amazon retries/normalization/schema validation, PostgreSQL migration/RLS/transactions |
-| `npm run build` | **Passed** | TypeScript check and production Vite build. Main JS ~294.37KB, chart chunk ~390.05KB; charts lazy-loaded; fonts self-hosted |
+| `npm test` | **78 passed**, 14 files | Previous checks plus cash independence/opening/closing/forecast, idempotent receipts/tombstones, reconciliation, chart grouping totals, ten report types, Excel reopening, PDF generation, saved definitions and new migration/RLS boundaries |
+| `npm run build` | **Passed** | TypeScript check and production Vite build. Main JS ~304KB; charts and cashflow lazy-loaded; fonts self-hosted. Excel ~929KB and PDF libraries load only when requested; large export-chunk warning remains visible |
 | `npm run lint` | **Passed** | ESLint / TypeScript rules, no errors |
 | `npm audit --json` | **0 known vulnerabilities** | Checked installed/locked dependency graph; not a blanket supply-chain certification |
-| `npm run test:e2e` | **9 passed** | Windows Chromium browser; fixture servers on separate ports/files |
+| `npm run test:e2e` | **12 passed** | Windows Chromium browser; fixture servers on separate ports/files; final run passed without updating snapshots |
 | Automated accessibility | **Passed for implemented pages** | Axe WCAG2A/AA/2.1AA tags on dashboard and all nine other pages; not a manual screen-reader certification |
 | Responsive layout | **Passed** | 320, 768, 1024, 1440 × 900; no document overflow; table scrolling is contained |
-| Local screenshot regression | **Passed** | Reviewed/generated Windows dashboard Tiles/Chart baselines, followed by a full run without updating snapshots |
-| Built-app browser smoke | **Passed** | Port 3001 served built assets and loaded the lazy chart; HTTP 200, API healthy, CSP present and no browser errors |
+| Local screenshot regression | **Passed** | Reviewed intentional chart grouping layout change, updated Chart baseline without tolerance changes; final full run passed without updates |
+| Built-app browser smoke | **Passed** | Port 3001 served built assets, lazy Chart/Cashflow and real Excel/PDF downloads; HTTP 200, API healthy, CSP present and no browser errors |
 | Public-reference tile comparison | **Compared, not accepted** | Same-size 1668 × 342 crops; 132,555 different pixels, **23.2367%** difference at threshold 0.1, anti-alias pixels excluded |
 
 ## Browser workflows verified
@@ -26,12 +26,17 @@
 7. Injected invalid financial data produces a recoverable review screen and can navigate to Settings. Its deliberately triggered React error is expected test evidence, not a normal-page console failure.
 8. All implemented pages render, capture screenshots and pass automated accessibility checks without unexpected page errors.
 9. Local Tiles/Chart screenshot regression.
+10. Cash entry create/edit/reload/remove; pending settlement and forecast; record a differing receipt; Review status and immutable receipt label; CSV download; daily grouping; axe and 320px overflow check.
+11. Daily/weekly/monthly/yearly profit chart selection, with separate unit tests proving conserved totals and Monday week boundaries.
+12. Save/reload/load report configuration; download and reopen Excel; generate/inspect PDF; remove saved report. PDF rendered via PDFium and visually reviewed; P&L preserves all rows and includes product filter context. XLSX literal-text cells and Context sheet tested.
 
 ## Database checks
 
 The actual SQL migration runs in embedded PostgreSQL (PGlite), using test auth roles and a minimal auth schema. Checks include tenant read isolation, cross-tenant insert/update rejection, membership self-escalation rejection, viewer write rejection, anonymous denial, 20 separate sellers, financial-event uniqueness, private credential and RPC restrictions, OAuth expiry/replay, atomic purchase receipts, and atomic cost/history/audit rollback.
 
 This does **not** verify Supabase Auth, PostgREST, cookie refresh against a real instance, advisor output, RLS under every production JWT claim, backups or concurrent seller load. Docker/psql are unavailable and the full local Supabase stack was not launched.
+
+All three migrations execute in the PostgreSQL harness. Added checks cover cash/settlement/saved-report tenant isolation, denied direct client cash writes, atomic receipt/audit replay, rejection of receipt mutation and changed replay, and protection of removed cash tombstones.
 
 ## Visual evidence
 

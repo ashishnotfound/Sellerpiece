@@ -90,3 +90,10 @@ Keep development, staging and production databases, keys and environment files s
 Recovery: stop affected imports, preserve raw imports and job records, restore a verified backup to an isolated environment, replay source events using their natural keys, check unmatched amounts, and only then promote recovered data. Do not alter actual events to force totals to match. Encryption-key rotation requires decrypting and re-encrypting credentials with both keys securely available; losing the key requires fresh seller authorization.
 
 Full outstanding scope is recorded in `FEATURE_PARITY_MATRIX.md` and `tasks/todo.md`. In particular FIFO/batches, shipping profiles, full PPC automation, autoresponder, cashflow/LTV/search terms, supplier/shipment workflows, reimbursement cases, full tax/settlement reconciliation and exact private-screen reconstruction remain unimplemented.
+## Cashflow and reporting
+
+Open **Cashflow** to enter receipts/payments, edit or remove manual entries, inspect balances, add expected settlements and record the amount actually received. Received settlement records are final; use an Adjustment cash entry for corrections. These cash operations do not alter profit. The forecast only includes pending entered settlements in the next 90 days.
+
+Open **Reports** for ten report types, CSV/Excel/PDF format selection, and saved report definitions. Loading a saved report restores its fixed dates, filters and product columns; downloads use current records. Excel/PDF include context. PDF currently supports Latin text and up to 10,000 rows. Scheduling/delivery remains unimplemented.
+
+Apply all checked-in migrations for live mode. Local fixture files created before these features remain compatible through optional fields; no synthetic bank payouts are inferred from sales.

@@ -101,6 +101,9 @@ export type Workspace = {
   expenses: Expense[];
   campaigns: Campaign[];
   purchaseOrders: PurchaseOrder[];
+  cashEntries?: CashEntry[];
+  settlements?: Settlement[];
+  savedReports?: SavedReport[];
   costPeriods?: {
     productId: string;
     date: string;
@@ -116,10 +119,60 @@ export type Workspace = {
     lastSync: string | null;
   };
 };
+export type CashEntry = {
+  deleted?: boolean;
+  id: string;
+  date: string;
+  name: string;
+  amount: number;
+  direction: "In" | "Out";
+  category:
+    | "Amazon payout"
+    | "Investment"
+    | "Expense"
+    | "Goods purchase"
+    | "Dividend"
+    | "Opening balance"
+    | "Adjustment";
+  currency: Currency;
+  marketplace: string;
+  settlementId?: string;
+};
+export type Settlement = {
+  id: string;
+  reference: string;
+  currency: Currency;
+  marketplace: string;
+  periodStart: string;
+  periodEnd: string;
+  expectedDate: string;
+  expectedAmount: number;
+  status: "Pending" | "Received";
+  receivedDate?: string;
+  receivedAmount?: number;
+};
 export type Filter = {
   start: string;
   end: string;
   currency: Currency;
   marketplace: string;
   search: string;
+};
+export type ReportKind =
+  | "products"
+  | "daily"
+  | "ledger"
+  | "orders"
+  | "inventory"
+  | "advertising"
+  | "refunds"
+  | "settlements"
+  | "profit"
+  | "cashflow";
+export type SavedReport = {
+  id: string;
+  name: string;
+  kind: ReportKind;
+  metrics: string[];
+  filter: Filter;
 };

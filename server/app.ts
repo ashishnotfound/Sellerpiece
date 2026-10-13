@@ -6,11 +6,16 @@ import { ZodError, z } from "zod";
 import { FixtureStore } from "./store";
 import { liveRouter } from "./live";
 import { authRouter } from "./sessions";
+import { receiveSettlement } from "../src/domain/cashflow";
 import {
   expenseSchema,
   preferencesSchema,
   productPatch,
   purchaseSchema,
+  cashSchema,
+  settlementSchema,
+  receiptSchema,
+  reportSchema,
 } from "./validation";
 
 export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
@@ -75,6 +80,121 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
   app.get("/api/fixture/workspace", async (_req, res) =>
     res.json(await store.read()),
   );
+  app.post("/api/fixture/cash-entries", async (req, res) => {
+    const { requestId, ...entry } = cashSchema.parse(req.body);
+    const id = z.uuid().parse(requestId);
+    res.status(201).json(
+      await store.update((s) => {
+        s.cashEntries ??= [];
+        const existing = s.cashEntries.find((e) => e.id === id);
+        if (existing) {
+          if (existing.deleted)
+            throw Object.assign(
+              new Error("Cash request was removed; create a new entry"),
+              { status: 409 },
+            );
+          if (
+            Object.entries(entry).some(
+              ([key, value]) => existing[key as keyof typeof entry] !== value,
+            )
+          )
+            throw Object.assign(
+              new Error("Cash request already recorded with different values"),
+              { status: 409 },
+            );
+        } else s.cashEntries.push({ ...entry, id });
+      }),
+    );
+  });
+  app.post("/api/fixture/saved-reports", async (req, res) => {
+    const report = reportSchema.parse(req.body);
+    res.status(201).json(
+      await store.update((s) => {
+        s.savedReports ??= [];
+        s.savedReports.push({ ...report, id: randomUUID() });
+      }),
+    );
+  });
+  app.delete("/api/fixture/saved-reports/:id", async (req, res) =>
+    res.json(
+      await store.update((s) => {
+        s.savedReports =
+          s.savedReports?.filter((r) => r.id !== req.params.id) ?? [];
+      }),
+    ),
+  );
+  app.patch("/api/fixture/cash-entries/:id", async (req, res) => {
+    const entry = cashSchema.parse(req.body);
+    res.json(
+      await store.update((s) => {
+        const current = s.cashEntries?.find((e) => e.id === req.params.id);
+        if (!current || current.deleted)
+          throw Object.assign(new Error("Cash entry not found"), {
+            status: 404,
+          });
+        if (current.settlementId)
+          throw Object.assign(
+            new Error(
+              "Settlement receipts are final; record a cash adjustment",
+            ),
+            { status: 409 },
+          );
+        Object.assign(current, entry);
+      }),
+    );
+  });
+  app.delete("/api/fixture/cash-entries/:id", async (req, res) => {
+    res.json(
+      await store.update((s) => {
+        if (s.cashEntries?.find((e) => e.id === req.params.id)?.settlementId)
+          throw Object.assign(
+            new Error(
+              "Settlement receipts are final; record a cash adjustment",
+            ),
+            { status: 409 },
+          );
+        const entry = s.cashEntries?.find((e) => e.id === req.params.id);
+        if (entry) entry.deleted = true;
+      }),
+    );
+  });
+  app.post("/api/fixture/settlements", async (req, res) => {
+    const settlement = settlementSchema.parse(req.body);
+    res.status(201).json(
+      await store.update((s) => {
+        s.settlements ??= [];
+        if (
+          s.settlements.some(
+            (e) =>
+              e.reference === settlement.reference &&
+              e.marketplace === settlement.marketplace,
+          )
+        )
+          throw Object.assign(
+            new Error("Settlement reference already exists"),
+            { status: 409 },
+          );
+        s.settlements.push({
+          ...settlement,
+          id: randomUUID(),
+          status: "Pending",
+        });
+      }),
+    );
+  });
+  app.post("/api/fixture/settlements/:id/receipt", async (req, res) => {
+    const receipt = receiptSchema.parse(req.body);
+    res.json(
+      await store.update((s) =>
+        receiveSettlement(
+          s,
+          String(req.params.id),
+          receipt.date,
+          receipt.amount,
+        ),
+      ),
+    );
+  });
   app.patch("/api/fixture/products/:id", async (req, res) => {
     const patch = productPatch.parse(req.body);
     let found = false;

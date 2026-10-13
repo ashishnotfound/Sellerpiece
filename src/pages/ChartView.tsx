@@ -12,23 +12,24 @@ import {
   Legend,
 } from "recharts";
 import { useWorkspace } from "../context";
-import {
-  analytics,
-  dailyAnalytics,
-  money,
-  previousPeriod,
-} from "../domain/finance";
+import { analytics, money, previousPeriod } from "../domain/finance";
+import { groupedAnalytics, type Period } from "../domain/periods";
 import { FinancialRows } from "../components/FinancialRows";
 import { DataTable } from "../components/Shared";
 export function ChartView() {
   const { workspace, filter } = useWorkspace();
   const [metric, setMetric] = useState<"profit" | "sales" | "units">("profit");
   const [compare, setCompare] = useState(false);
-  const data = dailyAnalytics(workspace, filter);
-  const prev = dailyAnalytics(workspace, {
-    ...filter,
-    ...previousPeriod(filter.start, filter.end),
-  });
+  const [period, setPeriod] = useState<Period>("Daily");
+  const data = groupedAnalytics(workspace, filter, period);
+  const prev = groupedAnalytics(
+    workspace,
+    {
+      ...filter,
+      ...previousPeriod(filter.start, filter.end),
+    },
+    period,
+  );
   const rows = data.map((d, i) => ({ ...d, previous: prev[i]?.[metric] ?? 0 }));
   const summary = analytics(workspace, filter);
   return (
@@ -46,6 +47,18 @@ export function ChartView() {
             <option value="units">Units sold</option>
           </select>
         </label>
+        <label>
+          Group by{" "}
+          <select
+            aria-label="Chart grouping"
+            value={period}
+            onChange={(e) => setPeriod(e.target.value as Period)}
+          >
+            {["Daily", "Weekly", "Monthly", "Yearly"].map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
         <label className="check">
           <input
             type="checkbox"
@@ -55,11 +68,17 @@ export function ChartView() {
           Compare with previous period
         </label>
       </div>
+      {compare && period !== "Daily" && (
+        <p className="panel-note">
+          Previous-period buckets are compared in sequence. Boundary buckets
+          include only dates inside each selected range.
+        </p>
+      )}
       <div className="chart-layout">
         <div
           className="chart"
           role="img"
-          aria-label="Daily sales, profit and advertising performance"
+          aria-label={`${period} sales, profit and advertising performance`}
         >
           <ResponsiveContainer width="100%" height={340}>
             <ComposedChart
@@ -161,7 +180,11 @@ export function ChartView() {
             rows={rows}
             rowKey={(r) => r.date}
             columns={[
-              { key: "date", label: "Date", render: (r) => r.date },
+              {
+                key: "date",
+                label: "Period",
+                render: (r) => `${r.start} – ${r.end}`,
+              },
               {
                 key: "sales",
                 label: "Sales",

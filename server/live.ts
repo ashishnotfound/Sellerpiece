@@ -14,6 +14,10 @@ import {
   productPatch,
   preferencesSchema,
   purchaseSchema,
+  cashSchema,
+  settlementSchema,
+  receiptSchema,
+  reportSchema,
 } from "./validation";
 import { marketplaces, lwaToken } from "./amazon";
 import { encryptToken, hashState } from "./crypto";
@@ -124,6 +128,157 @@ liveRouter.patch("/products/:id", async (req, res) => {
     p_effective: effectiveDate ?? new Date().toISOString().slice(0, 10),
     p_actor: id.userId,
   });
+  if (result.error) throw result.error;
+  res.json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/cash-entries", async (req, res) => {
+  const id = identity(res),
+    { requestId, ...values } = cashSchema.parse(req.body),
+    entry = { ...values, id: z.uuid().parse(requestId) };
+  const result = await serviceClient()
+    .from("cash_entries")
+    .insert({ tenant_id: id.tenantId, id: entry.id, data: entry });
+  if (result.error?.code === "23505") {
+    const current = await id.client
+      .from("cash_entries")
+      .select("data")
+      .eq("tenant_id", id.tenantId)
+      .eq("id", entry.id)
+      .single();
+    if (current.error) throw current.error;
+    if (current.data.data.deleted)
+      return res
+        .status(409)
+        .json({ error: "Cash request was removed; create a new entry" });
+    if (
+      Object.entries(entry).some(
+        ([key, value]) => current.data.data[key] !== value,
+      )
+    )
+      return res
+        .status(409)
+        .json({ error: "Cash request already recorded with different values" });
+    return res.json(await loadLiveWorkspace(id));
+  }
+  if (result.error) throw result.error;
+  await audit(id, "cash_entry_created", entry.id);
+  res.status(201).json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/saved-reports", async (req, res) => {
+  const id = identity(res),
+    report = { ...reportSchema.parse(req.body), id: randomUUID() };
+  const result = await id.client
+    .from("saved_reports")
+    .insert({ tenant_id: id.tenantId, id: report.id, data: report });
+  if (result.error) throw result.error;
+  await audit(id, "report_saved", report.id);
+  res.status(201).json(await loadLiveWorkspace(id));
+});
+liveRouter.delete("/saved-reports/:id", async (req, res) => {
+  const id = identity(res),
+    result = await id.client
+      .from("saved_reports")
+      .delete()
+      .eq("tenant_id", id.tenantId)
+      .eq("id", req.params.id);
+  if (result.error) throw result.error;
+  await audit(id, "saved_report_removed", String(req.params.id));
+  res.json(await loadLiveWorkspace(id));
+});
+liveRouter.patch("/cash-entries/:id", async (req, res) => {
+  const id = identity(res),
+    entry = cashSchema.parse(req.body);
+  const current = await id.client
+    .from("cash_entries")
+    .select("data")
+    .eq("tenant_id", id.tenantId)
+    .eq("id", req.params.id)
+    .maybeSingle();
+  if (current.error) throw current.error;
+  if (!current.data || current.data.data.deleted)
+    return res.status(404).json({ error: "Cash entry not found" });
+  if (current.data.data.settlementId)
+    return res.status(409).json({
+      error: "Settlement receipts are final; record a cash adjustment",
+    });
+  const result = await serviceClient()
+    .from("cash_entries")
+    .update({ data: { ...entry, id: req.params.id } })
+    .eq("tenant_id", id.tenantId)
+    .eq("id", req.params.id);
+  if (result.error) throw result.error;
+  await audit(id, "cash_entry_updated", String(req.params.id));
+  res.json(await loadLiveWorkspace(id));
+});
+liveRouter.delete("/cash-entries/:id", async (req, res) => {
+  const id = identity(res);
+  const current = await id.client
+    .from("cash_entries")
+    .select("data")
+    .eq("tenant_id", id.tenantId)
+    .eq("id", req.params.id)
+    .maybeSingle();
+  if (current.error) throw current.error;
+  if (current.data?.data.settlementId)
+    return res.status(409).json({
+      error: "Settlement receipts are final; record a cash adjustment",
+    });
+  if (!current.data || current.data.data.deleted)
+    return res.json(await loadLiveWorkspace(id));
+  const result = await serviceClient()
+    .from("cash_entries")
+    .update({ data: { ...current.data.data, deleted: true } })
+    .eq("tenant_id", id.tenantId)
+    .eq("id", req.params.id);
+  if (result.error) throw result.error;
+  await audit(id, "cash_entry_removed", String(req.params.id));
+  res.json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/settlements", async (req, res) => {
+  const id = identity(res),
+    settlement = {
+      ...settlementSchema.parse(req.body),
+      id: randomUUID(),
+      status: "Pending",
+    };
+  const result = await serviceClient().from("settlements").insert({
+    tenant_id: id.tenantId,
+    id: settlement.id,
+    reference: settlement.reference,
+    marketplace: settlement.marketplace,
+    data: settlement,
+  });
+  if (result.error?.code === "23505")
+    return res
+      .status(409)
+      .json({ error: "Settlement reference already exists" });
+  if (result.error) throw result.error;
+  await audit(id, "settlement_created", settlement.id);
+  res.status(201).json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/settlements/:id/receipt", async (req, res) => {
+  const id = identity(res),
+    receipt = receiptSchema.parse(req.body);
+  const current = await id.client
+    .from("settlements")
+    .select("data")
+    .eq("tenant_id", id.tenantId)
+    .eq("id", req.params.id)
+    .maybeSingle();
+  if (current.error) throw current.error;
+  if (!current.data)
+    return res.status(404).json({ error: "Settlement not found" });
+  const result = await serviceClient().rpc("receive_settlement", {
+    p_tenant: id.tenantId,
+    p_id: req.params.id,
+    p_date: receipt.date,
+    p_amount: receipt.amount,
+    p_actor: id.userId,
+  });
+  if (result.error?.message.includes("already recorded"))
+    return res
+      .status(409)
+      .json({ error: "Receipt already recorded with different values" });
   if (result.error) throw result.error;
   res.json(await loadLiveWorkspace(id));
 });

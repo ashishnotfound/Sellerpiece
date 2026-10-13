@@ -1,0 +1,17 @@
+# Visual parity report
+
+13 October 2026. Full visual acceptance remains open. Published help images are reference evidence, not application assets. Local screenshots use independently generated fixtures and identity.
+
+| Screen | Reference evidence | Local evidence | Status |
+|---|---|---|---|
+| Dashboard Tiles | Published 1706 × 501 image, inspected | 1922 × 1080 viewport; matching 1668 × 342 tile crop | Compared; 23.2367% different pixels in initial run, not visually matched |
+| Dashboard Chart | Published 1705 × 692 image, inspected | Windows 1440 × 900 browser capture and regression baseline | Implemented; grouping control reviewed; exact reference match unverified |
+| Dashboard P&L | Published 1705 × 578 image, inspected | Browser workflow and module layout | Implemented; full crop comparison pending |
+| Products, Orders, Expenses, Inventory, Advertising, Returns, Reports, Alerts, Settings | Public article descriptions; private layouts inaccessible | Desktop captures and automated accessibility checks | Implemented subsets; private visual parity unverified |
+| Cashflow | Public article description; interactive screen inaccessible | Cashflow desktop capture plus narrow viewport overflow check | Implemented subset; reference visual match unverified |
+
+Comparison settings: PNG pixelmatch threshold 0.1, anti-alias differences excluded, no automatic resizing. The initial Tiles crop has 132,555 different pixels out of 570,456. Different fixture values, currency, accessible contrast and missing reference forecast behavior contribute. A local screenshot regression pass establishes consistency with our reviewed implementation, not equivalence to Sellerboard.
+
+Chart differences remain material: reference metric configuration and multiple series, right units axis, circular points, top legend, wider summary with expandable rows, refund percentages and sessions are not fully reproduced. Sidebar hierarchy and responsive reference behavior remain unverified. No protected logos or screenshots ship in the interface.
+
+The updated local chart baseline must be reviewed when controls or geometry intentionally change; do not weaken screenshot tolerances to pass a test. Evidence lives in `artifacts/screenshots`, `artifacts/reference-comparison`, and `tests/e2e/visual.spec.ts-snapshots`. See TEST_RESULTS.md for the latest executed regression status.

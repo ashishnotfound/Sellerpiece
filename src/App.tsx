@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
@@ -34,6 +34,9 @@ import { Expenses } from "./pages/Expenses";
 import { Reports } from "./pages/Reports";
 import { Settings } from "./pages/Settings";
 import { Alerts } from "./pages/Alerts";
+const Cashflow = lazy(() =>
+  import("./pages/Cashflow").then((m) => ({ default: m.Cashflow })),
+);
 const nav = [
   { name: "Dashboard", icon: LayoutDashboard, group: "ANALYTICS" },
   { name: "Products", icon: Package },
@@ -42,6 +45,7 @@ const nav = [
   { name: "Inventory", icon: Boxes, group: "OPERATIONS" },
   { name: "Returns", icon: RotateCcw },
   { name: "Expenses", icon: Wallet },
+  { name: "Cashflow", icon: Wallet },
   { name: "Reports", icon: Receipt },
   { name: "Alerts", icon: Bell },
   { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
@@ -210,6 +214,10 @@ export default function App() {
             <Advertising />
           ) : page === "Expenses" ? (
             <Expenses />
+          ) : page === "Cashflow" ? (
+            <Suspense fallback={<p role="status">Loading cashflow…</p>}>
+              <Cashflow />
+            </Suspense>
           ) : page === "Reports" ? (
             <Reports />
           ) : page === "Alerts" ? (

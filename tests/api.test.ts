@@ -30,6 +30,147 @@ const send = (
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 describe("fixture API boundaries", () => {
+  it("saves exact report filters and rejects invalid metric and date definitions", async () => {
+    const report = {
+      name: "Saved test",
+      kind: "products",
+      metrics: ["sales", "netProfit"],
+      filter: {
+        start: "2026-10-01",
+        end: "2026-10-13",
+        currency: "INR",
+        marketplace: "IN",
+        search: "BOT",
+      },
+    };
+    expect(
+      (
+        await send("/api/fixture/saved-reports", {
+          ...report,
+          metrics: ["bogus"],
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await send("/api/fixture/saved-reports", {
+          ...report,
+          filter: { ...report.filter, end: "2026-09-01" },
+        })
+      ).status,
+    ).toBe(400);
+    const response = await send("/api/fixture/saved-reports", report);
+    expect(response.status).toBe(201);
+    const w = await response.json();
+    expect(w.savedReports.at(-1).filter).toEqual(report.filter);
+    const persisted = await new FixtureStore(
+      path.join(folder, "fixture.json"),
+    ).read();
+    expect(persisted.savedReports?.at(-1)?.name).toBe(report.name);
+    expect(
+      (
+        await send(
+          "/api/fixture/saved-reports/" + w.savedReports.at(-1).id,
+          undefined,
+          "DELETE",
+        )
+      ).status,
+    ).toBe(200);
+  });
+  it("reconciles a settlement once and prevents editing linked receipts", async () => {
+    const created = await send("/api/fixture/settlements", {
+      reference: "test-settlement",
+      currency: "INR",
+      marketplace: "IN",
+      periodStart: "2026-09-01",
+      periodEnd: "2026-09-30",
+      expectedDate: "2026-10-02",
+      expectedAmount: 10000,
+    });
+    expect(created.status).toBe(201);
+    const w = await created.json(),
+      id = w.settlements.at(-1).id;
+    expect(
+      (
+        await send("/api/fixture/settlements", {
+          ...w.settlements.at(-1),
+          id: undefined,
+          status: undefined,
+        })
+      ).status,
+    ).toBe(409);
+    const received = await send(`/api/fixture/settlements/${id}/receipt`, {
+      date: "2026-10-03",
+      amount: 9900,
+    });
+    expect(received.status).toBe(200);
+    await send(`/api/fixture/settlements/${id}/receipt`, {
+      date: "2026-10-03",
+      amount: 9900,
+    });
+    const replay = await (await fetch(base + "/api/fixture/workspace")).json();
+    expect(replay.cashEntries).toHaveLength(1);
+    expect(
+      (
+        await send(`/api/fixture/settlements/${id}/receipt`, {
+          date: "2026-10-03",
+          amount: 10000,
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await send(
+          `/api/fixture/cash-entries/settlement:${id}`,
+          undefined,
+          "DELETE",
+        )
+      ).status,
+    ).toBe(409);
+  });
+  it("validates cash inputs and persists edits without touching financial events", async () => {
+    const entry = {
+      requestId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      name: "Cash test",
+      amount: 500,
+      date: "2026-10-01",
+      currency: "INR",
+      marketplace: "IN",
+      direction: "Out",
+      category: "Goods purchase",
+    };
+    expect(
+      (await send("/api/fixture/cash-entries", { ...entry, currency: "USD" }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await send("/api/fixture/cash-entries", { ...entry, amount: 1.2 }))
+        .status,
+    ).toBe(400);
+    const created = await (
+        await send("/api/fixture/cash-entries", entry)
+      ).json(),
+      id = created.cashEntries.at(-1).id;
+    expect((await send("/api/fixture/cash-entries", entry)).status).toBe(201);
+    expect(
+      (await send("/api/fixture/cash-entries", { ...entry, amount: 501 }))
+        .status,
+    ).toBe(409);
+    const edited = await (
+      await send(
+        `/api/fixture/cash-entries/${id}`,
+        { ...entry, amount: 600 },
+        "PATCH",
+      )
+    ).json();
+    expect(edited.cashEntries.at(-1).amount).toBe(600);
+    expect(edited.events).toEqual(created.events);
+    expect(
+      (await send(`/api/fixture/cash-entries/${id}`, undefined, "DELETE"))
+        .status,
+    ).toBe(200);
+    expect((await send("/api/fixture/cash-entries", entry)).status).toBe(409);
+  });
   it("rejects unauthenticated live data access and cross-site login", async () => {
     process.env.APP_MODE = "live";
     try {

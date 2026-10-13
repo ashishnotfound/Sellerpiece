@@ -21,6 +21,30 @@ await page.screenshot({
   path: "artifacts/screenshots/production-chart.png",
   fullPage: true,
 });
+await page.goto("http://127.0.0.1:3001/#Cashflow");
+await page
+  .getByRole("button", { name: "Add cash entry", exact: true })
+  .waitFor();
+await page
+  .getByRole("heading", { name: "Cashflow", exact: true })
+  .scrollIntoViewIfNeeded();
+await page.screenshot({
+  path: "artifacts/screenshots/production-cashflow.png",
+  fullPage: true,
+});
+await page.goto("http://127.0.0.1:3001/#Reports");
+await page.getByLabel("Report format").selectOption("XLSX");
+const excelDownload = page.waitForEvent("download");
+await page.getByRole("button", { name: "Download custom report" }).click();
+const excel = await excelDownload;
+if (!excel.suggestedFilename().endsWith(".xlsx"))
+  throw new Error("Built Excel export failed");
+await page.getByLabel("Report format").selectOption("PDF");
+await page.getByLabel("Report type").selectOption("profit");
+const pdfDownload = page.waitForEvent("download");
+await page.getByRole("button", { name: "Download custom report" }).click();
+if (!(await pdfDownload).suggestedFilename().endsWith(".pdf"))
+  throw new Error("Built PDF export failed");
 const api = await context.request.get("http://127.0.0.1:3001/api/health");
 console.log(
   JSON.stringify({

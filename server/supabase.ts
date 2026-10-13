@@ -9,6 +9,9 @@ import type {
   Expense,
   Campaign,
   PurchaseOrder,
+  CashEntry,
+  Settlement,
+  SavedReport,
 } from "../src/domain/types";
 export function serviceClient() {
   const url = process.env.SUPABASE_URL,
@@ -120,6 +123,9 @@ export async function loadLiveWorkspace(
     purchaseOrders,
     dismissed,
     prefs,
+    cashEntries,
+    settlements,
+    savedReports,
   ] = await Promise.all([
     read<Product>("products"),
     read<Order>("orders"),
@@ -133,6 +139,9 @@ export async function loadLiveWorkspace(
       .select("data")
       .eq("tenant_id", tenantId)
       .maybeSingle(),
+    read<CashEntry>("cash_entries"),
+    read<Settlement>("settlements"),
+    read<SavedReport>("saved_reports"),
   ]);
   if (prefs.error) throw prefs.error;
   const imports = await readRows<{ data: { unmapped?: unknown[] } }>(
@@ -164,6 +173,9 @@ export async function loadLiveWorkspace(
     expenses,
     campaigns,
     purchaseOrders,
+    cashEntries,
+    settlements,
+    savedReports,
     costPeriods: costs.map((c) => ({
       productId: c.product_id,
       date: c.effective_date,

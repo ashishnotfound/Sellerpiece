@@ -7,7 +7,7 @@ Status as of 13 October 2026. **The full replica acceptance criteria are not met
 | Shell / navigation | Public dashboard crops and help categories | Local; independent sidebar | Verify exact expanded sidebar and private account shell |
 | Five period tiles / detail disclosure | Profit dashboard screenshot/article | Local | Per-tile custom periods, forecast tile and exact visual parity |
 | Custom periods / product search / marketplaces | Profit dashboard article | Local | Marketplace multiselect; FX conversion intentionally absent |
-| Profit chart / KPI / comparison / accessible data table | Chart screenshot/article | Local | Metric multiselect, weekly/monthly grouping, exact tooltip verification |
+| Profit chart / KPI / comparison / accessible data table | Chart screenshot/article | Local; daily/weekly/monthly/yearly grouping tested | Metric multiselect, calendar comparison semantics and exact tooltip verification |
 | P&L / period comparison | P&L screenshot/article | Local; 3 calendar months + selected/previous | Flexible period columns and nested fee expansion |
 | Geographic map | Profit dashboard article | Partial: country totals table | Actual geographic map and US state data |
 | Product trends | Profit dashboard article | Local: numeric comparison | Sparkline and periodicity parity |
@@ -31,8 +31,10 @@ Status as of 13 October 2026. **The full replica acceptance criteria are not met
 | Return tracking | Dashboard/returns docs | Local refund order list and ledger credits | Actual return reasons, status, unsellable salvage valuation |
 | Reimbursement detection / gap / support reports | Reimbursements articles | Reimbursement ledger kind only | Case detection, FBA fee changes, claim windows and workflows |
 | Alerts | Alerts articles | Local inventory forecast/dismissal | Listing/Buy Box/fee signals, recurring resolution and delivery |
-| Custom reports / exports | Reports article | Local custom products, daily, ledger and module CSVs | All 10 report types, Excel, background report jobs and email delivery |
-| Search terms / LTV / cashflow | Knowledge base articles | Not implemented | Required source data, analyses and workflows |
+| Custom reports / exports | Reports article + task | Local ten report types; saved filters/columns; CSV/XLSX/PDF | Scheduled/background jobs, email delivery, PDF multilingual/accessibility support |
+| Cashflow | Cashflow article | Local independent cash ledger, daily/monthly chart, balance, manual settlements/receipts and 90-day scheduled forecast | Payout-period timeline, imports and historical-pattern forecast |
+| Settlements / received cash | Task + cashflow article | Manual expected-versus-observed reconciliation; atomic/idempotent receipt SQL, discrepancy history | Automatic Amazon report import, bank verification, transaction-level reconciliation |
+| Search terms / LTV | Knowledge base articles | Not implemented | Required source data, analyses and workflows |
 | Review requests / autoresponder | Autoresponder articles | Not implemented | Eligible-order triggers, templates and authorized messaging |
 | Settings | Settings article | Local business/time zone/stock threshold; connection status UI | Tax/pick-pack/retention/account/user management parity |
 | Seller auth / tenant isolation | Task + Supabase docs | RLS tested for 20 sellers; encrypted server cookie session code | Real Supabase auth/refresh/signout E2E and multi-tenant chooser |

@@ -18,3 +18,10 @@ Independent Amazon seller analytics application. Reference: Sellerboard public w
 7. Verification: calculations, API/security, E2E, responsive screenshots, reference comparison and build.
 
 Each slice must have passing focused tests before a save point. Dependencies follow the order above. Cloud deployment and live synchronization cannot be accepted until a dedicated database and seller authorization are available.
+
+## Complete recreation continuation
+
+8. Cashflow and manual settlements: independent money ledger, balances, pending receipts, immutable/idempotent observed cash, discrepancies and scheduled forecast. Implemented and tested locally; automatic Amazon settlement/bank ingestion remains open.
+9. Reporting: ten source-backed datasets, persisted definitions, CSV/XLSX/PDF, currency/source context and browser downloads. Implemented and tested locally; scheduled jobs/delivery remain open.
+10. Calendar analytics and evidence: daily/weekly/monthly/yearly buckets, conserved financial totals, reviewed local screenshot changes, visual/behavioral/limitations reports. Implemented/tested locally; exact private parity remains unverified.
+11. Continue independent missing subsystems from FEATURE_PARITY_MATRIX.md: inventory cost batches/movements/suppliers/shipments, reimbursements, broader alerts/review requests, roles/settings and advanced PPC. None is marked complete by the above slices.

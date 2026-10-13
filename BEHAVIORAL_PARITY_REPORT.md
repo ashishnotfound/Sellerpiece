@@ -1,0 +1,22 @@
+# Behavioral parity report
+
+13 October 2026. Documentation evidence and local browser behavior are distinct. The interactive demo remains behind authentication; no workflow below is claimed an observed private-demo match.
+
+| Workflow | Reference status | Local action and resulting state | Verification / remaining difference |
+|---|---|---|---|
+| Dashboard filters and drilldown | Verified from public help | Apply SKU/date/marketplace; totals and products recalculate; open product details | Browser tested; multiselect and exact reference interactions unverified |
+| Tile details | Published image and article | More expands cost components; Less collapses | Browser tested; independent detail rows, custom tile periods/forecast missing |
+| Chart periodicity | Publicly documented | Daily/Weekly/Monthly/Yearly aggregate real records; weeks start Monday | Totals-preservation unit tests and browser controls; partial boundary periods explicitly disclosed |
+| Cost history | Product article | Save effective date; eligible historical COGS change | Unit, API and SQL atomicity tests; FIFO/weighted average missing |
+| Expenses | Publicly documented | Save/remove, recur monthly, allocate one-time expense across dates/product | Unit/API/browser tested; expense edit and bulk import remain missing |
+| Orders and campaigns | Public help / API models | Search/filter/paginate; drill into line or daily campaign records | Browser tested locally; imported refund/return lifecycle remains incomplete |
+| Purchase receipt | Public PO feature | Draft → Ordered → Received changes stock/inbound once | API/SQL/browser tested; partial receipts and supplier workflows missing |
+| Cash ledger | [Public cashflow help](https://help.sellerboard.com/2-1-7-cashflow/) | Add/edit/remove cash; balance recalculates independently of profit | Unit/API/browser tested; removal retains retry tombstone; payout-based timeline and imports missing |
+| Settlement receipt | Task requirement; independent implementation | Enter expected payout, confirm observed bank cash, show difference and Matched/Review | Unit/API/SQL/browser tested; duplicate receipt no-op, changed replay rejected; no automated bank verification or Amazon settlement import |
+| Cash forecast | Public feature; algorithm unverified | Project 90 days from pending entered settlements; overdue values marked | Unit/browser tested; historical-pattern forecast not reproduced |
+| Saved reports | Reporting task requirement | Save report type/columns/filters; reload and regenerate using current records | API/browser tested; scheduled generation and delivery missing |
+| CSV/Excel/PDF | Export requirements | Generate filtered datasets; reopen Excel workbook and verify PDF bytes | Unit/browser tested; PDF Latin text/10,000-row limits disclosed |
+| Error recovery and responsive UI | Required behavior; reference unverified | Invalid money triggers review screen; settings remains accessible | Browser tested; loading/empty states implemented |
+| Roles and connections | Supabase/Amazon source contracts | Verified session and owner/admin write boundary; OAuth state consumed once | SQL/security tests; live Supabase/Amazon lifecycle unverified |
+
+Automated tests cover our expected initial/action/result states. They cannot certify reference parity where source interactions are inaccessible. See FEATURE_PARITY_MATRIX.md and KNOWN_LIMITATIONS.md for uncovered features.

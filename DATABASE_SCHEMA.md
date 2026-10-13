@@ -31,3 +31,11 @@ Private credential/state tables have no authenticated privileges and are exclude
 Schema identity and period indexes support multiple sellers. Isolation tests create 20 tenants. This is not a 20-concurrent-seller load test. Large data sets still need server-side aggregate endpoints instead of loading complete interactive workspaces (currently capped at 200,000 rows per table).
 
 Local deployment: use the checked-in Supabase config, start the stack with its CLI after installing Docker, apply migrations, then provision users and memberships as described in README. Separate databases, credentials, encryption keys and domains must be used for development, staging and production.
+
+## Cash and reporting migrations
+
+`cash_entries` stores tenant-scoped manual cash records and settlement-linked receipts, with integer amount constraints, a period index and a unique receipt per settlement. Owner/admin mutations pass through server role checks; authenticated clients only have tenant-scoped SELECT. Manual removal retains a deleted tombstone, excluded from cash calculations, to preserve create request IDs. Linked receipts cannot be edited or deleted by database trigger.
+
+`settlements` has unique tenant/marketplace/reference keys, entered expected payouts and receipt status. `receive_settlement` is service-role-only, verifies the actor's current writer membership, locks the settlement, inserts observed cash, marks received and writes audit in one transaction. Identical replay is a no-op; changed replay raises a conflict. Received records are immutable. This table does not imply automatic settlement report ingestion.
+
+`saved_reports` stores report type, selected metrics and filters. Tenant readers see their own definitions; only owners/admins may change them. Definitions do not create a schedule or store exported files. Both tables and the cash table have RLS and isolation tests; all three migrations execute in the test harness.
