@@ -21,30 +21,13 @@ Open http://127.0.0.1:5173. The current working session already has both process
 
 Fixture mode works without Supabase or Amazon credentials. It contains independent example products/orders in INR and USD, spanning July–October 2026. It persists edits in `data/fixture-workspace.json`; this is explicitly a fixture file, not a production database. Filter dates, marketplaces, currencies and products; switch dashboard views; inspect orders; edit period costs; add recurring/product-specific/amortized expenses; plan/receive purchase orders; inspect campaigns and download CSV reports. Fixture endpoints are disabled in live mode and limited to loopback connections.
 
-## Local Supabase setup
+## Supabase setup
 
-Per the user's choice, no connected cloud project was modified. Docker and psql were not installed on this host, so the full Supabase stack has not been started. The migration itself is executed by the PostgreSQL test harness.
+The user's later authorization repurposed the existing `reyo-image-host` project, `owrztiubkhgfnsyiczzi`, after verified external backups and dependency checks. The local environment now uses this cloud backend in live mode. Old SellerPlus source stayed untouched; retired API/database credentials were replaced.
 
-1. Install and start Docker Desktop.
-2. Start the local stack with `npx supabase start` and inspect its local status. Use a pinned CLI version for repeatable deployment; this project's initial config/migration were generated with the available current CLI.
-3. On a fresh local database, apply the checked-in migration. `npx supabase db reset --local` rebuilds the **local** database and destroys its existing data; use only for disposable development data. Do not run with `--linked` or against a production database.
-4. Copy `.env.example` to `.env` and fill the local URL, publishable key and server-only service-role key shown by the CLI.
-5. Generate a 32-byte encryption key using `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and place it in `TOKEN_ENCRYPTION_KEY`.
-6. Create a test user in local Supabase Studio's Authentication panel. In the local SQL editor, insert a tenant and owner membership for that user's UUID:
+Signup provisions an empty owned workspace automatically. Verified users await trusted operator approval, then complete onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. Email delivery remains unverified by user agreement; default provider restrictions require SMTP before broader testing.
 
-```sql
-begin;
-insert into public.tenants(id,name)
-values ('11111111-1111-4111-8111-111111111111','My seller workspace');
-insert into public.memberships(tenant_id,user_id,role)
-values ('11111111-1111-4111-8111-111111111111','REPLACE_WITH_AUTH_USER_UUID','owner');
-insert into public.preferences(tenant_id,data)
-values ('11111111-1111-4111-8111-111111111111',
-        '{"businessName":"My seller workspace","timezone":"Asia/Calcutta","lowStockDays":30}');
-commit;
-```
-
-7. Set `APP_MODE=live`, restart the API and sign in through the app. This mode contains no fixtures. Owners/admins can edit; viewers have read access. One workspace per user is the current UI assumption; multiple memberships require `X-Tenant-ID` in API clients until a tenant chooser is implemented.
+A disposable local Supabase stack remains optional: install Docker, start it locally, apply the ordered migrations without live seeds and configure private credentials. The Auth trigger handles ownership/provisioning. Do not manually assign another user's workspace or reset the linked cloud database.
 
 Live sessions use encrypted HttpOnly cookies (SameSite=Lax, Secure when `APP_URL` is HTTPS). Session verification and refresh occur server-side. Amazon refresh tokens live only in the private schema, encrypted separately; the service-role key never reaches the browser.
 

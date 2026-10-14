@@ -1,5 +1,11 @@
 # Architecture
 
+## SaaS backend update — 14 October 2026
+
+The existing cloud project `owrztiubkhgfnsyiczzi` now runs independent Ledgerboard after verified retirement of SellerPlus resources. Public pages and protected `/app`, onboarding/account routes use server-side Supabase Auth and empty account provisioning. `account_profiles` controls approval; memberships plus an active managed-session check isolate every tenant. Auth users never inherit another seller's workspace. Old service/public keys are revoked and the PostgreSQL password is rotated.
+
+Real Auth/PostgREST/session and browser integration checks now supplement embedded migration tests. Financial reads are period-bounded with comparison/inventory context; paginated records and server aggregation endpoints avoid exporting entire order/event histories. Manual imports are strict, atomic, tenant-derived and idempotent. Shared domain calculations, automation CAS/projections and provider write prohibitions remain intact. Storage and obsolete deployment callbacks are retired; email delivery remains unverified by user agreement. Current configuration/release requirements are in SUPABASE_INTEGRATION.md and DEPLOYMENT_GUIDE.md.
+
 Ledgerboard is an independent application in E:\sellerboard. No SellerPlus dependency.
 
 React renders shared calculated data through a tenant-scoped API. Vite proxies /api to Express in development. Express serves the build in production. Financial amounts are integer minor units with explicit currency. Marketplace and dates are applied before aggregation; cross-currency aggregation is prohibited.

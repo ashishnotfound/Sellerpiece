@@ -63,6 +63,12 @@ export function Connections() {
     }
   }
   async function synchronize(provider: string) {
+    if (workspace.mode === "fixture") {
+      setNotice(
+        "The demo cannot synchronize seller data. Open your own workspace.",
+      );
+      return;
+    }
     setPending(true);
     try {
       const job = await request<{ jobId: string }>(

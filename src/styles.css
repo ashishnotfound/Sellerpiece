@@ -2003,3 +2003,6 @@ th,
     grid-template-columns: 1fr;
   }
 }
+/* Signed-in identity stays visible above the seller workspace. */
+.live-account-bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 20px;background:#eaf2ec;color:#274a3b;font-size:11px;border-bottom:1px solid #cbdfd1}.live-account-bar label{display:flex;align-items:center;gap:7px}.live-account-bar select{max-width:220px;padding:4px}.live-account-bar a{color:inherit}.live-account-bar button{background:transparent;border:1px solid #b4cbbc;padding:5px 9px;border-radius:4px;cursor:pointer}
+.live-account-bar span{min-width:0;overflow-wrap:anywhere;max-width:100%}

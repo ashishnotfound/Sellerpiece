@@ -1,5 +1,21 @@
 # Test results — 14 October 2026
 
+## Current SaaS verification
+
+Retired privileged credentials are additionally probed as both API keys and bearer tokens with fresh publishable access. All return HTTP 401 after revocation of the previously-used legacy signing key. Fresh-key cloud flows still pass. This catches the legacy bearer-token path that API-key deactivation alone did not remove.
+
+Baseline before changes: **132 automated checks / 17 browser tests**, all passed. Final automated suite: **141 checks in 21 files**. Browser suite: **21 passed**, retaining prior scenarios and screenshot tolerances. Build and lint passed; production dependency audit found **0 known vulnerabilities**.
+
+Actual Supabase verification passes **18 flow groups**: two independent reserved Auth identities; OTP verification without email delivery; pending/approved/suspended access; empty ownership/onboarding; atomic/idempotent records and effective costs; persisted repricer profiles/enrollment/bounds/protection/PPC/report settings; direct REST RLS attacks; refresh/logout/recovery/password changes; built desktop/mobile login, reload, persisted profile and logout. Generated users/workspaces are removed. Evidence: `reports/cloud-saas-verification.json`.
+
+Manual orders preserve sales/COGS estimates and actual replacements separately. Server aggregation verifies sales 10,000 minor units, costs 4,000 and net profit 6,000 without double-counting. Database tests also check actual replacements posted outside the selected window. Local PKCE protocol tests prove browser binding and separate account/recovery privileges; they are not mail-delivery tests.
+
+Backups: **15 payloads**, **30 original tables / 52 rows**, **two original users**, **one 1,642,933-byte private report**. SHA-256/row digests and both isolated restores passed; post-reset payload hashes remain unchanged. Current cloud has **40 application tables / 13 migrations**, no original Storage policies/buckets/users and no remaining test identities. Security advisors have no warning/error findings. Private deny-by-default credential tables have informational no-policy notices; unused indexes on the fresh database are retained.
+
+Built-app smoke passed: HTTP 200, healthy live API, CSP, real Excel/PDF downloads and no browser errors. Public desktop/mobile/signup captures were inspected. Accessibility and viewport containment passed. The intentionally injected-invalid-money test logs its expected handled React error and remains a passing recovery check.
+
+Email delivery is unverified by user agreement. Public hosting, SMTP, operator legal/support details, real Amazon consent/reconciliation/execution, durable workers and concurrency certification remain unverified. The existing large lazy export-library chunk warning is retained; it is not a build failure. Historical entries below describe earlier stages, not current backend state.
+
 ## Executed checks
 
 | Check | Result | Evidence / scope |

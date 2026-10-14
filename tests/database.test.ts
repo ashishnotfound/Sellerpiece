@@ -9,7 +9,7 @@ const userA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
-    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`,
+    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$; grant usage on schema auth to authenticated; grant execute on function auth.uid(),auth.jwt() to authenticated;`,
   );
   const files = (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
@@ -17,7 +17,7 @@ beforeAll(async () => {
   for (const file of files)
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
   await db.exec(
-    `insert into auth.users values('${userA}'),('${userB}');insert into tenants(id,name) values('${tenantA}','A'),('${tenantB}','B');insert into memberships(tenant_id,user_id,role) values('${tenantA}','${userA}','owner'),('${tenantB}','${userB}','owner'); insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','p1','IN','INR','{"name":"A product"}'),('${tenantB}','p1','IN','INR','{"name":"B product"}');`,
+    `insert into auth.users values('${userA}'),('${userB}');insert into auth.sessions values('${userA}','${userA}'),('${userB}','${userB}');update account_profiles set approval='approved' where user_id in ('${userA}','${userB}');insert into tenants(id,name) values('${tenantA}','A'),('${tenantB}','B');insert into memberships(tenant_id,user_id,role) values('${tenantA}','${userA}','owner'),('${tenantB}','${userB}','owner'); insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','p1','IN','INR','{"name":"A product"}'),('${tenantB}','p1','IN','INR','{"name":"B product"}');`,
   );
 }, 30000);
 afterAll(async () => {
@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 async function asUser(user: string, sql: string) {
   await db.exec(
-    `set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);`,
+    `set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);select set_config('request.jwt.claims','{"session_id":"${user}"}',false);`,
   );
   try {
     return await db.query(sql);
@@ -34,6 +34,121 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("reconciles actual records outside the window without exposing another seller's history", async () => {
+    for (const [id, status, date, tenant] of [
+      ["estimate", "estimated", "2026-10-01", tenantA],
+      ["replacement", "actual", "2026-11-01", tenantA],
+      ["other", "actual", "2026-10-01", tenantB],
+    ]) {
+      await db.query(
+        "insert into financial_events(tenant_id,id,marketplace,currency,source,component_key,kind,amount,event_date,status,data) values($1,$2,'IN','INR','window-test','window-component','sale',100,$3,$4,'{}')",
+        [tenant, id, date, status],
+      );
+    }
+    expect(
+      (
+        await asUser(
+          userA,
+          `select id from financial_window('${tenantA}','2026-10-01','2026-10-31') where source='window-test'`,
+        )
+      ).rows,
+    ).toHaveLength(0);
+    expect(
+      (
+        await asUser(
+          userA,
+          `select id from financial_window('${tenantB}','2026-10-01','2026-11-01')`,
+        )
+      ).rows,
+    ).toHaveLength(0);
+    expect(
+      (
+        await asUser(
+          userA,
+          `select id from financial_window('${tenantA}','2026-11-01','2026-11-01') where source='window-test'`,
+        )
+      ).rows,
+    ).toEqual([{ id: "replacement" }]);
+  });
+  it("provisions once and ignores client metadata for permissions", async () => {
+    const profile = await db.query<{
+      default_workspace: string;
+      approval: string;
+    }>(
+      "select default_workspace,approval from account_profiles where user_id=$1",
+      [userA],
+    );
+    const original = profile.rows[0].default_workspace;
+    const again = await db.query<{ id: string }>(
+      "select public.ensure_seller_account($1,'Ignored replacement name') as id",
+      [userA],
+    );
+    expect(again.rows[0].id).toBe(original);
+    expect(
+      (await db.query("select * from products where tenant_id=$1", [original]))
+        .rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(
+        userA,
+        `select public.ensure_seller_account('${userB}','attacker')`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      asUser(
+        userA,
+        `update account_profiles set approval='approved' where user_id='${userA}'`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("blocks pending and suspended users even with valid workspace memberships", async () => {
+    for (const approval of ["pending", "suspended"]) {
+      await db.query(
+        "update account_profiles set approval=$1 where user_id=$2",
+        [approval, userA],
+      );
+      expect((await asUser(userA, "select * from products")).rows).toHaveLength(
+        0,
+      );
+      await expect(
+        asUser(
+          userA,
+          `insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','blocked','IN','INR','{}')`,
+        ),
+      ).rejects.toThrow();
+    }
+    await db.query(
+      "update account_profiles set approval='approved' where user_id=$1",
+      [userA],
+    );
+  });
+  it("revokes RLS access when the managed session has been removed", async () => {
+    await db.query("delete from auth.sessions where user_id=$1", [userA]);
+    expect((await asUser(userA, "select * from products")).rows).toHaveLength(
+      0,
+    );
+    expect(
+      (await asUser(userA, "select * from account_profiles")).rows,
+    ).toHaveLength(0);
+    await db.query("insert into auth.sessions values($1,$1)", [userA]);
+  });
+  it("checks actor membership for onboarding and atomic imports", async () => {
+    await expect(
+      db.query("select complete_onboarding($1,$2,'Cross tenant','{}')", [
+        userA,
+        tenantB,
+      ]),
+    ).rejects.toThrow();
+    await expect(
+      db.query("select import_seller_records($1,$2,'{}')", [userA, tenantB]),
+    ).rejects.toThrow();
+    await expect(
+      asUser(
+        userA,
+        `select import_seller_records('${userA}','${tenantA}','{}')`,
+      ),
+    ).rejects.toThrow();
+  });
   it("persists enrollment separately from profile assignment in tenant-scoped state and projections", async () => {
     await db.exec("set role service_role");
     try {
@@ -336,7 +451,7 @@ describe("Postgres tenant isolation", () => {
   it("blocks viewer mutations", async () => {
     const viewer = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     await db.exec(
-      `insert into auth.users values('${viewer}');insert into memberships values('${tenantA}','${viewer}','viewer');`,
+      `insert into auth.users values('${viewer}');insert into auth.sessions values('${viewer}','${viewer}');update account_profiles set approval='approved' where user_id='${viewer}';insert into memberships values('${tenantA}','${viewer}','viewer');`,
     );
     await expect(
       asUser(

@@ -4,6 +4,7 @@ import { useWorkspace } from "../context";
 import { buildReport, reportKinds, reportMetrics } from "../domain/reports";
 import type { ReportKind, SavedReport } from "../domain/types";
 import { exportCsv, Modal, DataTable } from "../components/Shared";
+import { request } from "../api";
 
 export function Reports() {
   const { workspace, filter, setFilter, save, busy, setNotice } =
@@ -17,6 +18,12 @@ export function Reports() {
   async function download(type = kind) {
     setExporting(true);
     try {
+      if (workspace.mode === "live")
+        await request(
+          "/api/live/report-exports",
+          { kind: type, filter },
+          "POST",
+        );
       const data = buildReport(workspace, filter, type, metrics);
       const name =
         type === "products"

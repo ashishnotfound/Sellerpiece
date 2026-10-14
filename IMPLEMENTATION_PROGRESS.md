@@ -1,5 +1,13 @@
 # Implementation progress
 
+## Independent SaaS backend — 14 October 2026
+
+Completed the authorized pre-reset dependency audit and verified external backups (30 old tables/52 records, two users, one physical private report). Both isolated restores passed. Retired old resources through guarded SQL and supported Auth/Storage APIs, archived migration history, rotated old API/database credentials and installed the new migration sequence on the same project. Old SellerPlus source stayed untouched.
+
+Added original public pages, account signup/login/verification/recovery, encrypted persistent sessions, account approval, empty workspace provisioning/onboarding, account editing and authorized workspace switching. Existing live repositories persist module state; manual product/order/event/campaign imports validate and commit atomically. Added period-scoped financial reads, paginated records, server aggregation and export-request history. Live Amazon authorization/execution remains disabled.
+
+Existing 132 unit/API/database checks and 17 browser tests passed before changes. Added account/session/import security tests and public/mobile/accessibility/browser checks. Real cloud verification covers two isolated identities and module persistence; detailed final results are recorded in TEST_RESULTS.md. Email delivery is intentionally unverified by agreement; default mail restrictions, SMTP, public deployment/legal details, provider validation and durable workers remain limitations.
+
 Started 2026-10-13. Empty independent workspace inspected.
 
 Public reference inventory and architecture completed. 37 publicly linked knowledge-base articles/categories retrieved; dashboard/product/inventory/PPC/settings content reviewed and three original dashboard screenshots inspected. The demo is gated by two-factor authentication; private layouts remain unverified. Reference screenshots never ship as UI assets.

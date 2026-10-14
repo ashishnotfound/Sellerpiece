@@ -6,7 +6,14 @@ import { request, initialize, loadWorkspace } from "./api";
 import type { Workspace } from "./domain/types";
 import "./styles.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-function Root() {
+import { createFixture } from "./domain/fixtures";
+import {
+  PublicSite,
+  AuthPage,
+  SiteFrame,
+  type Account,
+} from "./pages/PublicSite";
+function WorkspaceRoot() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [error, setError] = useState("");
   const [live, setLive] = useState(false);
@@ -17,7 +24,12 @@ function Root() {
     try {
       const config = await initialize();
       setLive(config.mode === "live");
-      setWorkspace(await loadWorkspace());
+      setWorkspace(
+        window.location.pathname.replace(/\/+$/, "") === "/demo" &&
+          config.mode === "live"
+          ? createFixture()
+          : await loadWorkspace(),
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -107,5 +119,131 @@ function Root() {
       </div>
     </div>
   );
+}
+function Root() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const protectedPage = ["/app", "/onboarding", "/account"].includes(path);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!protectedPage) return;
+    void request<Account>("/api/account/session")
+      .then((user) => {
+        setAccount(user);
+        if (
+          user.approval === "approved" &&
+          !user.onboarding_completed &&
+          path === "/app"
+        )
+          window.location.replace("/onboarding");
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [path, protectedPage]);
+  const legacyWorkspace =
+    /^#(?:Dashboard|Products|Orders|Advertising|Repricer|PPC(?:%20| )Manager|PPC(?:%20| )Automation|Inventory|Returns|Expenses|Cashflow|Reports|Alerts|Settings)$/.test(
+      window.location.hash,
+    );
+  if (path === "/demo" || (path === "/" && legacyWorkspace))
+    return <WorkspaceRoot />;
+  if (protectedPage) {
+    if (error)
+      return (
+        <SiteFrame>
+          <section className="site-copy">
+            <h1>Sign in to continue</h1>
+            <p role="alert">{error}</p>
+            <a className="site-button" href="/login">
+              Log in →
+            </a>
+          </section>
+        </SiteFrame>
+      );
+    if (!account)
+      return (
+        <SiteFrame>
+          <section className="site-copy">
+            <p role="status">Loading your account…</p>
+          </section>
+        </SiteFrame>
+      );
+    if (account.approval !== "approved")
+      return (
+        <SiteFrame>
+          <section className="site-copy">
+            <h1>
+              {account.approval === "pending"
+                ? "Your account is awaiting approval"
+                : "Testing access is suspended"}
+            </h1>
+            <p>
+              Your email is verified. Contact the operator through your testing
+              invitation for access.
+            </p>
+            <button
+              className="site-button"
+              onClick={async () => {
+                await request("/api/auth/logout", {}, "POST");
+                sessionStorage.clear();
+                window.location.assign("/login");
+              }}
+            >
+              Log out
+            </button>
+          </section>
+        </SiteFrame>
+      );
+    if (path !== "/app") return <AuthPage page={path} account={account} />;
+    return (
+      <>
+        <div className="live-account-bar">
+          <span>
+            {account.full_name} · {account.email}
+          </span>
+          <label>
+            Workspace{" "}
+            <select
+              aria-label="Switch workspace"
+              value={
+                sessionStorage.getItem("ledgerboard_workspace") ??
+                account.default_workspace
+              }
+              onChange={(e) => {
+                sessionStorage.setItem("ledgerboard_workspace", e.target.value);
+                window.location.reload();
+              }}
+            >
+              {account.workspaces.map((w) => (
+                <option key={w.tenant_id} value={w.tenant_id}>
+                  {w.tenants?.name ?? w.tenant_id} · {w.role}
+                </option>
+              ))}
+            </select>
+          </label>
+          <a href="/account">Account settings</a>
+          <button
+            onClick={async () => {
+              await request("/api/auth/logout", {}, "POST");
+              sessionStorage.clear();
+              window.location.assign("/login");
+            }}
+          >
+            Log out
+          </button>
+        </div>
+        <WorkspaceRoot />
+      </>
+    );
+  }
+  if (
+    [
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/verify-email",
+      "/reset-password",
+    ].includes(path)
+  )
+    return <AuthPage page={path} />;
+  return <PublicSite />;
 }
 createRoot(document.getElementById("root")!).render(<Root />);

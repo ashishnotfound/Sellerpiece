@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 test("dashboard filters, views and product drilldown", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
@@ -37,7 +37,7 @@ test("dashboard filters, views and product drilldown", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 test("custom periods and empty state", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "10-01 – 10-13" }).click();
   await page.getByLabel("Start date").fill("2025-01-01");
   await page.getByLabel("End date").fill("2025-01-31");
@@ -108,7 +108,7 @@ test("order detail, pagination, campaign detail and report download", async ({
 });
 test("responsive layouts and accessibility", async ({ page }) => {
   await mkdir("artifacts/screenshots", { recursive: true });
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
@@ -141,7 +141,7 @@ test("invalid financial records produce a recoverable review screen", async ({
     data.events[0].amount = 1.5;
     await route.fulfill({ response, json: data });
   });
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(
     page.getByRole("heading", { name: "Workspace needs review" }),
   ).toBeVisible();

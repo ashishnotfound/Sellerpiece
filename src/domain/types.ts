@@ -92,6 +92,7 @@ export type PurchaseOrder = {
   status: "Draft" | "Ordered" | "Received";
 };
 export type Workspace = {
+  loadedPeriod?: { start: string; end: string };
   automation?: import("./automation-types").AutomationState;
   version: 1;
   mode: "fixture" | "live";
@@ -111,7 +112,13 @@ export type Workspace = {
     cost: number;
     currency: Currency;
   }[];
-  preferences: { businessName: string; lowStockDays: number; timezone: string };
+  preferences: {
+    businessName: string;
+    lowStockDays: number;
+    timezone: string;
+    currency?: Currency;
+    country?: string;
+  };
   dismissedAlerts: string[];
   updatedAt: string | null;
   quality?: {

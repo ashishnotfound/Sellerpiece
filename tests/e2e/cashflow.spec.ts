@@ -69,7 +69,7 @@ test("cashflow entry edit, settlement receipt, forecast and exports", async ({
 test("profit charts change grouping with real aggregate tables", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Chart", exact: true }).click();
   for (const grouping of ["Weekly", "Monthly", "Yearly", "Daily"]) {
     await page.getByLabel("Chart grouping").selectOption(grouping);

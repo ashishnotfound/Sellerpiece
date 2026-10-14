@@ -5,6 +5,8 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: mode === "test" ? 5174 : 5173,
     strictPort: true,
+    watch: { ignored: ["**/backups/**"] },
+    fs: { deny: [".env", ".env.*", "**/.git/**", "**/backups/**"] },
     proxy: {
       "/api":
         mode === "test" ? "http://127.0.0.1:3002" : "http://127.0.0.1:3001",

@@ -4,9 +4,12 @@ The application is an expanding local beta. Full Sellerboard functional, behavio
 
 ## External validation
 
-- User selected local Supabase setup. Docker/psql are absent; SQL is tested in embedded PostgreSQL, but Supabase Auth/PostgREST/refresh/advisors and real deployment are unverified.
+- User subsequently authorized repurposing `reyo-image-host` after verified backups. Cloud migrations, Auth/PostgREST/refresh/RLS and built browser flows are now tested. No public hosting deployment or full local Supabase container stack is claimed.
+- Email delivery remains unverified by user agreement. Supabase's free default mail provider restricts recipients/rates and rejected custom templates; custom SMTP is needed before broader testing. Email confirmation remains required. Default PKCE links must open in the initiating browser.
+- Public legal pages are editable testing templates; operator identity/contact/jurisdiction and production support details must be supplied before public release.
+- Interactive datasets cap each table at 10,000 rows and financial periods at 366 days; oversized requests fail explicitly. Paginated APIs exist, but a warehouse-scale report/export worker and a fully paged catalog UI remain future work.
 - Authorized Amazon seller and Ads credentials are unavailable. API adapters have local tests but no live consent/import reconciliation. No automatic settlement report import or bank connection exists.
-- Demo access is authentication-gated. Published images and help descriptions do not establish exact private screen or interaction parity.
+- Sellerboard's reference demo access is authentication-gated. Ledgerboard's `/demo` shows labeled independent sample data and is read-only when the backend is live. Reference images/help descriptions do not establish exact private-screen parity.
 
 ## Missing functionality
 

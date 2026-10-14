@@ -1,0 +1,27 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "at": "2026-10-14T14:53:51.213Z",
+  "passed": 18,
+  "checks": [
+    "Real Auth signup trigger and email OTP verification for two reserved test identities (no email delivered)",
+    "Pending approval blocks seller data",
+    "Independent empty owned workspaces",
+    "Workspace onboarding persisted",
+    "Idempotent product, order, financial event and effective cost persistence",
+    "Repricer profile, enrollment, per-product boundaries, protection and PPC automation settings persist through canonical projections",
+    "Autonomous execution and unverified Amazon authorization remain disabled",
+    "Saved report configuration persists",
+    "Cross-tenant API selection and direct database access denied; membership escalation denied",
+    "Invalid batch rolls back all product and order writes",
+    "Server pagination and counts",
+    "Server financial aggregation uses existing integer money engine",
+    "Expired access token refresh persists encrypted cookie",
+    "Suspension blocks existing sessions and direct RLS reads",
+    "Logout revokes captured cookie and active database session",
+    "Records persist across logout/login",
+    "Recovery requires verified OTP, prevents workspace access, changes password and revokes sessions",
+    "Built browser login, refresh persistence, persisted repricer profile, mobile account/dashboard and logout"
+  ],
+  "testUsersRemoved": true,
+  "emailDeliveryVerified": false
+}

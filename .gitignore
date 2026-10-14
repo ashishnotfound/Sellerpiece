@@ -13,3 +13,4 @@ coverage/
 docs/reference/*.png
 docs/reference/*-model.json
 artifacts/
+backups/

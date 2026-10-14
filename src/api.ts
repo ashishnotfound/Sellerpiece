@@ -21,7 +21,10 @@ export async function request<T>(
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
+  const selected = sessionStorage.getItem("ledgerboard_workspace");
+  if (selected) headers["X-Tenant-ID"] = selected;
   const response = await fetch(path, {
+    // The server validates this selection against the signed-in memberships.
     credentials: "same-origin",
     method,
     headers,
@@ -35,9 +38,20 @@ export async function request<T>(
     );
   return data as T;
 }
-export async function loadWorkspace() {
-  return request<Workspace>(`/api/${config.mode}/workspace`);
+export async function loadWorkspace(period?: { start: string; end: string }) {
+  const query =
+    period && config.mode === "live" ? `?${new URLSearchParams(period)}` : "";
+  return request<Workspace>(`/api/${config.mode}/workspace${query}`);
 }
-export async function mutate(path: string, body?: unknown, method = "POST") {
+export async function mutate(
+  path: string,
+  body?: unknown,
+  method = "POST",
+  mode = config.mode,
+) {
+  if (mode === "fixture" && config.mode === "live")
+    throw new Error(
+      "The public demo is read-only. Open your own workspace to save changes.",
+    );
   return request<Workspace>(`/api/${config.mode}/${path}`, body, method);
 }

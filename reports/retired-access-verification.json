@@ -1,0 +1,18 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "at": "2026-10-14T14:54:58.936Z",
+  "outcomes": [
+    {
+      "kind": "legacy",
+      "asApiKey": 401
+    },
+    {
+      "kind": "retired_legacy_bearer",
+      "status": 401
+    },
+    {
+      "kind": "secret",
+      "asApiKey": 401
+    }
+  ]
+}

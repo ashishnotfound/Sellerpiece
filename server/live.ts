@@ -26,6 +26,8 @@ import { readCompetitorOffers } from "./amazon-automation";
 import { sameOrigin } from "./sessions";
 import { automationActionSchema } from "./automation-validation";
 import { executeAutomation } from "./automation-engine";
+import { importSchema } from "./import-validation";
+import { analytics } from "../src/domain/finance";
 export const liveRouter = express.Router();
 liveRouter.use((req, res, next) => {
   if (process.env.APP_MODE !== "live")
@@ -105,12 +107,128 @@ liveRouter.use(async (req, res, next) => {
   }
 });
 const identity = (res: express.Response) => res.locals.identity as Identity;
-liveRouter.get("/workspace", async (_req, res) =>
-  res.json(await loadLiveWorkspace(identity(res))),
-);
+const periodSchema = z
+  .object({ start: z.iso.date(), end: z.iso.date() })
+  .refine(
+    (p) =>
+      p.start <= p.end &&
+      (Date.parse(p.end) - Date.parse(p.start)) / 86400000 <= 366,
+    { message: "Select a period of at most 366 days" },
+  );
+liveRouter.get("/workspace", async (req, res) => {
+  const period =
+    req.query.start || req.query.end
+      ? periodSchema.parse(req.query)
+      : undefined;
+  res
+    .set("Cache-Control", "no-store")
+    .json(await loadLiveWorkspace(identity(res), period));
+});
+liveRouter.get("/records/:kind", async (req, res) => {
+  const kind = z
+    .enum(["products", "orders", "financial_events", "campaigns"])
+    .parse(req.params.kind);
+  const query = z
+    .object({
+      page: z.coerce.number().int().min(1).max(1000000).default(1),
+      limit: z.coerce.number().int().min(1).max(100).default(50),
+      start: z.iso.date().optional(),
+      end: z.iso.date().optional(),
+      marketplace: z.enum(["IN", "US"]).optional(),
+    })
+    .strict()
+    .parse(req.query);
+  const id = identity(res);
+  let read = id.client
+    .from(kind)
+    .select("*", { count: "exact" })
+    .eq("tenant_id", id.tenantId)
+    .order("id");
+  if (kind === "orders") read = read.order("marketplace");
+  if (kind === "financial_events")
+    read = read.order("marketplace").order("source");
+  if (query.marketplace && kind !== "campaigns")
+    read = read.eq("marketplace", query.marketplace);
+  const date =
+    kind === "orders"
+      ? "order_date"
+      : kind === "financial_events"
+        ? "event_date"
+        : null;
+  if (date && query.start) read = read.gte(date, query.start);
+  if (date && query.end) read = read.lte(date, query.end);
+  const result = await read.range(
+    (query.page - 1) * query.limit,
+    query.page * query.limit - 1,
+  );
+  if (result.error) throw result.error;
+  res.json({
+    rows: result.data,
+    count: result.count,
+    page: query.page,
+    limit: query.limit,
+  });
+});
+liveRouter.get("/analytics/summary", async (req, res) => {
+  const input = z
+    .object({
+      start: z.iso.date(),
+      end: z.iso.date(),
+      currency: z.enum(["INR", "USD"]),
+      marketplace: z.enum(["IN", "US", "all"]).default("all"),
+    })
+    .strict()
+    .parse(req.query);
+  periodSchema.parse({ start: input.start, end: input.end });
+  const workspace = await loadLiveWorkspace(identity(res), input);
+  const { products, events, orders, ...summary } = analytics(workspace, {
+    ...input,
+    search: "",
+  });
+  res.json({
+    ...summary,
+    productCount: products.length,
+    eventCount: events.length,
+    orderRows: orders.length,
+  });
+});
 liveRouter.use((req, res, next) => {
   if (req.method !== "GET") requireWriter(identity(res));
   next();
+});
+liveRouter.post("/imports", async (req, res) => {
+  const id = identity(res),
+    records = importSchema.parse(req.body);
+  const { error } = await serviceClient().rpc("import_seller_records", {
+    p_actor: id.userId,
+    p_tenant: id.tenantId,
+    p_records: records,
+  });
+  if (error)
+    throw Object.assign(
+      new Error(
+        "Import rejected. Check product references and marketplace values; no records were saved.",
+      ),
+      { status: 400 },
+    );
+  res.status(201).json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/report-exports", async (req, res) => {
+  const id = identity(res);
+  const { kind, filter } = reportSchema
+    .pick({ kind: true, filter: true })
+    .parse(req.body);
+  const result = await serviceClient()
+    .from("report_exports")
+    .insert({
+      tenant_id: id.tenantId,
+      actor_id: id.userId,
+      kind,
+      status: "requested",
+      filter,
+    });
+  if (result.error) throw result.error;
+  res.status(201).json({ recorded: true });
 });
 liveRouter.patch("/products/:id", async (req, res) => {
   const id = identity(res),
@@ -380,9 +498,16 @@ liveRouter.delete("/expenses/:id", async (req, res) => {
 liveRouter.patch("/preferences", async (req, res) => {
   const id = identity(res),
     data = preferencesSchema.parse(req.body);
-  const result = await id.client
+  const current = await id.client
     .from("preferences")
-    .upsert({ tenant_id: id.tenantId, data });
+    .select("data")
+    .eq("tenant_id", id.tenantId)
+    .maybeSingle();
+  if (current.error) throw current.error;
+  const result = await id.client.from("preferences").upsert({
+    tenant_id: id.tenantId,
+    data: { ...current.data?.data, ...data },
+  });
   if (result.error) throw result.error;
   res.json(await loadLiveWorkspace(id));
 });
@@ -436,6 +561,11 @@ liveRouter.patch("/purchase-orders/:id", async (req, res) => {
   res.json(await loadLiveWorkspace(id));
 });
 liveRouter.post("/amazon/authorize", async (req, res) => {
+  if (process.env.AMAZON_AUTHORIZATION_VERIFIED !== "true")
+    return res.status(503).json({
+      error:
+        "Amazon developer authorization is under review. Live connections are disabled.",
+    });
   const id = identity(res);
   const { provider, marketplace } = z
     .object({

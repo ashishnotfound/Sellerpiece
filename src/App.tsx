@@ -66,7 +66,21 @@ const views = [
   { name: "Trends", icon: TrendingUp },
 ];
 export default function App() {
-  const { workspace, notice, setNotice } = useWorkspace();
+  const { workspace, notice, setNotice, filter, busy } = useWorkspace();
+  const periodDays = Math.max(
+    30,
+    Math.ceil((Date.parse(filter.end) - Date.parse(filter.start)) / 86400000) +
+      1,
+  );
+  const requiredStart = new Date(
+    Date.parse(filter.start) - periodDays * 86400000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  const periodLoaded =
+    !workspace.loadedPeriod ||
+    (requiredStart >= workspace.loadedPeriod.start &&
+      filter.end <= workspace.loadedPeriod.end);
   const [page, setPage] = useState(() =>
     nav.some(
       (n) => n.name === decodeURIComponent(window.location.hash.slice(1)),
@@ -208,7 +222,15 @@ export default function App() {
         </header>
         <main id="main">
           <Filters />
-          {page === "Dashboard" ? (
+          {workspace.mode === "live" && (busy || !periodLoaded) ? (
+            <section className="panel settings-panel">
+              <p role="status">
+                {busy
+                  ? "Refreshing your workspace…"
+                  : "This period has not been loaded. Select a shorter period to view complete results."}
+              </p>
+            </section>
+          ) : page === "Dashboard" ? (
             <Dashboard view={view} />
           ) : page === "Products" ? (
             <ProductsTable title="Product profitability & costs" />

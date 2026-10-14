@@ -47,12 +47,29 @@ export async function authenticate(
     throw Object.assign(new Error("Your session is invalid or expired"), {
       status: 401,
     });
+  const profile = await client
+    .from("account_profiles")
+    .select("approval,default_workspace")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+  if (profile.error) throw profile.error;
+  if (!profile.data)
+    throw Object.assign(new Error("Account session has expired"), {
+      status: 401,
+    });
+  if (profile.data.approval !== "approved")
+    throw Object.assign(
+      new Error(
+        "Your account is awaiting testing access approval or has been suspended",
+      ),
+      { status: 403 },
+    );
   let query = client
     .from("memberships")
     .select("tenant_id,role")
     .eq("user_id", data.user.id)
     .order("tenant_id");
-  const selected = req.headers["x-tenant-id"];
+  const selected = req.headers["x-tenant-id"] ?? profile.data.default_workspace;
   if (typeof selected === "string") query = query.eq("tenant_id", selected);
   const { data: members, error: memberError } = await query;
   if (memberError) throw memberError;
@@ -84,12 +101,21 @@ export async function readRows<T>(
   client: SupabaseClient,
   table: string,
   tenantId: string,
+  period?: { start: string; end: string },
 ): Promise<T[]> {
   const rows: T[] = [];
-  for (let from = 0; from < 200000; from += 1000) {
-    let query = client
-      .from(table)
-      .select("*")
+  for (let from = 0; from < 10000; from += 1000) {
+    let query = (
+      table === "financial_events" && period
+        ? client
+            .rpc("financial_window", {
+              p_tenant: tenantId,
+              p_start: period.start,
+              p_end: period.end,
+            })
+            .select("*")
+        : client.from(table).select("*")
+    )
       .eq("tenant_id", tenantId)
       .order("id")
       .range(from, from + 999);
@@ -97,22 +123,50 @@ export async function readRows<T>(
       query = query.order("marketplace").order("source");
     if (table === "orders") query = query.order("marketplace");
     if (table === "raw_imports") query = query.order("provider");
+    const dateColumn =
+      table === "orders"
+        ? "order_date"
+        : table === "financial_events"
+          ? "event_date"
+          : null;
+    if (dateColumn && period)
+      query = query.gte(dateColumn, period.start).lte(dateColumn, period.end);
     const { data, error } = await query;
     if (error) throw error;
     rows.push(...(data as T[]));
     if (data.length < 1000) return rows;
   }
-  throw new Error(
-    "Workspace exceeds interactive row limit; use paginated analytics",
+  throw Object.assign(
+    new Error(
+      "This period exceeds the 10,000-record interactive limit. Select a shorter period or use the paginated records API.",
+    ),
+    { status: 413 },
   );
 }
 export async function loadLiveWorkspace(
   identity: Identity,
+  selectedPeriod?: { start: string; end: string },
 ): Promise<Workspace> {
   const { client, tenantId } = identity;
+  const today = new Date().toISOString().slice(0, 10);
+  const period = selectedPeriod ?? {
+    start: new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10),
+    end: today,
+  };
+  const span = Math.max(
+    30,
+    Math.ceil((Date.parse(period.end) - Date.parse(period.start)) / 86400000) +
+      1,
+  );
+  const readPeriod = {
+    start: new Date(Date.parse(period.start) - span * 86400000)
+      .toISOString()
+      .slice(0, 10),
+    end: period.end,
+  };
   const read = <T>(table: string) =>
-    readRows<{ id: string; data: T }>(client, table, tenantId).then((rows) =>
-      rows.map((r) => r.data),
+    readRows<{ id: string; data: T }>(client, table, tenantId, readPeriod).then(
+      (rows) => rows.map((r) => r.data),
     );
   const [
     products,
@@ -173,12 +227,18 @@ export async function loadLiveWorkspace(
   return {
     version: 1,
     mode: "live",
+    loadedPeriod: readPeriod,
     tenantId,
     products,
     orders,
     events: events.map((e) => ({ ...e, tenantId })),
     expenses,
-    campaigns,
+    campaigns: campaigns.map((c) => ({
+      ...c,
+      daily: c.daily.filter(
+        (d) => d.date >= readPeriod.start && d.date <= readPeriod.end,
+      ),
+    })),
     purchaseOrders,
     cashEntries,
     settlements,

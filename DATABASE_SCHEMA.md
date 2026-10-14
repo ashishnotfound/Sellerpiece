@@ -1,6 +1,10 @@
 # Database schema
 
-Migration: `supabase/migrations/20261013082405_ledgerboard_initial.sql`, created with Supabase CLI. Tested by executing the migration in PGlite's embedded PostgreSQL with a minimal `auth.users` / `auth.uid()` harness. A complete local Supabase stack has not been launched; Docker and psql are unavailable on this host.
+All migrations listed in DATABASE_MIGRATIONS.md are installed on the authorized existing cloud project `owrztiubkhgfnsyiczzi`. They are also executed together in embedded PostgreSQL with Auth/session stubs; real Auth/PostgREST tests verify cloud behavior. A full local Supabase container stack is not required for the cloud configuration.
+
+New account tables: `account_profiles` (Auth UUID, name, approval, default workspace, onboarding state); tenants now include owner/updated timestamp. Additional tenant tables: `order_items`, `product_variations`, `inventory_movements`, `notifications`, `report_exports`. Existing `tenants` and `memberships` are the canonical organization/workspace/role boundary; no incompatible duplicate organization schema is introduced. Integration metadata remains in the original private credentials/state and tenant sync contracts. Marketplace IDs/SKUs/ASINs and monetary fields reuse the existing product/order/event contracts.
+
+Every public table enables RLS. Approval and actual managed-session existence gate memberships; all tenant policies depend on those memberships. Account profiles are readable only by their own active user. Owner/admin server actions recheck authorization before privileged RPCs. Onboarding/import/provisioning functions are service-only SECURITY INVOKER; the internal signup trigger and active-session lookup are private, narrowly privileged functions with empty search paths. Credential tables remain unexposed, deny authenticated access and intentionally have no user policies.
 
 | Table | Purpose / identity |
 |---|---|
