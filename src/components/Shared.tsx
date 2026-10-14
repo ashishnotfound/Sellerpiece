@@ -119,7 +119,12 @@ export function DataTable<T>({
   const shown = sorted.slice(current * pageSize, (current + 1) * pageSize);
   return (
     <>
-      <div className="table-scroll">
+      <div
+        className="table-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable data table"
+      >
         <table>
           <thead>
             <tr>

@@ -37,11 +37,19 @@ import { Alerts } from "./pages/Alerts";
 const Cashflow = lazy(() =>
   import("./pages/Cashflow").then((m) => ({ default: m.Cashflow })),
 );
+const AutomationWorkspace = lazy(() =>
+  import("./pages/AutomationWorkspace").then((m) => ({
+    default: m.AutomationWorkspace,
+  })),
+);
 const nav = [
   { name: "Dashboard", icon: LayoutDashboard, group: "ANALYTICS" },
   { name: "Products", icon: Package },
   { name: "Orders", icon: ShoppingCart },
   { name: "Advertising", icon: TrendingUp },
+  { name: "Repricer", icon: TrendingUp },
+  { name: "PPC Manager", icon: BarChart3 },
+  { name: "PPC Automation", icon: SettingsIcon },
   { name: "Inventory", icon: Boxes, group: "OPERATIONS" },
   { name: "Returns", icon: RotateCcw },
   { name: "Expenses", icon: Wallet },
@@ -212,6 +220,14 @@ export default function App() {
             <Inventory />
           ) : page === "Advertising" ? (
             <Advertising />
+          ) : page === "Repricer" ||
+            page === "PPC Manager" ||
+            page === "PPC Automation" ? (
+            <Suspense
+              fallback={<p role="status">Loading automation workspace…</p>}
+            >
+              <AutomationWorkspace key={page} page={page} />
+            </Suspense>
           ) : page === "Expenses" ? (
             <Expenses />
           ) : page === "Cashflow" ? (

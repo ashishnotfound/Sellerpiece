@@ -21,3 +21,15 @@ Added daily/weekly/monthly/yearly profit chart grouping, Monday week boundaries 
 Added VISUAL_PARITY_REPORT.md, BEHAVIORAL_PARITY_REPORT.md and KNOWN_LIMITATIONS.md. The chart baseline was reviewed after intentional grouping-control changes and refreshed without changing comparison tolerances. Latest full results are maintained in TEST_RESULTS.md.
 
 Local preview is served at http://127.0.0.1:5173 with the API at port 3001. Tests use isolated ports/files. No cloud resources were created or modified, and no production deployment was attempted.
+
+## Repricer and PPC continuation
+
+Verified the starting baseline against the repository: all 78 checks and 12 browser tests passed before new work. Added three dedicated navigation entries, profit-protected repricing (four strategies), scoped/prioritized rules and bulk assignments, per-product enable/disable, SKU/ASIN/family/category protection, observations, cost assumptions, bounded changes, schedules, cooldowns, approval batches, audit/history, rollback requests and emergency stops.
+
+Added paused Sponsored Products simulation campaign/ad-group/keyword/product/negative targeting workflows, campaign/target state controls, bulk operations, bid and budget recommendations, profit-aware ACOS, thresholds/freshness/spending caps, search-term suggestions, estimated ad contribution and an interactive grouped performance chart. Added repricing/PPC execution reports through existing CSV/XLSX/PDF exports and rejected-change Alerts. Simulation actions preserve historical profit events, expenses and recorded cash.
+
+Added the fourth migration: revisioned automation state, rules/assignments/observations/events/price history, prepared account/managed campaign/ad-group/keyword/target/search-term tables, PPC rules, executions and approval records. RLS denies client writes; the live CAS/audit RPC is transactional and writer-verified. The fixture store serializes the same engine actions.
+
+Provider implementation includes runtime-validated SP offer reads and a non-persistent Listings Items validation-preview adapter, tested with mock transports. No authorized live request succeeded during this session. Actual repricing/Ads writes, live management capability discovery, scheduled/durable automation, application reconciliation and several advanced PPC operations remain unavailable. Automatic simulation processes explicit invoked batches only. See AUTOMATION_SAFETY.md for exact boundaries.
+
+Final local verification: 102 unit/API/database checks across 18 files, all 15 browser tests, lint, type checking and production build passed. The added populated PPC chart grouping/table, accessibility and 320px checks also passed in a focused rerun. Dependency audit reports zero known vulnerabilities. Built-app smoke verified all three automation pages, existing chart/cashflow and actual export downloads with no browser errors. Local API preview was restarted; cloud resources and Amazon spend/prices remain unchanged.

@@ -27,7 +27,10 @@ Status as of 13 October 2026. **The full replica acceptance criteria are not met
 | FBA shipments / suppliers / reseller workflow | Knowledge base categories | Not implemented | Complete workflows and official FBA inbound integration |
 | Campaign metrics / ACOS / TACOS / ROAS | PPC documentation | Local; Sponsored Products daily report adapter | All campaign types, keyword/ad-group/search-term hierarchy |
 | Product-level ad attribution | PPC documentation | Fixture attribution; live spend unallocated | SKU-level ad reports and profit allocation |
-| PPC recommendation / bid automation / logs | Knowledge base articles | Not implemented | Profit goals, preview, budget safeguards, authorized mutations |
+| PPC recommendation / bid automation / logs | Knowledge base articles | Simulation: profit-aware rules, preview, bid/budget limits, approval and audit history | Authorized provider mutations, continuous scheduling and live outcome reconciliation |
+| Repricer / protected listings | Current user requirements | Simulation engine + UI; rules, floors, scopes, observations, bulk assignment, modes, approvals, logs and stop tested | Live price execution/reconciliation, continuous scheduling, official fee estimates and measured Featured Offer outcome analytics |
+| PPC management / targeting | Current user requirements | Paused SP simulation campaigns/ad groups/keyword/product/negative targets; bid/budget/state proposals, bulk controls and grouped charts | Authorized Ads management/import; group editing, product-ad creation, placement data, SB/SD and full targeting expressions |
+| PPC optimization / safety | Current user requirements | Profit-aware ACOS, bounded bid/budget recommendations, evidence thresholds, suggestions, modes, approvals, cap checks and rollback requests | Durable scheduled operation, real-time spend containment, provider rollback and live validation |
 | Return tracking | Dashboard/returns docs | Local refund order list and ledger credits | Actual return reasons, status, unsellable salvage valuation |
 | Reimbursement detection / gap / support reports | Reimbursements articles | Reimbursement ledger kind only | Case detection, FBA fee changes, claim windows and workflows |
 | Alerts | Alerts articles | Local inventory forecast/dismissal | Listing/Buy Box/fee signals, recurring resolution and delivery |

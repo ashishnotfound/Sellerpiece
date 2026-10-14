@@ -37,6 +37,8 @@ export const reportKinds: { key: ReportKind; label: string }[] = [
   { key: "settlements", label: "Settlements" },
   { key: "profit", label: "Profit and loss" },
   { key: "cashflow", label: "Cash entries" },
+  { key: "repricing", label: "Repricing history" },
+  { key: "ppc-audit", label: "PPC execution audit" },
 ];
 export type ReportData = {
   title: string;
@@ -76,6 +78,61 @@ export function buildReport(
         ? value
         : value / 100;
   };
+  if (kind === "repricing" || kind === "ppc-audit") {
+    const state = workspace.automation,
+      module = kind === "repricing" ? "repricer" : "ppc";
+    const productIds = new Set(
+      filteredProducts(workspace, filter).map((p) => p.id),
+    );
+    const campaigns = (state?.campaigns ?? []).filter(
+      (c) =>
+        inMarket(c) &&
+        (!filter.search ||
+          productIds.has(c.productId) ||
+          c.name.toLowerCase().includes(filter.search.toLowerCase())),
+    );
+    const campaignIds = new Set(campaigns.map((c) => c.id));
+    const targetIds = new Set(
+      (state?.targets ?? [])
+        .filter((t) => campaignIds.has(t.campaignId))
+        .map((t) => t.id),
+    );
+    report.headers = [
+      "Time",
+      "Entity",
+      "Action",
+      "Before (minor units or state)",
+      "After (minor units or state)",
+      "Currency",
+      "Status",
+      "Reason",
+      "Actor",
+    ];
+    report.scope =
+      "Selected dates and matched product/campaign currency; configuration-only events are excluded. Simulation changes are not sales, accounting expenses or cash.";
+    report.rows = (state?.executions ?? [])
+      .filter(
+        (e) =>
+          e.module === module &&
+          e.createdAt.slice(0, 10) >= filter.start &&
+          e.createdAt.slice(0, 10) <= filter.end &&
+          (module === "repricer"
+            ? productIds.has(e.entityId)
+            : campaignIds.has(e.entityId) || targetIds.has(e.entityId)),
+      )
+      .map((e) => [
+        e.createdAt,
+        e.entityId,
+        e.action,
+        e.before ?? null,
+        e.after ?? null,
+        filter.currency,
+        e.status,
+        e.reason,
+        e.actor,
+      ]);
+    return report;
+  }
   if (kind === "products") {
     report.headers = [
       "SKU",

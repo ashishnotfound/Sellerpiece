@@ -63,6 +63,8 @@ export const reportSchema = z
       "settlements",
       "profit",
       "cashflow",
+      "repricing",
+      "ppc-audit",
     ]),
     metrics: z
       .array(

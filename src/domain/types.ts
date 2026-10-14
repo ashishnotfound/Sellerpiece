@@ -92,6 +92,7 @@ export type PurchaseOrder = {
   status: "Draft" | "Ordered" | "Received";
 };
 export type Workspace = {
+  automation?: import("./automation-types").AutomationState;
   version: 1;
   mode: "fixture" | "live";
   tenantId: string;
@@ -168,7 +169,9 @@ export type ReportKind =
   | "refunds"
   | "settlements"
   | "profit"
-  | "cashflow";
+  | "cashflow"
+  | "repricing"
+  | "ppc-audit";
 export type SavedReport = {
   id: string;
   name: string;

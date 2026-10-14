@@ -24,6 +24,12 @@ Reviewed 13 October 2026 using the code-review-and-quality and security-and-hard
 - Do not use fixture mode for shared deployments. Docker defaults to live mode.
 
 No production security certification is claimed. Existing unrelated cloud projects were not changed.
+
+## Repricer and PPC continuation
+
+Automation actions have strict typed input validation and live owner/admin checks. Tenant state uses a row-locked revision comparison; configuration, observations, normalized projections and audit commit together. The service RPC separately verifies writer membership. Tests deny cross-tenant reads, direct client approval creation, forged RPC actors and stale revisions. Approval binds the entity, previous/new value and configuration revision, expires after 15 minutes and is rechecked against current protections and limits. Identical successful replay does not apply twice.
+
+Fixture actions are serialized locally. Simulation changes do not add financial events or cash. Live automatic mode, advertising management mutations and applied price approvals remain blocked. The offer reader and non-persistent listing validation adapter use the server credential boundary; only mocked transport has been tested. Distributed workers, unknown provider outcomes, actual Auth/PostgREST and authorized integration tests remain prerequisites for live execution.
 ## Cash and report continuation
 
 Cash/settlement server mutations require an authenticated owner/admin. RLS restricts reads, direct client cash writes are denied, and receipt SQL separately verifies current membership. Tenant/reference uniqueness, stable create request IDs, row locks, one-receipt constraints and immutable received-record triggers protect replay and history. Manual removal retains request tombstones. Receipt and audit commit together; other CRUD audit writes remain separate operations and need a broader transactional audit design.

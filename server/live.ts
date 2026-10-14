@@ -21,8 +21,11 @@ import {
 } from "./validation";
 import { marketplaces, lwaToken } from "./amazon";
 import { encryptToken, hashState } from "./crypto";
-import { startSync } from "./sync";
+import { startSync, clientFor } from "./sync";
+import { readCompetitorOffers } from "./amazon-automation";
 import { sameOrigin } from "./sessions";
+import { automationActionSchema } from "./automation-validation";
+import { executeAutomation } from "./automation-engine";
 export const liveRouter = express.Router();
 liveRouter.use((req, res, next) => {
   if (process.env.APP_MODE !== "live")
@@ -129,6 +132,59 @@ liveRouter.patch("/products/:id", async (req, res) => {
     p_actor: id.userId,
   });
   if (result.error) throw result.error;
+  res.json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/automation/actions", async (req, res) => {
+  const id = identity(res),
+    action = automationActionSchema.parse(req.body);
+  const workspace = await loadLiveWorkspace(id),
+    expected = workspace.automation?.revision ?? 0;
+  executeAutomation(workspace, action, id.userId);
+  const result = await serviceClient().rpc("save_automation_state", {
+    p_tenant: id.tenantId,
+    p_expected: expected,
+    p_state: workspace.automation,
+    p_actor: id.userId,
+  });
+  if (result.error?.message.includes("changed"))
+    return res.status(409).json({
+      error: "Automation changed in another session; reload and try again",
+    });
+  if (result.error) throw result.error;
+  res.json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/automation/offers", async (req, res) => {
+  const id = identity(res),
+    { productId } = z
+      .object({ productId: z.string().min(1).max(200) })
+      .strict()
+      .parse(req.body);
+  const w = await loadLiveWorkspace(id),
+    product = w.products.find((p) => p.id === productId);
+  if (!product) return res.status(404).json({ error: "Product unavailable" });
+  const { client, credential } = await clientFor(id.tenantId, "sp");
+  if (credential.marketplace !== product.marketplace || !credential.seller_id)
+    return res.status(409).json({
+      error:
+        "Selected product does not match the authorized seller marketplace",
+    });
+  const observation = await readCompetitorOffers(
+    client,
+    product,
+    credential.seller_id,
+  );
+  const expected = w.automation?.revision ?? 0;
+  const { defaultAutomation } = await import("../src/domain/automation");
+  w.automation ??= defaultAutomation();
+  w.automation.observations.push(observation);
+  w.automation.revision++;
+  const saved = await serviceClient().rpc("save_automation_state", {
+    p_tenant: id.tenantId,
+    p_expected: expected,
+    p_state: w.automation,
+    p_actor: id.userId,
+  });
+  if (saved.error) throw saved.error;
   res.json(await loadLiveWorkspace(id));
 });
 liveRouter.post("/cash-entries", async (req, res) => {

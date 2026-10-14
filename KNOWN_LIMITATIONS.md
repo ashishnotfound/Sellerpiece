@@ -24,3 +24,11 @@ FIFO/weighted inventory cost batches, variations/bulk catalog management, shippi
 - INR/USD remain isolated; no foreign-exchange conversion is implemented. No formal tax/accounting certification is claimed.
 
 See VISUAL_PARITY_REPORT.md, BEHAVIORAL_PARITY_REPORT.md and TEST_RESULTS.md for evidence rather than inferred completion.
+
+## Repricer and PPC scope
+
+The new modules are operational simulations, not production integrations. Real repricing/Ads changes remain disabled; registered seller/profile permissions and successful authorized provider requests are unverified. Pricing adapters read offers and perform validation previews only. Live Ads campaign/entity management import and mutations, official fee-estimate ingestion, asynchronous applied-state reconciliation, unknown-outcome recovery, durable/continuous scheduling, distributed limits and provider rollback remain missing. Automatic mode runs invoked fixture batches only.
+
+Simulation supports competitive/Featured Offer/velocity strategies with profit floors, scopes/priorities, bulk assignments, listing protection, modes/approvals/stops, campaign and target configuration, bid/budget optimization, keyword suggestions and history. Category custom conditions beyond these scopes/thresholds, representative Featured Offer win-rate analysis, ad-group editing/activation, product-ad creation, complete product-target expressions, placements and Sponsored Brands/Display remain open. Fee/return/tax assumptions are estimates; model profit is not actual booked profit. Generic automation state remains an interactive aggregate with future scaling/retention work.
+
+Emergency stop halts app automation and does not remotely stop existing Amazon ads. Imported spend can be delayed, so configured caps are not a promise of real-time actual spend limits. Protected scopes and financial guards remain enforced in the server even in simulation.

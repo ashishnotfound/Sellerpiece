@@ -20,3 +20,9 @@
 | Roles and connections | Supabase/Amazon source contracts | Verified session and owner/admin write boundary; OAuth state consumed once | SQL/security tests; live Supabase/Amazon lifecycle unverified |
 
 Automated tests cover our expected initial/action/result states. They cannot certify reference parity where source interactions are inaccessible. See FEATURE_PARITY_MATRIX.md and KNOWN_LIMITATIONS.md for uncovered features.
+
+## Repricer and PPC continuation
+
+Repricer browser coverage verifies simulation observation refresh, rule creation, bulk assignment, explicit enablement, approval, protected listing persistence and emergency stop. PPC coverage verifies paused campaign/ad-group/target creation, rule creation and a guarded dry run. Unit/API checks cover conservative integer profit floors, current seller-calendar costs, scope precedence, stale data, cooldowns, caps, approval replay, rollback requests, targeting validation and financial independence.
+
+Campaign charts group the existing daily advertising dataset; audit datasets use the existing export pipeline. No provider mutation or real-time spend containment is verified. Ad-group editing, product-ad creation, advanced targeting, Sponsored Brands/Display, continuous scheduling and actual provider reconciliation remain open.

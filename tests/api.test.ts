@@ -30,6 +30,48 @@ const send = (
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 describe("fixture API boundaries", () => {
+  it("enforces automation configuration boundaries and persists explicit listing protection", async () => {
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "protection",
+          scope: { kind: "SKU", value: "BOT-SAGE-750" },
+          protected: true,
+        })
+      ).status,
+    ).toBe(200);
+    const w = await (await fetch(base + "/api/fixture/workspace")).json();
+    expect(w.automation.protections).toContainEqual({
+      kind: "SKU",
+      value: "BOT-SAGE-750",
+    });
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "assignment",
+          productIds: ["foreign-product"],
+          ruleIds: [],
+          enabled: true,
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "stop",
+          actor: "forged-admin",
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await send("/api/fixture/automation/actions", { type: "stop" })).status,
+    ).toBe(200);
+    const persisted = await new FixtureStore(
+      path.join(folder, "fixture.json"),
+    ).read();
+    expect(persisted.automation?.repricer.emergencyStop).toBe(true);
+    expect(persisted.automation?.ppc.enabled).toBe(false);
+  });
   it("saves exact report filters and rejects invalid metric and date definitions", async () => {
     const report = {
       name: "Saved test",

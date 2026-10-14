@@ -1,7 +1,7 @@
 import { Bell, Check } from "lucide-react";
 import { useWorkspace } from "../context";
 import { filteredProducts, inventoryPlan } from "../domain/finance";
-import { Empty } from "../components/Shared";
+import { Empty, DataTable } from "../components/Shared";
 export function Alerts() {
   const { workspace, filter, save, busy } = useWorkspace();
   const rows = filteredProducts(workspace, filter)
@@ -49,6 +49,26 @@ export function Alerts() {
           description="No active inventory alerts match the selected marketplace."
         />
       )}
+      <div className="panel-heading">
+        <h2>Automation errors & stops</h2>
+      </div>
+      <p className="panel-note">
+        Tenant-wide repricer/PPC execution history. Simulation records are
+        labeled; no external notification has been sent.
+      </p>
+      <DataTable
+        rows={[...(workspace.automation?.executions ?? [])]
+          .filter((e) => ["Rejected", "Stopped"].includes(e.status))
+          .reverse()}
+        rowKey={(e) => e.id}
+        columns={[
+          { key: "date", label: "Time", render: (e) => e.createdAt },
+          { key: "module", label: "Module", render: (e) => e.module },
+          { key: "entity", label: "Entity", render: (e) => e.entityId },
+          { key: "status", label: "Status", render: (e) => e.status },
+          { key: "reason", label: "Reason", render: (e) => e.reason },
+        ]}
+      />
     </section>
   );
 }

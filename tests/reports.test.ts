@@ -36,6 +36,8 @@ describe("report source data", () => {
       "settlements",
       "profit",
       "cashflow",
+      "repricing",
+      "ppc-audit",
     ] as const) {
       const r = buildReport(w, filter, kind, ["sales"]);
       expect(r.headers.length).toBeGreaterThan(0);

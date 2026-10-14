@@ -34,6 +34,50 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("locks automation revisions, isolates rules and denies client or foreign approvals", async () => {
+    const state = JSON.stringify({
+      revision: 1,
+      rules: [{ id: "r1", name: "A rule" }],
+      approvals: [],
+      executions: [],
+    });
+    await db.exec("set role service_role");
+    try {
+      await db.exec(
+        `select save_automation_state('${tenantA}',0,'${state}','${userA}')`,
+      );
+      await expect(
+        db.exec(
+          `select save_automation_state('${tenantA}',0,'${state}','${userA}')`,
+        ),
+      ).rejects.toThrow("changed");
+      await expect(
+        db.exec(
+          `select save_automation_state('${tenantA}',1,'{"revision":2}','${userB}')`,
+        ),
+      ).rejects.toThrow();
+    } finally {
+      await db.exec("reset role");
+    }
+    expect(
+      (await asUser(userB, "select * from repricing_rules")).rows,
+    ).toHaveLength(0);
+    expect(
+      (await asUser(userA, "select id from repricing_rules")).rows,
+    ).toEqual([{ id: "r1" }]);
+    await expect(
+      asUser(
+        userA,
+        `insert into seller_approvals(tenant_id,id,data) values('${tenantA}','forged','{}')`,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      asUser(
+        userA,
+        `select save_automation_state('${tenantA}',1,'{"revision":2}','${userA}')`,
+      ),
+    ).rejects.toThrow();
+  });
   it("isolates saved reports and rejects viewer or foreign writes", async () => {
     await asUser(
       userA,

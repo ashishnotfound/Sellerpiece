@@ -161,6 +161,9 @@ strong {
   margin-top: 3px;
 }
 .sidebar nav {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
   padding: 0 10px;
   overflow: auto;
 }
@@ -193,6 +196,7 @@ strong {
   margin-left: auto;
 }
 .sidebar-bottom {
+  flex-shrink: 0;
   margin-top: auto;
   padding: 22px 20px;
   border-top: 1px solid #f0f1f4;
@@ -1791,4 +1795,41 @@ th,
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 16px;
   }
+}
+.automation-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.automation-toolbar .button {
+  white-space: normal;
+  max-width: 100%;
+}
+.button.danger {
+  color: #a52935;
+  border-color: #d7a1a6;
+  background: #fff4f4;
+}
+.subtabs {
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.subtabs button {
+  flex-shrink: 0;
+}
+.panel-heading > .actions {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.ppc-chart {
+  padding: 18px;
+}
+.ppc-chart > label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
 }

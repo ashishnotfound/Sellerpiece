@@ -46,6 +46,18 @@ await page.getByRole("button", { name: "Download custom report" }).click();
 if (!(await pdfDownload).suggestedFilename().endsWith(".pdf"))
   throw new Error("Built PDF export failed");
 const api = await context.request.get("http://127.0.0.1:3001/api/health");
+for (const route of ["Repricer", "PPC Manager", "PPC Automation"]) {
+  await page.goto("http://127.0.0.1:3001/#" + route);
+  await page.getByRole("heading", { name: route, exact: true }).waitFor();
+  await page.getByRole("button", { name: "Safety controls" }).waitFor();
+  await page.screenshot({
+    path:
+      "artifacts/screenshots/production-" +
+      route.toLowerCase().replaceAll(" ", "-") +
+      ".png",
+    fullPage: true,
+  });
+}
 console.log(
   JSON.stringify({
     pageStatus: response.status(),

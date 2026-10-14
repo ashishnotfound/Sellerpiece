@@ -1,0 +1,1600 @@
+import { lazy, Suspense, useState } from "react";
+import { Plus, Shield, Square, Play, Settings2 } from "lucide-react";
+import { useWorkspace } from "../context";
+import { defaultAutomation } from "../domain/automation";
+import { filteredProducts, analytics, money, percent } from "../domain/finance";
+import {
+  reprice,
+  selectRule,
+  isProtected,
+  profitAt,
+  costAt,
+} from "../domain/repricer";
+import {
+  keywordSuggestions,
+  ppcMetrics,
+  estimatedAdContribution,
+  sumAdMetrics,
+} from "../domain/ppc";
+import type {
+  RepricingRule,
+  PpcRule,
+  ManagedCampaign,
+  Proposal,
+  CostModel,
+} from "../domain/automation-types";
+import { DataTable, ExportButton, exportCsv } from "../components/Shared";
+import {
+  AutomationForm,
+  options,
+  type FormField,
+} from "../components/AutomationForm";
+type Page = "Repricer" | "PPC Manager" | "PPC Automation";
+const PpcPerformanceChart = lazy(() =>
+  import("../components/PpcPerformanceChart").then((m) => ({
+    default: m.PpcPerformanceChart,
+  })),
+);
+export function AutomationWorkspace({ page }: { page: Page }) {
+  const { workspace, filter, save, busy } = useWorkspace();
+  const s = workspace.automation ?? defaultAutomation();
+  const module = page === "Repricer" ? "repricer" : "ppc";
+  const [tab, setTab] = useState("Overview");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [status, setStatus] = useState("All");
+  const [form, setForm] = useState<{
+    title: string;
+    fields: FormField[];
+    submit: (v: Record<string, string | number | boolean>) => unknown;
+  } | null>(null);
+  const products = filteredProducts(workspace, filter),
+    ids = new Set(products.map((p) => p.id));
+  const now = new Date().toISOString();
+  const action = (body: unknown) => save("automation/actions", body);
+  const current = s[module];
+  const proposals = s.proposals.filter(
+    (p) =>
+      p.module === module &&
+      (module === "repricer"
+        ? ids.has(p.entityId)
+        : s.campaigns.some(
+            (c) =>
+              c.id === (p.campaignId ?? p.entityId) &&
+              c.currency === filter.currency,
+          )),
+  );
+  const logs = s.executions.filter((e) => e.module === module);
+  const campaigns = s.campaigns.filter(
+    (c) =>
+      c.currency === filter.currency &&
+      (filter.marketplace === "all" || c.marketplace === filter.marketplace) &&
+      (!filter.search ||
+        ids.has(c.productId) ||
+        c.name.toLowerCase().includes(filter.search.toLowerCase())) &&
+      (status === "All" || c.state === status),
+  );
+  const campaignIds = new Set(campaigns.map((c) => c.id));
+  const targets = s.targets.filter((t) => campaignIds.has(t.campaignId));
+  const campaignOptions = campaigns.map((c) => ({
+    value: c.id,
+    label: c.name,
+  }));
+  const productOptions = products.map((p) => ({
+    value: p.id,
+    label: p.sku + " · " + p.name,
+  }));
+  function controls() {
+    setForm({
+      title: `${page} safety controls`,
+      fields: (
+        [
+          {
+            key: "currency",
+            label: "Spending-limit currency",
+            kind: "select",
+            value: current.currency,
+            options: options(["INR", "USD"]),
+          },
+          {
+            key: "enabled",
+            label: "Enable this automation engine",
+            kind: "check",
+            value: current.enabled,
+          },
+          {
+            key: "mode",
+            label: "Execution mode",
+            kind: "select",
+            value: current.mode,
+            options: options([
+              "Read only",
+              "Recommendations",
+              "Dry run",
+              "Manual approval",
+              "Automatic",
+            ]).map((o) => ({
+              ...o,
+              disabled: workspace.mode === "live" && o.value === "Automatic",
+            })),
+          },
+          {
+            key: "emergencyStop",
+            label: "Keep emergency stop active",
+            kind: "check",
+            value: current.emergencyStop,
+          },
+          {
+            key: "maxDailyChanges",
+            label: "Maximum changes per UTC day",
+            kind: "number",
+            value: current.maxDailyChanges,
+            min: 1,
+            max: 1000,
+          },
+          {
+            key: "maxBidChangeBps",
+            label: "Maximum bid movement (%)",
+            kind: "percent",
+            value: current.maxBidChangeBps,
+            max: 50,
+          },
+          {
+            key: "maxBudgetChangeBps",
+            label: "Maximum budget movement (%)",
+            kind: "percent",
+            value: current.maxBudgetChangeBps,
+            max: 50,
+          },
+          {
+            key: "maxDailyBudget",
+            label: "Aggregate active daily budget cap",
+            kind: "money",
+            value: current.maxDailyBudget,
+            min: 0.01,
+          },
+          {
+            key: "spendLimit",
+            label: "Daily imported-spend stop threshold",
+            kind: "money",
+            value: current.spendLimit,
+            min: 0.01,
+          },
+          {
+            key: "confirm",
+            label:
+              "I authorize these settings and any explicitly enabled automatic simulation",
+            kind: "check",
+          },
+        ] satisfies FormField[]
+      ).filter(
+        (field) =>
+          module !== "repricer" ||
+          ![
+            "currency",
+            "maxBidChangeBps",
+            "maxBudgetChangeBps",
+            "maxDailyBudget",
+            "spendLimit",
+          ].includes(field.key),
+      ),
+      submit: (v) => {
+        const { confirm, ...values } = v;
+        const control = { ...current, ...values };
+        delete control.authorizedBy;
+        delete control.authorizedAt;
+        return { type: "controls", module, control, confirm };
+      },
+    });
+  }
+  function ruleForm(existing?: RepricingRule) {
+    const r: RepricingRule = existing ?? {
+      id: crypto.randomUUID(),
+      currency: filter.currency,
+      name: "Profit protected competitive rule",
+      enabled: true,
+      priority: 10,
+      scope: { kind: "All", value: "" },
+      strategy: "Undercut lowest",
+      minPrice: 40000,
+      maxPrice: 150000,
+      minProfit: 5000,
+      marginBps: 1000,
+      adjustment: 100,
+      maxMoveBps: 1000,
+      cooldownMinutes: 60,
+      dailyLimit: 5,
+      staleMinutes: 60,
+      lookbackDays: 14,
+      lowVelocity: 1,
+      highVelocity: 10,
+      fulfillment: "Any",
+      increaseWithoutCompetition: false,
+      startHour: 0,
+      endHour: 24,
+    };
+    const fields: FormField[] = [
+      { key: "name", label: "Rule name", value: r.name },
+      {
+        key: "enabled",
+        label: "Rule enabled",
+        kind: "check",
+        value: r.enabled,
+      },
+      {
+        key: "currency",
+        label: "Rule currency",
+        kind: "select",
+        value: r.currency,
+        options: options(["INR", "USD"]),
+      },
+      {
+        key: "strategy",
+        label: "Pricing strategy",
+        kind: "select",
+        value: r.strategy,
+        options: options([
+          "Match lowest",
+          "Undercut lowest",
+          "Featured offer",
+          "Sales velocity",
+        ]),
+      },
+      {
+        key: "scopeKind",
+        label: "Rule scope",
+        kind: "select",
+        value: r.scope.kind,
+        options: options(["All", "SKU", "ASIN", "Group", "Category"]),
+      },
+      {
+        key: "scopeValue",
+        label: "Scope value (use * for All)",
+        value: r.scope.value || "*",
+      },
+      {
+        key: "fulfillment",
+        label: "Eligible fulfillment",
+        kind: "select",
+        value: r.fulfillment,
+        options: options(["Any", "FBA", "FBM"]),
+      },
+    ];
+    for (const [key, label] of [
+      ["minPrice", "Minimum price"],
+      ["maxPrice", "Maximum price"],
+      ["minProfit", "Minimum unit profit"],
+      ["adjustment", "Undercut / velocity step"],
+    ])
+      fields.push({
+        key,
+        label: `${label} (${filter.currency})`,
+        kind: "money",
+        value: r[key as "minPrice"],
+      });
+    for (const [key, label] of [
+      ["marginBps", "Minimum unit margin (%)"],
+      ["maxMoveBps", "Maximum price movement (%)"],
+    ])
+      fields.push({
+        key,
+        label,
+        kind: "percent",
+        value: r[key as "marginBps"],
+      });
+    for (const [key, label] of [
+      ["priority", "Priority"],
+      ["cooldownMinutes", "Cooldown (minutes)"],
+      ["dailyLimit", "Daily change limit"],
+      ["staleMinutes", "Maximum data age (minutes)"],
+      ["lookbackDays", "Velocity lookback (days)"],
+      ["lowVelocity", "Low units per day"],
+      ["highVelocity", "High units per day"],
+      ["startHour", "Start hour (UTC)"],
+      ["endHour", "End hour (UTC)"],
+    ])
+      fields.push({ key, label, kind: "number", value: r[key as "priority"] });
+    fields.push({
+      key: "increaseWithoutCompetition",
+      label: "Allow cautious increases with no competitor",
+      kind: "check",
+      value: r.increaseWithoutCompetition,
+    });
+    setForm({
+      title: existing ? "Edit repricing rule" : "Create repricing rule",
+      fields,
+      submit: (v) => {
+        const { scopeKind, scopeValue, ...rest } = v;
+        return {
+          type: "rule",
+          rule: {
+            ...r,
+            ...rest,
+            scope: {
+              kind: scopeKind,
+              value: scopeKind === "All" ? "" : scopeValue,
+            },
+          },
+        };
+      },
+    });
+  }
+  function ppcRuleForm(existing?: PpcRule) {
+    const r: PpcRule = existing ?? {
+      id: crypto.randomUUID(),
+      name: "Profit-first bid rule",
+      campaignId: "",
+      enabled: true,
+      priority: 10,
+      targetAcosBps: 2000,
+      desiredMarginBps: 1000,
+      minBid: 100,
+      maxBid: 3000,
+      changeBps: 1000,
+      minClicks: 20,
+      minOrders: 2,
+      minSpend: 1000,
+      lookbackDays: 14,
+      cooldownMinutes: 60,
+      dailyLimit: 5,
+      staleMinutes: 60,
+      budgetStepBps: 1000,
+    };
+    const fields: FormField[] = [
+      { key: "name", label: "PPC rule name", value: r.name },
+      {
+        key: "campaignId",
+        label: "Apply to campaign",
+        kind: "select",
+        value: r.campaignId,
+        options: [
+          { value: "", label: "All campaigns in configured currency" },
+          ...campaignOptions,
+        ],
+      },
+      {
+        key: "enabled",
+        label: "Rule enabled",
+        kind: "check",
+        value: r.enabled,
+      },
+    ];
+    for (const [key, label] of [
+      ["targetAcosBps", "Target ACOS (%)"],
+      ["desiredMarginBps", "Desired contribution margin (%)"],
+      ["changeBps", "Bid change step (%)"],
+      ["budgetStepBps", "Budget recommendation step (%)"],
+    ])
+      fields.push({
+        key,
+        label,
+        kind: "percent",
+        value: r[key as "targetAcosBps"],
+      });
+    for (const [key, label] of [
+      ["minBid", "Minimum bid"],
+      ["maxBid", "Maximum bid"],
+      ["minSpend", "Minimum spend threshold"],
+    ])
+      fields.push({
+        key,
+        label: `${label} (${filter.currency})`,
+        kind: "money",
+        value: r[key as "minBid"],
+      });
+    for (const [key, label] of [
+      ["priority", "Priority"],
+      ["minClicks", "Minimum clicks"],
+      ["minOrders", "Minimum conversions"],
+      ["lookbackDays", "Performance lookback (days)"],
+      ["cooldownMinutes", "Cooldown (minutes)"],
+      ["dailyLimit", "Daily changes per entity"],
+      ["staleMinutes", "Maximum data age (minutes)"],
+    ])
+      fields.push({ key, label, kind: "number", value: r[key as "priority"] });
+    setForm({
+      title: existing ? "Edit PPC rule" : "Create PPC rule",
+      fields,
+      submit: (v) => ({ type: "ppcRule", rule: { ...r, ...v } }),
+    });
+  }
+  function modelForm(productId: string) {
+    const model: CostModel = s.models.find(
+      (m) => m.productId === productId,
+    ) ?? {
+      productId,
+      currency: filter.currency,
+      feeBps: 0,
+      taxBps: 0,
+      fixedFee: 0,
+      shipping: 0,
+      packaging: 0,
+      returns: 0,
+      advertising: 0,
+      confirmedAt: "",
+      source: "Seller estimate",
+    };
+    const fields: FormField[] = [
+      {
+        key: "feeBps",
+        label: "Variable Amazon fees (%)",
+        kind: "percent",
+        value: model.feeBps,
+      },
+      {
+        key: "taxBps",
+        label: "Non-recoverable variable tax (%)",
+        kind: "percent",
+        value: model.taxBps,
+      },
+    ];
+    for (const [key, label] of [
+      ["fixedFee", "Fixed fulfillment fees"],
+      ["shipping", "Shipping per unit"],
+      ["packaging", "Packaging per unit"],
+      ["returns", "Return-cost allowance per unit"],
+      ["advertising", "Advertising allowance per unit"],
+    ])
+      fields.push({
+        key,
+        label: `${label} (${model.currency})`,
+        kind: "money",
+        value: model[key as "fixedFee"],
+      });
+    setForm({
+      title: "Confirm unit-cost assumptions",
+      fields,
+      submit: (v) => ({
+        type: "model",
+        model: { productId, currency: model.currency, ...v },
+      }),
+    });
+  }
+  function assignment(enabled: boolean) {
+    if (!selected.length) return;
+    setForm({
+      title: enabled ? "Enable selected products" : "Disable selected products",
+      fields: [
+        {
+          key: "ruleId",
+          label: "Assigned repricing rule",
+          kind: "select",
+          value: s.rules[0]?.id,
+          options: s.rules.map((r) => ({ value: r.id, label: r.name })),
+        },
+      ],
+      submit: (v) => ({
+        type: "assignment",
+        productIds: selected,
+        ruleIds: v.ruleId ? [v.ruleId] : [],
+        enabled,
+      }),
+    });
+  }
+  function protection(kind = "SKU", value = "") {
+    setForm({
+      title: "Protected listing controls",
+      fields: [
+        {
+          key: "kind",
+          label: "Protection scope",
+          kind: "select",
+          value: kind,
+          options: options(["SKU", "ASIN", "Group", "Category"]),
+        },
+        { key: "value", label: "Exact SKU, ASIN, family or category", value },
+        {
+          key: "protected",
+          label: "Keep protected (uncheck to explicitly remove)",
+          kind: "check",
+          value: true,
+        },
+      ],
+      submit: (v) => ({
+        type: "protection",
+        scope: { kind: v.kind, value: v.value },
+        protected: v.protected,
+      }),
+    });
+  }
+  function campaignForm(existing?: ManagedCampaign) {
+    setForm({
+      title: existing
+        ? "Edit simulated campaign"
+        : "Create paused simulated campaign",
+      fields: [
+        { key: "name", label: "Campaign name", value: existing?.name },
+        {
+          key: "productId",
+          label: "Advertised product",
+          kind: "select",
+          value: existing?.productId ?? productOptions[0]?.value,
+          options: productOptions,
+        },
+        {
+          key: "budget",
+          label: `Daily budget (${filter.currency})`,
+          kind: "money",
+          value: existing?.budget ?? 5000,
+          min: 0.01,
+        },
+      ],
+      submit: (v) => ({
+        type: "campaign",
+        campaign: { ...(existing ? { id: existing.id } : {}), ...v },
+      }),
+    });
+  }
+  function groupForm() {
+    setForm({
+      title: "Create paused ad group",
+      fields: [
+        {
+          key: "campaignId",
+          label: "Campaign",
+          kind: "select",
+          value: campaignOptions[0]?.value,
+          options: campaignOptions,
+        },
+        { key: "name", label: "Ad group name" },
+        {
+          key: "defaultBid",
+          label: "Default bid",
+          kind: "money",
+          value: 1000,
+          min: 0.01,
+        },
+      ],
+      submit: (v) => ({ type: "adGroup", group: v }),
+    });
+  }
+  function targetForm(
+    text = "",
+    kind = "Keyword",
+    campaignId?: string,
+    groupId?: string,
+  ) {
+    const groups = s.adGroups.filter((g) => campaignIds.has(g.campaignId));
+    setForm({
+      title: "Create paused target",
+      fields: [
+        {
+          key: "campaignId",
+          label: "Campaign",
+          kind: "select",
+          value: campaignId ?? campaignOptions[0]?.value,
+          options: campaignOptions,
+        },
+        {
+          key: "adGroupId",
+          label: "Ad group (must belong to campaign)",
+          kind: "select",
+          value: groupId ?? groups[0]?.id,
+          options: groups.map((g) => ({
+            value: g.id,
+            label:
+              g.name +
+              " · " +
+              (s.campaigns.find((c) => c.id === g.campaignId)?.name ?? ""),
+          })),
+        },
+        {
+          key: "kind",
+          label: "Target kind",
+          kind: "select",
+          value: kind,
+          options: options(["Keyword", "Product", "Negative keyword"]),
+        },
+        { key: "text", label: "Keyword or target ASIN", value: text },
+        {
+          key: "match",
+          label: "Match type",
+          kind: "select",
+          value: "Exact",
+          options: options(["Exact", "Phrase", "Broad"]),
+        },
+        {
+          key: "bid",
+          label: "Bid (zero for negative keywords)",
+          kind: "money",
+          value: kind === "Negative keyword" ? 0 : 1000,
+        },
+      ],
+      submit: (v) => ({ type: "target", target: v }),
+    });
+  }
+  function bidForm(entityId: string, bid: number) {
+    setForm({
+      title: "Request bid adjustment",
+      fields: [
+        {
+          key: "value",
+          label: "Proposed bid",
+          kind: "money",
+          value: bid,
+          min: 0.01,
+        },
+      ],
+      submit: (v) => ({
+        type: "manualChange",
+        entityId,
+        field: "bid",
+        value: v.value,
+      }),
+    });
+  }
+  const tabs =
+    page === "Repricer"
+      ? ["Overview", "Rules", "Approvals", "History"]
+      : page === "PPC Manager"
+        ? [
+            "Overview",
+            "Ad groups",
+            "Targets",
+            "Search terms",
+            "Approvals",
+            "History",
+          ]
+        : ["Overview", "Rules", "Approvals", "History"];
+  const data = campaigns.map((c) => {
+    const days =
+      workspace.campaigns
+        .find((x) => x.id === c.id)
+        ?.daily.filter((d) => d.date >= filter.start && d.date <= filter.end) ??
+      [];
+    const totals = sumAdMetrics(days);
+    return {
+      ...c,
+      ...totals,
+      ...ppcMetrics(totals),
+      contribution: estimatedAdContribution(
+        { ...workspace, automation: s },
+        c.id,
+        totals.sales,
+        totals.spend,
+        now,
+      ),
+    };
+  });
+  const totals = sumAdMetrics(data),
+    spend = totals.spend,
+    sales = totals.sales,
+    totalSales = analytics(workspace, filter).netSales;
+  function proposalActions(p: Proposal) {
+    return p.status === "Recommended" ? (
+      <div className="actions">
+        <button
+          className="text-button"
+          disabled={
+            busy ||
+            p.revision !== s.revision ||
+            current.mode !== "Manual approval"
+          }
+          onClick={() =>
+            action({ type: "approve", proposalIds: [p.id], confirm: true })
+          }
+        >
+          Approve & apply simulation
+        </button>
+        <button
+          className="text-button"
+          disabled={busy}
+          onClick={() => action({ type: "reject", proposalId: p.id })}
+        >
+          Reject
+        </button>
+        {p.revision !== s.revision && <small>Stale; run again</small>}
+      </div>
+    ) : (
+      <span>{p.rejection ?? p.status}</span>
+    );
+  }
+  return (
+    <>
+      <p className="data-caption">
+        {workspace.mode === "fixture"
+          ? "SIMULATION · no Amazon prices, campaigns or spend are changed"
+          : "Live financial records · provider writes are unavailable until authorized validation"}
+        . {current.enabled ? current.mode : "Automation OFF"}. Fee/cost
+        allowances are estimates; Featured Offer ownership is never guaranteed.
+      </p>
+      <div className="automation-toolbar">
+        <button className="button" onClick={controls}>
+          <Settings2 size={14} />
+          Safety controls
+        </button>
+        <button
+          className="button danger"
+          disabled={busy}
+          onClick={() => action({ type: "stop" })}
+        >
+          <Square size={14} />
+          Emergency stop all
+        </button>
+        {workspace.mode === "fixture" && (
+          <button
+            className="button"
+            disabled={busy}
+            onClick={() => action({ type: "seedSimulation" })}
+          >
+            Refresh simulation observations & assumptions
+          </button>
+        )}
+        <button
+          className="button primary"
+          disabled={busy || !current.enabled || current.emergencyStop}
+          onClick={() =>
+            action({
+              type: "run",
+              module,
+              ...(module === "repricer"
+                ? {
+                    productIds: selected.length
+                      ? selected
+                      : products.map((p) => p.id),
+                  }
+                : {}),
+            })
+          }
+        >
+          <Play size={14} />
+          Run {module === "repricer" ? "repricer" : "PPC recommendations"}
+        </button>
+      </div>
+      <div className="metric-cards">
+        {(page === "Repricer"
+          ? [
+              [
+                "Enabled products",
+                s.assignments.filter((a) => a.enabled && ids.has(a.productId))
+                  .length,
+              ],
+              [
+                "Protected products",
+                products.filter((p) => isProtected(p, s)).length,
+              ],
+              ["Active rules", s.rules.filter((r) => r.enabled).length],
+              [
+                "Rejected changes",
+                logs.filter((e) => e.status === "Rejected").length,
+              ],
+            ]
+          : [
+              ["Ad spend", money(spend, filter.currency)],
+              ["Attributed sales", money(sales, filter.currency)],
+              ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
+              [
+                "TACOS",
+                percent(totalSales ? (spend / totalSales) * 100 : null),
+              ],
+            ]
+        ).map(([label, value]) => (
+          <section key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </section>
+        ))}
+      </div>
+      <div className="subtabs">
+        {tabs.map((t) => (
+          <button
+            key={t}
+            className={tab === t ? "active" : ""}
+            aria-pressed={tab === t}
+            onClick={() => setTab(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      {page === "PPC Manager" && tab === "Overview" && campaigns.length > 0 && (
+        <section className="panel">
+          <div className="panel-heading">
+            <h2>Advertising performance</h2>
+            <span>
+              {totals.impressions.toLocaleString()} impressions ·{" "}
+              {totals.clicks.toLocaleString()} clicks ·{" "}
+              {totals.orders.toLocaleString()} attributed orders
+            </span>
+          </div>
+          <Suspense fallback={<p role="status">Loading advertising chart…</p>}>
+            <PpcPerformanceChart
+              campaigns={workspace.campaigns.filter((c) =>
+                campaignIds.has(c.id),
+              )}
+              filter={filter}
+            />
+          </Suspense>
+        </section>
+      )}
+      <section className="panel">
+        <div className="panel-heading">
+          <h2>
+            {page} · {tab}
+          </h2>
+          <div className="actions">
+            {tab === "Approvals" && current.mode === "Manual approval" && (
+              <button
+                className="button primary"
+                disabled={
+                  busy ||
+                  !proposals.some(
+                    (p) =>
+                      p.status === "Recommended" && p.revision === s.revision,
+                  )
+                }
+                onClick={() =>
+                  action({
+                    type: "approve",
+                    proposalIds: proposals
+                      .filter(
+                        (p) =>
+                          p.status === "Recommended" &&
+                          p.revision === s.revision,
+                      )
+                      .slice(0, 100)
+                      .map((p) => p.id),
+                    confirm: true,
+                  })
+                }
+              >
+                Approve current batch (simulation)
+              </button>
+            )}
+            {page === "PPC Manager" && tab === "Overview" && (
+              <>
+                <button
+                  className="button"
+                  disabled={
+                    busy || !selected.length || workspace.mode === "live"
+                  }
+                  onClick={() =>
+                    action({
+                      type: "bulkChange",
+                      entityIds: selected,
+                      field: "state",
+                      value: 0,
+                    })
+                  }
+                >
+                  Bulk pause
+                </button>
+                <button
+                  className="button"
+                  disabled={
+                    busy || !selected.length || workspace.mode === "live"
+                  }
+                  onClick={() =>
+                    action({
+                      type: "bulkChange",
+                      entityIds: selected,
+                      field: "state",
+                      value: 1,
+                    })
+                  }
+                >
+                  Request bulk activation
+                </button>
+              </>
+            )}
+            {tab === "Rules" && (
+              <button
+                className="button primary"
+                onClick={() =>
+                  page === "Repricer" ? ruleForm() : ppcRuleForm()
+                }
+              >
+                <Plus size={14} />
+                Create rule
+              </button>
+            )}
+            {page === "Repricer" && tab === "Overview" && (
+              <>
+                <button
+                  className="button"
+                  disabled={!selected.length || !s.rules.length}
+                  onClick={() => assignment(true)}
+                >
+                  Bulk enable
+                </button>
+                <button
+                  className="button"
+                  disabled={!selected.length}
+                  onClick={() => assignment(false)}
+                >
+                  Bulk disable
+                </button>
+                <button className="button" onClick={() => protection()}>
+                  <Shield size={14} />
+                  Protect listings
+                </button>
+              </>
+            )}
+            {page === "PPC Manager" && tab === "Overview" && (
+              <button className="button primary" onClick={() => campaignForm()}>
+                Create paused campaign
+              </button>
+            )}
+            {tab === "Ad groups" && (
+              <button
+                className="button primary"
+                disabled={!campaigns.length}
+                onClick={groupForm}
+              >
+                Create ad group
+              </button>
+            )}
+            {tab === "Targets" && (
+              <button
+                className="button primary"
+                disabled={!s.adGroups.length}
+                onClick={() => targetForm()}
+              >
+                Create target
+              </button>
+            )}
+            <ExportButton
+              onClick={() =>
+                exportCsv(
+                  "automation-" + module,
+                  [
+                    "Date",
+                    "Entity",
+                    "Action",
+                    "Before (minor units)",
+                    "After (minor units)",
+                    "Status",
+                    "Reason",
+                    "Actor",
+                  ],
+                  logs.map((e) => [
+                    e.createdAt,
+                    e.entityId,
+                    e.action,
+                    e.before ?? null,
+                    e.after ?? null,
+                    e.status,
+                    e.reason,
+                    e.actor,
+                  ]),
+                )
+              }
+            />
+          </div>
+        </div>
+        {tab === "Approvals" ? (
+          <>
+            <p className="panel-note">
+              Approvals are bound to the current configuration revision and
+              expire after 15 minutes. Any intervening configuration or
+              execution change requires regeneration. No live provider mutation
+              is submitted.
+            </p>
+            <DataTable
+              rows={[...proposals].reverse()}
+              rowKey={(p) => p.id}
+              columns={[
+                {
+                  key: "entity",
+                  label: "Entity",
+                  render: (p) =>
+                    workspace.products.find((x) => x.id === p.entityId)?.sku ??
+                    s.targets.find((t) => t.id === p.entityId)?.text ??
+                    s.campaigns.find((c) => c.id === p.entityId)?.name ??
+                    p.entityId,
+                },
+                { key: "field", label: "Change", render: (p) => p.field },
+                {
+                  key: "before",
+                  label: "Before",
+                  render: (p) =>
+                    p.field === "state"
+                      ? p.before
+                        ? "Active"
+                        : "Paused"
+                      : money(p.before, filter.currency),
+                },
+                {
+                  key: "after",
+                  label: "Proposed",
+                  render: (p) =>
+                    p.field === "state"
+                      ? p.after
+                        ? "Active"
+                        : "Paused"
+                      : money(p.after, filter.currency),
+                },
+                { key: "status", label: "Status", render: (p) => p.status },
+                {
+                  key: "reason",
+                  label: "Explanation",
+                  render: (p) => p.reason,
+                },
+                { key: "action", label: "Actions", render: proposalActions },
+              ]}
+            />
+          </>
+        ) : tab === "History" ? (
+          <DataTable
+            rows={[...logs].reverse()}
+            rowKey={(e) => e.id}
+            columns={[
+              { key: "date", label: "Time", render: (e) => e.createdAt },
+              { key: "entity", label: "Entity", render: (e) => e.entityId },
+              { key: "action", label: "Action", render: (e) => e.action },
+              { key: "status", label: "Status", render: (e) => e.status },
+              {
+                key: "reason",
+                label: "Reason / error",
+                render: (e) => e.reason,
+              },
+              { key: "actor", label: "Actor", render: (e) => e.actor },
+              {
+                key: "rollback",
+                label: "Recovery",
+                render: (e) =>
+                  e.status === "Applied (simulation)" &&
+                  e.before !== undefined ? (
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() =>
+                        action({ type: "rollback", executionId: e.id })
+                      }
+                    >
+                      Request safe rollback
+                    </button>
+                  ) : (
+                    "—"
+                  ),
+              },
+            ]}
+          />
+        ) : tab === "Rules" ? (
+          page === "Repricer" ? (
+            <DataTable
+              rows={s.rules}
+              rowKey={(r) => r.id}
+              columns={[
+                {
+                  key: "name",
+                  label: "Rule",
+                  render: (r) => (
+                    <button className="row-link" onClick={() => ruleForm(r)}>
+                      {r.name}
+                    </button>
+                  ),
+                },
+                {
+                  key: "strategy",
+                  label: "Strategy",
+                  render: (r) => r.strategy,
+                },
+                {
+                  key: "priority",
+                  label: "Priority",
+                  value: (r) => r.priority,
+                  render: (r) => r.priority,
+                },
+                {
+                  key: "scope",
+                  label: "Scope",
+                  render: (r) => `${r.scope.kind} ${r.scope.value}`,
+                },
+                {
+                  key: "bounds",
+                  label: "Price boundaries",
+                  render: (r) =>
+                    `${money(r.minPrice, r.currency ?? "INR")} – ${money(r.maxPrice, r.currency ?? "INR")}`,
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (r) => (r.enabled ? "Enabled" : "Disabled"),
+                },
+              ]}
+            />
+          ) : (
+            <DataTable
+              rows={s.ppcRules}
+              rowKey={(r) => r.id}
+              columns={[
+                {
+                  key: "name",
+                  label: "Rule",
+                  render: (r) => (
+                    <button className="row-link" onClick={() => ppcRuleForm(r)}>
+                      {r.name}
+                    </button>
+                  ),
+                },
+                {
+                  key: "campaign",
+                  label: "Campaign",
+                  render: (r) =>
+                    s.campaigns.find((c) => c.id === r.campaignId)?.name ??
+                    "All",
+                },
+                {
+                  key: "acos",
+                  label: "Target ACOS",
+                  render: (r) => `${r.targetAcosBps / 100}%`,
+                },
+                {
+                  key: "limits",
+                  label: "Bid boundaries",
+                  render: (r) =>
+                    `${money(r.minBid, current.currency)} – ${money(r.maxBid, current.currency)}`,
+                },
+                {
+                  key: "threshold",
+                  label: "Minimum evidence",
+                  render: (r) =>
+                    `${r.minClicks} clicks / ${r.minOrders} orders`,
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (r) => (r.enabled ? "Enabled" : "Disabled"),
+                },
+              ]}
+            />
+          )
+        ) : page === "Repricer" ? (
+          <>
+            <p className="panel-note">
+              Estimated unit profit uses current COGS and explicitly confirmed
+              cost assumptions. Current listing prices never rewrite historical
+              sales or cash. Schedules, cooldowns and daily limits use UTC.
+            </p>
+            <DataTable
+              rows={products}
+              rowKey={(p) => p.id}
+              columns={[
+                {
+                  key: "select",
+                  label: "Select",
+                  render: (p) => (
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${p.sku}`}
+                      checked={selected.includes(p.id)}
+                      onChange={(e) =>
+                        setSelected(
+                          e.target.checked
+                            ? [...selected, p.id]
+                            : selected.filter((id) => id !== p.id),
+                        )
+                      }
+                    />
+                  ),
+                },
+                {
+                  key: "product",
+                  label: "Product",
+                  value: (p) => p.sku,
+                  render: (p) => (
+                    <>
+                      <strong>{p.name}</strong>
+                      <small>
+                        {p.sku} · {p.asin}
+                      </small>
+                    </>
+                  ),
+                },
+                {
+                  key: "price",
+                  label: "Current price",
+                  numeric: true,
+                  value: (p) => p.price,
+                  render: (p) => money(p.price, p.currency),
+                },
+                {
+                  key: "competitor",
+                  label: "Lowest landed offer",
+                  render: (p) => {
+                    const o = s.observations
+                      .filter((o) => o.productId === p.id)
+                      .at(-1);
+                    return o?.offers.length
+                      ? money(
+                          Math.min(
+                            ...o.offers.map((x) => x.price + x.shipping),
+                          ),
+                          p.currency,
+                        )
+                      : "Unavailable";
+                  },
+                },
+                {
+                  key: "profit",
+                  label: "Estimated unit profit",
+                  render: (p) => {
+                    const m = s.models.find((m) => m.productId === p.id);
+                    return m
+                      ? money(
+                          profitAt(p.price, costAt(workspace, p, now), m),
+                          p.currency,
+                        )
+                      : "Missing cost model";
+                  },
+                },
+                {
+                  key: "rule",
+                  label: "Assigned rule",
+                  render: (p) =>
+                    selectRule(p, s)?.name ?? "Disabled / unassigned",
+                },
+                {
+                  key: "signal",
+                  label: "Featured Offer signal",
+                  render: (p) => {
+                    const o = s.observations
+                      .filter((o) => o.productId === p.id)
+                      .at(-1);
+                    return o?.ownFeatured === null || !o
+                      ? "Unavailable"
+                      : o.ownFeatured
+                        ? "Observed winner"
+                        : "Observed not winning";
+                  },
+                },
+                {
+                  key: "guard",
+                  label: "Safety",
+                  render: (p) =>
+                    isProtected(p, s)
+                      ? "Protected"
+                      : workspace.automation
+                        ? (reprice(workspace, p, now).rejection ?? "Eligible")
+                        : "Automation off",
+                },
+                {
+                  key: "action",
+                  label: "Configure",
+                  render: (p) => (
+                    <div className="actions">
+                      {workspace.mode === "live" && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() =>
+                            save("automation/offers", { productId: p.id })
+                          }
+                        >
+                          Read authorized offers
+                        </button>
+                      )}
+                      <button
+                        className="text-button"
+                        onClick={() => modelForm(p.id)}
+                      >
+                        Cost model
+                      </button>
+                      <button
+                        className="text-button"
+                        onClick={() => protection("SKU", p.sku)}
+                      >
+                        Protection
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+            <p className="panel-note">
+              Protected scopes:{" "}
+              {s.protections.map((p) => `${p.kind}: ${p.value}`).join("; ") ||
+                "None"}
+              . Featured Offer win rate is unavailable without a representative
+              observation history.
+            </p>
+          </>
+        ) : tab === "Ad groups" ? (
+          <DataTable
+            rows={s.adGroups.filter((g) => campaignIds.has(g.campaignId))}
+            rowKey={(g) => g.id}
+            columns={[
+              { key: "name", label: "Ad group", render: (g) => g.name },
+              {
+                key: "campaign",
+                label: "Campaign",
+                render: (g) =>
+                  s.campaigns.find((c) => c.id === g.campaignId)?.name,
+              },
+              {
+                key: "bid",
+                label: "Default bid",
+                render: (g) => money(g.defaultBid, filter.currency),
+              },
+              { key: "state", label: "State", render: (g) => g.state },
+            ]}
+          />
+        ) : tab === "Targets" ? (
+          <DataTable
+            rows={targets}
+            rowKey={(t) => t.id}
+            columns={[
+              {
+                key: "text",
+                label: "Target",
+                value: (t) => t.text,
+                render: (t) => (
+                  <>
+                    {t.text}
+                    <small>
+                      {t.kind} · {t.match} · {t.source}
+                    </small>
+                  </>
+                ),
+              },
+              {
+                key: "bid",
+                label: "Bid",
+                numeric: true,
+                value: (t) => t.bid,
+                render: (t) => money(t.bid, filter.currency),
+              },
+              {
+                key: "spend",
+                label: "Spend",
+                render: (t) => money(t.stats.spend, filter.currency),
+              },
+              { key: "orders", label: "Orders", render: (t) => t.stats.orders },
+              {
+                key: "acos",
+                label: "ACOS",
+                render: (t) => percent(ppcMetrics(t.stats).acos),
+              },
+              { key: "state", label: "State", render: (t) => t.state },
+              {
+                key: "actions",
+                label: "Actions",
+                render: (t) => (
+                  <div className="actions">
+                    <button
+                      className="text-button"
+                      onClick={() => bidForm(t.id, t.bid)}
+                      disabled={t.kind === "Negative keyword"}
+                    >
+                      Adjust bid
+                    </button>
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() =>
+                        action({
+                          type: "manualChange",
+                          entityId: t.id,
+                          field: "state",
+                          value: t.state === "Active" ? 0 : 1,
+                        })
+                      }
+                    >
+                      {t.state === "Active" ? "Pause" : "Request activation"}
+                    </button>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        ) : tab === "Search terms" ? (
+          <>
+            <p className="panel-note">
+              Suggestions require review. Negative/positive targets are created
+              paused and do not launch ads. Performance windows and source are
+              shown.
+            </p>
+            <DataTable
+              rows={keywordSuggestions({ ...workspace, automation: s }).filter(
+                (t) => campaignIds.has(t.campaignId),
+              )}
+              rowKey={(t) => t.id}
+              columns={[
+                {
+                  key: "text",
+                  label: "Search term",
+                  render: (t) => (
+                    <>
+                      {t.text}
+                      <small>
+                        {t.start} – {t.end} · {t.source}
+                      </small>
+                    </>
+                  ),
+                },
+                {
+                  key: "spend",
+                  label: "Spend",
+                  render: (t) => money(t.spend, filter.currency),
+                },
+                { key: "orders", label: "Orders", render: (t) => t.orders },
+                {
+                  key: "suggestion",
+                  label: "Recommendation",
+                  render: (t) => t.action,
+                },
+                { key: "reason", label: "Evidence", render: (t) => t.reason },
+                {
+                  key: "action",
+                  label: "Action",
+                  render: (t) =>
+                    t.action.startsWith("Consider") ? (
+                      <button
+                        className="text-button"
+                        onClick={() =>
+                          targetForm(
+                            t.text,
+                            t.action.includes("negative")
+                              ? "Negative keyword"
+                              : "Keyword",
+                            t.campaignId,
+                            t.adGroupId,
+                          )
+                        }
+                      >
+                        Review target
+                      </button>
+                    ) : (
+                      "—"
+                    ),
+                },
+              ]}
+            />
+          </>
+        ) : (
+          <>
+            <p className="panel-note">
+              Sponsored Products simulation management. Sponsored
+              Brands/Display, placements and live search-term import are not yet
+              available. Campaign performance comes from the existing reporting
+              dataset; changes do not fabricate future results. Organic sales
+              cannot be inferred by subtracting ad attribution across different
+              reporting windows.
+            </p>
+            <div className="local-filters">
+              <label>
+                Campaign state{" "}
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                >
+                  {["All", "Paused", "Active", "Archived"].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              {page === "PPC Automation" && (
+                <button className="button" onClick={() => ppcRuleForm()}>
+                  Create PPC rule
+                </button>
+              )}
+            </div>
+            <DataTable
+              rows={data}
+              rowKey={(c) => c.id}
+              defaultSort="spend"
+              columns={[
+                {
+                  key: "select",
+                  label: "Select",
+                  render: (c) => (
+                    <input
+                      type="checkbox"
+                      aria-label={`Select campaign ${c.name}`}
+                      checked={selected.includes(c.id)}
+                      onChange={(e) =>
+                        setSelected(
+                          e.target.checked
+                            ? [...selected, c.id]
+                            : selected.filter((id) => id !== c.id),
+                        )
+                      }
+                    />
+                  ),
+                },
+                {
+                  key: "name",
+                  label: "Campaign",
+                  value: (c) => c.name,
+                  render: (c) => (
+                    <button
+                      className="row-link"
+                      onClick={() => campaignForm(c)}
+                    >
+                      {c.name}
+                    </button>
+                  ),
+                },
+                { key: "state", label: "State", render: (c) => c.state },
+                {
+                  key: "budget",
+                  label: "Daily budget",
+                  numeric: true,
+                  value: (c) => c.budget,
+                  render: (c) => money(c.budget, c.currency),
+                },
+                {
+                  key: "spend",
+                  label: "Spend",
+                  numeric: true,
+                  value: (c) => c.spend,
+                  render: (c) => money(c.spend, c.currency),
+                },
+                {
+                  key: "sales",
+                  label: "Ad sales",
+                  numeric: true,
+                  value: (c) => c.sales,
+                  render: (c) => money(c.sales, c.currency),
+                },
+                {
+                  key: "roas",
+                  label: "ROAS",
+                  render: (c) => (c.roas === null ? "—" : c.roas.toFixed(2)),
+                },
+                {
+                  key: "profit",
+                  label: "Estimated ad contribution",
+                  numeric: true,
+                  render: (c) =>
+                    c.contribution === null
+                      ? "Missing cost assumptions"
+                      : money(c.contribution, c.currency),
+                },
+                { key: "ctr", label: "CTR", render: (c) => percent(c.ctr) },
+                {
+                  key: "cpc",
+                  label: "CPC",
+                  render: (c) =>
+                    c.cpc === null ? "—" : money(c.cpc, c.currency),
+                },
+                {
+                  key: "conversion",
+                  label: "Conversion",
+                  render: (c) => percent(c.conversion),
+                },
+                {
+                  key: "stateAction",
+                  label: "Controls",
+                  render: (c) => (
+                    <div className="actions">
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() =>
+                          action({
+                            type: "manualChange",
+                            entityId: c.id,
+                            field: "state",
+                            value: c.state === "Active" ? 0 : 1,
+                          })
+                        }
+                      >
+                        {c.state === "Active" ? "Pause" : "Request activation"}
+                      </button>
+                      <button
+                        className="text-button"
+                        onClick={() => modelForm(c.productId)}
+                      >
+                        Cost model
+                      </button>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </>
+        )}
+      </section>
+      {form && (
+        <AutomationForm
+          title={form.title}
+          fields={form.fields}
+          busy={busy}
+          onClose={() => setForm(null)}
+          onSave={(v) => action(form.submit(v))}
+        />
+      )}
+    </>
+  );
+}

@@ -15,3 +15,7 @@ Comparison settings: PNG pixelmatch threshold 0.1, anti-alias differences exclud
 Chart differences remain material: reference metric configuration and multiple series, right units axis, circular points, top legend, wider summary with expandable rows, refund percentages and sessions are not fully reproduced. Sidebar hierarchy and responsive reference behavior remain unverified. No protected logos or screenshots ship in the interface.
 
 The updated local chart baseline must be reviewed when controls or geometry intentionally change; do not weaken screenshot tolerances to pass a test. Evidence lives in `artifacts/screenshots`, `artifacts/reference-comparison`, and `tests/e2e/visual.spec.ts-snapshots`. See TEST_RESULTS.md for the latest executed regression status.
+
+## Repricer and PPC continuation
+
+The three added pages have reviewed Windows 1440px empty-state baselines in `tests/e2e/automation-visual.spec.ts-snapshots`. The same check verifies all three at 320px without document overflow. Populated Repricer/PPC Automation workflows have separate captures and axe checks. Shared table scroll regions are keyboard focusable; narrow toolbars and tabs wrap or scroll within their containers. These are local regression baselines: private Sellerboard repricer/PPC screens were unavailable, so their exact visual parity remains unverified.

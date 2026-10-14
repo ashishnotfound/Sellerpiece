@@ -55,7 +55,7 @@ type AmazonOrder = {
   }[];
 };
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-async function clientFor(
+export async function clientFor(
   tenant: string,
   provider: "sp" | "ads",
   profile?: string,

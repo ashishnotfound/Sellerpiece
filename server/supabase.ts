@@ -126,6 +126,7 @@ export async function loadLiveWorkspace(
     cashEntries,
     settlements,
     savedReports,
+    automation,
   ] = await Promise.all([
     read<Product>("products"),
     read<Order>("orders"),
@@ -142,8 +143,14 @@ export async function loadLiveWorkspace(
     read<CashEntry>("cash_entries"),
     read<Settlement>("settlements"),
     read<SavedReport>("saved_reports"),
+    client
+      .from("automation_state")
+      .select("data")
+      .eq("tenant_id", tenantId)
+      .maybeSingle(),
   ]);
   if (prefs.error) throw prefs.error;
+  if (automation.error) throw automation.error;
   const imports = await readRows<{ data: { unmapped?: unknown[] } }>(
     client,
     "raw_imports",
@@ -176,6 +183,7 @@ export async function loadLiveWorkspace(
     cashEntries,
     settlements,
     savedReports,
+    automation: automation.data?.data,
     costPeriods: costs.map((c) => ({
       productId: c.product_id,
       date: c.effective_date,

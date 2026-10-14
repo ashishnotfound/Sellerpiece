@@ -7,6 +7,8 @@ import { FixtureStore } from "./store";
 import { liveRouter } from "./live";
 import { authRouter } from "./sessions";
 import { receiveSettlement } from "../src/domain/cashflow";
+import { automationActionSchema } from "./automation-validation";
+import { executeAutomation } from "./automation-engine";
 import {
   expenseSchema,
   preferencesSchema,
@@ -80,6 +82,14 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
   app.get("/api/fixture/workspace", async (_req, res) =>
     res.json(await store.read()),
   );
+  app.post("/api/fixture/automation/actions", async (req, res) => {
+    const action = automationActionSchema.parse(req.body);
+    res.json(
+      await store.update((w) => {
+        executeAutomation(w, action, "local-owner");
+      }),
+    );
+  });
   app.post("/api/fixture/cash-entries", async (req, res) => {
     const { requestId, ...entry } = cashSchema.parse(req.body);
     const id = z.uuid().parse(requestId);
