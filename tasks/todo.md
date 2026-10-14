@@ -6,7 +6,7 @@
 - [x] SQL migration executes and RLS prevents cross-tenant reads/writes in embedded PostgreSQL tests.
 - [ ] Full Supabase runtime: Auth/PostgREST lifecycle, database advisors and local/production environment validation.
 - [ ] Amazon: OAuth/retry/normalization tests pass; live authorization and imports verified with authorized seller.
-- [x] Local quality: build, type checking, lint, 102 unit/API/database checks and 15 E2E tests pass; responsive screenshots and baseline diffs reviewed.
+- [x] Local quality: build, type checking, lint, 125 unit/API/database checks and 16 E2E tests pass; responsive screenshots and baseline diffs reviewed.
 - [x] Cashflow local slice: independent balances, cash CRUD, entered settlements, idempotent receipt/discrepancy, forecast and CSV export tested.
 - [x] Reporting slice: twelve datasets including automation audits, saved filters/columns and real Excel/PDF exports tested; reports reopen correctly.
 - [x] Chart grouping: daily/weekly/monthly/yearly totals and Monday week boundaries verified.
@@ -14,3 +14,5 @@
 - [ ] Full parity: every documented subsystem, live integrations, production operations and verified visual comparisons meet acceptance criteria.
 - [x] Repricer/PPC local slice: rules, floors, scopes, protections, paused SP entities, profit-aware bid/budget proposals, modes, approval replay, bulk controls, audit/rollback and stop tested.
 - [ ] Repricer/PPC live completion: authorized provider writes/imports, outcome reconciliation, durable scheduling, group editing, product ads and advanced targeting.
+- [x] Repricer refinement: inspect accessible sources; three core strategies, profiles/formulas/overrides, provider-reference safeguards, ledger metrics, cost/competitor/history review and complete profile workflows tested locally.
+- [ ] Repricer reference acceptance: actual authorized private-screen capture, same-screen comparisons and exact proprietary timing; production-scale aggregate payload/load validation.

@@ -1,14 +1,14 @@
-# Test results — 13 October 2026
+# Test results — 14 October 2026
 
 ## Executed checks
 
 | Check | Result | Evidence / scope |
 |---|---|---|
-| `npm test` | **102 passed**, 18 files | Previous 78 checks plus pricing floors/calendar costs, scoped protection, PPC metrics/bid/budget caps, approval replay, bulk controls, targeting validation, mock SP adapters, transactional automation/RLS and twelve report types |
+| `npm test` | **125 passed**, 19 files | Starting 102 checks plus three strategies, profile inheritance/overrides/deletion, ROI/margin/GST floors, landed/reference caps, ownership coverage, pacing, core safety, API persistence and tenant-safe history preservation |
 | `npm run build` | **Passed** | TypeScript check and production Vite build. Main JS ~307KB; charts, cashflow and automation pages lazy-loaded; fonts self-hosted. Excel ~929KB and PDF libraries load only when requested; large export-chunk warning remains visible |
 | `npm run lint` | **Passed** | ESLint / TypeScript rules, no errors |
 | `npm audit --json` | **0 known vulnerabilities** | Checked installed/locked dependency graph; not a blanket supply-chain certification |
-| `npm run test:e2e` | **15 passed** | Windows Chromium browser; fixture servers on separate ports/files; full run passed without updating snapshots; added automation layouts and approval/dry-run workflows |
+| `npm run test:e2e` | **16 passed** | Windows Chromium browser; isolated fixture servers/files; full run passed without snapshot updates; added profile CRUD/formula/validation, overrides, competitor breakdown, chart/table, filters and deletion workflow |
 | Automated accessibility | **Passed for implemented pages** | Axe WCAG2A/AA/2.1AA tags on existing pages and new populated automation workflows; not a manual screen-reader certification |
 | Responsive layout | **Passed** | 320, 768, 1024, 1440 × 900; no document overflow; table scrolling is contained |
 | Local screenshot regression | **Passed** | Reviewed intentional chart grouping layout change, updated Chart baseline without tolerance changes; final full run passed without updates |
@@ -39,7 +39,7 @@ The actual SQL migration runs in embedded PostgreSQL (PGlite), using test auth r
 
 This does **not** verify Supabase Auth, PostgREST, cookie refresh against a real instance, advisor output, RLS under every production JWT claim, backups or concurrent seller load. Docker/psql are unavailable and the full local Supabase stack was not launched.
 
-All four migrations execute in the PostgreSQL harness. Added checks cover cash/settlement/saved-report tenant isolation, denied direct client cash writes, atomic receipt/audit replay, rejection of receipt mutation and changed replay, and protection of removed cash tombstones. Automation checks additionally cover tenant reads, denied client approval writes, stale revisions and forged writer actors in the transactional state/audit RPC.
+All five migrations execute in the PostgreSQL harness. Added checks cover cash/settlement/saved-report tenant isolation, denied direct client cash writes, atomic receipt/audit replay, rejection of receipt mutation and changed replay, and protection of removed cash tombstones. Automation checks additionally cover tenant reads, denied client approval writes, stale revisions and forged writer actors in the transactional state/audit RPC.
 
 ## Visual evidence
 
@@ -55,3 +55,13 @@ Material differences include independent fixture currency/values/dates, accessib
 - Missing modules listed in FEATURE_PARITY_MATRIX.md.
 
 The project is a tested local beta, not an accepted full replica or production launch.
+
+## Dedicated Repricer refinement verification
+
+The starting `b414f34` baseline was rerun before changes: 102 checks / 15 browser tests. The revised full suites pass 125 checks / 16 browser tests; no test was removed or screenshot tolerance weakened. The intentional Repricer layout baseline was reviewed and updated, while dashboard/PPC baselines remain stable. Empty-state visual tests fix the browser date so rolling 30-day analytics do not cause unrelated future-day diffs. The existing injected-invalid-money test deliberately logs its handled React error.
+
+New checks cover profile duplication/edit/deletion, unassignment, inherited formulas and fixed overrides (including unsolvable inherited formulas), profit/margin/ROI at candidate fees, non-recoverable inclusive GST, separate SKU strategies, progressive profit tests, sales hold tolerance, liquidation pace/goal/date, stale/missing/protected/stopped/scheduled states, landed threshold shipping, median/initial envelopes, ownership coverage, transactional projection pruning and preserved audit history. Browser coverage includes missing-date validation, a detailed cost/competitor/history dialog, filtered product selection and 320px containment. The built-app smoke passed with HTTP 200, healthy fixture API, CSP and no browser errors.
+
+Synthetic production-asset catalog measurements (one local Chromium run; ten orders per SKU): 100 products / 4,200 financial events rendered in 1,026ms and searched in 55ms; 500 / 21,000 rendered in 911ms and searched in 80ms; 1,000 / 42,000 rendered in 1,427ms and searched in 141ms. No browser errors occurred and no data was persisted. These are bounded interactive measurements, not a concurrency/throughput guarantee. An earlier generator that duplicated the complete fixture history exhausted the Node benchmark process's memory; this failure is not counted as an application pass. Full-history aggregate payload scaling remains open. Evidence is `artifacts/repricer-reference/catalog-performance.json` and the reproducible script.
+
+Both public September articles and the demo were inspected at 1440 × 900. The demo exposed loading/maintenance confirmation, not an actual Repricer. No Sellerboard same-screen Repricer pixel comparison or actual authorized Amazon pricing request passed. REPRICER_REFERENCE_AUDIT.md distinguishes documented behavior, approximation and remaining acceptance.

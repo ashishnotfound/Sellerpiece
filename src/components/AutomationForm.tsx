@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Modal } from "./Shared";
 export type FormField = {
   key: string;
   label: string;
-  kind?: "money" | "percent" | "number" | "check" | "select" | "text";
+  kind?: "money" | "percent" | "number" | "check" | "select" | "text" | "date";
+  required?: boolean;
+  hint?: string;
   value?: string | number | boolean;
   options?: { value: string; label: string; disabled?: boolean }[];
   min?: number;
@@ -26,6 +28,7 @@ export function AutomationForm({
   busy: boolean;
 }) {
   const [error, setError] = useState("");
+  const hintId = useId();
   return (
     <Modal title={title} onClose={onClose}>
       <form
@@ -37,14 +40,18 @@ export function AutomationForm({
           for (const f of fields) {
             const raw = data.get(f.key);
             values[f.key] =
-              f.kind === "check"
-                ? raw === "on"
-                : ["money", "percent", "number"].includes(f.kind ?? "")
-                  ? Math.round(
-                      Number(raw) *
-                        (f.kind === "money" || f.kind === "percent" ? 100 : 1),
-                    )
-                  : String(raw ?? "");
+              raw === "" && f.required === false
+                ? ""
+                : f.kind === "check"
+                  ? raw === "on"
+                  : ["money", "percent", "number"].includes(f.kind ?? "")
+                    ? Math.round(
+                        Number(raw) *
+                          (f.kind === "money" || f.kind === "percent"
+                            ? 100
+                            : 1),
+                      )
+                    : String(raw ?? "");
           }
           if (await onSave(values)) onClose();
           else
@@ -68,7 +75,12 @@ export function AutomationForm({
               <label key={f.key}>
                 {f.label}
                 {f.kind === "select" ? (
-                  <select name={f.key} defaultValue={String(f.value ?? "")}>
+                  <select
+                    aria-label={f.label}
+                    aria-describedby={f.hint ? hintId + f.key : undefined}
+                    name={f.key}
+                    defaultValue={String(f.value ?? "")}
+                  >
                     {f.options?.map((o) => (
                       <option
                         key={o.value}
@@ -81,13 +93,17 @@ export function AutomationForm({
                   </select>
                 ) : (
                   <input
+                    aria-label={f.label}
+                    aria-describedby={f.hint ? hintId + f.key : undefined}
                     name={f.key}
                     type={
                       ["money", "percent", "number"].includes(f.kind ?? "")
                         ? "number"
-                        : "text"
+                        : f.kind === "date"
+                          ? "date"
+                          : "text"
                     }
-                    required
+                    required={f.required !== false}
                     maxLength={200}
                     min={
                       f.min ??
@@ -110,6 +126,7 @@ export function AutomationForm({
                     }
                   />
                 )}
+                {f.hint && <small id={hintId + f.key}>{f.hint}</small>}
               </label>
             ),
           )}

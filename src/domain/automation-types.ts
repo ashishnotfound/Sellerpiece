@@ -10,6 +10,7 @@ export type CostModel = {
   currency: Currency;
   feeBps: number;
   taxBps: number;
+  taxTreatment?: "Percentage allocation" | "GST inclusive";
   fixedFee: number;
   shipping: number;
   packaging: number;
@@ -26,7 +27,22 @@ export type RepricingRule = {
   priority: number;
   scope: Scope;
   strategy:
-    "Match lowest" | "Undercut lowest" | "Featured offer" | "Sales velocity";
+    | "Maximize profit"
+    | "Maximize sales"
+    | "Liquidation"
+    | "Match lowest"
+    | "Undercut lowest"
+    | "Featured offer"
+    | "Sales velocity";
+  minFormula?: PriceFormula;
+  maxFormula?: PriceFormula;
+  increaseIntervalMinutes?: number;
+  deadbandBps?: number;
+  liquidationDate?: string;
+  targetStock?: number;
+  respectSellerCentral?: boolean;
+  sameFulfillment?: boolean;
+  minSellerRating?: number;
   minPrice: number;
   maxPrice: number;
   minProfit: number;
@@ -44,6 +60,10 @@ export type RepricingRule = {
   startHour: number;
   endHour: number;
 };
+export type PriceFormula = {
+  kind: "Manual" | "ROI" | "Margin" | "COGS markup";
+  value: number;
+};
 export type Observation = {
   id: string;
   productId: string;
@@ -52,6 +72,13 @@ export type Observation = {
   ownLanded: number;
   ownPrice?: number;
   ownFeatured: boolean | null;
+  ownFulfillment?: "FBA" | "FBM" | "Easy Ship" | "FBM Prime";
+  competitiveThreshold?: number;
+  medianPrice90d?: number;
+  suppressed?: boolean;
+  pendingUpdate?: boolean;
+  bsr?: number;
+  bsrPrevious?: number;
   offers: {
     sellerId: string;
     price: number;
@@ -59,6 +86,7 @@ export type Observation = {
     fulfillment: "FBA" | "FBM";
     featured: boolean;
     condition: "New" | "Used";
+    sellerRating?: number;
   }[];
 };
 export type Assignment = {
@@ -66,6 +94,12 @@ export type Assignment = {
   enabled: boolean;
   ruleIds: string[];
   protected: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+  sellerCentralMin?: number;
+  sellerCentralMax?: number;
+  initialPrice?: number;
+  baselineVelocity?: number;
 };
 export type ManagedCampaign = {
   id: string;
@@ -177,6 +211,8 @@ export type Proposal = {
 export type Execution = {
   id: string;
   proposalId?: string;
+  ruleId?: string;
+  ruleName?: string;
   module: "repricer" | "ppc";
   entityId: string;
   action: string;

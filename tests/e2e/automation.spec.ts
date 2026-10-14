@@ -12,9 +12,11 @@ test("repricer rules, bulk assignment, protected listings, approvals and emergen
       name: "Refresh simulation observations & assumptions",
     })
     .click();
-  await page.getByRole("button", { name: "Rules", exact: true }).click();
-  await page.getByRole("button", { name: "Create rule" }).click();
-  await page.getByLabel("Rule name", { exact: true }).fill("E2E safe repricer");
+  await page.getByRole("button", { name: "Profiles", exact: true }).click();
+  await page.getByRole("button", { name: "Create profile" }).click();
+  await page
+    .getByLabel("Profile name", { exact: true })
+    .fill("E2E safe repricer");
   await page.getByRole("button", { name: "Save configuration" }).click();
   await expect(
     page.getByRole("button", { name: "E2E safe repricer" }),
@@ -48,7 +50,7 @@ test("repricer rules, bulk assignment, protected listings, approvals and emergen
     .fill("BOT-SAGE-750");
   await page.getByRole("button", { name: "Save configuration" }).click();
   await expect(
-    page.getByText("Protected", { exact: true }).first(),
+    page.getByRole("cell").getByText("Protected", { exact: true }).first(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Emergency stop all" }).click();
   await expect(
@@ -56,7 +58,7 @@ test("repricer rules, bulk assignment, protected listings, approvals and emergen
   ).toBeDisabled();
   await page.reload();
   await expect(
-    page.getByText("Protected", { exact: true }).first(),
+    page.getByRole("cell").getByText("Protected", { exact: true }).first(),
   ).toBeVisible();
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])

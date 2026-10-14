@@ -3,6 +3,7 @@ import { createFixture } from "../../src/domain/fixtures";
 test("reviewed repricer and PPC empty-state layouts remain stable", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-10-14T07:00:00Z"));
   await page.route("**/api/fixture/workspace", async (route) =>
     route.fulfill({ json: createFixture() }),
   );

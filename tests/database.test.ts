@@ -90,6 +90,45 @@ describe("Postgres tenant isolation", () => {
       asUser(userA, `insert into saved_reports values('${tenantB}','r2','{}')`),
     ).rejects.toThrow();
   });
+  it("removes deleted profile projections transactionally without deleting price history or another seller's profiles", async () => {
+    await db.exec("set role service_role");
+    try {
+      await db.exec(
+        `select save_automation_state('${tenantB}',0,'{"revision":1,"rules":[{"id":"remove-me"}],"executions":[{"id":"historical-price","module":"repricer","action":"price","status":"Applied (simulation)"}]}','${userB}')`,
+      );
+      await db.exec(
+        `select save_automation_state('${tenantB}',1,'{"revision":2,"rules":[]}','${userB}')`,
+      );
+      expect(
+        (
+          await db.query(
+            `select id from repricing_rules where tenant_id='${tenantB}'`,
+          )
+        ).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query(
+            `select id from price_history where tenant_id='${tenantB}'`,
+          )
+        ).rows,
+      ).toEqual([{ id: "historical-price" }]);
+      expect(
+        (
+          await db.query(
+            `select id from repricing_rules where tenant_id='${tenantA}'`,
+          )
+        ).rows,
+      ).toEqual([{ id: "r1" }]);
+      await expect(
+        db.exec(
+          `select save_automation_state('${tenantB}',1,'{"revision":2,"rules":[{"id":"stale"}]}','${userB}')`,
+        ),
+      ).rejects.toThrow("changed");
+    } finally {
+      await db.exec("reset role");
+    }
+  });
   it("isolates cash records and blocks direct client writes", async () => {
     await db.exec(
       `insert into cash_entries values('${tenantA}','cash-a','{"amount":100,"currency":"INR","direction":"In"}'),('${tenantB}','cash-b','{"amount":200,"currency":"INR","direction":"In"}')`,

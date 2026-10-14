@@ -30,6 +30,48 @@ const send = (
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 describe("fixture API boundaries", () => {
+  it("persists and clears validated product overrides without changing financial records", async () => {
+    const before = await (await fetch(base + "/api/fixture/workspace")).json();
+    const response = await send("/api/fixture/automation/actions", {
+      type: "listingBounds",
+      productId: "p2",
+      minPrice: 100000,
+      maxPrice: 220000,
+    });
+    expect(response.status).toBe(200);
+    const after = await response.json();
+    expect(
+      after.automation.assignments.find(
+        (a: { productId: string }) => a.productId === "p2",
+      ),
+    ).toMatchObject({ minPrice: 100000, maxPrice: 220000, enabled: false });
+    expect(after.events).toEqual(before.events);
+    expect(after.products).toEqual(before.products);
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "listingBounds",
+          productId: "foreign-product",
+          minPrice: 100,
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "listingBounds",
+          productId: "p2",
+        })
+      ).status,
+    ).toBe(200);
+    const persisted = await new FixtureStore(
+      path.join(folder, "fixture.json"),
+    ).read();
+    expect(
+      persisted.automation?.assignments.find((a) => a.productId === "p2")
+        ?.minPrice,
+    ).toBeUndefined();
+  });
   it("enforces automation configuration boundaries and persists explicit listing protection", async () => {
     expect(
       (

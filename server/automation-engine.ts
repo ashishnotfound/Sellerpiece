@@ -5,9 +5,9 @@ import {
   costAt,
   fresh,
   isProtected,
-  minimumPrice,
   reprice,
   selectRule,
+  percentageCostBps,
 } from "../src/domain/repricer";
 import {
   optimizeBid,
@@ -17,6 +17,11 @@ import {
   selectedPpcRule,
 } from "../src/domain/ppc";
 import { integral } from "../src/domain/cashflow";
+import {
+  effectiveBounds,
+  latestObservation,
+  velocityAt,
+} from "../src/domain/repricer-profiles";
 import type { Workspace } from "../src/domain/types";
 import type { Proposal, Execution } from "../src/domain/automation-types";
 import type { AutomationAction } from "./automation-validation";
@@ -31,8 +36,17 @@ export function executeAutomation(
 ) {
   workspace.automation ??= defaultAutomation();
   const s = workspace.automation;
-  const log = (entry: Omit<Execution, "id" | "createdAt" | "actor">) =>
-    s.executions.push({ ...entry, id: randomUUID(), createdAt: now, actor });
+  const log = (entry: Omit<Execution, "id" | "createdAt" | "actor">) => {
+    const proposal = s.proposals.find((p) => p.id === entry.proposalId);
+    const rule = s.rules.find((r) => r.id === proposal?.ruleId);
+    s.executions.push({
+      ...entry,
+      ...(rule ? { ruleId: rule.id, ruleName: rule.name } : {}),
+      id: randomUUID(),
+      createdAt: now,
+      actor,
+    });
+  };
   const product = (id: string) =>
     workspace.products.find((p) => p.id === id) ??
     fail("Product not found in this workspace");
@@ -58,20 +72,24 @@ export function executeAutomation(
         return "Protected listing: price changes are prohibited";
       if (!r || !m || !fresh(m.confirmedAt, now, r.staleMinutes))
         return "Missing or stale pricing configuration";
-      const observation = s.observations
-        .filter((o) => o.productId === p.id)
-        .sort((a, b) => b.observedAt.localeCompare(a.observedAt))[0];
+      const observation = latestObservation(s, p.id);
       if (!observation || !fresh(observation.observedAt, now, r.staleMinutes))
         return "Stale competitor observations";
+      if (observation.pendingUpdate || observation.suppressed)
+        return "Pending or suppressed listing; execution paused";
+      if (observation.source === "Amazon" && observation.ownPrice !== p.price)
+        return "Observed listing price changed; synchronize and preview again";
       if (p.price !== proposal.before)
         return "Price changed after recommendation";
       const cost = costAt(workspace, p, now);
       if (cost <= 0) return "Missing COGS";
-      const floor = Math.max(
-        r.minPrice,
-        minimumPrice(cost, m, r.minProfit, r.marginBps),
-      );
-      if (proposal.after < floor || proposal.after > r.maxPrice)
+      let bounds;
+      try {
+        bounds = effectiveBounds(workspace, p, r, now);
+      } catch (error) {
+        return (error as Error).message;
+      }
+      if (proposal.after < bounds.min || proposal.after > bounds.max)
         return "Price outside profit floor or maximum boundary";
       if (
         integral(Math.abs(proposal.after - p.price)) * 10000n >
@@ -215,7 +233,10 @@ export function executeAutomation(
       if (proposal.field === "budget") c.budget = proposal.after;
       else if (proposal.field === "bid") t!.bid = proposal.after;
       else (t ?? c).state = proposal.after === 1 ? "Active" : "Paused";
-      if (proposal.field === "state" && !t) { const base = workspace.campaigns.find(x => x.id === c.id); if (base) base.status = c.state === "Active" ? "Active" : "Paused"; }
+      if (proposal.field === "state" && !t) {
+        const base = workspace.campaigns.find((x) => x.id === c.id);
+        if (base) base.status = c.state === "Active" ? "Active" : "Paused";
+      }
     }
     proposal.status = "Applied (simulation)";
     log({
@@ -304,20 +325,99 @@ export function executeAutomation(
       reason: `${action.scope.kind} protection explicitly changed by seller`,
     });
   } else if (action.type === "rule") {
+    if (
+      action.rule.strategy === "Liquidation" &&
+      action.rule.liquidationDate! <=
+        new Intl.DateTimeFormat("en-CA", {
+          timeZone: workspace.preferences.timezone,
+        }).format(new Date(now))
+    )
+      fail("Liquidation target date must be in the future");
     s.rules = [...s.rules.filter((r) => r.id !== action.rule.id), action.rule];
+  } else if (action.type === "duplicateRule") {
+    const rule =
+      s.rules.find((r) => r.id === action.ruleId) ?? fail("Profile not found");
+    s.rules.push({
+      ...structuredClone(rule),
+      id: randomUUID(),
+      name: (rule.name + " (copy)").slice(0, 100),
+      enabled: false,
+    });
+  } else if (action.type === "deleteRule") {
+    if (!s.rules.some((r) => r.id === action.ruleId)) fail("Profile not found");
+    if (s.assignments.some((a) => a.ruleIds.includes(action.ruleId)))
+      fail("Unassign products before deleting this profile");
+    if (
+      s.proposals.some(
+        (p) => p.ruleId === action.ruleId && p.status === "Recommended",
+      )
+    )
+      fail("Reject pending proposals before deleting this profile");
+    s.rules = s.rules.filter((r) => r.id !== action.ruleId);
+  } else if (action.type === "listingBounds") {
+    product(action.productId);
+    const assignment = s.assignments.find(
+      (a) => a.productId === action.productId,
+    ) ?? {
+      productId: action.productId,
+      enabled: false,
+      protected: false,
+      ruleIds: [],
+    };
+    const {
+      productId,
+      minPrice,
+      maxPrice,
+      sellerCentralMin,
+      sellerCentralMax,
+    } = action;
+    s.assignments = [
+      ...s.assignments.filter((a) => a.productId !== productId),
+      { ...assignment, minPrice, maxPrice, sellerCentralMin, sellerCentralMax },
+    ];
+  } else if (action.type === "pauseListings") {
+    for (const id of new Set(action.productIds)) {
+      product(id);
+      const existing = s.assignments.find((a) => a.productId === id);
+      if (existing) existing.enabled = false;
+    }
   } else if (action.type === "assignment") {
     if (action.ruleIds.some((id) => !s.rules.some((r) => r.id === id)))
       fail("Assigned rule not found");
     for (const id of new Set(action.productIds)) {
-      product(id);
+      const listing = product(id);
+      if (
+        action.enabled &&
+        !s.rules.some(
+          (r) =>
+            action.ruleIds.includes(r.id) &&
+            (r.currency ?? "INR") === listing.currency,
+        )
+      )
+        fail("Assign a profile in the product currency");
       const old = s.assignments.find((a) => a.productId === id);
       s.assignments = [
         ...s.assignments.filter((a) => a.productId !== id),
         {
+          ...old,
           productId: id,
           enabled: action.enabled,
           ruleIds: action.ruleIds,
           protected: old?.protected ?? false,
+          initialPrice:
+            action.enabled && (!old?.enabled || old.initialPrice === undefined)
+              ? listing.price
+              : old?.initialPrice,
+          baselineVelocity:
+            action.enabled && !old?.enabled
+              ? velocityAt(
+                  workspace,
+                  listing,
+                  now,
+                  s.rules.find((r) => action.ruleIds.includes(r.id))
+                    ?.lookbackDays ?? 14,
+                )
+              : old?.baselineVelocity,
         },
       ];
     }
@@ -325,7 +425,7 @@ export function executeAutomation(
     const p = product(action.model.productId);
     if (
       p.currency !== action.model.currency ||
-      action.model.feeBps + action.model.taxBps >= 10000
+      percentageCostBps(action.model) >= 10000
     )
       fail("Currency or percentage cost assumptions are invalid");
     s.models = [
@@ -360,6 +460,7 @@ export function executeAutomation(
         ownPrice: p.price,
         ownLanded: p.price,
         ownFeatured: false,
+        ownFulfillment: "FBA",
         offers: [
           {
             sellerId: "simulated-competitor",
@@ -387,7 +488,10 @@ export function executeAutomation(
         });
       else s.campaigns.find((m) => m.id === c.id)!.observedAt = now;
       const groupId = "sim-group:" + c.id;
-      c.status = s.campaigns.find(m => m.id === c.id)?.state === "Active" ? "Active" : "Paused";
+      c.status =
+        s.campaigns.find((m) => m.id === c.id)?.state === "Active"
+          ? "Active"
+          : "Paused";
       if (!s.adGroups.some((g) => g.id === groupId))
         s.adGroups.push({
           id: groupId,
@@ -542,9 +646,19 @@ export function executeAutomation(
       fail("Existing ad-group editing requires provider validation");
     s.adGroups.push({ ...action.group, id: randomUUID(), state: "Paused" });
   } else if (action.type === "target") {
-    if (action.target.kind === "Negative keyword" && (action.target.match === "Broad" || action.target.bid !== 0)) fail("Negative keywords use Exact/Phrase and no bid");
-    if (action.target.kind !== "Negative keyword" && action.target.bid <= 0) fail("Positive targeting requires a positive bid");
-    if (action.target.kind === "Product" && (!/^[A-Z0-9]{10}$/.test(action.target.text) || action.target.match !== "Exact")) fail("Product targeting currently supports exact ASINs only");
+    if (
+      action.target.kind === "Negative keyword" &&
+      (action.target.match === "Broad" || action.target.bid !== 0)
+    )
+      fail("Negative keywords use Exact/Phrase and no bid");
+    if (action.target.kind !== "Negative keyword" && action.target.bid <= 0)
+      fail("Positive targeting requires a positive bid");
+    if (
+      action.target.kind === "Product" &&
+      (!/^[A-Z0-9]{10}$/.test(action.target.text) ||
+        action.target.match !== "Exact")
+    )
+      fail("Product targeting currently supports exact ASINs only");
     if (workspace.mode !== "fixture")
       fail("Live targeting mutations are not enabled");
     if (
@@ -606,7 +720,10 @@ export function executeAutomation(
           fail("Campaign or target unavailable");
       if (action.field === "state" && action.value === 0) {
         (t ?? c).state = "Paused";
-        if (!t) { const base = workspace.campaigns.find(x => x.id === c.id); if (base) base.status = "Paused"; }
+        if (!t) {
+          const base = workspace.campaigns.find((x) => x.id === c.id);
+          if (base) base.status = "Paused";
+        }
         log({
           module: "ppc",
           entityId,

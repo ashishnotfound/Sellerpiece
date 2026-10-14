@@ -9,6 +9,16 @@ const scope = z
   })
   .strict();
 const currency = z.enum(["INR", "USD"]);
+const formula = z
+  .object({
+    kind: z.enum(["Manual", "ROI", "Margin", "COGS markup"]),
+    value: z.number().int().min(0).max(100000),
+  })
+  .strict()
+  .refine(
+    (f) => f.kind !== "Margin" || f.value < 10000,
+    "Margin must be below 100%",
+  );
 const control = z
   .object({
     currency,
@@ -37,11 +47,23 @@ const rule = z
     priority: z.number().int().min(0).max(1000),
     scope,
     strategy: z.enum([
+      "Maximize profit",
+      "Maximize sales",
+      "Liquidation",
       "Match lowest",
       "Undercut lowest",
       "Featured offer",
       "Sales velocity",
     ]),
+    minFormula: formula.optional(),
+    maxFormula: formula.optional(),
+    increaseIntervalMinutes: z.number().int().min(1).max(10080).optional(),
+    deadbandBps: bps.max(1000).optional(),
+    liquidationDate: z.iso.date().optional(),
+    targetStock: z.number().int().min(0).max(100000000).optional(),
+    respectSellerCentral: z.boolean().optional(),
+    sameFulfillment: z.boolean().optional(),
+    minSellerRating: z.number().min(0).max(100).optional(),
     minPrice: money.positive(),
     maxPrice: money.positive(),
     minProfit: money,
@@ -66,6 +88,17 @@ const rule = z
       r.startHour < r.endHour &&
       r.lowVelocity < r.highVelocity,
     "Check price, schedule and velocity ranges",
+  )
+  .refine(
+    (r) =>
+      !["Maximize profit", "Maximize sales", "Liquidation"].includes(
+        r.strategy,
+      ) || r.adjustment > 0,
+    "Core strategies require a positive price step",
+  )
+  .refine(
+    (r) => r.strategy !== "Liquidation" || !!r.liquidationDate,
+    "Set a target date for Liquidation",
   );
 const ppcRule = z
   .object({
@@ -116,6 +149,40 @@ export const automationActionSchema = z.discriminatedUnion("type", [
       "Select SKU, ASIN, category or family",
     ),
   z.object({ type: z.literal("rule"), rule }).strict(),
+  z.object({ type: z.literal("duplicateRule"), ruleId: id }).strict(),
+  z
+    .object({
+      type: z.literal("pauseListings"),
+      productIds: z.array(id).min(1).max(500),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("deleteRule"),
+      ruleId: id,
+      confirm: z.literal(true),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("listingBounds"),
+      productId: id,
+      minPrice: money.positive().optional(),
+      maxPrice: money.positive().optional(),
+      sellerCentralMin: money.positive().optional(),
+      sellerCentralMax: money.positive().optional(),
+    })
+    .strict()
+    .refine(
+      (a) =>
+        (a.minPrice === undefined ||
+          a.maxPrice === undefined ||
+          a.minPrice <= a.maxPrice) &&
+        (a.sellerCentralMin === undefined ||
+          a.sellerCentralMax === undefined ||
+          a.sellerCentralMin <= a.sellerCentralMax),
+      "Minimum cannot exceed maximum",
+    ),
   z
     .object({
       type: z.literal("assignment"),
@@ -133,6 +200,9 @@ export const automationActionSchema = z.discriminatedUnion("type", [
           currency,
           feeBps: bps,
           taxBps: bps,
+          taxTreatment: z
+            .enum(["Percentage allocation", "GST inclusive"])
+            .optional(),
           fixedFee: money,
           shipping: money,
           packaging: money,

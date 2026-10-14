@@ -4,13 +4,6 @@ import { useWorkspace } from "../context";
 import { defaultAutomation } from "../domain/automation";
 import { filteredProducts, analytics, money, percent } from "../domain/finance";
 import {
-  reprice,
-  selectRule,
-  isProtected,
-  profitAt,
-  costAt,
-} from "../domain/repricer";
-import {
   keywordSuggestions,
   ppcMetrics,
   estimatedAdContribution,
@@ -24,6 +17,7 @@ import type {
   CostModel,
 } from "../domain/automation-types";
 import { DataTable, ExportButton, exportCsv } from "../components/Shared";
+import { RepricerProducts } from "../components/RepricerProducts";
 import {
   AutomationForm,
   options,
@@ -40,7 +34,20 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   const s = workspace.automation ?? defaultAutomation();
   const module = page === "Repricer" ? "repricer" : "ppc";
   const [tab, setTab] = useState("Overview");
-  const [selected, setSelected] = useState<string[]>([]);
+  const selectionScope =
+    page === "Repricer"
+      ? JSON.stringify([filter.currency, filter.marketplace, filter.search])
+      : "";
+  const [selection, setSelection] = useState<{ scope: string; ids: string[] }>({
+    scope: selectionScope,
+    ids: [],
+  });
+  const selected = selection.scope === selectionScope ? selection.ids : [];
+  const setSelected = (ids: string[]) =>
+    setSelection({
+      scope: selectionScope,
+      ids: page === "Repricer" ? ids.slice(0, 500) : ids,
+    });
   const [status, setStatus] = useState("All");
   const [form, setForm] = useState<{
     title: string;
@@ -194,7 +201,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       enabled: true,
       priority: 10,
       scope: { kind: "All", value: "" },
-      strategy: "Undercut lowest",
+      strategy: "Maximize profit",
       minPrice: 40000,
       maxPrice: 150000,
       minProfit: 5000,
@@ -211,21 +218,24 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       increaseWithoutCompetition: false,
       startHour: 0,
       endHour: 24,
+      increaseIntervalMinutes: 60,
+      deadbandBps: 1,
     };
     const fields: FormField[] = [
-      { key: "name", label: "Rule name", value: r.name },
+      { key: "name", label: "Profile name", value: r.name },
       {
         key: "enabled",
-        label: "Rule enabled",
+        label: "Profile enabled",
         kind: "check",
         value: r.enabled,
       },
       {
         key: "currency",
-        label: "Rule currency",
+        label: "Profile currency",
         kind: "select",
         value: r.currency,
-        options: options(["INR", "USD"]),
+        options: options([r.currency ?? filter.currency]),
+        hint: "Switch the currency filter before creating a profile in another currency.",
       },
       {
         key: "strategy",
@@ -233,6 +243,9 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         kind: "select",
         value: r.strategy,
         options: options([
+          "Maximize profit",
+          "Maximize sales",
+          "Liquidation",
           "Match lowest",
           "Undercut lowest",
           "Featured offer",
@@ -241,7 +254,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       },
       {
         key: "scopeKind",
-        label: "Rule scope",
+        label: "Profile scope",
         kind: "select",
         value: r.scope.kind,
         options: options(["All", "SKU", "ASIN", "Group", "Category"]),
@@ -263,7 +276,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       ["minPrice", "Minimum price"],
       ["maxPrice", "Maximum price"],
       ["minProfit", "Minimum unit profit"],
-      ["adjustment", "Undercut / velocity step"],
+      ["adjustment", "Price adjustment step"],
     ])
       fields.push({
         key,
@@ -299,16 +312,96 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       kind: "check",
       value: r.increaseWithoutCompetition,
     });
+    for (const side of ["min", "max"] as const) {
+      const formula = r[`${side}Formula`];
+      fields.push({
+        key: `${side}FormulaKind`,
+        label: `${side === "min" ? "Minimum" : "Maximum"} price formula`,
+        kind: "select",
+        value: formula?.kind ?? "Manual",
+        options: options(["Manual", "ROI", "Margin", "COGS markup"]),
+      });
+      fields.push({
+        key: `${side}FormulaValue`,
+        label: `${side === "min" ? "Minimum" : "Maximum"} formula target (%)`,
+        kind: "percent",
+        value: formula?.value ?? 0,
+        max: 1000,
+        hint: "ROI uses net unit profit / COGS. Manual uses the fixed price above. Product overrides replace formulas; profit safeguards still apply.",
+      });
+    }
+    fields.push(
+      {
+        key: "increaseIntervalMinutes",
+        label: "Base upward-test interval (minutes)",
+        kind: "number",
+        value: r.increaseIntervalMinutes ?? 60,
+        min: 1,
+      },
+      {
+        key: "deadbandBps",
+        label: "Price hold tolerance (%)",
+        kind: "percent",
+        value: r.deadbandBps ?? 1,
+        max: 10,
+      },
+      {
+        key: "liquidationDate",
+        label: "Liquidation target date",
+        kind: "date",
+        value: r.liquidationDate ?? "",
+        required: false,
+        hint: "Required for Liquidation; interpreted in your seller time zone.",
+      },
+      {
+        key: "targetStock",
+        label: "Liquidation remaining-stock goal",
+        kind: "number",
+        value: r.targetStock ?? 0,
+      },
+      {
+        key: "respectSellerCentral",
+        label: "Respect configured Seller Central limits",
+        kind: "check",
+        value: r.respectSellerCentral !== false,
+      },
+      {
+        key: "sameFulfillment",
+        label: "Compete only with the same fulfillment channel",
+        kind: "check",
+        value: r.sameFulfillment ?? false,
+      },
+      {
+        key: "minSellerRating",
+        label: "Minimum competitor positive feedback (%)",
+        kind: "number",
+        value: r.minSellerRating ?? 0,
+        max: 100,
+        hint: "0 disables rating filtering. Missing ratings are excluded when a threshold is set.",
+      },
+    );
     setForm({
-      title: existing ? "Edit repricing rule" : "Create repricing rule",
+      title: existing ? "Edit pricing profile" : "Create pricing profile",
       fields,
       submit: (v) => {
-        const { scopeKind, scopeValue, ...rest } = v;
+        const {
+          scopeKind,
+          scopeValue,
+          minFormulaKind,
+          minFormulaValue,
+          maxFormulaKind,
+          maxFormulaValue,
+          liquidationDate,
+          ...rest
+        } = v;
         return {
           type: "rule",
           rule: {
             ...r,
             ...rest,
+            minFormula: { kind: minFormulaKind, value: minFormulaValue },
+            maxFormula: { kind: maxFormulaKind, value: maxFormulaValue },
+            liquidationDate: liquidationDate || undefined,
             scope: {
               kind: scopeKind,
               value: scopeKind === "All" ? "" : scopeValue,
@@ -415,6 +508,14 @@ export function AutomationWorkspace({ page }: { page: Page }) {
     };
     const fields: FormField[] = [
       {
+        key: "taxTreatment",
+        label: "Tax calculation",
+        kind: "select",
+        value: model.taxTreatment ?? "Percentage allocation",
+        options: options(["Percentage allocation", "GST inclusive"]),
+        hint: "GST inclusive extracts non-recoverable GST from the gross price. Use seller-specific tax inputs; input credits and settlements require reconciliation.",
+      },
+      {
         key: "feeBps",
         label: "Variable Amazon fees (%)",
         kind: "percent",
@@ -451,15 +552,21 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   }
   function assignment(enabled: boolean) {
     if (!selected.length) return;
+    if (!enabled) {
+      void action({ type: "pauseListings", productIds: selected });
+      return;
+    }
     setForm({
       title: enabled ? "Enable selected products" : "Disable selected products",
       fields: [
         {
           key: "ruleId",
-          label: "Assigned repricing rule",
+          label: "Assigned pricing profile",
           kind: "select",
           value: s.rules[0]?.id,
-          options: s.rules.map((r) => ({ value: r.id, label: r.name })),
+          options: s.rules
+            .filter((r) => (r.currency ?? "INR") === filter.currency)
+            .map((r) => ({ value: r.id, label: r.name })),
         },
       ],
       submit: (v) => ({
@@ -467,6 +574,35 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         productIds: selected,
         ruleIds: v.ruleId ? [v.ruleId] : [],
         enabled,
+      }),
+    });
+  }
+  function listingBounds(productId: string) {
+    const a = s.assignments.find((a) => a.productId === productId);
+    setForm({
+      title: "Product price overrides",
+      fields: (
+        [
+          ["minPrice", "Fixed product minimum"],
+          ["maxPrice", "Fixed product maximum"],
+          ["sellerCentralMin", "Configured Seller Central minimum"],
+          ["sellerCentralMax", "Configured Seller Central maximum"],
+        ] as const
+      ).map(([key, label]) => ({
+        key,
+        label: `${label} (${filter.currency})`,
+        kind: "money",
+        value: a?.[key] ?? "",
+        required: false,
+        min: 0.01,
+        hint: "Leave blank to inherit the profile / omit an unconfigured Amazon limit.",
+      })),
+      submit: (v) => ({
+        type: "listingBounds",
+        productId,
+        ...Object.fromEntries(
+          Object.entries(v).filter(([, value]) => value !== ""),
+        ),
       }),
     });
   }
@@ -721,16 +857,25 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         )}
         <button
           className="button primary"
-          disabled={busy || !current.enabled || current.emergencyStop}
+          disabled={
+            busy ||
+            !current.enabled ||
+            current.emergencyStop ||
+            (module === "repricer" &&
+              (!selected.length || current.mode === "Read only"))
+          }
+          title={
+            module === "repricer" && !selected.length
+              ? "Select products to preview or run repricing"
+              : undefined
+          }
           onClick={() =>
             action({
               type: "run",
               module,
               ...(module === "repricer"
                 ? {
-                    productIds: selected.length
-                      ? selected
-                      : products.map((p) => p.id),
+                    productIds: selected,
                   }
                 : {}),
             })
@@ -740,40 +885,21 @@ export function AutomationWorkspace({ page }: { page: Page }) {
           Run {module === "repricer" ? "repricer" : "PPC recommendations"}
         </button>
       </div>
-      <div className="metric-cards">
-        {(page === "Repricer"
-          ? [
-              [
-                "Enabled products",
-                s.assignments.filter((a) => a.enabled && ids.has(a.productId))
-                  .length,
-              ],
-              [
-                "Protected products",
-                products.filter((p) => isProtected(p, s)).length,
-              ],
-              ["Active rules", s.rules.filter((r) => r.enabled).length],
-              [
-                "Rejected changes",
-                logs.filter((e) => e.status === "Rejected").length,
-              ],
-            ]
-          : [
-              ["Ad spend", money(spend, filter.currency)],
-              ["Attributed sales", money(sales, filter.currency)],
-              ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
-              [
-                "TACOS",
-                percent(totalSales ? (spend / totalSales) * 100 : null),
-              ],
-            ]
-        ).map(([label, value]) => (
-          <section key={label}>
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </section>
-        ))}
-      </div>
+      {page !== "Repricer" && (
+        <div className="metric-cards">
+          {[
+            ["Ad spend", money(spend, filter.currency)],
+            ["Attributed sales", money(sales, filter.currency)],
+            ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
+            ["TACOS", percent(totalSales ? (spend / totalSales) * 100 : null)],
+          ].map(([label, value]) => (
+            <section key={label}>
+              <span>{label}</span>
+              <strong>{value}</strong>
+            </section>
+          ))}
+        </div>
+      )}
       <div className="subtabs">
         {tabs.map((t) => (
           <button
@@ -782,7 +908,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             aria-pressed={tab === t}
             onClick={() => setTab(t)}
           >
-            {t}
+            {page === "Repricer" && t === "Rules" ? "Profiles" : t}
           </button>
         ))}
       </div>
@@ -809,7 +935,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       <section className="panel">
         <div className="panel-heading">
           <h2>
-            {page} · {tab}
+            {page} · {page === "Repricer" && tab === "Rules" ? "Profiles" : tab}
           </h2>
           <div className="actions">
             {tab === "Approvals" && current.mode === "Manual approval" && (
@@ -884,7 +1010,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                 }
               >
                 <Plus size={14} />
-                Create rule
+                {page === "Repricer" ? "Create profile" : "Create rule"}
               </button>
             )}
             {page === "Repricer" && tab === "Overview" && (
@@ -906,6 +1032,20 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                 <button className="button" onClick={() => protection()}>
                   <Shield size={14} />
                   Protect listings
+                </button>
+                <button
+                  className="button"
+                  disabled={busy || !selected.length}
+                  onClick={() =>
+                    action({
+                      type: "assignment",
+                      productIds: selected,
+                      ruleIds: [],
+                      enabled: false,
+                    })
+                  }
+                >
+                  Unassign selected
                 </button>
               </>
             )}
@@ -1018,9 +1158,44 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             rows={[...logs].reverse()}
             rowKey={(e) => e.id}
             columns={[
-              { key: "date", label: "Time", render: (e) => e.createdAt },
+              {
+                key: "date",
+                label: "Time",
+                render: (e) =>
+                  page === "Repricer"
+                    ? new Date(e.createdAt).toLocaleString("en-IN", {
+                        timeZone: workspace.preferences.timezone,
+                      })
+                    : e.createdAt,
+              },
               { key: "entity", label: "Entity", render: (e) => e.entityId },
               { key: "action", label: "Action", render: (e) => e.action },
+              ...(page === "Repricer"
+                ? [
+                    {
+                      key: "oldPrice",
+                      label: "Old price",
+                      render: (e: (typeof logs)[number]) =>
+                        e.before === undefined
+                          ? "—"
+                          : money(e.before, filter.currency),
+                    },
+                    {
+                      key: "newPrice",
+                      label: "New price",
+                      render: (e: (typeof logs)[number]) =>
+                        e.after === undefined
+                          ? "—"
+                          : money(e.after, filter.currency),
+                    },
+                    {
+                      key: "profile",
+                      label: "Profile",
+                      render: (e: (typeof logs)[number]) =>
+                        e.ruleName ?? e.ruleId ?? "—",
+                    },
+                  ]
+                : []),
               { key: "status", label: "Status", render: (e) => e.status },
               {
                 key: "reason",
@@ -1052,12 +1227,14 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         ) : tab === "Rules" ? (
           page === "Repricer" ? (
             <DataTable
-              rows={s.rules}
+              rows={s.rules.filter(
+                (r) => (r.currency ?? "INR") === filter.currency,
+              )}
               rowKey={(r) => r.id}
               columns={[
                 {
                   key: "name",
-                  label: "Rule",
+                  label: "Profile",
                   render: (r) => (
                     <button className="row-link" onClick={() => ruleForm(r)}>
                       {r.name}
@@ -1084,12 +1261,61 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                   key: "bounds",
                   label: "Price boundaries",
                   render: (r) =>
-                    `${money(r.minPrice, r.currency ?? "INR")} – ${money(r.maxPrice, r.currency ?? "INR")}`,
+                    `${r.minFormula && r.minFormula.kind !== "Manual" ? r.minFormula.kind + " " + r.minFormula.value / 100 + "%" : money(r.minPrice, r.currency ?? "INR")} – ${r.maxFormula && r.maxFormula.kind !== "Manual" ? r.maxFormula.kind + " " + r.maxFormula.value / 100 + "%" : money(r.maxPrice, r.currency ?? "INR")}`,
                 },
                 {
                   key: "status",
                   label: "Status",
                   render: (r) => (r.enabled ? "Enabled" : "Disabled"),
+                },
+                {
+                  key: "management",
+                  label: "Manage",
+                  render: (r) => (
+                    <div className="actions">
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() =>
+                          action({ type: "duplicateRule", ruleId: r.id })
+                        }
+                      >
+                        Duplicate
+                      </button>
+                      <button
+                        className="text-button"
+                        disabled={
+                          busy ||
+                          s.assignments.some((a) => a.ruleIds.includes(r.id)) ||
+                          s.proposals.some(
+                            (p) =>
+                              p.ruleId === r.id && p.status === "Recommended",
+                          )
+                        }
+                        title="Unassign products and reject pending proposals before deletion"
+                        onClick={() =>
+                          setForm({
+                            title: `Delete profile · ${r.name}`,
+                            fields: [
+                              {
+                                key: "confirm",
+                                label:
+                                  "Delete this unused profile; keep its audit history",
+                                kind: "check",
+                              },
+                            ],
+                            submit: (v) => ({
+                              type: "deleteRule",
+                              ruleId: r.id,
+                              confirm: v.confirm,
+                            }),
+                          })
+                        }
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ),
                 },
               ]}
             />
@@ -1140,155 +1366,20 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             />
           )
         ) : page === "Repricer" ? (
-          <>
-            <p className="panel-note">
-              Estimated unit profit uses current COGS and explicitly confirmed
-              cost assumptions. Current listing prices never rewrite historical
-              sales or cash. Schedules, cooldowns and daily limits use UTC.
-            </p>
-            <DataTable
-              rows={products}
-              rowKey={(p) => p.id}
-              columns={[
-                {
-                  key: "select",
-                  label: "Select",
-                  render: (p) => (
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${p.sku}`}
-                      checked={selected.includes(p.id)}
-                      onChange={(e) =>
-                        setSelected(
-                          e.target.checked
-                            ? [...selected, p.id]
-                            : selected.filter((id) => id !== p.id),
-                        )
-                      }
-                    />
-                  ),
-                },
-                {
-                  key: "product",
-                  label: "Product",
-                  value: (p) => p.sku,
-                  render: (p) => (
-                    <>
-                      <strong>{p.name}</strong>
-                      <small>
-                        {p.sku} · {p.asin}
-                      </small>
-                    </>
-                  ),
-                },
-                {
-                  key: "price",
-                  label: "Current price",
-                  numeric: true,
-                  value: (p) => p.price,
-                  render: (p) => money(p.price, p.currency),
-                },
-                {
-                  key: "competitor",
-                  label: "Lowest landed offer",
-                  render: (p) => {
-                    const o = s.observations
-                      .filter((o) => o.productId === p.id)
-                      .at(-1);
-                    return o?.offers.length
-                      ? money(
-                          Math.min(
-                            ...o.offers.map((x) => x.price + x.shipping),
-                          ),
-                          p.currency,
-                        )
-                      : "Unavailable";
-                  },
-                },
-                {
-                  key: "profit",
-                  label: "Estimated unit profit",
-                  render: (p) => {
-                    const m = s.models.find((m) => m.productId === p.id);
-                    return m
-                      ? money(
-                          profitAt(p.price, costAt(workspace, p, now), m),
-                          p.currency,
-                        )
-                      : "Missing cost model";
-                  },
-                },
-                {
-                  key: "rule",
-                  label: "Assigned rule",
-                  render: (p) =>
-                    selectRule(p, s)?.name ?? "Disabled / unassigned",
-                },
-                {
-                  key: "signal",
-                  label: "Featured Offer signal",
-                  render: (p) => {
-                    const o = s.observations
-                      .filter((o) => o.productId === p.id)
-                      .at(-1);
-                    return o?.ownFeatured === null || !o
-                      ? "Unavailable"
-                      : o.ownFeatured
-                        ? "Observed winner"
-                        : "Observed not winning";
-                  },
-                },
-                {
-                  key: "guard",
-                  label: "Safety",
-                  render: (p) =>
-                    isProtected(p, s)
-                      ? "Protected"
-                      : workspace.automation
-                        ? (reprice(workspace, p, now).rejection ?? "Eligible")
-                        : "Automation off",
-                },
-                {
-                  key: "action",
-                  label: "Configure",
-                  render: (p) => (
-                    <div className="actions">
-                      {workspace.mode === "live" && (
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() =>
-                            save("automation/offers", { productId: p.id })
-                          }
-                        >
-                          Read authorized offers
-                        </button>
-                      )}
-                      <button
-                        className="text-button"
-                        onClick={() => modelForm(p.id)}
-                      >
-                        Cost model
-                      </button>
-                      <button
-                        className="text-button"
-                        onClick={() => protection("SKU", p.sku)}
-                      >
-                        Protection
-                      </button>
-                    </div>
-                  ),
-                },
-              ]}
-            />
-            <p className="panel-note">
-              Protected scopes:{" "}
-              {s.protections.map((p) => `${p.kind}: ${p.value}`).join("; ") ||
-                "None"}
-              . Featured Offer win rate is unavailable without a representative
-              observation history.
-            </p>
-          </>
+          <RepricerProducts
+            workspace={workspace}
+            products={products}
+            filter={filter}
+            selected={selected}
+            onSelect={setSelected}
+            onModel={modelForm}
+            onProtect={(sku) => protection("SKU", sku)}
+            onBounds={listingBounds}
+            busy={busy}
+            onReadOffers={(productId) => {
+              void save("automation/offers", { productId });
+            }}
+          />
         ) : tab === "Ad groups" ? (
           <DataTable
             rows={s.adGroups.filter((g) => campaignIds.has(g.campaignId))}

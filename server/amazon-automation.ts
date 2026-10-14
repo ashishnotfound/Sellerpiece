@@ -21,6 +21,15 @@ const offersSchema = z.object({
           Shipping: amount,
           IsFulfilledByAmazon: z.boolean(),
           IsBuyBoxWinner: z.boolean().optional(),
+          SellerFeedbackRating: z
+            .object({
+              SellerPositiveFeedbackRating: z
+                .number()
+                .min(0)
+                .max(100)
+                .optional(),
+            })
+            .optional(),
         }),
       )
       .max(1000),
@@ -66,6 +75,7 @@ export async function readCompetitorOffers(
         o.SubCondition.toLowerCase() === "new"
           ? ("New" as const)
           : ("Used" as const),
+      sellerRating: o.SellerFeedbackRating?.SellerPositiveFeedbackRating,
     };
   });
   const own = offers.find((o) => o.sellerId === sellerId);
@@ -79,6 +89,7 @@ export async function readCompetitorOffers(
     observedAt: now,
     source: "Amazon",
     ownPrice: own.price,
+    ownFulfillment: own.fulfillment,
     ownLanded: own.price + own.shipping,
     ownFeatured:
       page.payload.Offers.find((o) => o.SellerId === sellerId)

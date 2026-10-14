@@ -19,3 +19,9 @@ The updated local chart baseline must be reviewed when controls or geometry inte
 ## Repricer and PPC continuation
 
 The three added pages have reviewed Windows 1440px empty-state baselines in `tests/e2e/automation-visual.spec.ts-snapshots`. The same check verifies all three at 320px without document overflow. Populated Repricer/PPC Automation workflows have separate captures and axe checks. Shared table scroll regions are keyboard focusable; narrow toolbars and tabs wrap or scroll within their containers. These are local regression baselines: private Sellerboard repricer/PPC screens were unavailable, so their exact visual parity remains unverified.
+
+## Dedicated Repricer refinement — 14 October 2026
+
+Public article/demo captures use the same 1440 × 900 viewport as local captures. The public images are editorial artwork and the demo remains a maintenance/loading confirmation page, so no valid same-screen Sellerboard Repricer pixel comparison is available. Typography, shell, colors and table conventions were preserved; Profiles, filtered metric cards, effective limits and the product detail dialog were refined around documented behavior. No protected reference asset is shipped.
+
+Reviewed captures include `repricer-win32.png`, `artifacts/screenshots/repricer-1440.png`, `repricer-profile-1440.png` and `repricer-details-1440.png`. Only the intentionally changed Repricer baseline was updated; PPC and dashboard baselines retain their comparison settings. The complete browser run verifies these baseline images without updates, plus narrow layout, keyboard table regions and axe. The detail chart has a readable legend and a table alternative. Private modals, spacing, fonts, fields and responsive behavior remain unverified; see REPRICER_REFERENCE_AUDIT.md.
