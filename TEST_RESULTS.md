@@ -4,11 +4,11 @@
 
 | Check | Result | Evidence / scope |
 |---|---|---|
-| `npm test` | **125 passed**, 19 files | Starting 102 checks plus three strategies, profile inheritance/overrides/deletion, ROI/margin/GST floors, landed/reference caps, ownership coverage, pacing, core safety, API persistence and tenant-safe history preservation |
+| `npm test` | **132 passed**, 19 files | Prior 125 checks plus explicit enrollment, three-SKU assignment including a shared ASIN, approval revalidation, atomic profile/bounds updates, currency guards, precise conflict reasons, API persistence and tenant-scoped enrollment projection persistence |
 | `npm run build` | **Passed** | TypeScript check and production Vite build. Main JS ~307KB; charts, cashflow and automation pages lazy-loaded; fonts self-hosted. Excel ~929KB and PDF libraries load only when requested; large export-chunk warning remains visible |
 | `npm run lint` | **Passed** | ESLint / TypeScript rules, no errors |
 | `npm audit --json` | **0 known vulnerabilities** | Checked installed/locked dependency graph; not a blanket supply-chain certification |
-| `npm run test:e2e` | **16 passed** | Windows Chromium browser; isolated fixture servers/files; full run passed without snapshot updates; added profile CRUD/formula/validation, overrides, competitor breakdown, chart/table, filters and deletion workflow |
+| `npm run test:e2e` | **17 passed** | Windows Chromium; isolated fixture servers/files; full regression run without snapshot updates. Added simple profile creation, three-SKU assignment without enrollment, searchable paused enrollment, pricing preview, reload, pause/removal, rejected boundaries and protection preservation; all previous scenarios retained |
 | Automated accessibility | **Passed for implemented pages** | Axe WCAG2A/AA/2.1AA tags on existing pages and new populated automation workflows; not a manual screen-reader certification |
 | Responsive layout | **Passed** | 320, 768, 1024, 1440 × 900; no document overflow; table scrolling is contained |
 | Local screenshot regression | **Passed** | Reviewed intentional chart grouping layout change, updated Chart baseline without tolerance changes; final full run passed without updates |
@@ -32,6 +32,8 @@
 13. Repricer observation refresh, rule creation, bulk assignment, manual approval, protected SKU persistence and emergency stop; populated axe check and screenshot.
 14. Paused PPC campaign/ad-group/target creation, profit-aware rule and guarded dry run; populated axe check and screenshot. A subsequent focused two-test run also passed monthly chart grouping, accessible data table and 320px populated layout checks.
 15. Three automation page screenshot regressions and 320px overflow checks; final full run passed without baseline updates.
+
+16. Seller-friendly Repricer: fixed profile bounds and collapsed advanced defaults; exactly three SKU assignments remain unenrolled; search/select paused enrollment; per-product override and financial preview; reload persistence; UI/API rejection of reversed limits; explicit resume/dry run/pause; confirmed removal retains protection/configuration/history. Profile selector checked at 320, 768, 1024 and 1440 pixels; pricing dialog at 320 and 1440 with axe checks. Only the intentional Repricer baseline was regenerated; final full run passed without updates.
 
 ## Database checks
 

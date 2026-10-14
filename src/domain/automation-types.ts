@@ -91,6 +91,8 @@ export type Observation = {
 };
 export type Assignment = {
   productId: string;
+  /** Missing on legacy enrollments; explicit false always excludes the listing. */
+  enrolled?: boolean;
   enabled: boolean;
   ruleIds: string[];
   protected: boolean;

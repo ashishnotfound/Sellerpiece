@@ -13,6 +13,181 @@ import { executeAutomation } from "../server/automation-engine";
 import { automationActionSchema } from "../server/automation-validation";
 import type { RepricingRule } from "../src/domain/automation-types";
 const now = "2026-10-13T10:00:00Z";
+describe("explicit listing enrollment", () => {
+  it("names the actual conflicting boundaries rather than guessing that profit caused the conflict", () => {
+    const { w, p, r, a } = ready();
+    a.sellerCentralMin = 14000;
+    a.maxPrice = 13000;
+    expect(() => effectiveBounds(w, p, r, now)).toThrow(
+      "minimum floor 140.00 INR from Configured Seller Central bounds exceeds maximum 130.00 INR from Product maximum override",
+    );
+    expect(reprice(w, p, now).rejection).toContain(
+      "Configured Seller Central bounds",
+    );
+  });
+  it("assigns exactly three distinct SKUs without enrolling or changing any catalog price", () => {
+    const { w, r } = ready();
+    w.automation!.assignments = [];
+    w.products[1].asin = w.products[0].asin;
+    const ids = w.products
+      .filter((p) => p.currency === "INR")
+      .slice(0, 3)
+      .map((p) => p.id);
+    const result = executeAutomation(
+      w,
+      { type: "rule", rule: { ...r, currency: "INR" }, productIds: ids },
+      "owner",
+      now,
+    );
+    expect(result.automation!.assignments.map((a) => a.productId)).toEqual(ids);
+    expect(
+      result.automation!.assignments.every(
+        (a) => a.enrolled === false && !a.enabled,
+      ),
+    ).toBe(true);
+    expect(result.products).toEqual(w.products);
+    expect(selectRule(result.products[0], result.automation!)).toBeUndefined();
+    expect(selectRule(result.products[0], result.automation!, true)?.id).toBe(
+      r.id,
+    );
+  });
+  it("enrolls paused, resumes explicitly, then excludes a removed listing while keeping protection and overrides", () => {
+    const { w, p, r } = ready();
+    const enroll = executeAutomation(
+      w,
+      {
+        type: "assignment",
+        productIds: [p.id],
+        ruleIds: [r.id],
+        enabled: false,
+        enrolled: true,
+      },
+      "owner",
+      now,
+    );
+    expect(enroll.automation!.assignments[0].enrolled).toBe(true);
+    expect(reprice(enroll, p, now).rejection).toBeDefined();
+    const resume = executeAutomation(
+      enroll,
+      {
+        type: "assignment",
+        productIds: [p.id],
+        ruleIds: [r.id],
+        enabled: true,
+        enrolled: true,
+      },
+      "owner",
+      now,
+    );
+    expect(reprice(resume, p, now).rejection).toBeUndefined();
+    resume.automation!.assignments[0].protected = true;
+    resume.automation!.assignments[0].minPrice = 6000;
+    const removed = executeAutomation(
+      resume,
+      {
+        type: "assignment",
+        productIds: [p.id],
+        ruleIds: [r.id],
+        enabled: false,
+        enrolled: false,
+      },
+      "owner",
+      now,
+    );
+    expect(removed.automation!.assignments[0]).toMatchObject({
+      enrolled: false,
+      enabled: false,
+      protected: true,
+      minPrice: 6000,
+      ruleIds: [r.id],
+    });
+    removed.automation!.assignments[0].enabled = true;
+    expect(selectRule(p, removed.automation!)).toBeUndefined();
+    expect(reprice(removed, p, now).rejection).toBeDefined();
+  });
+  it("saves profile and product boundaries atomically without enrollment, and rejects other currencies", () => {
+    const { w, p, r } = ready();
+    w.automation!.assignments = [];
+    const edited = executeAutomation(
+      w,
+      {
+        type: "listingBounds",
+        productId: p.id,
+        ruleId: r.id,
+        minPrice: 6000,
+        maxPrice: 14000,
+      },
+      "owner",
+      now,
+    );
+    expect(edited.automation!.assignments[0]).toMatchObject({
+      enrolled: false,
+      enabled: false,
+      minPrice: 6000,
+      maxPrice: 14000,
+      ruleIds: [r.id],
+    });
+    const foreign = w.products.find((p) => p.currency === "USD")!;
+    expect(() =>
+      executeAutomation(
+        w,
+        {
+          type: "assignment",
+          productIds: [foreign.id],
+          ruleIds: [r.id],
+          enabled: false,
+        },
+        "owner",
+        now,
+      ),
+    ).toThrow("currency");
+    expect(() =>
+      executeAutomation(
+        w,
+        { type: "listingBounds", productId: foreign.id, ruleId: r.id },
+        "owner",
+        now,
+      ),
+    ).toThrow("currency");
+  });
+  it("rechecks enrollment at approval time", () => {
+    const { w, p, r } = ready();
+    const run = executeAutomation(
+      w,
+      { type: "run", module: "repricer", productIds: [p.id] },
+      "owner",
+      now,
+    );
+    const proposal = run.automation!.proposals.find(
+      (p) => p.status === "Recommended",
+    )!;
+    expect(proposal).toBeDefined();
+    const removed = executeAutomation(
+      run,
+      {
+        type: "assignment",
+        productIds: [p.id],
+        ruleIds: [r.id],
+        enabled: false,
+        enrolled: false,
+      },
+      "owner",
+      now,
+    );
+    removed.automation!.proposals.find((p) => p.id === proposal.id)!.revision =
+      removed.automation!.revision;
+    const approved = executeAutomation(
+      removed,
+      { type: "approve", proposalIds: [proposal.id], confirm: true },
+      "owner",
+      now,
+    );
+    expect(approved.products[0].price).toBe(p.price);
+    expect(approved.automation!.executions.at(-1)).toMatchObject({
+      status: "Rejected",
+    });
+  });
+});
 function ready(strategy: RepricingRule["strategy"] = "Maximize profit") {
   const w = createFixture(),
     p = w.products[0];

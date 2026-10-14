@@ -21,7 +21,7 @@ import {
   repriceCosts,
   summarize,
 } from "../domain/finance";
-import { DataTable, Modal } from "./Shared";
+import { DataTable, Modal, type Column } from "./Shared";
 import { defaultAutomation } from "../domain/automation";
 const PriceChart = lazy(() => import("./RepricerPriceChart"));
 export function RepricerProducts({
@@ -35,6 +35,8 @@ export function RepricerProducts({
   onBounds,
   busy,
   onReadOffers,
+  onEnrollment,
+  compact = false,
 }: {
   workspace: Workspace;
   products: Product[];
@@ -46,6 +48,8 @@ export function RepricerProducts({
   onBounds: (id: string) => void;
   busy: boolean;
   onReadOffers: (id: string) => void;
+  onEnrollment: (id: string, operation: "pause" | "resume" | "remove") => void;
+  compact?: boolean;
 }) {
   const [status, setStatus] = useState("All"),
     [profileId, setProfileId] = useState("All"),
@@ -150,6 +154,7 @@ export function RepricerProducts({
         !observation?.pendingUpdate;
       return {
         product,
+        assignment: assignments.get(product.id),
         rule,
         observation,
         bounds,
@@ -231,6 +236,12 @@ export function RepricerProducts({
   ];
   return (
     <>
+      {compact && !products.length && (
+        <p className="panel-note">
+          No enrolled listings match these filters. Use Add Products to Repricer
+          to choose specific SKUs and a profile; they start paused.
+        </p>
+      )}
       <div className="repricer-filter-row">
         <label>
           Repricing status
@@ -300,188 +311,294 @@ export function RepricerProducts({
             : "Select all filtered products"}
         </label>
       </div>
-      <DataTable
-        rows={visible}
-        rowKey={(r) => r.product.id}
-        columns={[
-          {
-            key: "select",
-            label: "Select",
-            render: (r) => (
-              <input
-                type="checkbox"
-                aria-label={`Select ${r.product.sku}`}
-                checked={selected.includes(r.product.id)}
-                disabled={
-                  selected.length >= 500 && !selected.includes(r.product.id)
-                }
-                onChange={(e) =>
-                  onSelect(
-                    e.target.checked
-                      ? [...selected, r.product.id]
-                      : selected.filter((id) => id !== r.product.id),
-                  )
-                }
-              />
-            ),
-          },
-          {
-            key: "product",
-            label: "Product",
-            value: (r) => r.product.sku,
-            render: (r) => (
-              <>
-                <button
-                  className="row-link"
-                  onClick={() => setDetail(r.product.id)}
-                >
-                  {r.product.name}
-                </button>
-                <small>
-                  {r.product.sku} · {r.product.asin}
-                </small>
-              </>
-            ),
-          },
-          {
-            key: "price",
-            label: "Current price",
-            value: (r) => r.product.price,
-            render: (r) => money(r.product.price, r.product.currency),
-          },
-          {
-            key: "bounds",
-            label: "Effective min / max",
-            render: (r) =>
-              r.bounds ? (
-                <button
-                  className="text-button"
-                  onClick={() => setDetail(r.product.id)}
-                >
-                  {money(r.bounds.min, r.product.currency)} /{" "}
-                  {money(r.bounds.max, r.product.currency)}
-                </button>
-              ) : (
-                <span title={r.error}>Not configured</span>
-              ),
-          },
-          {
-            key: "featured",
-            label: "Lowest Buy Box (landed)",
-            render: (r) => {
-              const offers =
-                r.observation?.offers.filter((o) => o.featured) ?? [];
-              return offers.length &&
-                r.observation &&
-                fresh(r.observation.observedAt, now, r.rule?.staleMinutes ?? 60)
-                ? money(
-                    Math.min(...offers.map((o) => o.price + o.shipping)),
-                    r.product.currency,
-                  )
-                : r.observation?.ownFeatured &&
+      <div
+        className={
+          compact ? "repricer-product-table compact" : "repricer-product-table"
+        }
+      >
+        <DataTable
+          rows={visible}
+          rowKey={(r) => r.product.id}
+          columns={(
+            [
+              {
+                key: "select",
+                label: "Select",
+                render: (r) => (
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${r.product.sku}`}
+                    checked={selected.includes(r.product.id)}
+                    disabled={
+                      selected.length >= 500 && !selected.includes(r.product.id)
+                    }
+                    onChange={(e) =>
+                      onSelect(
+                        e.target.checked
+                          ? [...selected, r.product.id]
+                          : selected.filter((id) => id !== r.product.id),
+                      )
+                    }
+                  />
+                ),
+              },
+              {
+                key: "product",
+                label: "Product",
+                value: (r) => r.product.sku,
+                render: (r) => (
+                  <>
+                    <button
+                      className="row-link"
+                      onClick={() => setDetail(r.product.id)}
+                    >
+                      {r.product.name}
+                    </button>
+                    <small>
+                      {r.product.sku} · {r.product.asin}
+                    </small>
+                  </>
+                ),
+              },
+              {
+                key: "price",
+                label: "Current price",
+                value: (r) => r.product.price,
+                render: (r) => money(r.product.price, r.product.currency),
+              },
+              {
+                key: "bounds",
+                label: "Effective min / max",
+                render: (r) =>
+                  r.bounds ? (
+                    <button
+                      className="text-button"
+                      onClick={() => setDetail(r.product.id)}
+                    >
+                      {money(r.bounds.min, r.product.currency)} /{" "}
+                      {money(r.bounds.max, r.product.currency)}
+                    </button>
+                  ) : (
+                    <span title={r.error}>Not configured</span>
+                  ),
+              },
+              {
+                key: "minimum",
+                label: "Minimum",
+                render: (r) => (
+                  <button
+                    className="text-button"
+                    onClick={() => onBounds(r.product.id)}
+                  >
+                    {r.bounds
+                      ? money(r.bounds.min, r.product.currency)
+                      : r.assignment?.minPrice !== undefined
+                        ? money(r.assignment.minPrice, r.product.currency)
+                        : r.rule &&
+                            (!r.rule.minFormula ||
+                              r.rule.minFormula.kind === "Manual")
+                          ? money(r.rule.minPrice, r.product.currency)
+                          : "Configure minimum"}
+                    {!r.bounds && <small>Safe floor unavailable</small>}
+                  </button>
+                ),
+              },
+              {
+                key: "maximum",
+                label: "Maximum",
+                render: (r) => (
+                  <button
+                    className="text-button"
+                    onClick={() => onBounds(r.product.id)}
+                  >
+                    {r.bounds
+                      ? money(r.bounds.max, r.product.currency)
+                      : r.assignment?.maxPrice !== undefined
+                        ? money(r.assignment.maxPrice, r.product.currency)
+                        : r.rule &&
+                            (!r.rule.maxFormula ||
+                              r.rule.maxFormula.kind === "Manual")
+                          ? money(r.rule.maxPrice, r.product.currency)
+                          : "Configure maximum"}
+                    {!r.bounds && <small>Verify safe range</small>}
+                  </button>
+                ),
+              },
+              {
+                key: "featured",
+                label: "Lowest Buy Box (landed)",
+                render: (r) => {
+                  const offers =
+                    r.observation?.offers.filter((o) => o.featured) ?? [];
+                  return offers.length &&
+                    r.observation &&
                     fresh(
                       r.observation.observedAt,
                       now,
                       r.rule?.staleMinutes ?? 60,
                     )
-                  ? money(r.observation.ownLanded, r.product.currency)
-                  : "Unavailable";
-            },
-          },
-          {
-            key: "sellers",
-            label: "Observed sellers",
-            render: (r) =>
-              r.observation ? r.observation.offers.length + 1 : "Unavailable",
-          },
-          {
-            key: "bsr",
-            label: "BSR / trend",
-            render: (r) =>
-              r.observation?.bsr
-                ? `${r.observation.bsr.toLocaleString()}${r.observation.bsrPrevious ? (r.observation.bsr < r.observation.bsrPrevious ? " ↓ improving" : r.observation.bsr > r.observation.bsrPrevious ? " ↑ declining" : " unchanged") : " / trend unavailable"}`
-                : "Unavailable",
-          },
-          {
-            key: "share",
-            label: "Buy Box share · 24h",
-            render: (r) => percent(r.ownership?.share ?? null),
-          },
-          {
-            key: "profit",
-            label: "Margin / ROI · 30d",
-            render: (r) =>
-              r.summary
-                ? `${percent(r.summary.margin)} / ${percent(r.summary.roi)}`
-                : "Unavailable",
-          },
-          {
-            key: "profile",
-            label: "Profile / strategy",
-            render: (r) => (
-              <>
-                {r.rule?.name ?? "Unassigned"}
-                <small>{r.rule?.strategy ?? "Choose a profile"}</small>
-              </>
-            ),
-          },
-          {
-            key: "status",
-            label: "Repricing status",
-            render: (r) => (
-              <>
-                <span className="repricer-status">
-                  {r.protected
-                    ? "Protected"
-                    : r.active
-                      ? "Repricing"
-                      : "Paused"}
-                </span>
-                <small>
-                  {r.protected
-                    ? "Explicit protection"
-                    : (r.error ?? r.decision?.rejection ?? "Ready for preview")}
-                </small>
-              </>
-            ),
-          },
-          {
-            key: "actions",
-            label: "Configure",
-            render: (r) => (
-              <div className="actions">
-                <button
-                  className="text-button"
-                  onClick={() => onBounds(r.product.id)}
-                >
-                  Price overrides
-                </button>
-                <button
-                  className="text-button"
-                  onClick={() => onModel(r.product.id)}
-                >
-                  Cost model
-                </button>
-                <button
-                  className="text-button"
-                  onClick={() => onProtect(r.product.sku)}
-                >
-                  Protection
-                </button>
-                {workspace.mode === "live" && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => onReadOffers(r.product.id)}
-                  >
-                    Read authorized offers
-                  </button>
-                )}
-              </div>
-            ),
-          },
-        ]}
-      />
+                    ? money(
+                        Math.min(...offers.map((o) => o.price + o.shipping)),
+                        r.product.currency,
+                      )
+                    : r.observation?.ownFeatured &&
+                        fresh(
+                          r.observation.observedAt,
+                          now,
+                          r.rule?.staleMinutes ?? 60,
+                        )
+                      ? money(r.observation.ownLanded, r.product.currency)
+                      : "Unavailable";
+                },
+              },
+              {
+                key: "sellers",
+                label: "Observed sellers",
+                render: (r) =>
+                  r.observation
+                    ? r.observation.offers.length + 1
+                    : "Unavailable",
+              },
+              {
+                key: "bsr",
+                label: "BSR / trend",
+                render: (r) =>
+                  r.observation?.bsr
+                    ? `${r.observation.bsr.toLocaleString()}${r.observation.bsrPrevious ? (r.observation.bsr < r.observation.bsrPrevious ? " ↓ improving" : r.observation.bsr > r.observation.bsrPrevious ? " ↑ declining" : " unchanged") : " / trend unavailable"}`
+                    : "Unavailable",
+              },
+              {
+                key: "share",
+                label: "Buy Box share · 24h",
+                render: (r) => percent(r.ownership?.share ?? null),
+              },
+              {
+                key: "profit",
+                label: "Margin / ROI · 30d",
+                render: (r) =>
+                  r.summary
+                    ? `${percent(r.summary.margin)} / ${percent(r.summary.roi)}`
+                    : "Unavailable",
+              },
+              {
+                key: "profile",
+                label: "Profile / strategy",
+                render: (r) => (
+                  <>
+                    {r.rule?.name ?? "Unassigned"}
+                    <small>{r.rule?.strategy ?? "Choose a profile"}</small>
+                  </>
+                ),
+              },
+              {
+                key: "status",
+                label: "Repricing status",
+                render: (r) => (
+                  <>
+                    <span className="repricer-status">
+                      {r.protected
+                        ? "Protected"
+                        : !(
+                              r.assignment?.enrolled ??
+                              Boolean(r.assignment?.ruleIds.length)
+                            )
+                          ? "Not enrolled"
+                          : r.active
+                            ? "Repricing"
+                            : !r.assignment?.enabled
+                              ? "Enrolled · paused"
+                              : "Blocked by safety checks"}
+                    </span>
+                    <small>
+                      {r.protected
+                        ? "Explicit protection"
+                        : (r.error ??
+                          r.decision?.rejection ??
+                          "Ready for preview")}
+                    </small>
+                  </>
+                ),
+              },
+              {
+                key: "actions",
+                label: "Configure",
+                render: (r) => (
+                  <div className="actions">
+                    {(r.assignment?.enrolled ??
+                      Boolean(r.assignment?.ruleIds.length)) && (
+                      <>
+                        <button
+                          className="text-button"
+                          disabled={
+                            busy || !r.assignment?.ruleIds.length || r.protected
+                          }
+                          onClick={() =>
+                            onEnrollment(
+                              r.product.id,
+                              r.assignment?.enabled ? "pause" : "resume",
+                            )
+                          }
+                        >
+                          {r.assignment?.enabled
+                            ? "Pause product"
+                            : "Resume product"}
+                        </button>
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => onEnrollment(r.product.id, "remove")}
+                        >
+                          Remove from repricer
+                        </button>
+                      </>
+                    )}
+                    <button
+                      className="text-button"
+                      onClick={() => onBounds(r.product.id)}
+                    >
+                      Edit pricing
+                    </button>
+                    <button
+                      className="text-button"
+                      onClick={() => onModel(r.product.id)}
+                    >
+                      Cost model
+                    </button>
+                    <button
+                      className="text-button"
+                      onClick={() => onProtect(r.product.sku)}
+                    >
+                      Protection
+                    </button>
+                    {workspace.mode === "live" && (
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => onReadOffers(r.product.id)}
+                      >
+                        Read authorized offers
+                      </button>
+                    )}
+                  </div>
+                ),
+              },
+            ] satisfies Column<(typeof rows)[number]>[]
+          ).filter((column) =>
+            compact
+              ? [
+                  "select",
+                  "product",
+                  "price",
+                  "minimum",
+                  "maximum",
+                  "profile",
+                  "status",
+                  "actions",
+                ].includes(column.key)
+              : !["minimum", "maximum"].includes(column.key),
+          )}
+        />
+      </div>
       {selectedRow && (
         <Modal
           title={`Repricing details · ${selectedRow.product.sku}`}

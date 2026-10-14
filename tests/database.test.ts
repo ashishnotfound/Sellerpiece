@@ -34,6 +34,79 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("persists enrollment separately from profile assignment in tenant-scoped state and projections", async () => {
+    await db.exec("set role service_role");
+    try {
+      const state = {
+        revision: 1,
+        assignments: [
+          {
+            productId: "p1",
+            ruleIds: ["profile"],
+            enrolled: false,
+            enabled: false,
+            protected: true,
+            minPrice: 13500,
+            maxPrice: 19900,
+          },
+        ],
+      };
+      await db.query("select save_automation_state($1,0,$2::jsonb,$3)", [
+        tenantB,
+        JSON.stringify(state),
+        userB,
+      ]);
+      const persisted = await db.query<{
+        data: { enrolled: boolean; enabled: boolean; protected: boolean };
+      }>(
+        "select data from repricing_assignments where tenant_id=$1 and id='p1'",
+        [tenantB],
+      );
+      expect(persisted.rows[0].data).toMatchObject({
+        enrolled: false,
+        enabled: false,
+        protected: true,
+      });
+      await db.query("select save_automation_state($1,1,$2::jsonb,$3)", [
+        tenantB,
+        JSON.stringify({
+          ...state,
+          revision: 2,
+          assignments: [{ ...state.assignments[0], enrolled: true }],
+        }),
+        userB,
+      ]);
+      expect(
+        (
+          await db.query<{ data: { enrolled: boolean } }>(
+            "select data from repricing_assignments where tenant_id=$1 and id='p1'",
+            [tenantB],
+          )
+        ).rows[0].data.enrolled,
+      ).toBe(true);
+    } finally {
+      await db.exec("reset role");
+    }
+    expect(
+      (
+        await asUser(
+          userA,
+          `select * from repricing_assignments where tenant_id='${tenantB}'`,
+        )
+      ).rows,
+    ).toEqual([]);
+    await db.exec("set role service_role");
+    try {
+      await db.query("delete from automation_state where tenant_id=$1", [
+        tenantB,
+      ]);
+      await db.query("delete from repricing_assignments where tenant_id=$1", [
+        tenantB,
+      ]);
+    } finally {
+      await db.exec("reset role");
+    }
+  });
   it("locks automation revisions, isolates rules and denies client or foreign approvals", async () => {
     const state = JSON.stringify({
       revision: 1,

@@ -132,8 +132,19 @@ export function effectiveBounds(
     });
   const min = Math.max(...limits.map((l) => l.min ?? 0)),
     max = Math.min(...limits.map((l) => l.max ?? Number.MAX_SAFE_INTEGER));
-  if (min > max)
-    throw new Error("No safe price: minimum profit floor exceeds maximum");
+  if (min > max) {
+    const floorSource = limits
+      .filter((l) => l.min === min)
+      .map((l) => l.label)
+      .join(" / ");
+    const ceilingSource = limits
+      .filter((l) => l.max === max)
+      .map((l) => l.label)
+      .join(" / ");
+    throw new Error(
+      `No safe price: minimum floor ${(min / 100).toFixed(2)} ${product.currency} from ${floorSource} exceeds maximum ${(max / 100).toFixed(2)} ${product.currency} from ${ceilingSource}`,
+    );
+  }
   return {
     min,
     max,

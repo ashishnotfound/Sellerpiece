@@ -148,7 +148,13 @@ export const automationActionSchema = z.discriminatedUnion("type", [
       (a) => a.scope.kind !== "All" && a.scope.value.length > 0,
       "Select SKU, ASIN, category or family",
     ),
-  z.object({ type: z.literal("rule"), rule }).strict(),
+  z
+    .object({
+      type: z.literal("rule"),
+      rule,
+      productIds: z.array(id).max(500).optional(),
+    })
+    .strict(),
   z.object({ type: z.literal("duplicateRule"), ruleId: id }).strict(),
   z
     .object({
@@ -168,6 +174,7 @@ export const automationActionSchema = z.discriminatedUnion("type", [
       type: z.literal("listingBounds"),
       productId: id,
       minPrice: money.positive().optional(),
+      ruleId: id.optional(),
       maxPrice: money.positive().optional(),
       sellerCentralMin: money.positive().optional(),
       sellerCentralMax: money.positive().optional(),
@@ -189,8 +196,13 @@ export const automationActionSchema = z.discriminatedUnion("type", [
       productIds: z.array(id).min(1).max(500),
       ruleIds: z.array(id).max(20),
       enabled: z.boolean(),
+      enrolled: z.boolean().optional(),
     })
-    .strict(),
+    .strict()
+    .refine(
+      (a) => !(a.enabled && a.enrolled === false),
+      "Enroll the listing before enabling it",
+    ),
   z
     .object({
       type: z.literal("model"),

@@ -16,7 +16,14 @@ import type {
   Proposal,
   CostModel,
 } from "../domain/automation-types";
-import { DataTable, ExportButton, exportCsv } from "../components/Shared";
+import {
+  DataTable,
+  ExportButton,
+  exportCsv,
+  Modal,
+} from "../components/Shared";
+import { RepricerProductSelector } from "../components/RepricerProductSelector";
+import { RepricerPricingEditor } from "../components/RepricerPricingEditor";
 import { RepricerProducts } from "../components/RepricerProducts";
 import {
   AutomationForm,
@@ -34,6 +41,14 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   const s = workspace.automation ?? defaultAutomation();
   const module = page === "Repricer" ? "repricer" : "ppc";
   const [tab, setTab] = useState("Overview");
+  const [picker, setPicker] = useState<{
+    mode: "assign" | "enroll";
+    ruleId: string;
+  } | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [profileProducts, setProfileProducts] = useState<string[]>([]);
+  const [pricingId, setPricingId] = useState<string | null>(null);
+  const [pickerError, setPickerError] = useState("");
   const selectionScope =
     page === "Repricer"
       ? JSON.stringify([filter.currency, filter.marketplace, filter.search])
@@ -194,6 +209,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
     });
   }
   function ruleForm(existing?: RepricingRule) {
+    setProfileProducts([]);
     const r: RepricingRule = existing ?? {
       id: crypto.randomUUID(),
       currency: filter.currency,
@@ -250,7 +266,14 @@ export function AutomationWorkspace({ page }: { page: Page }) {
           "Undercut lowest",
           "Featured offer",
           "Sales velocity",
-        ]),
+        ]).map((o) => ({
+          ...o,
+          label: ["Maximize profit", "Maximize sales", "Liquidation"].includes(
+            o.value,
+          )
+            ? o.label
+            : `${o.label} (legacy option)`,
+        })),
       },
       {
         key: "scopeKind",
@@ -319,7 +342,17 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         label: `${side === "min" ? "Minimum" : "Maximum"} price formula`,
         kind: "select",
         value: formula?.kind ?? "Manual",
-        options: options(["Manual", "ROI", "Margin", "COGS markup"]),
+        options: options(["Manual", "ROI", "Margin", "COGS markup"]).map(
+          (o) => ({
+            ...o,
+            label:
+              o.value === "Manual"
+                ? "Fixed price"
+                : o.value === "COGS markup"
+                  ? "COGS plus markup"
+                  : `${o.label} formula`,
+          }),
+        ),
       });
       fields.push({
         key: `${side}FormulaValue`,
@@ -380,6 +413,43 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         hint: "0 disables rating filtering. Missing ratings are excluded when a threshold is set.",
       },
     );
+    const fieldHelp: Record<string, string> = {
+      priority:
+        "When multiple assigned profiles match, the highest priority wins; a specific SKU scope breaks a tie.",
+      scopeKind:
+        "Restrict eligibility to these exact listings. Scope never enrolls additional products.",
+      scopeValue:
+        "Use the exact SKU, ASIN, product group or category. All has no restriction.",
+      adjustment:
+        "Maximum normal price step in your profile currency, still capped by safe bounds.",
+      maxMoveBps:
+        "Maximum percentage movement from the current price in one change.",
+      cooldownMinutes:
+        "Wait this many minutes after a successful price change before changing again.",
+      dailyLimit:
+        "Maximum successful simulated changes for each listing per UTC day.",
+      staleMinutes:
+        "Pause when offer observations or cost assumptions exceed this age.",
+      lookbackDays:
+        "Measure shipped units over this many seller calendar days.",
+      lowVelocity:
+        "Lower sales pace used for cautious single-seller decisions.",
+      highVelocity:
+        "Higher sales pace required before a single-seller upward test.",
+      startHour: "The start of the active daily window, in UTC.",
+      endHour: "The end of the active daily window, in UTC; 24 means midnight.",
+      fulfillment:
+        "Consider only eligible new-condition competitor offers from the chosen fulfillment channel.",
+      increaseIntervalMinutes:
+        "Wait at least this long between upward profit tests; the interval grows near the upper limit.",
+      deadbandBps:
+        "Hold when the proposed price differs by less than this percentage.",
+      targetStock:
+        "How many units may remain when the liquidation target date arrives.",
+      marginBps:
+        "Mandatory minimum net unit margin as a percentage of selling price.",
+    };
+    for (const field of fields) field.hint ??= fieldHelp[field.key];
     setForm({
       title: existing ? "Edit pricing profile" : "Create pricing profile",
       fields,
@@ -578,33 +648,12 @@ export function AutomationWorkspace({ page }: { page: Page }) {
     });
   }
   function listingBounds(productId: string) {
-    const a = s.assignments.find((a) => a.productId === productId);
-    setForm({
-      title: "Product price overrides",
-      fields: (
-        [
-          ["minPrice", "Fixed product minimum"],
-          ["maxPrice", "Fixed product maximum"],
-          ["sellerCentralMin", "Configured Seller Central minimum"],
-          ["sellerCentralMax", "Configured Seller Central maximum"],
-        ] as const
-      ).map(([key, label]) => ({
-        key,
-        label: `${label} (${filter.currency})`,
-        kind: "money",
-        value: a?.[key] ?? "",
-        required: false,
-        min: 0.01,
-        hint: "Leave blank to inherit the profile / omit an unconfigured Amazon limit.",
-      })),
-      submit: (v) => ({
-        type: "listingBounds",
-        productId,
-        ...Object.fromEntries(
-          Object.entries(v).filter(([, value]) => value !== ""),
-        ),
-      }),
-    });
+    setPricingId(productId);
+  }
+  function openPicker(mode: "assign" | "enroll", ruleId = "") {
+    setPicked([]);
+    setPickerError("");
+    setPicker({ mode, ruleId });
   }
   function protection(kind = "SKU", value = "") {
     setForm({
@@ -760,7 +809,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   }
   const tabs =
     page === "Repricer"
-      ? ["Overview", "Rules", "Approvals", "History"]
+      ? ["Overview", "Products", "Rules", "History", "Settings", "Approvals"]
       : page === "PPC Manager"
         ? [
             "Overview",
@@ -834,6 +883,14 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         allowances are estimates; Featured Offer ownership is never guaranteed.
       </p>
       <div className="automation-toolbar">
+        {page === "Repricer" && (
+          <button
+            className="button primary"
+            onClick={() => openPicker("enroll")}
+          >
+            Add Products to Repricer
+          </button>
+        )}
         <button className="button" onClick={controls}>
           <Settings2 size={14} />
           Safety controls
@@ -1013,42 +1070,44 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                 {page === "Repricer" ? "Create profile" : "Create rule"}
               </button>
             )}
-            {page === "Repricer" && tab === "Overview" && (
-              <>
-                <button
-                  className="button"
-                  disabled={!selected.length || !s.rules.length}
-                  onClick={() => assignment(true)}
-                >
-                  Bulk enable
-                </button>
-                <button
-                  className="button"
-                  disabled={!selected.length}
-                  onClick={() => assignment(false)}
-                >
-                  Bulk disable
-                </button>
-                <button className="button" onClick={() => protection()}>
-                  <Shield size={14} />
-                  Protect listings
-                </button>
-                <button
-                  className="button"
-                  disabled={busy || !selected.length}
-                  onClick={() =>
-                    action({
-                      type: "assignment",
-                      productIds: selected,
-                      ruleIds: [],
-                      enabled: false,
-                    })
-                  }
-                >
-                  Unassign selected
-                </button>
-              </>
-            )}
+            {page === "Repricer" &&
+              (tab === "Overview" || tab === "Products") && (
+                <>
+                  <button
+                    className="button"
+                    disabled={!selected.length || !s.rules.length}
+                    onClick={() => assignment(true)}
+                  >
+                    Bulk enable
+                  </button>
+                  <button
+                    className="button"
+                    disabled={!selected.length}
+                    onClick={() => assignment(false)}
+                  >
+                    Bulk disable
+                  </button>
+                  <button className="button" onClick={() => protection()}>
+                    <Shield size={14} />
+                    Protect listings
+                  </button>
+                  <button
+                    className="button"
+                    disabled={busy || !selected.length}
+                    onClick={() =>
+                      action({
+                        type: "assignment",
+                        productIds: selected,
+                        ruleIds: [],
+                        enabled: false,
+                        enrolled: false,
+                      })
+                    }
+                  >
+                    Unassign selected
+                  </button>
+                </>
+              )}
             {page === "PPC Manager" && tab === "Overview" && (
               <button className="button primary" onClick={() => campaignForm()}>
                 Create paused campaign
@@ -1101,7 +1160,40 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             />
           </div>
         </div>
-        {tab === "Approvals" ? (
+        {page === "Repricer" && tab === "Settings" ? (
+          <div className="repricer-settings">
+            <h3>Automation and safety</h3>
+            <p>
+              Engine: {current.enabled ? current.mode : "Off"} · Emergency stop:{" "}
+              {current.emergencyStop ? "active" : "inactive"} · Maximum{" "}
+              {current.maxDailyChanges} changes per UTC day.
+            </p>
+            <button className="button" onClick={controls}>
+              Configure automation and safety
+            </button>
+            <button className="button" onClick={() => protection()}>
+              Manage protected listings
+            </button>
+            <h3>Amazon integration</h3>
+            <p>
+              {workspace.mode === "fixture"
+                ? "Simulation workspace. Offer observations are explicitly generated fixture data."
+                : "Authorized offer reads are available from each product. Amazon pricing updates remain disabled."}
+            </p>
+            <p>
+              Live Amazon pricing writes are disabled. Seller time zone:{" "}
+              {workspace.preferences.timezone}. Missing source data pauses
+              recommendations.
+            </p>
+            <a className="button" href="#Settings">
+              Manage Amazon connections
+            </a>
+            <p>
+              Open the Connections section in application Settings to manage
+              authorized accounts.
+            </p>
+          </div>
+        ) : tab === "Approvals" ? (
           <>
             <p className="panel-note">
               Approvals are bound to the current configuration revision and
@@ -1258,21 +1350,75 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                   render: (r) => `${r.scope.kind} ${r.scope.value}`,
                 },
                 {
-                  key: "bounds",
-                  label: "Price boundaries",
+                  key: "minimumRule",
+                  label: "Minimum price rule",
                   render: (r) =>
-                    `${r.minFormula && r.minFormula.kind !== "Manual" ? r.minFormula.kind + " " + r.minFormula.value / 100 + "%" : money(r.minPrice, r.currency ?? "INR")} – ${r.maxFormula && r.maxFormula.kind !== "Manual" ? r.maxFormula.kind + " " + r.maxFormula.value / 100 + "%" : money(r.maxPrice, r.currency ?? "INR")}`,
+                    r.minFormula && r.minFormula.kind !== "Manual"
+                      ? `${r.minFormula.kind} ${r.minFormula.value / 100}%`
+                      : money(r.minPrice, r.currency ?? "INR"),
+                },
+                {
+                  key: "maximumRule",
+                  label: "Maximum price rule",
+                  render: (r) =>
+                    r.maxFormula && r.maxFormula.kind !== "Manual"
+                      ? `${r.maxFormula.kind} ${r.maxFormula.value / 100}%`
+                      : money(r.maxPrice, r.currency ?? "INR"),
                 },
                 {
                   key: "status",
                   label: "Status",
-                  render: (r) => (r.enabled ? "Enabled" : "Disabled"),
+                  render: (r) =>
+                    r.enabled ? "Active profile" : "Paused profile",
+                },
+                {
+                  key: "profitProtection",
+                  label: "Minimum profit",
+                  render: (r) => money(r.minProfit, r.currency ?? "INR"),
+                },
+                {
+                  key: "assigned",
+                  label: "Assigned / enrolled",
+                  render: (r) => {
+                    const assigned = s.assignments.filter((a) =>
+                      a.ruleIds.includes(r.id),
+                    );
+                    return `${assigned.length} assigned / ${assigned.filter((a) => a.enrolled ?? Boolean(a.ruleIds.length)).length} enrolled`;
+                  },
                 },
                 {
                   key: "management",
                   label: "Manage",
                   render: (r) => (
-                    <div className="actions">
+                    <div className="actions repricer-profile-actions">
+                      <button
+                        className="text-button"
+                        onClick={() => ruleForm(r)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="text-button"
+                        onClick={() => openPicker("assign", r.id)}
+                      >
+                        Assign Products
+                      </button>
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() =>
+                          action({
+                            type: "rule",
+                            rule: {
+                              ...r,
+                              currency: r.currency ?? "INR",
+                              enabled: !r.enabled,
+                            },
+                          })
+                        }
+                      >
+                        {r.enabled ? "Pause" : "Resume profile"}
+                      </button>
                       <button
                         className="text-button"
                         disabled={busy}
@@ -1367,8 +1513,16 @@ export function AutomationWorkspace({ page }: { page: Page }) {
           )
         ) : page === "Repricer" ? (
           <RepricerProducts
+            compact={tab === "Products"}
             workspace={workspace}
-            products={products}
+            products={
+              tab === "Products"
+                ? products.filter((p) => {
+                    const a = s.assignments.find((a) => a.productId === p.id);
+                    return a?.enrolled ?? Boolean(a?.ruleIds.length);
+                  })
+                : products
+            }
             filter={filter}
             selected={selected}
             onSelect={setSelected}
@@ -1376,6 +1530,39 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             onProtect={(sku) => protection("SKU", sku)}
             onBounds={listingBounds}
             busy={busy}
+            onEnrollment={(id, operation) => {
+              const a = s.assignments.find((a) => a.productId === id);
+              if (operation === "pause")
+                void action({ type: "pauseListings", productIds: [id] });
+              else if (operation === "remove")
+                setForm({
+                  title: "Remove listing from repricer",
+                  fields: [
+                    {
+                      key: "confirm",
+                      label:
+                        "Remove enrollment and keep pricing configuration and history",
+                      kind: "check",
+                      required: true,
+                    },
+                  ],
+                  submit: () => ({
+                    type: "assignment",
+                    productIds: [id],
+                    ruleIds: a?.ruleIds ?? [],
+                    enabled: false,
+                    enrolled: false,
+                  }),
+                });
+              else
+                void action({
+                  type: "assignment",
+                  productIds: [id],
+                  ruleIds: a?.ruleIds ?? [],
+                  enabled: true,
+                  enrolled: true,
+                });
+            }}
             onReadOffers={(productId) => {
               void save("automation/offers", { productId });
             }}
@@ -1682,8 +1869,102 @@ export function AutomationWorkspace({ page }: { page: Page }) {
           title={form.title}
           fields={form.fields}
           busy={busy}
+          profile={
+            page === "Repricer" && form.title.includes("pricing profile")
+          }
           onClose={() => setForm(null)}
-          onSave={(v) => action(form.submit(v))}
+          onSave={(v) =>
+            action(
+              page === "Repricer" && form.title.includes("pricing profile")
+                ? { ...(form.submit(v) as object), productIds: profileProducts }
+                : form.submit(v),
+            )
+          }
+        >
+          {page === "Repricer" && form.title.includes("pricing profile") && (
+            <RepricerProductSelector
+              workspace={workspace}
+              products={products}
+              selected={profileProducts}
+              onSelect={setProfileProducts}
+            />
+          )}
+        </AutomationForm>
+      )}
+      {picker && (
+        <Modal
+          title={
+            picker.mode === "enroll"
+              ? "Add Products to Repricer"
+              : "Assign Products"
+          }
+          onClose={() => setPicker(null)}
+        >
+          <p>
+            {picker.mode === "enroll"
+              ? "Enroll only the selected listings. They start paused; resume explicitly when ready."
+              : "Assignment chooses a pricing strategy. It does not enroll or enable a listing; selected listings are saved paused."}
+          </p>
+          <label>
+            Pricing profile
+            <select
+              aria-label="Assigned pricing profile"
+              value={picker.ruleId}
+              onChange={(e) => setPicker({ ...picker, ruleId: e.target.value })}
+            >
+              <option value="">Choose a profile</option>
+              {s.rules
+                .filter((r) => (r.currency ?? "INR") === filter.currency)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <RepricerProductSelector
+            workspace={workspace}
+            products={products}
+            selected={picked}
+            onSelect={setPicked}
+          />
+          {pickerError && <p role="alert">{pickerError}</p>}
+          <button
+            className="button primary"
+            disabled={busy || !picked.length || !picker.ruleId}
+            onClick={async () => {
+              const ok = await action({
+                type: "assignment",
+                productIds: picked,
+                ruleIds: [picker.ruleId],
+                enabled: false,
+                ...(picker.mode === "enroll" ? { enrolled: true } : {}),
+              });
+              if (ok) {
+                setPicker(null);
+                setTab("Products");
+              } else
+                setPickerError(
+                  "Products were not saved. Review the notification and retry.",
+                );
+            }}
+          >
+            {busy
+              ? "Saving…"
+              : picker.mode === "enroll"
+                ? "Enroll selected · paused"
+                : "Assign selected · paused"}
+          </button>
+        </Modal>
+      )}
+      {pricingId && workspace.products.find((p) => p.id === pricingId) && (
+        <RepricerPricingEditor
+          key={pricingId}
+          workspace={workspace}
+          product={workspace.products.find((p) => p.id === pricingId)!}
+          busy={busy}
+          onClose={() => setPricingId(null)}
+          onSave={action}
         />
       )}
     </>

@@ -325,6 +325,10 @@ export function executeAutomation(
       reason: `${action.scope.kind} protection explicitly changed by seller`,
     });
   } else if (action.type === "rule") {
+    for (const id of action.productIds ?? []) {
+      if (product(id).currency !== (action.rule.currency ?? "INR"))
+        fail("Assign a profile in the product currency");
+    }
     if (
       action.rule.strategy === "Liquidation" &&
       action.rule.liquidationDate! <=
@@ -334,6 +338,20 @@ export function executeAutomation(
     )
       fail("Liquidation target date must be in the future");
     s.rules = [...s.rules.filter((r) => r.id !== action.rule.id), action.rule];
+    for (const id of new Set(action.productIds ?? [])) {
+      const old = s.assignments.find((a) => a.productId === id);
+      s.assignments = [
+        ...s.assignments.filter((a) => a.productId !== id),
+        {
+          ...old,
+          productId: id,
+          ruleIds: [action.rule.id],
+          enrolled: old?.enrolled ?? Boolean(old?.ruleIds.length),
+          enabled: false,
+          protected: old?.protected ?? false,
+        },
+      ];
+    }
   } else if (action.type === "duplicateRule") {
     const rule =
       s.rules.find((r) => r.id === action.ruleId) ?? fail("Profile not found");
@@ -355,7 +373,15 @@ export function executeAutomation(
       fail("Reject pending proposals before deleting this profile");
     s.rules = s.rules.filter((r) => r.id !== action.ruleId);
   } else if (action.type === "listingBounds") {
-    product(action.productId);
+    const listing = product(action.productId);
+    if (
+      action.ruleId &&
+      !s.rules.some(
+        (r) =>
+          r.id === action.ruleId && (r.currency ?? "INR") === listing.currency,
+      )
+    )
+      fail("Assign a profile in the product currency");
     const assignment = s.assignments.find(
       (a) => a.productId === action.productId,
     ) ?? {
@@ -373,7 +399,15 @@ export function executeAutomation(
     } = action;
     s.assignments = [
       ...s.assignments.filter((a) => a.productId !== productId),
-      { ...assignment, minPrice, maxPrice, sellerCentralMin, sellerCentralMax },
+      {
+        ...assignment,
+        minPrice,
+        maxPrice,
+        sellerCentralMin,
+        sellerCentralMax,
+        enrolled: assignment.enrolled ?? Boolean(assignment.ruleIds.length),
+        ...(action.ruleId ? { ruleIds: [action.ruleId] } : {}),
+      },
     ];
   } else if (action.type === "pauseListings") {
     for (const id of new Set(action.productIds)) {
@@ -387,7 +421,7 @@ export function executeAutomation(
     for (const id of new Set(action.productIds)) {
       const listing = product(id);
       if (
-        action.enabled &&
+        (action.enabled || action.ruleIds.length > 0) &&
         !s.rules.some(
           (r) =>
             action.ruleIds.includes(r.id) &&
@@ -402,6 +436,11 @@ export function executeAutomation(
           ...old,
           productId: id,
           enabled: action.enabled,
+          enrolled:
+            action.enrolled ??
+            (action.enabled
+              ? true
+              : (old?.enrolled ?? Boolean(old?.ruleIds.length))),
           ruleIds: action.ruleIds,
           protected: old?.protected ?? false,
           initialPrice:

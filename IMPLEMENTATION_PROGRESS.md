@@ -45,3 +45,11 @@ Refined Profiles create/edit/duplicate/delete and bulk assignment/unassignment; 
 Latest unit/API/database verification passed 125 checks in 19 files, with type checking, build and lint. Full browser and built-app verification evidence is recorded in TEST_RESULTS.md. Live Amazon pricing remains disabled; no seller price, ad spend or cloud resource was changed.
 
 Final review fixed pause retaining assignment/limits/protection, paused-profile discovery, scoped selection and explicit selected-product runs. The final full run passed 125 checks in 19 files and all 16 browser tests. Build, lint, built-asset smoke and the actual 5173 Repricer preview passed. The generated fifth migration was rechecked in the 18-test database suite; no cloud migration was applied.
+
+## Seller-friendly Repricer profiles — 14 October 2026
+
+Continued baseline `21f761f` with a simple/advanced profile editor, strategy-specific fields and plain-language help. Navigation now includes Overview, Products, Profiles, History and Settings, with Approvals retained. Profiles show separate boundaries, profit protection, assignment/enrollment counts and direct edit, duplicate, assign, pause/resume and delete controls.
+
+Added searchable explicit product selection, independent persisted enrollment and pause states, initial paused enrollment, and per-SKU pause/resume/removal. Profile assignment never enrolls a new listing. The compact Products table has separate price boundaries and a pricing editor with atomic profile/override saving, integer-money profit estimates, guarded suggestions and a safe-range meter. Conflicts name their actual binding constraints. Existing formulas, priorities, protections, controls, audit, approvals, financials and PPC remain functional. No backend rebuild or migration was required; no live provider write or cloud change was performed.
+
+Latest verification: 132 unit/API/database checks in 19 files, 17 browser regressions, build/type checking and lint. New workflow coverage includes three exact SKUs from a larger catalog, assignment without enrollment, paused enrollment, persistence, override validation, preview, pause/removal and protection retention. Desktop/mobile screenshots are listed in REPRICER_PROFILE_EXPERIENCE.md. Private Sellerboard screens, actual Amazon synchronization/execution and the full Supabase runtime remain unverified.

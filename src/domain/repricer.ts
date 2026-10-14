@@ -129,7 +129,11 @@ export function selectRule(
   includePaused = false,
 ) {
   const assignment = state.assignments.find((a) => a.productId === product.id);
-  if (!assignment || (!assignment.enabled && !includePaused)) return undefined;
+  if (
+    !assignment ||
+    ((!assignment.enabled || assignment.enrolled === false) && !includePaused)
+  )
+    return undefined;
   const specificity = { All: 0, Category: 1, Group: 2, ASIN: 3, SKU: 4 };
   return state.rules
     .filter(

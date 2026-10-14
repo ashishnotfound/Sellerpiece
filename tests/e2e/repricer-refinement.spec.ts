@@ -43,7 +43,7 @@ test("pricing profile formulas, duplication, overrides, competitor details, hist
       exact: true,
     }),
   });
-  await expect(copy.getByText("Disabled", { exact: true })).toBeVisible();
+  await expect(copy.getByText("Paused profile", { exact: true })).toBeVisible();
   await copy.getByRole("button", { name: "Delete", exact: true }).click();
   await page
     .getByLabel("Delete this unused profile; keep its audit history")
@@ -88,7 +88,7 @@ test("pricing profile formulas, duplication, overrides, competitor details, hist
     .getByRole("row")
     .filter({ has: page.getByLabel("Select ORG-GLASS-SET", { exact: true }) });
   await product
-    .getByRole("button", { name: "Price overrides", exact: true })
+    .getByRole("button", { name: "Edit pricing", exact: true })
     .click();
   await page
     .getByLabel("Fixed product minimum (INR)", { exact: true })
@@ -96,7 +96,7 @@ test("pricing profile formulas, duplication, overrides, competitor details, hist
   await page
     .getByLabel("Fixed product maximum (INR)", { exact: true })
     .fill("2200");
-  await page.getByRole("button", { name: "Save configuration" }).click();
+  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
   await page
     .getByLabel("Pricing profile filter")
     .selectOption({ label: "E2E formula profile" });
@@ -162,7 +162,7 @@ test("pricing profile formulas, duplication, overrides, competitor details, hist
     .getByLabel("Pricing profile filter")
     .selectOption({ label: "E2E formula profile" });
   await expect(
-    product.getByRole("cell").getByText("Paused", { exact: true }),
+    product.getByRole("cell").getByText("Enrolled · paused", { exact: true }),
   ).toBeVisible();
   await expect(
     product.getByRole("cell").filter({ hasText: "E2E formula profile" }),
@@ -181,6 +181,7 @@ test("pricing profile formulas, duplication, overrides, competitor details, hist
       .getByText("Set a target date for Liquidation", { exact: false })
       .first(),
   ).toBeVisible();
+  await page.getByText("Advanced Settings", { exact: true }).click();
   await page
     .getByLabel("Liquidation target date", { exact: true })
     .fill(new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10));

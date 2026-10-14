@@ -1879,3 +1879,127 @@ th,
     padding: 12px;
   }
 }
+.form-grid label[hidden] {
+  display: none;
+}
+.profile-intro,
+.strategy-explanation {
+  color: var(--text, #3e4b60);
+  line-height: 1.6;
+}
+.strategy-explanation,
+.price-preview {
+  background: #f5f8fb;
+  border: 1px solid #dbe3ec;
+  border-radius: 4px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.profile-advanced {
+  border-top: 1px solid #dbe3ec;
+  margin: 16px 0;
+  padding-top: 12px;
+}
+.profile-advanced summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 8px 0;
+}
+.profile-advanced .form-grid {
+  margin-top: 12px;
+}
+.product-picker {
+  margin: 20px 0;
+}
+.picker-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+.picker-list {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid #dbe3ec;
+  border-radius: 4px;
+}
+.modal .picker-product {
+  display: grid;
+  grid-template-columns: 20px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #e5eaf0;
+}
+.picker-product input {
+  width: auto;
+}
+.picker-product strong,
+.picker-product small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.picker-product small,
+.product-picker > small {
+  color: #58677b;
+  line-height: 1.5;
+}
+.preview-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.preview-values dt {
+  color: #58677b;
+  font-size: 12px;
+}
+.preview-values dd {
+  font-weight: 700;
+  margin: 4px 0;
+}
+.price-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.price-range meter {
+  flex: 1;
+  min-width: 80px;
+}
+.repricer-settings {
+  padding: 16px;
+}
+.repricer-settings .button {
+  margin: 4px 8px 12px 0;
+}
+.repricer-product-table.compact td .actions,
+.repricer-profile-actions {
+  flex-wrap: wrap;
+  width: 180px;
+  gap: 8px 12px;
+}
+.repricer-product-table.compact td:nth-child(2) {
+  min-width: 160px;
+  max-width: 210px;
+  white-space: normal;
+}
+.repricer-product-table.compact td:nth-child(6) {
+  max-width: 170px;
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .modal .picker-product {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .picker-product > span:first-of-type {
+    display: none;
+  }
+  .picker-product > span:last-child {
+    grid-column: 2;
+  }
+  .preview-values {
+    grid-template-columns: 1fr;
+  }
+}

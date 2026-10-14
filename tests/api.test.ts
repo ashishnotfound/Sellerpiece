@@ -30,6 +30,64 @@ const send = (
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 describe("fixture API boundaries", () => {
+  it("persists paused enrollment independently and rejects contradictory enrollment flags", async () => {
+    const response = await send("/api/fixture/automation/actions", {
+      type: "assignment",
+      productIds: ["p3"],
+      ruleIds: [],
+      enrolled: true,
+      enabled: false,
+    });
+    expect(response.status).toBe(200);
+    const reloaded = await (
+      await fetch(base + "/api/fixture/workspace")
+    ).json();
+    expect(
+      reloaded.automation.assignments.find(
+        (a: { productId: string }) => a.productId === "p3",
+      ),
+    ).toMatchObject({ enrolled: true, enabled: false });
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "assignment",
+          productIds: ["p3"],
+          ruleIds: [],
+          enrolled: false,
+          enabled: true,
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "assignment",
+          productIds: ["p3"],
+          ruleIds: [],
+          enrolled: true,
+          enabled: true,
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await send("/api/fixture/automation/actions", {
+          type: "assignment",
+          productIds: ["foreign"],
+          ruleIds: [],
+          enrolled: true,
+          enabled: false,
+        })
+      ).status,
+    ).toBe(409);
+    await send("/api/fixture/automation/actions", {
+      type: "assignment",
+      productIds: ["p3"],
+      ruleIds: [],
+      enrolled: false,
+      enabled: false,
+    });
+  });
   it("persists and clears validated product overrides without changing financial records", async () => {
     const before = await (await fetch(base + "/api/fixture/workspace")).json();
     const response = await send("/api/fixture/automation/actions", {
