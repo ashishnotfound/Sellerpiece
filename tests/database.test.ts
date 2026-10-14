@@ -9,7 +9,7 @@ const userA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
-    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$; grant usage on schema auth to authenticated; grant execute on function auth.uid(),auth.jwt() to authenticated;`,
+    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email_confirmed_at timestamptz default now()); create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$; grant usage on schema auth to authenticated; grant execute on function auth.uid(),auth.jwt() to authenticated;`,
   );
   const files = (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
@@ -17,7 +17,7 @@ beforeAll(async () => {
   for (const file of files)
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
   await db.exec(
-    `insert into auth.users values('${userA}'),('${userB}');insert into auth.sessions values('${userA}','${userA}'),('${userB}','${userB}');update account_profiles set approval='approved' where user_id in ('${userA}','${userB}');insert into tenants(id,name) values('${tenantA}','A'),('${tenantB}','B');insert into memberships(tenant_id,user_id,role) values('${tenantA}','${userA}','owner'),('${tenantB}','${userB}','owner'); insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','p1','IN','INR','{"name":"A product"}'),('${tenantB}','p1','IN','INR','{"name":"B product"}');`,
+    `insert into auth.users(id) values('${userA}'),('${userB}');insert into auth.sessions values('${userA}','${userA}'),('${userB}','${userB}');update account_profiles set approval='approved' where user_id in ('${userA}','${userB}');insert into tenants(id,name) values('${tenantA}','A'),('${tenantB}','B');insert into memberships(tenant_id,user_id,role) values('${tenantA}','${userA}','owner'),('${tenantB}','${userB}','owner'); insert into products(tenant_id,id,marketplace,currency,data) values('${tenantA}','p1','IN','INR','{"name":"A product"}'),('${tenantB}','p1','IN','INR','{"name":"B product"}');`,
   );
 }, 30000);
 afterAll(async () => {
@@ -34,6 +34,40 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("opens registration without approval while requiring verified email for direct RLS access", async () => {
+    const user = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    await db.query(
+      "insert into auth.users(id,email_confirmed_at) values($1,null)",
+      [user],
+    );
+    await db.query("insert into auth.sessions values($1,$1)", [user]);
+    const profile = await db.query<{
+      approval: string;
+      default_workspace: string;
+    }>(
+      "select approval,default_workspace from account_profiles where user_id=$1",
+      [user],
+    );
+    expect(profile.rows[0].approval).toBe("approved");
+    await db.query(
+      "insert into products(tenant_id,id,marketplace,currency,data) values($1,'verified-product','IN','INR','{}')",
+      [profile.rows[0].default_workspace],
+    );
+    expect((await asUser(user, "select * from products")).rows).toHaveLength(0);
+    await expect(
+      asUser(
+        user,
+        `update auth.users set email_confirmed_at=now() where id='${user}'`,
+      ),
+    ).rejects.toThrow();
+    await db.query(
+      "update auth.users set email_confirmed_at=now() where id=$1",
+      [user],
+    );
+    expect((await asUser(user, "select id from products")).rows).toEqual([
+      { id: "verified-product" },
+    ]);
+  });
   it("reconciles actual records outside the window without exposing another seller's history", async () => {
     for (const [id, status, date, tenant] of [
       ["estimate", "estimated", "2026-10-01", tenantA],
@@ -451,7 +485,7 @@ describe("Postgres tenant isolation", () => {
   it("blocks viewer mutations", async () => {
     const viewer = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     await db.exec(
-      `insert into auth.users values('${viewer}');insert into auth.sessions values('${viewer}','${viewer}');update account_profiles set approval='approved' where user_id='${viewer}';insert into memberships values('${tenantA}','${viewer}','viewer');`,
+      `insert into auth.users(id) values('${viewer}');insert into auth.sessions values('${viewer}','${viewer}');update account_profiles set approval='approved' where user_id='${viewer}';insert into memberships values('${tenantA}','${viewer}','viewer');`,
     );
     await expect(
       asUser(

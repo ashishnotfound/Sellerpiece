@@ -7,6 +7,7 @@ import type { Workspace } from "./domain/types";
 import "./styles.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { createFixture } from "./domain/fixtures";
+import { VerifyEmail } from "./pages/VerifyEmail";
 import {
   PublicSite,
   AuthPage,
@@ -170,15 +171,8 @@ function Root() {
       return (
         <SiteFrame>
           <section className="site-copy">
-            <h1>
-              {account.approval === "pending"
-                ? "Your account is awaiting approval"
-                : "Testing access is suspended"}
-            </h1>
-            <p>
-              Your email is verified. Contact the operator through your testing
-              invitation for access.
-            </p>
+            <h1>Access to this account is suspended</h1>
+            <p>Contact support if you believe this is a mistake.</p>
             <button
               className="site-button"
               onClick={async () => {
@@ -234,6 +228,7 @@ function Root() {
       </>
     );
   }
+  if (path === "/verify-email") return <VerifyEmail />;
   if (
     [
       "/login",

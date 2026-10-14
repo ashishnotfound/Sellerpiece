@@ -1,6 +1,16 @@
 # Test results — 14 October 2026
 
-## Current SaaS verification
+## Current SellerLayer email implementation
+
+- **148 automated checks in 22 files**, including 25 isolated PostgreSQL migration/RLS checks, all passed. Authentication protocol checks cover unverified login denial, one-time confirmation, onboarding destination, expired/invalid/reused links, resend normalization/cooldown and sealed PKCE/recovery behavior.
+- **25 browser tests passed**, retaining all 21 baseline tests and unchanged screenshot tolerances. New tests cover signup/inbox/resend, invalid/used-link UX, explicit confirmation before consumption, server-selected onboarding and all five email layouts at 320px/600px with accessibility/contrast checks. The latest mobile confirmation capture was visually inspected.
+- Build, lint and production smoke passed. Built API/assets returned HTTP 200; genuine Excel/PDF demo downloads, repricer/PPC screens and no browser errors were verified. An initial browser run was disrupted by concurrent frontend edits/HMR; the complete clean rerun passed without changing checks or snapshots.
+- Live read-only configuration/database checks confirm open signup, mandatory email confirmation, double email-change confirmation, exact localhost callbacks, 60-second send cooldown, 3,600-second OTP expiry, default two-emails/hour quota, approved-access defaults, verified-email RLS guard and **14 applied migrations**.
+- Security advisors show no warning/error findings. The existing two private deny-by-default no-policy notices remain informational. No business calculation or automation module changed.
+- **Gmail SMTP and real delivery are not verified.** Partial Gmail settings were rejected because the private App Password is missing. No emails were sent and no cloud users were created/deleted during this email task. Local provider simulations are not delivery tests. Branded remote templates/security notifications remain inactive until private SMTP setup. Follow EMAIL_DELIVERY_GUIDE.md and obtain explicit recipient authorization before a real send.
+- The earlier 18 cloud flow groups below are historical evidence from the prior backend task, not a new real-mail test. That cleanup-based cloud script was not rerun under the current no-user-deletion instruction. Current tenant/isolation and recovery checks use the isolated database and protocol simulator.
+
+## Previous backend reset verification (historical)
 
 Retired privileged credentials are additionally probed as both API keys and bearer tokens with fresh publishable access. All return HTTP 401 after revocation of the previously-used legacy signing key. Fresh-key cloud flows still pass. This catches the legacy bearer-token path that API-key deactivation alone did not remove.
 
@@ -18,18 +28,18 @@ Email delivery is unverified by user agreement. Public hosting, SMTP, operator l
 
 ## Executed checks
 
-| Check | Result | Evidence / scope |
-|---|---|---|
-| `npm test` | **132 passed**, 19 files | Prior 125 checks plus explicit enrollment, three-SKU assignment including a shared ASIN, approval revalidation, atomic profile/bounds updates, currency guards, precise conflict reasons, API persistence and tenant-scoped enrollment projection persistence |
-| `npm run build` | **Passed** | TypeScript check and production Vite build. Main JS ~307KB; charts, cashflow and automation pages lazy-loaded; fonts self-hosted. Excel ~929KB and PDF libraries load only when requested; large export-chunk warning remains visible |
-| `npm run lint` | **Passed** | ESLint / TypeScript rules, no errors |
-| `npm audit --json` | **0 known vulnerabilities** | Checked installed/locked dependency graph; not a blanket supply-chain certification |
-| `npm run test:e2e` | **17 passed** | Windows Chromium; isolated fixture servers/files; full regression run without snapshot updates. Added simple profile creation, three-SKU assignment without enrollment, searchable paused enrollment, pricing preview, reload, pause/removal, rejected boundaries and protection preservation; all previous scenarios retained |
-| Automated accessibility | **Passed for implemented pages** | Axe WCAG2A/AA/2.1AA tags on existing pages and new populated automation workflows; not a manual screen-reader certification |
-| Responsive layout | **Passed** | 320, 768, 1024, 1440 × 900; no document overflow; table scrolling is contained |
-| Local screenshot regression | **Passed** | Reviewed intentional chart grouping layout change, updated Chart baseline without tolerance changes; final full run passed without updates |
-| Built-app browser smoke | **Passed** | Port 3001 served built assets, Chart/Cashflow, all three automation pages and real Excel/PDF downloads; HTTP 200, API healthy, CSP present and no browser errors |
-| Public-reference tile comparison | **Compared, not accepted** | Same-size 1668 × 342 crops; 132,555 different pixels, **23.2367%** difference at threshold 0.1, anti-alias pixels excluded |
+| Check                            | Result                           | Evidence / scope                                                                                                                                                                                                                                                                                                               |
+| -------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`                       | **132 passed**, 19 files         | Prior 125 checks plus explicit enrollment, three-SKU assignment including a shared ASIN, approval revalidation, atomic profile/bounds updates, currency guards, precise conflict reasons, API persistence and tenant-scoped enrollment projection persistence                                                                  |
+| `npm run build`                  | **Passed**                       | TypeScript check and production Vite build. Main JS ~307KB; charts, cashflow and automation pages lazy-loaded; fonts self-hosted. Excel ~929KB and PDF libraries load only when requested; large export-chunk warning remains visible                                                                                          |
+| `npm run lint`                   | **Passed**                       | ESLint / TypeScript rules, no errors                                                                                                                                                                                                                                                                                           |
+| `npm audit --json`               | **0 known vulnerabilities**      | Checked installed/locked dependency graph; not a blanket supply-chain certification                                                                                                                                                                                                                                            |
+| `npm run test:e2e`               | **17 passed**                    | Windows Chromium; isolated fixture servers/files; full regression run without snapshot updates. Added simple profile creation, three-SKU assignment without enrollment, searchable paused enrollment, pricing preview, reload, pause/removal, rejected boundaries and protection preservation; all previous scenarios retained |
+| Automated accessibility          | **Passed for implemented pages** | Axe WCAG2A/AA/2.1AA tags on existing pages and new populated automation workflows; not a manual screen-reader certification                                                                                                                                                                                                    |
+| Responsive layout                | **Passed**                       | 320, 768, 1024, 1440 × 900; no document overflow; table scrolling is contained                                                                                                                                                                                                                                                 |
+| Local screenshot regression      | **Passed**                       | Reviewed intentional chart grouping layout change, updated Chart baseline without tolerance changes; final full run passed without updates                                                                                                                                                                                     |
+| Built-app browser smoke          | **Passed**                       | Port 3001 served built assets, Chart/Cashflow, all three automation pages and real Excel/PDF downloads; HTTP 200, API healthy, CSP present and no browser errors                                                                                                                                                               |
+| Public-reference tile comparison | **Compared, not accepted**       | Same-size 1668 × 342 crops; 132,555 different pixels, **23.2367%** difference at threshold 0.1, anti-alias pixels excluded                                                                                                                                                                                                     |
 
 ## Browser workflows verified
 

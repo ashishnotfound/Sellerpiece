@@ -86,19 +86,16 @@ try {
   checks.push(
     "Real Auth signup trigger and email OTP verification for two reserved test identities (no email delivered)",
   );
-  const pending = await api("/api/account/session", undefined, a.cookie);
-  assert.equal(pending.status, 200);
-  assert.equal(pending.data.approval, "pending");
+  const registered = await api("/api/account/session", undefined, a.cookie);
+  assert.equal(registered.status, 200);
+  assert.equal(registered.data.approval, "approved");
   assert.equal(
     (await api("/api/live/workspace", undefined, a.cookie)).status,
-    403,
+    200,
   );
-  checks.push("Pending approval blocks seller data");
-  const approved = await admin
-    .from("account_profiles")
-    .update({ approval: "approved" })
-    .in("user_id", users);
-  assert(!approved.error);
+  checks.push(
+    "Verified public signup opens its own workspace without administrator approval",
+  );
   const accountA = await api("/api/account/session", undefined, a.cookie),
     accountB = await api("/api/account/session", undefined, b.cookie);
   const tenantA = accountA.data.default_workspace,

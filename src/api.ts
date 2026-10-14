@@ -32,9 +32,12 @@ export async function request<T>(
   });
   const data = await response.json();
   if (!response.ok)
-    throw new Error(
-      (data.error ?? "Request failed") +
-        (data.details?.length ? ": " + data.details.join("; ") : ""),
+    throw Object.assign(
+      new Error(
+        (data.error ?? "Request failed") +
+          (data.details?.length ? ": " + data.details.join("; ") : ""),
+      ),
+      { status: response.status, code: data.code, retryAfter: data.retryAfter },
     );
   return data as T;
 }

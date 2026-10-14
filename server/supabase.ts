@@ -47,6 +47,11 @@ export async function authenticate(
     throw Object.assign(new Error("Your session is invalid or expired"), {
       status: 401,
     });
+  if (!data.user.email_confirmed_at)
+    throw Object.assign(
+      new Error("Verify your email before opening your workspace."),
+      { status: 403 },
+    );
   const profile = await client
     .from("account_profiles")
     .select("approval,default_workspace")
@@ -58,12 +63,9 @@ export async function authenticate(
       status: 401,
     });
   if (profile.data.approval !== "approved")
-    throw Object.assign(
-      new Error(
-        "Your account is awaiting testing access approval or has been suspended",
-      ),
-      { status: 403 },
-    );
+    throw Object.assign(new Error("Access to this account is suspended"), {
+      status: 403,
+    });
   let query = client
     .from("memberships")
     .select("tenant_id,role")

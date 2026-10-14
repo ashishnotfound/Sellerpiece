@@ -1,0 +1,9 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "at": "2026-10-14T15:39:13.129Z",
+  "smtpConfigured": false,
+  "templatesPrepared": 5,
+  "templatesIncluded": false,
+  "emailDeliveryVerified": false,
+  "blocker": "No SMTP provider credentials or verified sender are configured; the default provider restricts public delivery and custom templates."
+}

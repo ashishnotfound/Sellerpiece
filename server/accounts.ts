@@ -23,6 +23,13 @@ accountRouter.get("/session", async (req, res) => {
   const user = await client.auth.getUser(token);
   if (user.error || !user.data.user)
     return res.status(401).json({ error: "Sign in again" });
+  if (!user.data.user.email_confirmed_at)
+    return res
+      .status(403)
+      .json({
+        error: "Verify your email before opening your workspace.",
+        code: "EMAIL_UNVERIFIED",
+      });
   const profile = await client
     .from("account_profiles")
     .select("full_name,approval,default_workspace,onboarding_completed")
@@ -39,14 +46,12 @@ accountRouter.get("/session", async (req, res) => {
     .eq("user_id", user.data.user.id)
     .order("tenant_id");
   if (memberships.error) throw memberships.error;
-  res
-    .set("Cache-Control", "no-store")
-    .json({
-      email: user.data.user.email,
-      userId: user.data.user.id,
-      ...profile.data,
-      workspaces: memberships.data,
-    });
+  res.set("Cache-Control", "no-store").json({
+    email: user.data.user.email,
+    userId: user.data.user.id,
+    ...profile.data,
+    workspaces: memberships.data,
+  });
 });
 accountRouter.post("/onboarding", async (req, res) => {
   const identity = await authenticate(req, res);

@@ -1,7 +1,7 @@
 .public-site {
   font-family: "Open Sans", sans-serif;
   background: #fbfcfa;
-  color: #233c38;
+  color: #172b4d;
   min-height: 100vh;
   font-size: 15px;
 }
@@ -42,7 +42,7 @@
   font-size: 13px;
 }
 .public-site .site-button {
-  background: #246956;
+  background: #175cd3;
   color: white;
   border: 0;
   display: inline-flex;
@@ -115,7 +115,7 @@
   border: 1px solid #d7e1db;
   border-radius: 13px;
   padding: 22px;
-  box-shadow: 0 18px 40px #233c380d;
+  box-shadow: 0 18px 40px #172b4d0d;
   transform: rotate(-1deg);
 }
 .preview-top {
@@ -461,4 +461,36 @@
     padding: 30px 24px;
   }
 }
-.site-footer,.auth-card small,.auth-layout aside p,.preview-top span,.preview-title span,.preview-metrics,.site-preview>p,.site-note{color:#566a5d}
+.site-footer,
+.auth-card small,
+.auth-layout aside p,
+.preview-top span,
+.preview-title span,
+.preview-metrics,
+.site-preview > p,
+.site-note {
+  color: #566a5d;
+}
+.inbox-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: #e9f1e9;
+  color: #175cd3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.inbox-card > p {
+  line-height: 1.8;
+  color: #566a5d;
+}
+.inbox-card > form {
+  margin-top: 28px;
+  border-top: 1px solid #dce5dc;
+  padding-top: 24px;
+}
+.inbox-card .site-eyebrow {
+  margin-bottom: 14px;
+}

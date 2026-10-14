@@ -25,7 +25,7 @@ Fixture mode works without Supabase or Amazon credentials. It contains independe
 
 The user's later authorization repurposed the existing `reyo-image-host` project, `owrztiubkhgfnsyiczzi`, after verified external backups and dependency checks. The local environment now uses this cloud backend in live mode. Old SellerPlus source stayed untouched; retired API/database credentials were replaced.
 
-Signup provisions an empty owned workspace automatically. Verified users await trusted operator approval, then complete onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. Email delivery remains unverified by user agreement; default provider restrictions require SMTP before broader testing.
+Signup is open to everyone and provisions an empty owned workspace automatically. Email verification is required; no administrator approval is needed before onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. SellerLayer authentication templates are ready. Gmail SMTP awaits a privately entered Google App Password; actual delivery is unverified. See EMAIL_DELIVERY_GUIDE.md.
 
 A disposable local Supabase stack remains optional: install Docker, start it locally, apply the ordered migrations without live seeds and configure private credentials. The Auth trigger handles ownership/provisioning. Do not manually assign another user's workspace or reset the linked cloud database.
 
@@ -73,6 +73,7 @@ Keep development, staging and production databases, keys and environment files s
 Recovery: stop affected imports, preserve raw imports and job records, restore a verified backup to an isolated environment, replay source events using their natural keys, check unmatched amounts, and only then promote recovered data. Do not alter actual events to force totals to match. Encryption-key rotation requires decrypting and re-encrypting credentials with both keys securely available; losing the key requires fresh seller authorization.
 
 Full outstanding scope is recorded in `FEATURE_PARITY_MATRIX.md` and `tasks/todo.md`. In particular FIFO/batches, shipping profiles, full PPC automation, autoresponder, cashflow/LTV/search terms, supplier/shipment workflows, reimbursement cases, full tax/settlement reconciliation and exact private-screen reconstruction remain unimplemented.
+
 ## Cashflow and reporting
 
 Open **Cashflow** to enter receipts/payments, edit or remove manual entries, inspect balances, add expected settlements and record the amount actually received. Received settlement records are final; use an Adjustment cash entry for corrections. These cash operations do not alter profit. The forecast only includes pending entered settlements in the next 90 days.

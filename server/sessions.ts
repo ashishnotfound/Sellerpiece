@@ -2,6 +2,7 @@ import express, { type Request, type Response } from "express";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
+import { createHash } from "node:crypto";
 import { decryptToken, encryptToken } from "./crypto";
 const cookieName = "ledgerboard_session";
 const tokenSchema = z.object({
@@ -12,6 +13,24 @@ const tokenSchema = z.object({
   recovery_until: z.number().optional(),
 });
 type Tokens = z.infer<typeof tokenSchema>;
+async function accountDestination(accessToken: string, userId: string) {
+  const client = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    {
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    },
+  );
+  const result = await client
+    .from("account_profiles")
+    .select("onboarding_completed")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return !result.error && result.data && !result.data.onboarding_completed
+    ? "/onboarding"
+    : "/app";
+}
 function pkceClient(req: Request, res: Response) {
   let entries: Record<string, string> = {};
   const raw = req.headers.cookie
@@ -183,6 +202,12 @@ authRouter.use(
     limit: 20,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    handler: (_req, res) =>
+      res.status(429).json({
+        error:
+          "Too many authentication requests. Please try again in a few minutes.",
+        retryAfter: 900,
+      }),
   }),
 );
 authRouter.post("/login", async (req, res) => {
@@ -197,7 +222,17 @@ authRouter.post("/login", async (req, res) => {
   const { data, error } =
     await publicClient().auth.signInWithPassword(credentials);
   if (error || !data.session)
-    return res.status(401).json({ error: "Invalid email or password" });
+    return error?.code === "email_not_confirmed"
+      ? res.status(403).json({
+          error: "Verify your email before signing in.",
+          code: "EMAIL_UNVERIFIED",
+        })
+      : res.status(401).json({ error: "Invalid email or password" });
+  if (!data.user?.email_confirmed_at)
+    return res.status(403).json({
+      error: "Verify your email before signing in.",
+      code: "EMAIL_UNVERIFIED",
+    });
   writeSession(res, {
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
@@ -232,9 +267,73 @@ authRouter.post("/signup", async (req, res) => {
     });
   res.status(202).json({
     message:
-      "Check your email to verify your account. Testing access also requires approval.",
+      "Check your inbox for a verification link. Confirm your email to open your workspace.",
   });
 });
+
+const resendInput = z.object({ email: z.email().max(254) }).strict();
+const resendHandler = (_req: Request, res: Response) => {
+  const retryAfter = Math.max(1, Number(res.getHeader("Retry-After")) || 60);
+  return res.set("Retry-After", String(retryAfter)).status(429).json({
+    error: "Please wait before requesting another verification email.",
+    retryAfter,
+  });
+};
+authRouter.post(
+  "/resend-verification",
+  (req, res, next) => {
+    req.body = resendInput.parse(req.body);
+    next();
+  },
+  rateLimit({
+    windowMs: 3600000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: resendHandler,
+  }),
+  rateLimit({
+    windowMs: 60000,
+    limit: 1,
+    keyGenerator: (req) =>
+      createHash("sha256")
+        .update(String(req.body.email).trim().toLowerCase())
+        .digest("hex"),
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: resendHandler,
+  }),
+  async (req, res) => {
+    const { email } = resendInput.parse(req.body);
+    const { error } = await publicClient().auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${process.env.APP_URL}/verify-email` },
+    });
+    if (
+      error &&
+      ["over_email_send_rate_limit", "over_request_rate_limit"].includes(
+        error.code ?? "",
+      )
+    )
+      return resendHandler(req, res);
+    if (
+      error &&
+      ((error.status ?? 0) >= 500 ||
+        error.code === "email_address_not_authorized")
+    )
+      return res.status(503).json({
+        error:
+          "Verification email could not be sent right now. Try again later.",
+      });
+    // Use the same response for unknown/already verified accounts.
+    res.status(202).json({
+      message:
+        "If this address needs verification, a new link has been requested. Check your inbox and spam folder.",
+      retryAfter: 60,
+    });
+  },
+);
 authRouter.post("/forgot-password", async (req, res) => {
   const { email } = z.object({ email: z.email() }).strict().parse(req.body);
   const flow = pkceClient(req, res);
@@ -255,7 +354,7 @@ authRouter.post("/confirm", async (req, res) => {
   const input = z
     .object({
       tokenHash: z.string().min(16).max(512),
-      type: z.enum(["email", "recovery"]),
+      type: z.enum(["email", "recovery", "magiclink", "email_change"]),
     })
     .strict()
     .parse(req.body);
@@ -263,9 +362,19 @@ authRouter.post("/confirm", async (req, res) => {
     token_hash: input.tokenHash,
     type: input.type,
   });
+  if (!error && input.type === "email_change" && !data.session)
+    return res.status(202).json({
+      message:
+        "Confirm the link in both your current and new inboxes to finish changing your email.",
+    });
   if (error || !data.session)
     return res.status(400).json({
-      error: "This link is invalid or has expired. Request a new link.",
+      error:
+        "This link is invalid, expired or already used. Request a new link, or log in if your email is already verified.",
+    });
+  if (!data.user?.email_confirmed_at)
+    return res.status(403).json({
+      error: "Email confirmation is required before opening your workspace.",
     });
   writeSession(res, {
     access_token: data.session.access_token,
@@ -276,7 +385,12 @@ authRouter.post("/confirm", async (req, res) => {
       ? { recovery_until: Date.now() + 15 * 60000 }
       : {}),
   });
-  res.json({ next: input.type === "recovery" ? "/reset-password" : "/app" });
+  res.json({
+    next:
+      input.type === "recovery"
+        ? "/reset-password"
+        : await accountDestination(data.session.access_token, data.user.id),
+  });
 });
 authRouter.post("/exchange", async (req, res) => {
   const { code, flowId } = z
@@ -296,12 +410,14 @@ authRouter.post("/exchange", async (req, res) => {
   );
   flow.save();
   if (error || !data.session)
-    return res
-      .status(400)
-      .json({
-        error:
-          "This link has expired or was opened in another browser. Request a new link in this browser.",
-      });
+    return res.status(400).json({
+      error:
+        "This link has expired or was opened in another browser. Request a new link in this browser.",
+    });
+  if (!data.user?.email_confirmed_at)
+    return res.status(403).json({
+      error: "Email confirmation is required before opening your workspace.",
+    });
   // SDK returns this from the server-held verifier suffix, not URL input.
   const recovery =
     (data as typeof data & { redirectType?: string }).redirectType ===
@@ -313,7 +429,11 @@ authRouter.post("/exchange", async (req, res) => {
     purpose: recovery ? "recovery" : "account",
     ...(recovery ? { recovery_until: Date.now() + 15 * 60000 } : {}),
   });
-  res.json({ next: recovery ? "/reset-password" : "/app" });
+  res.json({
+    next: recovery
+      ? "/reset-password"
+      : await accountDestination(data.session.access_token, data.user.id),
+  });
 });
 authRouter.post("/reset-password", async (req, res) => {
   const { password } = z

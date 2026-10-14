@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowRight,
   ChartNoAxesCombined,
@@ -26,7 +26,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <header className="site-header">
         <a className="site-brand" href="/">
           <ChartNoAxesCombined size={26} />
-          ledgerboard<span>for Amazon sellers</span>
+          SellerLayer<span>for Amazon sellers</span>
         </a>
         <nav aria-label="Website">
           <a href="/features">Features</a>
@@ -41,7 +41,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <main id="site-main">{children}</main>
       <footer className="site-footer">
         <a className="site-brand" href="/">
-          ledgerboard
+          SellerLayer
         </a>
         <p>Clear numbers. Considered decisions.</p>
         <div>
@@ -98,13 +98,13 @@ export function PublicSite() {
             </p>
             <div className="site-actions">
               <a className="site-button" href="/signup">
-                Join private testing <ArrowRight size={17} />
+                Create your account <ArrowRight size={17} />
               </a>
               <a href="/features">Explore the workspace →</a>
             </div>
             <p className="site-note">
-              Free testing access after account approval. No payment details
-              required.
+              Free development access. No administrator approval or payment
+              details required.
             </p>
           </div>
           <div
@@ -112,7 +112,7 @@ export function PublicSite() {
             aria-label="Illustrative product preview"
           >
             <div className="preview-top">
-              ledgerboard <span>ILLUSTRATIVE PREVIEW</span>
+              SellerLayer <span>ILLUSTRATIVE PREVIEW</span>
             </div>
             <div className="preview-title">
               Your business at a glance<span>This month</span>
@@ -159,7 +159,7 @@ export function PublicSite() {
             <h2>Start with your own workspace.</h2>
             <p>
               Verified accounts receive a separate, empty workspace. Import your
-              own records when testing access is approved.
+              own records after verifying your email.
             </p>
           </div>
           <a className="site-button" href="/signup">
@@ -206,7 +206,7 @@ export function PublicSite() {
     "/about": [
       "Built for a considered seller business.",
       [
-        "Ledgerboard is an independent Amazon seller management platform in private testing. It brings financial analysis, inventory, pricing plans and advertising review into one workspace.",
+        "SellerLayer is an independent Amazon seller management platform in private testing. It brings financial analysis, inventory, pricing plans and advertising review into one workspace.",
         "We are developing the platform around transparent calculations, separate seller data and deliberate approvals. We do not claim approved public Amazon integration while developer registration is under review.",
       ],
     ],
@@ -214,14 +214,14 @@ export function PublicSite() {
       "Help with your workspace.",
       [
         "For private testing support, use the contact channel provided with your testing invitation. Include the page name and what you were trying to do. Never send passwords, API credentials or private customer records.",
-        "For sign-in problems, request a password recovery link. Accounts awaiting approval will show their access status after email verification.",
+        "For sign-in problems, request a password recovery link. Verify your email to start setting up your workspace; no administrator approval is needed.",
       ],
     ],
     "/privacy": [
       "Privacy policy — testing template",
       [
         "This editable policy is a draft for private testing. The operator must supply its legal identity, contact details, jurisdiction and retention periods before public release.",
-        "Ledgerboard processes account details and seller records provided by users to operate their workspace. Authentication and application records are stored in Supabase. Seller workspaces are isolated by database access policies.",
+        "SellerLayer processes account details and seller records provided by users to operate their workspace. Authentication and application records are stored in Supabase. Seller workspaces are isolated by database access policies.",
         "Live Amazon authorizations are unavailable until independently verified. Requests to access or delete testing data should use the operator contact provided with your invitation.",
       ],
     ],
@@ -257,14 +257,22 @@ export function AuthPage({
   page: string;
   account?: Account;
 }) {
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    new URLSearchParams(window.location.search).has("error") ||
+    new URLSearchParams(window.location.hash.slice(1)).has("error")
+      ? "This recovery link is invalid, expired or already used. Request a new password reset email."
+      : "",
+  );
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const params = new URLSearchParams(window.location.search);
+  const [params] = useState(() => new URLSearchParams(window.location.search));
   const code = params.get("code");
   const link = params.get("token_hash") ?? code;
   const recovery = page === "/reset-password";
+  useEffect(() => {
+    if (recovery) history.replaceState(null, "", window.location.pathname);
+  }, [recovery]);
   const title =
     page === "/signup"
       ? "Create your account"
@@ -299,7 +307,16 @@ export function AuthPage({
           },
           "POST",
         );
+        sessionStorage.setItem(
+          "ledgerboard_verification_email",
+          value("email"),
+        );
+        sessionStorage.setItem(
+          "ledgerboard_verification_requested_at",
+          String(Date.now()),
+        );
         setMessage(result.message);
+        window.location.assign("/verify-email");
       } else if (page === "/forgot-password") {
         const result = await request<{ message: string }>(
           "/api/auth/forgot-password",
@@ -345,6 +362,16 @@ export function AuthPage({
         window.location.assign("/app");
       }
     } catch (e) {
+      if (
+        page === "/login" &&
+        (e as Error & { code?: string }).code === "EMAIL_UNVERIFIED"
+      ) {
+        sessionStorage.setItem(
+          "ledgerboard_verification_email",
+          value("email"),
+        );
+        window.location.assign("/verify-email");
+      }
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -413,7 +440,7 @@ export function AuthPage({
           <h2>Your next decision starts with a better view.</h2>
           <p>
             Your account gives you a separate seller workspace. Testing access
-            is free and subject to approval.
+            is free after you verify your email.
           </p>
           <ShieldCheck size={40} />
         </aside>
