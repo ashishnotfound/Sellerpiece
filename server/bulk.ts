@@ -153,6 +153,78 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
   router.get("/templates", async (_req, res) =>
     res.json(await repo(res).templates()),
   );
+  router.get("/local-context", (_req, res) => {
+    const identity = repo(res).identity;
+    res.json({
+      userId: identity?.userId ?? "fixture-owner",
+      tenantId: identity?.tenantId ?? "fixture",
+      canWrite: !identity || ["owner", "admin"].includes(identity.role),
+    });
+  });
+  router.post(
+    "/local-backup",
+    uploadLimit,
+    express.raw({ type: "application/octet-stream", limit: "3mb" }),
+    async (req, res) => {
+      if (!Buffer.isBuffer(req.body))
+        throw listingError(
+          "Send the local draft as a bounded binary JSON snapshot",
+          400,
+        );
+      let raw: unknown;
+      try {
+        raw = JSON.parse(req.body.toString("utf8"));
+      } catch {
+        throw listingError("Invalid local snapshot JSON", 400);
+      }
+      const b = z
+        .object({
+          filename: z.string().min(1).max(200),
+          marketplace: z.enum(["IN", "US"]),
+          columns: z.array(z.string().max(200)).max(200),
+          mapping: mappingSchema,
+          rows: z
+            .array(
+              z
+                .object({
+                  row: z.number().int().min(1),
+                  source: z.record(z.string(), z.string().max(20000)),
+                  data: listingDataSchema,
+                  definitionId: z.uuid().nullable(),
+                  variationDimensions: z
+                    .array(z.string().max(500))
+                    .max(5)
+                    .optional(),
+                })
+                .strict(),
+            )
+            .min(1)
+            .max(5000),
+        })
+        .strict()
+        .parse(raw);
+      if (
+        new Set(b.rows.map((r) => r.row)).size !== b.rows.length ||
+        b.rows.some((r) => r.data.marketplace !== b.marketplace)
+      )
+        throw listingError(
+          "Duplicate row identities or marketplace mismatch",
+          400,
+        );
+      const rows = b.rows.map((r) => ({
+          ...r,
+          issues: [],
+          provenance: { backup: "Explicit local snapshot backup" },
+          status: "draft" as const,
+        })),
+        job = newBulkJob(b.filename, b.marketplace, b.columns, rows);
+      job.mapping = b.mapping;
+      const defs = await definitionsFor(job, listings(res));
+      if (b.rows.some((r) => r.definitionId && !defs.has(r.definitionId)))
+        throw listingError("Definition is not owned by this workspace", 400);
+      res.status(201).json(summary(await repo(res).save(job, 0)));
+    },
+  );
   router.post("/templates", async (req, res) => {
     const t = z
       .object({

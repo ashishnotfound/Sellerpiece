@@ -44,6 +44,11 @@ const Listings = lazy(() =>
 const BulkListings = lazy(() =>
   import("./pages/BulkListings").then((m) => ({ default: m.BulkListings })),
 );
+const LocalBulkBuilder = lazy(() =>
+  import("./pages/LocalBulkBuilder").then((m) => ({
+    default: m.LocalBulkBuilder,
+  })),
+);
 const AutomationWorkspace = lazy(() =>
   import("./pages/AutomationWorkspace").then((m) => ({
     default: m.AutomationWorkspace,
@@ -66,6 +71,7 @@ const nav = [
   { name: "Listing Manager", icon: Package, group: "LISTINGS" },
   { name: "Create Listing", icon: PlusListing },
   { name: "Bulk Jobs", icon: Package },
+  { name: "Local Bulk Builder", icon: Package },
   { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
 ];
 const views = [
@@ -102,7 +108,8 @@ export default function App() {
   const listingPage =
     page === "Listing Manager" ||
     page === "Create Listing" ||
-    page === "Bulk Jobs";
+    page === "Bulk Jobs" ||
+    page === "Local Bulk Builder";
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -241,7 +248,9 @@ export default function App() {
             <Suspense
               fallback={<p role="status">Loading listing workspace…</p>}
             >
-              {page === "Bulk Jobs" ? (
+              {page === "Local Bulk Builder" ? (
+                <LocalBulkBuilder />
+              ) : page === "Bulk Jobs" ? (
                 <BulkListings />
               ) : (
                 <Listings page={page} />
