@@ -15,3 +15,8 @@ For broader testing:
 Keep `AMAZON_AUTHORIZATION_VERIFIED=false` while public registration is under review. Live pricing/bid/budget execution remains separately prohibited. Provider consent/reconciliation and durable background workers require independent validation.
 
 Before release run tests, lint, build, browser checks and the controlled cloud verifier. The latter checks the exact project, generates reserved test identities without sending mail and removes them afterward. Use only fresh keys/passwords for deployment/recovery; retired keys are revoked. Do not commit `.env`, backup payloads or privileged credentials.
+
+
+## Phase 2.5 deployment preparation
+
+SERVERLESS_READINESS.md documents the Vercel Node entrypoint, 4.5 MB platform payload limit, 3 MiB snapshot limit, bounded secret-protected dispatch and undeployed Edge/Cron examples. No deployment or schedule is active. Do not replace the persistent worker until long feed preflight/submission and financial/Ads sync have resumable replacements. Configure independent machine secrets in provider settings only; do not commit them. Optional visitor tracking remains false until its real privacy notice and retention process are configured. Enroll the verified platform owner's authenticator at /admin. Preserve server-only encryption/service credentials, explicit redirect origins, TLS and existing RLS. No paid service or Amazon write is enabled by these files.

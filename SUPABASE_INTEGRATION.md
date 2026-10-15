@@ -19,3 +19,8 @@ Storage has no buckets after reset; no file hosting is currently needed. No Edge
 ## Listing persistence — 15 October 2026
 
 Listing Manager and Create Listing use /api/listings and four new RLS tables in the same project. Live requests derive the workspace and actor from verified memberships; direct client writes and public RPC calls are denied. Service-only RPCs save revisions/audit and durable submission intent transactionally. A real transactional service-role save/RLS test passed with all test rows rolled back. No Amazon calls were made: developer authorization remains unverified and listing writes default disabled. The schema/preview/status provider adapters are contract-tested, not accepted as live-verified. No new Storage bucket, Auth reset or external provider subscription was created.
+
+
+## Phase 2.5 integration
+
+The same authorized reyo-image-host project now has 21 applied additive migrations. New local drafts remain in browser IndexedDB until explicit backup/final validation. Serverless dispatch and all platform privileged RPCs are service-only; browser roles cannot read private admin tables or call admin report/secret RPCs. The independently verified requested owner is UUID-bound, with active-session and mandatory AAL2 HTTP checks. Actual admin dataset SQL calls passed. Seven new private tables have service-only RLS policies. No authentication confirmation setting was weakened, no Supabase reset/deletion occurred and no schedule was created. See PLATFORM_ADMIN.md for the owner setup and privacy boundaries.

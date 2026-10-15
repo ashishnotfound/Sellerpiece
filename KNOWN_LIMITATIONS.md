@@ -61,3 +61,8 @@ The current Supabase security advisor warns that leaked-password protection is d
 ## Phase 2 bulk listing boundary
 
 The 1,000-row offline workflow is implemented; live Amazon acceptance remains blocked and both write gates remain false. Existing-SKU updates, partial-family retry and automatic adoption of unknown feed IDs are unavailable. AI copy has disabled provider contracts only. Plain single-sheet imports are supported; complex Amazon template tabs/macros and formatted numeric SKU display are not. Jobs retain original files without an automated retention purge; complex facts/history must fit 15 MB. See SELLERPIECE_BULK_LISTINGS.md for documented recovery and production rollout requirements.
+
+
+## Phase 2.5 acceptance boundary
+
+See SELLERPIECE_PHASE25.md for the implemented scope and measured 1,000-row resource evidence. Vercel/Edge/Cron artifacts are prepared but undeployed. Original uploads over 4.5 MB and long feed/financial/Ads operations require the existing Node host/daemon. Large-history financial aggregates and resumable sync remain scaling work. Local snapshots/history still copy whole bounded documents; browser storage can be evicted, and worker peak memory is unmeasured. Owner UUID binding is complete; real authenticator enrollment must be completed by the owner. Visitor tracking is disabled; retention only previews and deletes nothing. AI settings do not implement inference routing, token enforcement or billing. Provider connection checks and actual costs remain unverified. Live Amazon gates remain disabled. Existing leaked-password-protection advisor warning is unchanged.

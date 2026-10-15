@@ -65,3 +65,8 @@ Added listing_drafts, listing_revisions, listing_definitions and listing_submiss
 ## Phase 2 bulk listing tables
 
 The existing project now has 48 public application tables. listing_bulk_jobs stores revisioned bounded rows, provenance, edit checkpoints, worker leases, feed/report state and projected summaries. listing_bulk_files retains original bytes and SHA-256; listing_bulk_templates stores workspace mappings/presets; listing_bulk_claims reserves tenant/market/SKU identities. All four use membership RLS reads and service-only authorized writes. See SELLERPIECE_BULK_LISTINGS.md.
+
+
+## Phase 2.5 additions — 15 October 2026
+
+Three additive migrations bring the ordered migration count to 21. Public catalog_sync_watermarks has tenant-isolated seller/market cursors. Private worker_health records dispatcher observations. Seven private service-only RLS tables support platform_owners, platform_activity, platform_events, platform_api_windows, platform_admin_audit, platform_providers and platform_exports. Owner authorization uses a verified immutable user UUID, independently from seller memberships. Provider ciphertext is never projected to browser roles. Raw seller business payloads are excluded from admin metadata APIs. Full details and privacy/retention boundaries: PLATFORM_ADMIN.md and SERVERLESS_READINESS.md.

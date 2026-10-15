@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-15",
+  "projectRef": "owrztiubkhgfnsyiczzi",
+  "automated": { "passed": 208, "files": 34, "workers": 1 },
+  "browser": { "fullSuitePassed": 34, "addedFocusedPassed": 1, "distinctPassed": 35 },
+  "build": "passed",
+  "lint": "passed",
+  "typecheck": "passed",
+  "builtSmoke": { "pageStatus": 200, "apiMode": "live", "browserErrors": 0, "anonymousProtectedApiDenial": "passed", "visitorAnalyticsEnabled": false },
+  "cloud": {
+    "migrationsApplied": ["20261015124032", "20261015124706", "20261015125158"],
+    "totalMigrations": 21,
+    "requestedOwnerEmailIndependentlyVerified": true,
+    "requestedOwnerUuidBound": true,
+    "allAdminMetadataDatasetsQueried": true,
+    "authenticatedPlatformReportExecutionGranted": false,
+    "anonymousProviderSecretExecutionGranted": false,
+    "ownerRealAuthenticatorEnrollmentTested": false
+  },
+  "securityCoverage": [
+    "Seller and anonymous platform access denial",
+    "MFA requirement before privileged HTTP operations",
+    "Managed active-session check and current UUID owner authorization",
+    "Seven private RLS tables denied to browser roles",
+    "Provider encryption round trip; response/audit secret exclusion",
+    "Cross-site write rejection and explicit account action confirmations",
+    "Local IndexedDB isolation, restore, undo/redo and storage failure export",
+    "Bounded dispatcher empty queue and durable checkpoint progression",
+    "Existing tenant isolation, protection and financial regression suite"
+  ],
+  "externalActions": { "deployments": 0, "schedulesCreated": 0, "amazonWrites": 0, "providerInferenceRequests": 0, "sellerDataDeleted": false },
+  "limitations": [
+    "Real owner authenticator enrollment is pending; synthetic AAL2 browser fixture is not a live MFA claim",
+    "Prepared serverless artifacts are undeployed; long sync/submission still use persistent Node worker",
+    "Visitor analytics disabled; retention preview only",
+    "Real Amazon/provider/billing acceptance unavailable",
+    "Pre-existing leaked-password-protection advisor warning remains",
+    "Local renderer measurements exclude worker peaks; production SQL write/CPU savings not measured",
+    "Parallel baseline bulk API tests hit their existing timeout under local contention; unchanged serial suite passed"
+  ],
+  "implementationCommits": ["35986f9", "1625f23", "041ef74"],
+  "details": "SELLERPIECE_PHASE25.md"
+}

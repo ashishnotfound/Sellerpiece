@@ -146,7 +146,9 @@ it("encrypts provider credentials and excludes their plaintext from responses", 
   });
   expect(r.status).toBe(200);
   expect(await r.text()).not.toContain(secret);
-  const call = [...calls].reverse().find((c) => c.name === "platform_provider_save")!;
+  const call = [...calls]
+    .reverse()
+    .find((c) => c.name === "platform_provider_save")!;
   expect(call.args.p_ciphertext).not.toContain(secret);
   expect(
     decryptToken(
@@ -160,7 +162,8 @@ it("produces valid CSV, XLSX and PDF operational exports and records audit metad
     const r = await request("/api/admin/reports", "POST", { format, window });
     expect(r.status).toBe(200);
     const bytes = Buffer.from(await r.arrayBuffer());
-    if (format === "CSV") expect(bytes.toString()).toContain('"users","total","2"');
+    if (format === "CSV")
+      expect(bytes.toString()).toContain('"users","total","2"');
     if (format === "PDF") expect(bytes.subarray(0, 4).toString()).toBe("%PDF");
     if (format === "XLSX") {
       const book = new ExcelJS.Workbook();

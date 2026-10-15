@@ -36,3 +36,8 @@ Both migrations are applied to owrztiubkhgfnsyiczzi. Current total: **16 migrati
 ## Phase 2 — 15 October 2026
 
 Applied additive migrations 20261015083503_bulk_listing_jobs and 20261015085812_bulk_job_actor_history to owrztiubkhgfnsyiczzi (18 total migrations). Four new RLS tables, service-only save/template/reservation RPCs, optimistic revisions, private original-file retention and indexed account actor history. Rollback-only cloud verification persisted a 1,000-row job and tested access denial; all test records rolled back. No reset, user deletion or Amazon writes. Emergency feature rollback: remove the Bulk Jobs navigation/worker start and keep tables intact to preserve seller records; forward-fix migrations rather than dropping data.
+
+
+## Phase 2.5 — 15 October 2026
+
+Applied 20261015124032_platform_operations_foundation, 20261015124706_catalog_sync_watermarks and 20261015125158_platform_admin_control_center to owrztiubkhgfnsyiczzi; 21 total migrations. All ordered migrations pass embedded PostgreSQL tests. Cloud metadata queries for every admin dataset and retention preview passed. Authenticated platform reporting and anonymous provider-secret execution are denied. The verified requested owner was bound by UUID through an explicitly authorized bootstrap and an audit record. No reset or deletion occurred. Rollback means disabling the new routes/dispatch while preserving records, then forward-fixing; do not drop seller/admin audit data.

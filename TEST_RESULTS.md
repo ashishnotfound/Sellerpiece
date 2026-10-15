@@ -123,3 +123,8 @@ The development-server privacy regression test blocks both ordinary and /@fs/ ac
 ## Phase 2 bulk listing verification
 
 See reports/listing-phase2-verification.json and reports/listing-phase2-performance.json for final counts and measured 100/500/1,000-row results. The complete prior browser suite remains intact, including financial, repricer, PPC, inventory, reporting, Auth and visual checks. New tests cover actual browser bulk editing/families/feed export, RLS, original files, malformed/oversized uploads, source row gaps, concurrency, lease exhaustion and report identity. Actual Amazon processing is unverified; tests use isolated synthetic contracts. Cloud permission/persistence probes were rolled back.
+
+
+## Phase 2.5 — 15 October 2026
+
+208 unit/API/database checks in 34 files pass with one worker; no assertions or baseline timeouts were relaxed. Parallel baseline bulk API tests previously hit their existing five-second timeout under local CPU/I/O contention; serial execution passed. Full 34-browser suite passed in 3.2 minutes, including all 29 prior checks, followed by the added MFA-approved admin operational-view test. Total 35 distinct browser checks passed. Build, lint and typechecking pass. Built-app smoke passes with HTTP 200, live health, CSP, real export downloads, no browser errors and anonymous admin/listing/bulk/local-context denial. The intentional invalid-financial-record browser test logged its expected recoverable error. Admin UI AAL2 rendering uses explicit synthetic browser fixtures; real owner authenticator enrollment remains pending. Live cloud schema/permission and metadata RPC probes passed. No live Amazon/provider inference was tested. Performance and limitations: SELLERPIECE_PHASE25.md.

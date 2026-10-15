@@ -12,6 +12,18 @@ test("seller imports 1000 rows, confirms mapping, edits, builds a family and exp
   page,
 }, testInfo) => {
   test.setTimeout(90000);
+  const mutations: { method: string; bytes: number; path: string }[] = [];
+  page.on("request", (r) => {
+    if (
+      r.url().includes("/api/bulk-listings") &&
+      ["POST", "PATCH", "PUT", "DELETE"].includes(r.method())
+    )
+      mutations.push({
+        method: r.method(),
+        bytes: r.postDataBuffer()?.byteLength ?? 0,
+        path: new URL(r.url()).pathname,
+      });
+  });
   const def = bulkDefinition(randomUUID());
   await new ListingRepository(
     null,
@@ -88,6 +100,8 @@ test("seller imports 1000 rows, confirms mapping, edits, builds a family and exp
   await expect(page.getByRole("status")).toContainText("Changes saved");
   await page.getByRole("button", { name: "Review", exact: true }).click();
   const validateStart = Date.now();
+  const editingRequests = mutations.length;
+  const editingPayloadBytes = mutations.reduce((sum, r) => sum + r.bytes, 0);
   await page
     .getByRole("button", { name: "Validate all rows", exact: true })
     .click();
@@ -134,7 +148,16 @@ test("seller imports 1000 rows, confirms mapping, edits, builds a family and exp
   await writeFile(
     testInfo.outputPath("bulk-browser-performance.json"),
     JSON.stringify(
-      { rows: 1000, uploadMs, validationMs, pageMs, renderedRows: 50 },
+      {
+        rows: 1000,
+        uploadMs,
+        validationMs,
+        pageMs,
+        renderedRows: 50,
+        editingRequests,
+        editingPayloadBytes,
+        observedMutationRequests: mutations,
+      },
       null,
       2,
     ),

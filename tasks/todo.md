@@ -25,3 +25,11 @@
 Phase 1 draft functionality and guarded provider contracts are implemented. Live Amazon retrieval/preview/publishing acceptance is blocked by unverified developer/seller authorization and missing credentials; do not mark it passed. See SELLERPIECE_IMPLEMENTATION.md. Future phases remain unchecked.
 
 Phase 2 safely testable offline capabilities are implemented and verified; this does not certify Amazon acceptance or complete existing-SKU update support. Phase 3 is the next development phase after preserving the authorization boundary.
+
+## Phase 2.5
+
+- [x] A: Worker parsing, scoped local editing/drafts, explicit cloud final validation.
+- [x] B: Bounded durable dispatcher and undeployed serverless adapters/catalog cursors.
+- [x] C: UUID/MFA private admin metadata, providers, reports, privacy controls and audited owner binding.
+- [x] D: Regression/browser/security/performance checks and documented limitations.
+- [ ] Owner completes actual authenticator enrollment; external deployment/Cron/Amazon/provider acceptance remains separately gated.

@@ -1,0 +1,33 @@
+{
+  "measuredAt": "2026-10-15",
+  "environment": "Local Chromium, fixture backend; one observed run",
+  "local": {
+    "rows": 1000,
+    "importMs": 979,
+    "editToLocalSaveMs": 1066,
+    "bulkMutationRequests": 0,
+    "rendererHeapBeforeBytes": 13593104,
+    "rendererHeapAfterBytes": 48035172,
+    "rendererTaskSecondsBefore": 0.000308,
+    "rendererTaskSecondsAfter": 1.629856,
+    "draftJsonBytes": 1269260,
+    "originEstimatedUsageBytes": 163840,
+    "workerHeapMeasured": false
+  },
+  "cloudCompatibility": {
+    "rows": 1000,
+    "importMs": 2032,
+    "validationMs": 2988,
+    "pageMs": 562,
+    "editingMutationRequestsBeforeValidation": 5,
+    "observedJsonEditingPayloadBytes": 972,
+    "multipartUploadBytesIncluded": false
+  },
+  "limits": [
+    "Workloads differ; no equal-workload speedup or production throughput claim",
+    "Renderer metrics exclude worker and peak process memory",
+    "Origin storage is a browser estimate, not serialized document size",
+    "Bulk mutation counts exclude authentication and operational telemetry",
+    "Exact production SQL row writes and database CPU were not measured"
+  ]
+}

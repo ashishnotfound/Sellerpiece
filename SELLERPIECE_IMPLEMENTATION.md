@@ -75,3 +75,8 @@ Remaining phases are not complete: bulk workbooks/CSV/column mapping, 1,000-row 
 The development-server privacy regression test blocks both ordinary and /@fs/ access to .testdata and local data files using non-secret canaries. Private scratch/configuration files are excluded from Vite serving and watching; real credentials were not requested or printed during testing. This was reproduced before the deny-rule fix and now passes with HTTP 403.
 
 Final verification: **168 automated checks / 28 browser tests**, build, lint, production smoke and 0 known production dependency vulnerabilities. See reports/listing-phase1-verification.json.
+
+
+## Phase 2.5 extension
+
+Local-first bulk editing, bounded serverless preparation and private operational administration extend the existing app. See SELLERPIECE_PHASE25.md for features, three additive migrations, measured resource evidence, test results and unverified external integrations. Existing listing/cloud workflows, tenant boundaries and financial/automation engines are preserved. Phase 3 licensed research remains the next product phase; live Amazon acceptance is still blocked.

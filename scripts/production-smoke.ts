@@ -74,6 +74,21 @@ const bulkDenied = await context.request.get(
 );
 if (bulkDenied.status() !== 401)
   throw new Error("Anonymous bulk job access was not rejected");
+for (const path of [
+  "/api/admin/session",
+  "/api/admin/overview",
+  "/api/bulk-listings/local-context",
+]) {
+  if (
+    (await context.request.get("http://127.0.0.1:3001" + path)).status() !== 401
+  )
+    throw new Error("Anonymous protected API access was not rejected");
+}
+const analyticsConfig = await context.request.get(
+  "http://127.0.0.1:3001/api/visitors/config",
+);
+if ((await analyticsConfig.json()).enabled !== false)
+  throw new Error("Optional visitor tracking was unexpectedly enabled");
 console.log(
   JSON.stringify({
     pageStatus: response.status(),
