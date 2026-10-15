@@ -1,0 +1,82 @@
+import type { ListingData, ListingIssue } from "./listing-types";
+export type BulkState =
+  | "draft"
+  | "queued"
+  | "processing"
+  | "waiting_authorization"
+  | "completed"
+  | "partially_completed"
+  | "failed"
+  | "cancelled"
+  | "requires_reconciliation";
+export type BulkMapping = {
+  column: string;
+  destination: string;
+  mode: "text" | "json";
+  confirmed: boolean;
+};
+export type BulkRow = {
+  row: number;
+  source: Record<string, string>;
+  data: ListingData;
+  definitionId: string | null;
+  issues: ListingIssue[];
+  provenance: Record<string, string>;
+  variationDimensions?: string[];
+  status:
+    | "draft"
+    | "valid"
+    | "invalid"
+    | "submitted"
+    | "processed"
+    | "failed"
+    | "uncertain";
+};
+export type BulkJob = {
+  id: string;
+  revision: number;
+  filename: string;
+  marketplace: "IN" | "US";
+  status: BulkState;
+  updatedAt: string;
+  rows: BulkRow[];
+  columns: string[];
+  mapping: BulkMapping[];
+  history: { rows: BulkRow[]; mapping: BulkMapping[]; reason: string }[];
+  redo: { rows: BulkRow[]; mapping: BulkMapping[]; reason: string }[];
+  task: "validate" | "submit" | "poll" | null;
+  leaseUntil: string | null;
+  leaseToken: string | null;
+  attempts: number;
+  requestId: string | null;
+  feedId: string | null;
+  sellerId: string | null;
+  error: string | null;
+  report: Record<string, unknown> | null;
+};
+export type BulkSummary = Omit<
+  BulkJob,
+  "rows" | "history" | "redo" | "report"
+> & {
+  total: number;
+  valid: number;
+  invalid: number;
+  submitted: number;
+  successful: number;
+  failed: number;
+};
+export type BulkTemplate = {
+  id: string;
+  name: string;
+  marketplace: "IN" | "US";
+  productType: string;
+  mapping: BulkMapping[];
+  attributes: Record<string, unknown>;
+};
+export type CopyJobRequest = {
+  fields: ("title" | "bullets" | "description" | "keywords")[];
+  rowIds: number[];
+  budgetTokens: number;
+  provider: string;
+  approvalRequired: true;
+};

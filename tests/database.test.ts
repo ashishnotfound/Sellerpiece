@@ -1,6 +1,9 @@
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { readFile, readdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { newBulkJob } from "../server/bulk-repository";
+import { blankListing } from "../server/bulk-import";
 let db: PGlite;
 const tenantA = "11111111-1111-4111-8111-111111111111",
   tenantB = "22222222-2222-4222-8222-222222222222";
@@ -34,6 +37,141 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("isolates bulk jobs, original files, templates and submission claims; denies forged actors and stale writes", async () => {
+    const j = newBulkJob(
+      "private.csv",
+      "IN",
+      ["SKU"],
+      [
+        {
+          row: 2,
+          source: { SKU: "PRIVATE" },
+          data: { ...blankListing("IN"), sku: "PRIVATE" },
+          definitionId: null,
+          issues: [],
+          provenance: {},
+          status: "valid",
+        },
+      ],
+    );
+    await db.query("select save_bulk_listing_job($1,$2,$3,0,$4,$5)", [
+      userA,
+      tenantA,
+      j.id,
+      JSON.stringify(j),
+      JSON.stringify({
+        filename: "private.csv",
+        content: Buffer.from("SKU\nPRIVATE").toString("base64"),
+        checksum: "synthetic",
+      }),
+    ]);
+    await db.query("select save_bulk_listing_template($1,$2,$3,$4)", [
+      userA,
+      tenantA,
+      randomUUID(),
+      JSON.stringify({ name: "Private mapping" }),
+    ]);
+    for (const table of [
+      "listing_bulk_jobs",
+      "listing_bulk_files",
+      "listing_bulk_templates",
+    ]) {
+      expect((await asUser(userA, "select * from " + table)).rows).toHaveLength(
+        1,
+      );
+      expect((await asUser(userB, "select * from " + table)).rows).toHaveLength(
+        0,
+      );
+      await expect(asUser(userA, `delete from ${table}`)).rejects.toThrow();
+    }
+    await expect(
+      db.query("select save_bulk_listing_job($1,$2,$3,1,$4,null)", [
+        userB,
+        tenantA,
+        j.id,
+        JSON.stringify(j),
+      ]),
+    ).rejects.toThrow(/Writer/);
+    await expect(
+      db.query("select save_bulk_listing_job($1,$2,$3,10,$4,null)", [
+        userA,
+        tenantA,
+        j.id,
+        JSON.stringify(j),
+      ]),
+    ).rejects.toThrow(/changed/);
+    await expect(
+      asUser(
+        userA,
+        `select save_bulk_listing_job('${userA}','${tenantA}','${j.id}',1,'{}',null)`,
+      ),
+    ).rejects.toThrow();
+  });
+  it("reserves overlapping bulk SKUs atomically and denies invalid leases and browser execution", async () => {
+    const make = () => {
+      const j = newBulkJob(
+        "x.csv",
+        "IN",
+        [],
+        [
+          {
+            row: 2,
+            source: {},
+            data: { ...blankListing("IN"), sku: "RESERVED-SKU" },
+            definitionId: null,
+            issues: [],
+            provenance: {},
+            status: "valid",
+          },
+        ],
+      );
+      j.status = "processing";
+      j.task = "submit";
+      j.leaseToken = randomUUID();
+      j.leaseUntil = new Date(Date.now() + 60000).toISOString();
+      return j;
+    };
+    const a = make(),
+      b = make();
+    for (const j of [a, b])
+      await db.query("select save_bulk_listing_job($1,$2,$3,0,$4,null)", [
+        userA,
+        tenantA,
+        j.id,
+        JSON.stringify(j),
+      ]);
+    await db.query("select reserve_bulk_listing_feed($1,$2,$3,1,$4)", [
+      userA,
+      tenantA,
+      a.id,
+      a.leaseToken,
+    ]);
+    await expect(
+      db.query("select reserve_bulk_listing_feed($1,$2,$3,1,$4)", [
+        userA,
+        tenantA,
+        b.id,
+        b.leaseToken,
+      ]),
+    ).rejects.toThrow(/reserved/);
+    await expect(
+      db.query("select reserve_bulk_listing_feed($1,$2,$3,1,$4)", [
+        userA,
+        tenantA,
+        a.id,
+        "forged",
+      ]),
+    ).rejects.toThrow(/lease/);
+    expect(
+      (await asUser(userB, "select * from listing_bulk_claims")).rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(
+        userA,
+        `select reserve_bulk_listing_feed('${userA}','${tenantA}','${a.id}',1,'${a.leaseToken}')`,
+      ),
+    ).rejects.toThrow();
+  });
   it("keeps the privileged listing permission helper service-only", async () => {
     await expect(
       asUser(userA, `select private.listing_writer('${userA}','${tenantA}')`),

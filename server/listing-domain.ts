@@ -162,6 +162,18 @@ function path(error: ErrorObject) {
     (error.keyword === "required" ? "/" + error.params.missingProperty : "")
   );
 }
+const schemaValidators = new WeakMap<
+  object,
+  ReturnType<ReturnType<typeof validator>["compile"]>
+>();
+function compiledDefinition(schema: ProductDefinition["schema"]) {
+  let check = schemaValidators.get(schema);
+  if (!check) {
+    check = validator().compile(schema);
+    schemaValidators.set(schema, check);
+  }
+  return check;
+}
 export function validateListing(
   draft: ListingDraft,
   definition?: ProductDefinition,
@@ -250,7 +262,7 @@ export function validateListing(
       });
     try {
       safeJson(draft.data.attributes);
-      const check = validator().compile(definition.schema);
+      const check = compiledDefinition(definition.schema);
       if (!check(draft.data.attributes))
         for (const error of (check.errors ?? []).slice(0, 100))
           issues.push({

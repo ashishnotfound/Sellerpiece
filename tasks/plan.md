@@ -58,3 +58,16 @@ Use /api/listings with live authentication or explicitly local-only fixture pers
 Protect seller credentials, draft intellectual property and the live catalog. Test forged tenant selection, direct RLS writes, viewer writes, forged revisions/schema IDs, prototype keys, oversized payloads, malformed JSON, SSRF/checksum errors, protected SKU/ASIN/family attempts, duplicate requests and ambiguous provider timeouts. Recheck ownership/protection/validation immediately before provider calls. Live publishing requires explicit runtime enablement, verified authorization and a manual confirmation of the exact SKU/revision. Accepted provider responses never imply buyability.
 
 Starting baseline: 148 automated checks, 25 browser tests, build and lint pass. Preserve existing financial and automation behavior. Any intentional sidebar snapshot change requires visual review; do not weaken thresholds or tests. New UI must have accessible labels, errors, keyboard support, no horizontal overflow and useful disconnected states. Live Amazon retrieval/publish acceptance remains blocked until independently verified Product Listing roles, seller consent and credentials are supplied.
+
+## Phase 2 architecture and milestones — 15 October 2026
+
+Extend `/api/bulk-listings`, the existing authentication and the Phase 1 listing contracts. Keep the current visual system. India remains the initial import default. No financial engine changes or live Amazon requests are needed for offline acceptance.
+
+1. Secure XLSX/CSV/SellerPiece JSON imports: 8 MiB files, at most 5,000 rows/200 columns, bounded ZIP expansion, formulas/macros/external-workbook links rejected; source bytes/checksum retained privately.
+2. Add tenant-scoped bulk jobs, original files, mapping/preset templates and submission reservations. Optimistic revisions and bounded undo snapshots protect edits. Job list queries project summaries; row pages contain at most 50 records.
+3. Schema-derived confirmed mappings, seller-provided autofill, paged editable grid, paste, replacement, family assembly and validation. Reuse immutable PTD records and canonical protection checks; do not infer compliance facts.
+4. Durable queued validation/submission/poll tasks with compare-and-swap leases and bounded recovery. Restarted uncertain external operations require reconciliation. SKU reservations prevent overlapping jobs. Persist intent before non-idempotent createFeed; no blind resend.
+5. JSON_LISTINGS_FEED generation, authorized new-SKU submission only, report parsing and explicit failed-item review. Existing-SKU updates remain a separate unavailable authorization workflow. AI provider integration is disabled and represented honestly.
+6. Verify import/validation at 100/500/1,000 rows; isolated browser workflow, permissions/RLS, regressions, build/lint, additive migration and rollback-only cloud verification. Commit tested milestones and report actual evidence.
+
+Official feed workflow: https://developer-docs.amazon/sp-api/docs/submit-a-feed . Current RLS grant/policy guidance: https://supabase.com/docs/guides/database/postgres/row-level-security . Supabase changelog reviewed; the November TLS cipher change does not affect this Node runtime. No project reset, user deletion, credential changes or remote listing writes are authorized by this phase.
