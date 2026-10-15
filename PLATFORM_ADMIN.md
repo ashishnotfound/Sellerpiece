@@ -1,5 +1,9 @@
 # Platform administration — Phase 2.5
 
+## Phase 3A controls
+
+AI Providers now includes exact saved-model checks, explicit budgeted text/image tests, global daily/test caps, per-workspace request/token/cost/concurrency allowances and UTC usage/errors/rate-limit/estimated-cost tables. Owner UUID, active session and AAL2 are still required. Keys use the original encrypted store. Tests never run on page load. Four authorized diagnostics are consumed; global ceiling remains $0.01. Groq text/vision passed; NVIDIA awaits verified pricing. Workspace allowances default disabled. See [Phase 3A operating guide](SELLERPIECE_PHASE3A.md) before approving further spend.
+
 The private control center is at `/admin`. The authorized `reyostore9@gmail.com` account was independently confirmed as email-verified and bound to its immutable Supabase user UUID on 15 October 2026. Email addresses and seller membership roles are never authorization predicates. No password is stored in source or documentation.
 
 Sign in normally, open `/admin`, enroll an authenticator if necessary, and enter its current code. Supabase must validate an AAL2 access token before operational data or configuration endpoints are available. Enrollment QR codes are transient; store the authenticator securely. A real owner authenticator enrollment remains a user action and has not been claimed as completed. Each admin request checks the current private owner record, approved profile, verified email and active Auth session. Suspension is enforced through existing profile authorization/RLS; existing access tokens do not bypass it.

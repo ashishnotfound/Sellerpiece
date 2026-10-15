@@ -1,4 +1,14 @@
-# Test results — 14 October 2026
+# Test results — updated 15 October 2026
+
+## Phase 3A final verification
+
+- `npm test -- --maxWorkers=1`: **236 checks / 37 files passed**, 51.41s. Includes SQL tenant isolation/atomic budget/idempotency/cache, provider validation/errors, API persistence/exports/approved bulk draft application.
+- `npx playwright test`: **37 passed**, 2.7m. Previous 35 preserved; two Research persistence/review/builder reuse and mocked AI/vision tests added. Research 390px accessibility and document-overflow checks passed; screenshots inspected.
+- `npm run build`, `npm run lint`, `npx tsx scripts/production-smoke.ts`: passed. Built smoke returned health live, no browser errors, read-only Research demo and denied anonymous research/admin AI APIs. Existing ExcelJS/worker size warnings remain.
+- Four authorized real Groq diagnostics: final text and image passed; two earlier image failures retained. Reported 4,579 input / 118 output tokens; estimated **$0.004137**, actual billing unknown. No further inference. NVIDIA discovery passed; inference blocked pending reliable pricing. See [live report](reports/ai-phase3a-live-smoke.json).
+- Cloud permission checks denied browser private AI access/privileged RPCs. Advisors: no new security warnings; existing leaked-password protection disabled, intentional private credential/OAuth no-policy notices and informational unused indexes remain. Live keyword-content generation and public deployment were not tested.
+
+See [Phase 3A guide](SELLERPIECE_PHASE3A.md). Earlier results below are historical.
 
 ## Current SellerLayer email implementation
 

@@ -1,5 +1,18 @@
 # SellerPiece execution checklist
 
+## Phase 3A — verified 15 October 2026
+
+- [x] Exact-model provider checks, bounded structured adapter and durable compatible routing.
+- [x] Atomic global/provider/workspace quotas, idempotency, private cache and safe uncertain-send behavior.
+- [x] Research products/sessions/keywords/groups/history with tenant RLS, reviews and paged exports.
+- [x] Visible-image review and approved keyword reuse in single/local/cloud drafts.
+- [x] Owner AAL2 usage/allowance controls; real authorized Groq text and vision diagnostics.
+- [x] 236 automated / 37 browser checks, build/lint/built smoke and documentation.
+- [ ] NVIDIA inference acceptance after reliable account pricing; any further live tests require a new approved allowance.
+- [ ] Owner explicitly enables intended seller workspace allowances; choose production retention/deployment policy.
+
+See SELLERPIECE_PHASE3A.md. Existing broader milestones below remain independently open.
+
 ## Phase 1 — core listing infrastructure
 
 - [x] Inspect architecture, existing boundaries, baseline and official references.

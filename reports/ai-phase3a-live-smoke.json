@@ -1,0 +1,65 @@
+{
+  "date": "2026-10-15",
+  "testBudgetMicroUSD": 10000,
+  "authorizedRequestLimit": 4,
+  "additionalImageRequestExplicitlyAuthorized": true,
+  "maximumOutputTokensPerRequest": 64,
+  "nvidiaInference": "blocked_pending_verified_account_pricing",
+  "groq": [
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "task": "test_text",
+      "status": "passed",
+      "cached": false,
+      "usage": {
+        "inputTokens": 146,
+        "outputTokens": 6,
+        "latencyMs": 127,
+        "estimatedCostMicro": 141
+      },
+      "responseValidated": true
+    },
+    {
+      "provider": "groq",
+      "task": "test_vision",
+      "status": "not_verified",
+      "category": "truncated_result",
+      "message": "The response hit its token limit. No automatic retry was made."
+    },
+    {
+      "provider": "groq",
+      "task": "test_vision",
+      "protocol": "color-only-v1.1",
+      "status": "not_verified",
+      "category": "invalid_structured_result",
+      "message": "The AI output failed structure or product-fact validation. No automatic retry was made."
+    },
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "task": "test_vision",
+      "protocol": "color-only-v1.2",
+      "status": "passed",
+      "usage": {
+        "inputTokens": 1449,
+        "outputTokens": 12,
+        "latencyMs": 300,
+        "estimatedCostMicro": 1208
+      },
+      "responseValidated": true,
+      "diagnosticColorVerified": true
+    }
+  ],
+  "actualBilledCost": null,
+  "totals": {
+    "rateLimits": 0,
+    "inputTokens": 4579,
+    "outputTokens": 118,
+    "inferenceErrors": 2,
+    "inferenceRequests": 4,
+    "unknownUsageRequests": 0,
+    "meanInferenceLatencyMs": 662,
+    "estimatedOrReservedCostMicroUSD": 4137
+  }
+}

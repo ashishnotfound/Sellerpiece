@@ -1,5 +1,9 @@
 # Architecture
 
+## Phase 3A addition — 15 October 2026
+
+Research and AI are separate modules: bounded provider adapter, durable budgeted router, restricted owner controls, tenant Research repository and lazy Research UI. Existing encrypted provider records are reused. Atomic SQL reservations precede every inference send; unknown outcomes retain reservations. Approved keyword pickers connect single/local/cloud listing drafts. No financial calculation or Amazon write gate changed. See [Phase 3A architecture and operating guide](SELLERPIECE_PHASE3A.md).
+
 Phase 2 bulk listings extend the existing API/authentication and Phase 1 contracts. `server/bulk-import.ts` bounds workbook/CSV parsing; `bulk-domain.ts` handles actual-schema mapping/family validation; `bulk-repository.ts` supplies versioned tenant persistence; `bulk-worker.ts` leases durable work; `bulk-feed.ts` handles guarded Amazon documents/feeds/reports. `src/pages/BulkListings.tsx` renders 50 server-filtered rows at a time. See SELLERPIECE_BULK_LISTINGS.md for the complete boundary and recovery design.
 
 ## SaaS backend update — 14 October 2026

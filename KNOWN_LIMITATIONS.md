@@ -1,5 +1,9 @@
 # Known limitations
 
+## Phase 3A boundaries — 15 October 2026
+
+Groq text/vision diagnostics passed; NVIDIA inference awaits verified pricing. Real keyword-content generation has mocked regression coverage but no live content smoke. Global diagnostic ceiling remains $0.01/four requests consumed; workspace inference is disabled until explicit owner allowance. A normal request's conservative output reservation can exceed today's remaining allowance. No automatic budget increase. Preview model replacement needs reviewed capabilities/tests. AI phrases require semantic review; no volume/rank/CPC/sales/indexing observations are invented. Research archives do not erase records; 30-day cache reuse is not automatic retention deletion. Group chooser shows first 50 groups; libraries themselves are paginated. Full autonomous assistant, public deployment and Amazon publishing are outside this phase. See [Phase 3A](SELLERPIECE_PHASE3A.md).
+
 The application is an expanding local beta. Full Sellerboard functional, behavioral, visual and production acceptance is **not achieved**.
 
 ## External validation

@@ -1,5 +1,9 @@
 # Database migrations
 
+## Phase 3A — 15 October 2026
+
+Applied additive migration `20261015133935_ai_research_engine.sql` to the existing `owrztiubkhgfnsyiczzi` project; 22 migrations total. It adds AI accounting/allowances and tenant Research libraries, service-only RPCs and protected snapshot usage integration. It does not reset existing data/users. All 37 database checks pass within the 236-check suite. Cloud grants deny authenticated private AI reads/privileged writes and anonymous reservation calls. Advisors show no new security warnings. Never rewrite this applied migration; corrections require a forward migration. Details: [Phase 3A](SELLERPIECE_PHASE3A.md).
+
 All SQL is version-controlled under `supabase/migrations/`, generated with Supabase CLI and executed together in database tests. Applied target: `owrztiubkhgfnsyiczzi`. Review `db push --dry-run` before changes. Never seed demo records into live users.
 
 | Version        | Purpose                                                                             |

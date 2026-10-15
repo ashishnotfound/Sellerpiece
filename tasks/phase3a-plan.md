@@ -1,5 +1,7 @@
 # Phase 3A implementation plan — 15 October 2026
 
+Status: implemented and verified. Final regression is 236 automated checks / 37 browser tests plus build/lint/built smoke. Additive migration applied to the existing project. Four authorized Groq diagnostics cost an estimated $0.004137; final text/vision passed, two failed attempts retained. NVIDIA inference blocked pending verified pricing. Seller workspace spend remains opt-in. See SELLERPIECE_PHASE3A.md for final scope and boundaries.
+
 Extend the existing app and credential store. Preserve the financial engine, Amazon write gates, seller membership/RLS and owner AAL2 boundary. Provider metadata currently has configured keys, NVIDIA enabled with a saved text identifier and Groq disabled with qwen/qwen3.8-27b; prices are unset. Keys must never enter source, output or chat.
 
 1. Provider contract: bounded OpenAI-compatible requests, exact saved models, safe errors/usage, model preflight, no retries after uncertain sends. Test with mocked fetch before adding routes.

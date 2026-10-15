@@ -1,5 +1,9 @@
 # Implementation progress
 
+## Phase 3A — verified 15 October 2026
+
+Implemented budgeted multi-provider AI, reviewed keyword/visible-image suggestions, tenant product/session/keyword/group/history libraries, draft keyword reuse and owner usage/allowance controls. Groq real text and vision diagnostics passed; four requests including two failures cost an estimated $0.004137, actual billing unknown. NVIDIA exact-model discovery passed but inference awaits verified pricing. Workspace inference remains opt-in; global diagnostic ceiling stays $0.01. Regression: 236 automated checks, 37 browser tests, build/lint/built smoke passed. Full scope, tests and limitations: [SELLERPIECE_PHASE3A.md](SELLERPIECE_PHASE3A.md). Broader research roadmap remains open.
+
 ## Independent SaaS backend — 14 October 2026
 
 Completed the authorized pre-reset dependency audit and verified external backups (30 old tables/52 records, two users, one physical private report). Both isolated restores passed. Retired old resources through guarded SQL and supported Auth/Storage APIs, archived migration history, rotated old API/database credentials and installed the new migration sequence on the same project. Old SellerPlus source stayed untouched.

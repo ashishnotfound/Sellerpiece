@@ -1,5 +1,9 @@
 # Supabase integration
 
+## Phase 3A — 15 October 2026
+
+Existing project `reyo-image-host` (`owrztiubkhgfnsyiczzi`) now has additive AI/research migration `20261015133935_ai_research_engine.sql`, 22 total migrations. Encrypted provider store, verified membership, workspace RLS and UUID/AAL2 owner gate are preserved. No reset or user deletion. Atomic service-only AI reservations and tenant Research RPCs have database/API coverage; direct cloud permission checks deny browser roles. No new advisor security warnings; existing leaked-password warning remains. Current pricing/test limits and privacy details: [Phase 3A](SELLERPIECE_PHASE3A.md).
+
 Manual order imports now create labeled sales and configured-COGS estimates plus relational order items. Actual sales/cost records replace matching estimates without counting revenue twice; cancelled orders remove estimates. Financial window reconciliation checks matching actual components across all dates inside PostgreSQL before returning the selected period, preserving the established calculation behavior without loading full history into the browser.
 
 The existing authorized `reyo-image-host` project, **owrztiubkhgfnsyiczzi**, region ap-south-1, organization `mtfbolnxgpzcckgsfucs` / sellerboardv2, is now the independent Ledgerboard backend. See the reset audit/log and verified backup report. No other project or old SellerPlus source changed.

@@ -1,5 +1,9 @@
 # Database schema
 
+## Phase 3A addition
+
+Migration `20261015133935_ai_research_engine.sql` adds private service-only `ai_policy`, `ai_workspace_limits`, `ai_provider_state`, `ai_requests`; public tenant-RLS `research_products`, `research_sessions`, `research_keywords`, `research_groups`, `research_history`. Browser writes and privileged RPC execution are denied. Server RPCs verify the current actor/workspace, reserve budgets atomically, finalize usage and materialize successful owned results. Research products use revision checks. No new credential table. See [Phase 3A](SELLERPIECE_PHASE3A.md) for cache/privacy and API boundaries.
+
 All migrations listed in DATABASE_MIGRATIONS.md are installed on the authorized existing cloud project `owrztiubkhgfnsyiczzi`. They are also executed together in embedded PostgreSQL with Auth/session stubs; real Auth/PostgREST tests verify cloud behavior. A full local Supabase container stack is not required for the cloud configuration.
 
 New account tables: `account_profiles` (Auth UUID, name, approval, default workspace, onboarding state); tenants now include owner/updated timestamp. Additional tenant tables: `order_items`, `product_variations`, `inventory_movements`, `notifications`, `report_exports`. Existing `tenants` and `memberships` are the canonical organization/workspace/role boundary; no incompatible duplicate organization schema is introduced. Integration metadata remains in the original private credentials/state and tenant sync contracts. Marketplace IDs/SKUs/ASINs and monetary fields reuse the existing product/order/event contracts.

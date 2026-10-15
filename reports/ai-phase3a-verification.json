@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-15",
+  "projectRef": "owrztiubkhgfnsyiczzi",
+  "migration": "20261015133935_ai_research_engine.sql",
+  "automatedTests": { "passed": 236, "files": 37 },
+  "browserTests": { "passed": 37 },
+  "build": "passed",
+  "lint": "passed",
+  "builtSmoke": "passed_no_browser_errors",
+  "researchMobileWidth": 390,
+  "researchMobileDocumentOverflow": false,
+  "researchAutomatedAccessibilityViolations": 0,
+  "screenshotsInspected": ["research-desktop.png", "research-mobile.png"],
+  "cloudBrowserPrivilegedAccess": "denied",
+  "cloudAdvisorsNewSecurityWarnings": 0,
+  "existingLeakedPasswordProtectionWarning": true,
+  "liveDiagnosticReport": "ai-phase3a-live-smoke.json",
+  "liveKeywordContentGeneration": "not_run",
+  "workspaceAllowances": "disabled_until_explicit_owner_approval",
+  "publicDeployment": "not_run",
+  "amazonWritesEnabled": false
+}

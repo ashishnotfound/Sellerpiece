@@ -1,5 +1,9 @@
 # Deployment guide
 
+## Phase 3A deployment note
+
+The AI/research migration is applied to existing `owrztiubkhgfnsyiczzi`; frontend/API changes are locally verified, not publicly deployed. Preserve service-role/encryption secrets only on the server. The existing serverless include-files configuration now includes the small diagnostic PNG; verify artifact packaging before deployment. Do not enable workspace inference or raise global budgets implicitly during deployment. Fixed provider endpoints, explicit approved prices, atomic SQL reservations and the AAL2 owner gate are required. Review provider privacy terms and choose a retention policy before public production use. See [Phase 3A](SELLERPIECE_PHASE3A.md); prior hosting/Cron limitations remain.
+
 The app runs locally against the existing cloud project. No public hosting deployment, subscriptions, checkout or payment gateway has been created.
 
 Install locked dependencies, run `npm run build`, then `npm start`. Express serves built pages and `/api` on loopback port 3001. `npm run dev` provides Vite on port 5173 and proxies API calls. The actual private environment is already configured with live mode; `.env.example` has placeholders only.

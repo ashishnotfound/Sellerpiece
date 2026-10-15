@@ -1,5 +1,9 @@
 # SellerPiece research and listings progress
 
+## Phase 3A delivered — 15 October 2026
+
+Research now supplies reviewed AI keywords/visible observations, persistent tenant libraries, groups/tags/history/export and approved keyword reuse in single/local/cloud drafts. Multi-provider inference uses existing encrypted keys, verified pricing and atomic budgets. Real Groq text/vision diagnostics passed within $0.01; NVIDIA remains blocked on pricing. Regression: 236 automated checks and 37 browser tests passed plus build/lint/built smoke. This completes the requested Phase 3A slice, not the broader licensed marketplace research/processor/launchpad roadmap. See [Phase 3A guide](SELLERPIECE_PHASE3A.md) for explicit allowance requirements and limitations.
+
 ## Phase 2 update — 15 October 2026
 
 The bulk listing workflow is now implemented in the existing **Listings → Bulk Jobs** section. It includes secure XLSX/CSV/JSON imports, retained originals, schema-confirmed mapping, paged editing/paste, autofill/presets, undo/redo, variation assembly/validation, persistent leased jobs, guarded JSON feed generation/provider contracts, report identity/error reconciliation and failed-item review. See [SELLERPIECE_BULK_LISTINGS.md](SELLERPIECE_BULK_LISTINGS.md) for API, migration, security, worker and limitation details. The older Phase 1 sections below describe that milestone; Phase 2 supersedes their bulk-workflow/worker/family infrastructure gaps, while the individual Phase 1 publisher retains its conservative family gate.
