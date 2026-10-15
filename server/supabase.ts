@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Request, Response } from "express";
 import { sessionAccessToken } from "./sessions";
+import { authenticatedActivity } from "./platform-observability";
 import type {
   Workspace,
   Product,
@@ -85,6 +86,7 @@ export async function authenticate(
       new Error("Select a tenant with the X-Tenant-ID header"),
       { status: 409 },
     );
+  await authenticatedActivity(data.user.id);
   return {
     client,
     userId: data.user.id,

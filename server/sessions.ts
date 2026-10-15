@@ -4,6 +4,7 @@ import { z } from "zod";
 import rateLimit from "express-rate-limit";
 import { createHash } from "node:crypto";
 import { decryptToken, encryptToken } from "./crypto";
+import { platformEvent, visitorHash } from "./platform-observability";
 const cookieName = "ledgerboard_session";
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -221,13 +222,23 @@ authRouter.post("/login", async (req, res) => {
       .json({ error: "Server session encryption is not configured" });
   const { data, error } =
     await publicClient().auth.signInWithPassword(credentials);
-  if (error || !data.session)
+  if (error || !data.session) {
+    await platformEvent({
+      kind: "login_failure",
+      surface: "app",
+      route: "/api/auth/login",
+      category:
+        error?.code === "email_not_confirmed"
+          ? "email_unverified"
+          : "invalid_credentials",
+    }).catch(() => {});
     return error?.code === "email_not_confirmed"
       ? res.status(403).json({
           error: "Verify your email before signing in.",
           code: "EMAIL_UNVERIFIED",
         })
       : res.status(401).json({ error: "Invalid email or password" });
+  }
   if (!data.user?.email_confirmed_at)
     return res.status(403).json({
       error: "Verify your email before signing in.",
@@ -238,6 +249,12 @@ authRouter.post("/login", async (req, res) => {
     refresh_token: data.session.refresh_token,
     expires_at: data.session.expires_at!,
   });
+  await platformEvent({
+    kind: "login_success",
+    surface: "app",
+    userId: data.user.id,
+    route: "/api/auth/login",
+  }).catch(() => {});
   res.json({ signedIn: true });
 });
 
@@ -251,7 +268,7 @@ authRouter.post("/signup", async (req, res) => {
     .strict()
     .parse(req.body);
   const flow = pkceClient(req, res);
-  const { error } = await flow.client.auth.signUp({
+  const { data, error } = await flow.client.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
@@ -265,6 +282,26 @@ authRouter.post("/signup", async (req, res) => {
       error:
         "Signup could not be completed. Check your details or try again later.",
     });
+  const visitor = req.headers["x-analytics-visitor"];
+  if (
+    process.env.VISITOR_ANALYTICS_ENABLED === "true" &&
+    req.headers["x-analytics-consent"] === "yes" &&
+    typeof visitor === "string" &&
+    z.uuid().safeParse(visitor).success &&
+    data.user?.identities?.length
+  ) {
+    try {
+      await platformEvent({
+        kind: "signup",
+        surface: "public",
+        userId: data.user.id,
+        route: "/signup",
+        visitor: visitorHash(visitor),
+      });
+    } catch {
+      /* registration must not depend on optional analytics */
+    }
+  }
   res.status(202).json({
     message:
       "Check your inbox for a verification link. Confirm your email to open your workspace.",

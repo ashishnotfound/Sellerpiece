@@ -12,7 +12,7 @@ const userA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
-    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email_confirmed_at timestamptz default now()); create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$; grant usage on schema auth to authenticated; grant execute on function auth.uid(),auth.jwt() to authenticated;`,
+    `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email_confirmed_at timestamptz default now(),created_at timestamptz default now(),email text); create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$; grant usage on schema auth to authenticated; grant execute on function auth.uid(),auth.jwt() to authenticated;`,
   );
   const files = (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
@@ -37,6 +37,137 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("separates platform ownership from seller roles and protects all private admin records", async () => {
+    expect(
+      (
+        await db.query<{ allowed: boolean }>(
+          "select platform_owner_status($1) as allowed",
+          [userA],
+        )
+      ).rows[0].allowed,
+    ).toBe(false);
+    await expect(
+      db.query("select platform_snapshot($1,current_date-30,current_date)", [
+        userA,
+      ]),
+    ).rejects.toThrow(/owner/);
+    await db.query("insert into private.platform_owners(user_id) values($1)", [
+      userA,
+    ]);
+    expect(
+      (
+        await db.query<{ allowed: boolean }>(
+          "select platform_owner_status($1) as allowed",
+          [userA],
+        )
+      ).rows[0].allowed,
+    ).toBe(true);
+    for (const table of [
+      "platform_owners",
+      "platform_events",
+      "platform_admin_audit",
+      "platform_providers",
+      "platform_exports",
+      "platform_activity",
+      "platform_api_windows",
+    ])
+      await expect(
+        asUser(userA, "select * from private." + table),
+      ).rejects.toThrow();
+    await expect(
+      asUser(
+        userA,
+        `select platform_snapshot('${userA}',current_date-30,current_date)`,
+      ),
+    ).rejects.toThrow();
+    const r = await db.query<{ data: Record<string, unknown> }>(
+      "select platform_snapshot($1,current_date-30,current_date) as data",
+      [userA],
+    );
+    expect(
+      (r.rows[0].data.platform as { organizations: number }).organizations,
+    ).toBe(
+      (await db.query<{ n: number }>("select count(*)::int as n from tenants"))
+        .rows[0].n,
+    );
+    await expect(
+      db.query("select platform_snapshot($1,current_date-30,current_date)", [
+        userB,
+      ]),
+    ).rejects.toThrow(/owner/);
+  });
+  it("keeps provider ciphertext server-only and audits credential changes without the secret", async () => {
+    await db.query("select platform_provider_save($1,$2,$3,$4,$5,false)", [
+      userA,
+      "nvidia",
+      JSON.stringify({ enabled: false, model: "" }),
+      "v1.ENCRYPTED_SYNTHETIC_SECRET",
+      "MASKED-ID",
+    ]);
+    const p = await db.query<{ data: { items: Record<string, unknown>[] } }>(
+      "select platform_page($1,$2) as data",
+      [userA, "providers"],
+    );
+    expect(p.rows[0].data.items[0]).not.toHaveProperty("ciphertext");
+    expect(JSON.stringify(p.rows[0])).not.toContain(
+      "ENCRYPTED_SYNTHETIC_SECRET",
+    );
+    const a = await db.query(
+      "select details from private.platform_admin_audit",
+    );
+    expect(JSON.stringify(a.rows)).not.toContain("ENCRYPTED_SYNTHETIC_SECRET");
+    await expect(
+      db.query("select platform_provider_secret($1,$2)", [userB, "nvidia"]),
+    ).rejects.toThrow(/owner/);
+    await expect(
+      db.query("select platform_account_action($1,$2,$3)", [
+        userA,
+        userA,
+        "suspend",
+      ]),
+    ).rejects.toThrow(/not allowed/);
+  });
+  it("derives distinct visitors and logins from real event records without historical inventions", async () => {
+    const visitor = "a".repeat(64);
+    await db.query("select record_platform_event($1,$2,$3,$4,$5)", [
+      "page_view",
+      "public",
+      null,
+      "/",
+      visitor,
+    ]);
+    await db.query("select record_platform_event($1,$2,$3,$4,$5)", [
+      "page_view",
+      "public",
+      null,
+      "/features",
+      visitor,
+    ]);
+    await db.query("select record_platform_event($1,$2,$3,$4)", [
+      "login_success",
+      "app",
+      userB,
+      "/api/auth/login",
+    ]);
+    const r = await db.query<{
+      data: {
+        traffic: { pageViews: number; uniqueVisitors: number };
+        users: { loginSuccess: number };
+      };
+    }>("select platform_snapshot($1,current_date,current_date) as data", [
+      userA,
+    ]);
+    expect(r.rows[0].data.traffic.pageViews).toBe(2);
+    expect(r.rows[0].data.traffic.uniqueVisitors).toBe(1);
+    expect(r.rows[0].data.users.loginSuccess).toBe(1);
+    const retention = await db.query<{
+      data: { dryRun: boolean; automaticDeletionEnabled: boolean };
+    }>("select platform_retention_preview($1) as data", [userA]);
+    expect(retention.rows[0].data).toMatchObject({
+      dryRun: true,
+      automaticDeletionEnabled: false,
+    });
+  });
   it("retains bulk history without preventing workspace membership removal", async () => {
     const tenant = randomUUID(),
       j = newBulkJob(

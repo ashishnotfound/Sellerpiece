@@ -1,6 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { VisitorConsent } from "./components/VisitorConsent";
+const AdminControlCenter = lazy(() =>
+  import("./pages/AdminControlCenter").then((m) => ({
+    default: m.AdminControlCenter,
+  })),
+);
 import { WorkspaceProvider } from "./context";
 import { request, initialize, loadWorkspace } from "./api";
 import type { Workspace } from "./domain/types";
@@ -146,6 +152,12 @@ function Root() {
     );
   if (path === "/demo" || (path === "/" && legacyWorkspace))
     return <WorkspaceRoot />;
+  if (path === "/admin")
+    return (
+      <Suspense fallback={<p role="status">Loading administration…</p>}>
+        <AdminControlCenter />
+      </Suspense>
+    );
   if (protectedPage) {
     if (error)
       return (
@@ -241,4 +253,9 @@ function Root() {
     return <AuthPage page={path} />;
   return <PublicSite />;
 }
-createRoot(document.getElementById("root")!).render(<Root />);
+createRoot(document.getElementById("root")!).render(
+  <>
+    <Root />
+    <VisitorConsent />
+  </>,
+);

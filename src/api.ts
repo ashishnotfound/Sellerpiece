@@ -1,4 +1,5 @@
 import type { Workspace } from "./domain/types";
+import { analyticsVisitor } from "./privacy-analytics";
 export type AppConfig = {
   mode: "fixture" | "live";
   supabaseUrl: string | null;
@@ -24,6 +25,13 @@ export async function request<T>(
     "Content-Type": "application/json",
   };
   const selected = sessionStorage.getItem("ledgerboard_workspace");
+  if (path === "/api/auth/signup") {
+    const visitor = analyticsVisitor();
+    if (visitor) {
+      headers["X-Analytics-Visitor"] = visitor;
+      headers["X-Analytics-Consent"] = "yes";
+    }
+  }
   if (selected) headers["X-Tenant-ID"] = selected;
   const response = await fetch(path, {
     // The server validates this selection against the signed-in memberships.

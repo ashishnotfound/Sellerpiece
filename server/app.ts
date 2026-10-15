@@ -9,7 +9,10 @@ import { authRouter } from "./sessions";
 import { accountRouter } from "./accounts";
 import { createListingRouter } from "./listings";
 import { createBulkRouter } from "./bulk";
-import {createDispatchRouter} from './dispatch';
+import { createDispatchRouter } from "./dispatch";
+import { createAdminRouter } from "./platform-admin";
+import { observeRequests } from "./platform-observability";
+import { visitorRouter } from "./visitor-analytics";
 import { BulkLocal } from "./bulk-repository";
 import { receiveSettlement } from "../src/domain/cashflow";
 import { automationActionSchema } from "./automation-validation";
@@ -28,6 +31,7 @@ import {
 export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
   const app = express();
   app.disable("x-powered-by");
+  app.use(observeRequests);
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -64,7 +68,9 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
     }),
   );
   app.use("/api/auth", authRouter);
-  app.use('/api/internal/dispatch',createDispatchRouter(store.listingFile));
+  app.use("/api/admin", createAdminRouter());
+  app.use("/api/visitors", visitorRouter);
+  app.use("/api/internal/dispatch", createDispatchRouter(store.listingFile));
   app.use("/api/account", accountRouter);
   app.use("/api/live", liveRouter);
   app.use("/api/listings", createListingRouter(store.listingFile));
