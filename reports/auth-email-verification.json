@@ -13,15 +13,15 @@
   "verifiedEmailRlsGuardApplied": true,
   "migrationCount": 14,
   "securityAdvisorWarnings": 0,
-  "smtpConfigured": false,
-  "remoteBrandedTemplatesActive": false,
-  "passwordChangedNotificationActive": false,
+  "smtpConfigured": true,
+  "remoteBrandedTemplatesActive": true,
+  "passwordChangedNotificationActive": true,
   "smtpPartialUpdateAccepted": false,
-  "smtpBlocker": "Google App Password must be entered privately with the complete SMTP configuration",
+  "smtpBlocker": "Gmail returned 535 Username and Password not accepted; replace the Google App Password privately before another authorized test",
   "testEmailsSent": 0,
   "actualEmailDeliveryVerified": false,
   "receivedSignupAndRecoveryVerified": false,
   "cloudTestUsersCreated": 0,
   "cloudUsersDeleted": 0,
-  "mailSendAuthorizationPending": true
+  "mailSendAuthorizationPending": false
 }

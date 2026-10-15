@@ -39,6 +39,6 @@ try {
     siteUrl = $taskConfig.site_url
     smtpConfigured = [bool]($taskConfig.smtp_host -and $taskConfig.smtp_admin_email -and $taskConfig.smtp_pass)
     brandedConfirmationActive = $taskConfig.mailer_templates_confirmation_content -like '*SellerLayer*'
-    passwordChangedNotificationEnabled = [bool]$taskConfig.security_notify_password_changed_enabled
+    passwordChangedNotificationEnabled = [bool]$taskConfig.mailer_notifications_password_changed_enabled
   } | ConvertTo-Json
 } finally { $taskHeaders = $null }

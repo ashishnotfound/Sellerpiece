@@ -25,7 +25,7 @@ Fixture mode works without Supabase or Amazon credentials. It contains independe
 
 The user's later authorization repurposed the existing `reyo-image-host` project, `owrztiubkhgfnsyiczzi`, after verified external backups and dependency checks. The local environment now uses this cloud backend in live mode. Old SellerPlus source stayed untouched; retired API/database credentials were replaced.
 
-Signup is open to everyone and provisions an empty owned workspace automatically. Email verification is required; no administrator approval is needed before onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. SellerLayer authentication templates are ready. Gmail SMTP awaits a privately entered Google App Password; actual delivery is unverified. See EMAIL_DELIVERY_GUIDE.md.
+Signup is open to everyone and provisions an empty owned workspace automatically. Email verification is required; no administrator approval is needed before onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. SellerLayer authentication templates are deployed. Gmail SMTP is saved, but the first send failed with a credentials error; privately replace the Google App Password. Actual delivery is unverified. See EMAIL_DELIVERY_GUIDE.md.
 
 A disposable local Supabase stack remains optional: install Docker, start it locally, apply the ordered migrations without live seeds and configure private credentials. The Auth trigger handles ownership/provisioning. Do not manually assign another user's workspace or reset the linked cloud database.
 

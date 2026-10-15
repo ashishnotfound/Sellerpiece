@@ -1,9 +1,12 @@
 {
   "project": "owrztiubkhgfnsyiczzi",
-  "at": "2026-10-14T15:39:13.129Z",
-  "smtpConfigured": false,
+  "at": "2026-10-15T07:01:05.774Z",
+  "smtpConfigured": true,
   "templatesPrepared": 5,
-  "templatesIncluded": false,
+  "templatesIncluded": true,
   "emailDeliveryVerified": false,
-  "blocker": "No SMTP provider credentials or verified sender are configured; the default provider restricts public delivery and custom templates."
+  "blocker": "Gmail returned 535 Username and Password not accepted; replace the Google App Password privately before another authorized test",
+  "templatesDeployed": true,
+  "exactRemoteTemplateMatches": 5,
+  "passwordChangedNotificationEnabled": true
 }

@@ -2,7 +2,7 @@
 
 ## Status
 
-Project **reyo-image-host**, ref **owrztiubkhgfnsyiczzi**: signup is open, email confirmation mandatory, and the public-verification RLS migration is applied. Five SellerLayer templates are implemented and tested locally. No Google App Password has been supplied. Supabase rejected the non-secret partial SMTP update with `Missing SMTP_PASS fields`; no Gmail settings changed. Custom templates and password-change notifications are not active remotely. No email was sent, no cloud user deleted, and no reset or purchase occurred during this task.
+Project **reyo-image-host**, ref **owrztiubkhgfnsyiczzi**, checked 15 October 2026: Gmail SMTP is saved using smtp.gmail.com:465, sellerlayer@gmail.com and SellerLayer. All five remote templates exactly match the repository files; password-change notification is enabled. Public signup and mandatory email confirmation remain enabled. The single authorized signup attempt failed: Gmail returned **535: Username and Password not accepted**. No recipient account was created and no message delivery is verified. The user is creating a replacement Google App Password; wait for confirmation it is saved before another authorized attempt. No users were deleted and no reset or purchase occurred. See reports/auth-email-delivery-check.json.
 
 ## Private manual setup
 

@@ -65,3 +65,7 @@ Latest verification: 132 unit/API/database checks in 19 files, 17 browser regres
 ## SellerLayer verified public signup and email templates — 14 October 2026
 
 Added mandatory verified-email access at API and RLS boundaries, public registration without operator approval, onboarding redirects, professional inbox/resend UI, neutral errors, rate limits and safe expired/used-link handling. Created five original navy/blue responsive HTML emails, optional logo generator and supported partial Auth deployment preparation. New authentication interfaces use SellerLayer while infrastructure identifiers and business modules stay intact. Gmail partial configuration was rejected because SMTP_PASS is required; no credentials or test-send authorization have been supplied. See EMAIL_DELIVERY_GUIDE.md. Real email delivery and received signup/recovery flows remain pending, with no deletion/reset/purchase in this task.
+
+## Gmail template deployment — 15 October 2026
+
+Confirmed Gmail SMTP saved and deployed all five SellerLayer templates through the supported partial Auth configuration. Exact remote content/subjects match. Password-change notification is active. The first authorized signup email request failed with Gmail SMTP 535 credentials not accepted; the recipient account was not created. User is creating a replacement App Password. Real delivery and received verification/recovery remain blocked. No business modules, users, tenant data or infrastructure identifiers changed.
