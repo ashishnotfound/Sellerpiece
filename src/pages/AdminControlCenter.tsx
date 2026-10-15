@@ -3,6 +3,7 @@ import { request } from "../api";
 import "./listings.css";
 import "./bulk-listings.css";
 import "./platform-admin.css";
+import { AiAdminControls } from "../components/AiAdminControls";
 type Session = {
   userId: string;
   aal: "aal1" | "aal2";
@@ -533,8 +534,9 @@ export function AdminControlCenter() {
               <h3>Provider observations</h3>
               <Metrics data={snapshot.providerUsage} />
               <p>
-                No full AI generation or provider billing integration is
-                enabled.
+                AI request details and quotas are in AI Providers. Provider
+                billing access is not configured; estimated costs are not
+                invoices.
               </p>
             </>
           )}
@@ -672,6 +674,7 @@ export function AdminControlCenter() {
           {section === "providers" && (
             <section className="panel bulk-section">
               <h3>Provider configuration</h3>
+              <AiAdminControls />
               {providerCheck && <p role="status">{providerCheck}</p>}
               <p>
                 Credentials are encrypted on the server. A saved configuration

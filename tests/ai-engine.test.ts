@@ -87,6 +87,7 @@ class MemoryAi implements AiPersistence {
             : "failed",
         requestId: id,
         result: a.p_result,
+        category: a.p_category ? String(a.p_category) : undefined,
       } as Reservation);
       return null as T;
     }
@@ -111,6 +112,48 @@ it("routes vision exclusively to the verified compatible model and respects prov
   expect(attemptId("root", "nvidia")).toBe(attemptId("root", "nvidia"));
   expect(attemptId("root", "nvidia")).not.toBe(attemptId("root", "groq"));
 });
+it.each(["listing_copy", "analysis", "assistant"] as const)(
+  "routes bounded %s tasks through the same quotas and structured validation",
+  async (task) => {
+    const store = new MemoryAi();
+    store.providers[0].settings.tasks.push(task);
+    const result =
+      task === "listing_copy"
+        ? {
+            title: "Red poster",
+            bullets: ["Red geometric poster"],
+            description: "Supplied red artwork",
+            evidence: ["Red"],
+            uncertainties: [],
+          }
+        : task === "analysis"
+          ? {
+              summary: "Red geometric poster",
+              findings: ["Supplied red color"],
+              evidence: ["Red"],
+              uncertainties: [],
+            }
+          : {
+              answer: "Red geometric artwork",
+              evidence: ["Red"],
+              uncertainties: [],
+            };
+    const response = await new AiEngine(store, async (url: unknown) =>
+      String(url).endsWith("/models")
+        ? Response.json({ data: [{ id: "exact/text" }] })
+        : Response.json({
+            choices: [
+              {
+                message: { content: JSON.stringify(result) },
+                finish_reason: "stop",
+              },
+            ],
+          }),
+    ).execute("user", "tenant", task, task, facts);
+    expect(response.result).toEqual(result);
+    expect(store.calls).toContain("ai_reserve");
+  },
+);
 it("reuses completed idempotent results without another model or inference call", async () => {
   const store = new MemoryAi(),
     send = vi.fn(async (url: unknown) =>

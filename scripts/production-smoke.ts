@@ -58,7 +58,12 @@ for (const route of ["Repricer", "PPC Manager", "PPC Automation"]) {
     fullPage: true,
   });
 }
-for (const route of ["Listing Manager", "Create Listing", "Bulk Jobs"]) {
+for (const route of [
+  "Listing Manager",
+  "Create Listing",
+  "Bulk Jobs",
+  "Research",
+]) {
   await page.goto("http://127.0.0.1:3001/demo/#" + encodeURIComponent(route));
   await page
     .getByText("The public demo is read-only.", { exact: false })
@@ -77,6 +82,8 @@ if (bulkDenied.status() !== 401)
 for (const path of [
   "/api/admin/session",
   "/api/admin/overview",
+  "/api/admin/ai/usage",
+  "/api/research/config",
   "/api/bulk-listings/local-context",
 ]) {
   if (

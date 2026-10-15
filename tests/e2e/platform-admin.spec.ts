@@ -26,18 +26,31 @@ test("MFA-approved control center renders operational views on desktop and mobil
       conversionTrend: [],
     };
     return r.fulfill({
-      json: path.endsWith("/session")
+      json: path.endsWith("/ai/usage")
         ? {
-            userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            aal: "aal2",
-            mfaRequired: false,
-            deployment: "test",
+            policy: {
+              enabled: false,
+              daily_cost_micro: 10000,
+              test_cost_micro: 10000,
+              test_requests: 3,
+            },
+            workspaceLimits: [],
+            requests: [],
+            summary: [],
+            total: 0,
           }
-        : path.endsWith("/overview")
-          ? snapshot
-          : path.endsWith("/retention")
-            ? { dryRun: true, automaticDeletionEnabled: false }
-            : { items: [], total: 0, pageSize: 50 },
+        : path.endsWith("/session")
+          ? {
+              userId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              aal: "aal2",
+              mfaRequired: false,
+              deployment: "test",
+            }
+          : path.endsWith("/overview")
+            ? snapshot
+            : path.endsWith("/retention")
+              ? { dryRun: true, automaticDeletionEnabled: false }
+              : { items: [], total: 0, pageSize: 50 },
     });
   });
   await page.goto("/admin");

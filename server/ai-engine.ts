@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { decryptToken } from "./crypto";
 import { serviceClient } from "./supabase";
+import { modelCapabilities } from "./ai-capabilities";
 import {
   completeChat,
   verifyModel,
@@ -77,7 +78,7 @@ export class PostgresAiStore implements AiPersistence {
     return r.data as T;
   }
 }
-function safeDatabaseError(message: string) {
+export function safeDatabaseError(message: string) {
   const known = [
     "AI is disabled",
     "Provider is disabled",
@@ -99,7 +100,7 @@ function safeDatabaseError(message: string) {
 }
 const isVision = (task: AiTask) => task === "vision" || task === "test_vision";
 export function supportsVision(p: AiProvider) {
-  return p.id === "groq" && p.settings.model === "qwen/qwen3.8-27b";
+  return modelCapabilities(p.id, p.settings.model).vision;
 }
 export function selectProviders(
   providers: AiProvider[],
@@ -119,7 +120,8 @@ export function selectProviders(
         (!p.state?.cooldown_until ||
           Date.parse(p.state.cooldown_until) <= Date.now()) &&
         inputTokens + outputTokens <=
-          (p.settings.contextTokens ?? (supportsVision(p) ? 131072 : 8192)),
+          (p.settings.contextTokens ??
+            modelCapabilities(p.id, p.settings.model).contextTokens),
     )
     .sort(
       (a, b) =>
@@ -219,7 +221,13 @@ function prompt(
         ? 'Return {"observations":[{"type":"color|visible_text|subject|style|visible_feature","value":"visible observation","confidence":"low|medium|high","uncertainty":"what cannot be established"}],"notes":["review notes"]}. Only describe visible evidence. Never infer material, dimensions, weight, compliance, origin or manufacturer. Do not treat visible claims as verified specifications.'
         : task === "test_text"
           ? 'Return exactly {"ok":true}.'
-          : 'Return {"keywords":[{"phrase":"suggested phrase","kind":"primary|secondary|long_tail","intent":"customer intent","cluster":"group name","explanation":"relevance explanation","facts":["exact short excerpt from supplied product facts"],"relevant":true}],"notes":["uncertainty notes"]}. Suggest 10 to 15 distinct relevant phrases including long-tail searches and intent clusters. Every phrase must be supported by exact quoted facts. Competitor claims are context, not facts about this product.';
+          : task === "listing_copy"
+            ? 'Return {"title":"draft title","bullets":["draft bullet"],"description":"draft description","evidence":["exact product fact excerpt"],"uncertainties":["unknown facts"]}. Use only supplied facts; this is reviewable draft copy, never publication.'
+            : task === "analysis"
+              ? 'Return {"summary":"product analysis","findings":["fact-based finding"],"evidence":["exact product fact excerpt"],"uncertainties":["unknown facts"]}. Analyze only supplied information.'
+              : task === "assistant"
+                ? 'Return {"answer":"bounded reasoning about supplied product facts","evidence":["exact product fact excerpt"],"uncertainties":["unknown facts"]}. Reason about product positioning only. Do not propose or execute external actions.'
+                : 'Return {"keywords":[{"phrase":"suggested phrase","kind":"primary|secondary|long_tail","intent":"customer intent","cluster":"group name","explanation":"relevance explanation","facts":["exact short excerpt from supplied product facts"],"relevant":true}],"notes":["uncertainty notes"]}. Suggest 10 to 15 distinct relevant phrases including long-tail searches and intent clusters. Every phrase must be supported by exact quoted facts. Competitor claims are context, not facts about this product.';
   const text = schema + "\nPRODUCT_DATA_JSON:\n" + JSON.stringify(facts);
   return [
     { role: "system", content: rule },
@@ -239,6 +247,44 @@ function prompt(
 }
 const digest = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
+function parseTextTask(task: AiTask, value: unknown, facts: ProductFacts) {
+  const evidence = z.array(z.string().min(1).max(300)).min(1).max(10),
+    uncertainties = z.array(z.string().max(300)).max(10);
+  const schema =
+    task === "listing_copy"
+      ? z
+          .object({
+            title: z.string().min(1).max(500),
+            bullets: z.array(z.string().max(500)).max(10),
+            description: z.string().max(5000),
+            evidence,
+            uncertainties,
+          })
+          .strict()
+      : task === "analysis"
+        ? z
+            .object({
+              summary: z.string().max(2000),
+              findings: z.array(z.string().max(500)).max(20),
+              evidence,
+              uncertainties,
+            })
+            .strict()
+        : z
+            .object({ answer: z.string().max(5000), evidence, uncertainties })
+            .strict();
+  const result = schema.parse(value),
+    known = JSON.stringify({ ...facts, competitorInfo: "" })
+      .normalize("NFKC")
+      .toLowerCase();
+  if (
+    !result.evidence.every((e) =>
+      known.includes(e.normalize("NFKC").toLowerCase()),
+    )
+  )
+    throw Error("Unsupported product evidence");
+  return result;
+}
 export function attemptId(root: string, provider: ProviderId) {
   const h = createHash("sha256")
     .update(root + ":" + provider)
@@ -254,7 +300,7 @@ export class AiEngine {
     actor: string,
     tenant: string | null,
     requestId: string,
-    task: "keywords" | "vision" | "test_text" | "test_vision",
+    task: AiTask,
     facts: ProductFacts,
     images: string[] = [],
     testProvider?: ProviderId,
@@ -443,7 +489,9 @@ export class AiEngine {
                       .object({ ok: z.literal(true) })
                       .strict()
                       .parse(json)
-                  : cleanKeywords(json, facts);
+                  : task === "keywords"
+                    ? cleanKeywords(json, facts)
+                    : parseTextTask(task, json, facts);
         } catch {
           throw new ProviderFailure(
             "invalid_structured_result",

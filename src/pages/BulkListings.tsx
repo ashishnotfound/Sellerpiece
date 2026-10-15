@@ -16,6 +16,7 @@ import type {
 import type { ProductDefinition, ListingData } from "../domain/listing-types";
 import "./listings.css";
 import "./bulk-listings.css";
+import { ResearchKeywordPicker } from "../components/ResearchKeywordPicker";
 type Definition = ProductDefinition & {
   destinations: {
     path: string;
@@ -1342,12 +1343,25 @@ export function BulkListings() {
                 anything to Amazon.
               </p>
               <div className="listing-connection">
-                <strong>AI copy generation: provider not configured</strong>
+                <strong>Reviewed research keywords</strong>
                 <span>
-                  Titles, bullets, descriptions and keywords require an approved
-                  provider and human review. No AI requests or charges are made.
+                  Generate and review keywords in Research, then apply approved
+                  phrases to explicit selected draft rows. Choosing library
+                  phrases does not make an AI request.
                 </span>
               </div>
+              <ResearchKeywordPicker
+                disabled={busy || locked || dirty || !selected.length}
+                onApply={async (_keywords, ids) => {
+                  await action(async () => {
+                    await post("research-keywords", {
+                      rows: selected,
+                      keywordIds: ids,
+                      confirm: true,
+                    });
+                  }, "Approved research keywords applied to selected rows");
+                }}
+              />
               <div className="bulk-controls">
                 <label>
                   Submission confirmation

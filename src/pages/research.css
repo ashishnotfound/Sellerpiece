@@ -1,0 +1,83 @@
+.research-shell {
+  max-width: 1500px;
+}
+.research-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.research-fields label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.research-shell textarea {
+  max-width: 100%;
+  min-height: 70px;
+}
+.research-shell .bulk-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.research-shell td {
+  vertical-align: top;
+  min-width: 100px;
+}
+.research-shell td input:not([type="checkbox"]),
+.research-shell td select {
+  max-width: 190px;
+}
+.research-shell small {
+  display: block;
+  color: #64748b;
+  white-space: normal;
+}
+.research-observation {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e6ebf0;
+}
+.research-approved {
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.research-shell .listing-tabs {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.research-keyword-picker {
+  padding: 12px 0;
+}
+.research-keyword-picker section {
+  padding: 12px;
+  border: 1px solid #d7dfe9;
+  max-width: 100%;
+}
+.research-keyword-picker input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+.research-shell input[type="checkbox"] {
+  width: auto;
+}
+@media (max-width: 600px) {
+  .research-shell .bulk-controls {
+    align-items: stretch;
+  }
+  .research-shell .bulk-controls label {
+    max-width: 100%;
+    width: 100%;
+  }
+  .research-shell .bulk-controls input,
+  .research-shell .bulk-controls select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .research-shell .listing-heading {
+    display: block;
+  }
+  .research-shell h1 {
+    font-size: 24px;
+  }
+}

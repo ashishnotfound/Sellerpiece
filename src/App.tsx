@@ -49,6 +49,9 @@ const LocalBulkBuilder = lazy(() =>
     default: m.LocalBulkBuilder,
   })),
 );
+const Research = lazy(() =>
+  import("./pages/Research").then((m) => ({ default: m.Research })),
+);
 const AutomationWorkspace = lazy(() =>
   import("./pages/AutomationWorkspace").then((m) => ({
     default: m.AutomationWorkspace,
@@ -73,6 +76,7 @@ const nav = [
   { name: "Bulk Jobs", icon: Package },
   { name: "Local Bulk Builder", icon: Package },
   { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
+  { name: "Research", icon: Activity, group: "RESEARCH" },
 ];
 const views = [
   { name: "Tiles", icon: Grid2X2 },
@@ -109,7 +113,8 @@ export default function App() {
     page === "Listing Manager" ||
     page === "Create Listing" ||
     page === "Bulk Jobs" ||
-    page === "Local Bulk Builder";
+    page === "Local Bulk Builder" ||
+    page === "Research";
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -248,7 +253,9 @@ export default function App() {
             <Suspense
               fallback={<p role="status">Loading listing workspace…</p>}
             >
-              {page === "Local Bulk Builder" ? (
+              {page === "Research" ? (
+                <Research />
+              ) : page === "Local Bulk Builder" ? (
                 <LocalBulkBuilder />
               ) : page === "Bulk Jobs" ? (
                 <BulkListings />

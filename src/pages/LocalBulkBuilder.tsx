@@ -21,6 +21,7 @@ import type { BulkJob, BulkMapping } from "../domain/bulk-types";
 import type { ProductDefinition, ListingData } from "../domain/listing-types";
 import "./listings.css";
 import "./bulk-listings.css";
+import { ResearchKeywordPicker } from "../components/ResearchKeywordPicker";
 const store = new LocalDrafts();
 function exportFile(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -758,6 +759,26 @@ export function LocalBulkBuilder() {
           </div>
           <div className="panel bulk-section">
             <h3>Local autofill and fill-down</h3>
+            <p>
+              Select explicit rows before applying approved library phrases.
+              Existing draft keywords are preserved.
+            </p>
+            <ResearchKeywordPicker
+              disabled={!scope.canWrite || !selected.length}
+              onApply={(keywords) =>
+                change((j) => {
+                  for (const r of j.rows.filter((r) =>
+                    selected.includes(r.row),
+                  )) {
+                    r.data.keywords = [
+                      ...new Set([...r.data.keywords, ...keywords]),
+                    ];
+                    r.provenance["data.keywords"] =
+                      "Seller applied approved research keywords";
+                  }
+                }, "Approved research keywords")
+              }
+            />
             <div className="bulk-controls">
               <label>
                 Local field

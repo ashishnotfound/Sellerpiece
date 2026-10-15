@@ -14,6 +14,7 @@ import { createAdminRouter } from "./platform-admin";
 import { observeRequests } from "./platform-observability";
 import { visitorRouter } from "./visitor-analytics";
 import { createResearchRouter } from "./research";
+import { ProviderFailure } from "./ai-provider";
 import { BulkLocal } from "./bulk-repository";
 import { receiveSettlement } from "../src/domain/cashflow";
 import { automationActionSchema } from "./automation-validation";
@@ -369,6 +370,17 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
           details: error.issues.map((i) => i.message),
         });
       const status = (error as Error & { status?: number }).status;
+      if (error instanceof ProviderFailure) {
+        if (error.retryAfter) res.set("Retry-After", String(error.retryAfter));
+        return res
+          .status(error.category === "rate_limited" ? 429 : 409)
+          .json({
+            error: error.message,
+            code: error.category,
+            providerStatus: error.httpStatus,
+            retryAfter: error.retryAfter || undefined,
+          });
+      }
       if (status && status >= 400 && status < 500)
         return res.status(status).json({ error: error.message });
       if (status === 503) return res.status(503).json({ error: error.message });

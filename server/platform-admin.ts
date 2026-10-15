@@ -16,6 +16,7 @@ import { encryptToken, decryptToken } from "./crypto";
 import { platformEvent } from "./platform-observability";
 import { csvExport, safeCell } from "../src/domain/bulk-file-text";
 import { createAiAdminRouter } from "./ai-admin";
+import { safeDatabaseError } from "./ai-engine";
 const windowSchema = z
   .object({
     start: z.iso.date(),
@@ -84,6 +85,18 @@ export function createAdminRouter(
     const r = dependencies.rpc
       ? await dependencies.rpc(name, args)
       : await serviceClient().rpc(name, args);
+    if (r.error && name.startsWith("ai_"))
+      throw Object.assign(
+        Error(
+          "AI request blocked: " +
+            safeDatabaseError(
+              typeof r.error === "object" && "message" in r.error
+                ? String(r.error.message)
+                : "",
+            ),
+        ),
+        { status: 409 },
+      );
     if (r.error)
       throw Object.assign(
         Error("Platform operation unavailable or unauthorized"),

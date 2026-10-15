@@ -20,6 +20,7 @@ import type {
   ListingSubmission,
 } from "../domain/listing-types";
 import "./listings.css";
+import { ResearchKeywordPicker } from "../components/ResearchKeywordPicker";
 type Settings = {
   canWrite: boolean;
   connection: { sellerId: string; marketplace: string } | null;
@@ -819,6 +820,7 @@ export function Listings({ page }: { page: string }) {
                 <label>
                   Research keywords — one per line
                   <textarea
+                    aria-label="Research keywords — one per line"
                     rows={5}
                     value={data.keywords.join("\n")}
                     onChange={(e) =>
@@ -837,6 +839,14 @@ export function Listings({ page }: { page: string }) {
                     unavailable without a provider.
                   </small>
                 </label>
+                <ResearchKeywordPicker
+                  disabled={!canWrite || busy}
+                  onApply={(keywords) =>
+                    edit("keywords", [
+                      ...new Set([...data.keywords, ...keywords]),
+                    ])
+                  }
+                />
               </div>
             )}
             {tab === "Attributes" && (
