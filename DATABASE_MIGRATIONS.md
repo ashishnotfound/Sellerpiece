@@ -23,3 +23,12 @@ The 25 old SellerPlus migration entries are archived privately and were marked r
 Rollback uses the external old schema/data/files with supported Auth/Storage recovery and fresh credentials. Managed record exports assist operator recovery; blindly recreating managed schemas, old sessions or revoked API keys is unsupported. See SUPABASE_BACKUP_REPORT.md.
 
 Current email migration: **20261014151320_public_verified_signup.sql** is applied to the same project. New account access defaults to approved without administrator review; existing pending profiles are activated, suspension preserved. RLS now requires a verified Auth email as well as an actual managed session. No user deletion or financial schema changes occur. Total: **14 migrations**.
+
+## Listing migrations — 15 October 2026
+
+| Version        | Purpose                                                                         |
+| -------------- | ------------------------------------------------------------------------------- |
+| 20261015072721 | Four tenant listing tables, revisions, RLS and service-only transactional RPCs  |
+| 20261015075102 | Unique nonrejected submission per draft revision and definition-reference index |
+
+Both migrations are applied to owrztiubkhgfnsyiczzi. Current total: **16 migrations**. The full ordered sequence passes embedded PostgreSQL tests. A live database transaction tested the actual service-role RPC and tenant/client-write denial, then rolled back all temporary data. No Auth user or existing application record was deleted.

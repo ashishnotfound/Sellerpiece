@@ -13,6 +13,7 @@ import {
   listingDataSchema,
   protectedDraft,
   protectedListingSnapshot,
+  listingAsins,
   validateListing,
 } from "./listing-domain";
 import {
@@ -108,7 +109,8 @@ export function createListingRouter(file: string) {
   async function protect(res: express.Response, d: ListingDraft) {
     const id = identity(res);
     if (!id) return;
-    const [rules, products] = await Promise.all([
+    const asins = listingAsins(d);
+    const [rules, products, asinProducts] = await Promise.all([
       id.client
         .from("automation_state")
         .select("data")
@@ -121,16 +123,39 @@ export function createListingRouter(file: string) {
         .in("data->>sku", [d.data.sku, d.data.parentSku].filter(Boolean))
         .eq("marketplace", d.data.marketplace)
         .limit(101),
+      asins.length
+        ? id.client
+            .from("products")
+            .select("data")
+            .eq("tenant_id", id.tenantId)
+            .eq("marketplace", d.data.marketplace)
+            .in("data->>asin", asins)
+            .limit(101)
+        : Promise.resolve({ data: [], error: null }),
     ]);
-    if (rules.error || products.error)
+    if (rules.error || products.error || asinProducts.error)
       throw listingError("Protection state could not be verified.", 503);
     const scopes = rules.data?.data?.protections ?? [];
-    if ((products.data?.length ?? 0) > 100)
+    if (
+      (products.data?.length ?? 0) > 100 ||
+      (asinProducts.data?.length ?? 0) > 100
+    )
       throw listingError(
         "Too many matching products to verify listing protection. Review duplicate SKUs.",
         409,
       );
     const state = rules.data?.data as AutomationState | undefined;
+    const related = [...(products.data ?? []), ...(asinProducts.data ?? [])];
+    if (
+      scopes.some((s: { kind: string }) =>
+        ["Group", "Category"].includes(s.kind),
+      ) &&
+      !related.length
+    )
+      throw listingError(
+        "Catalog group/category protections cannot be verified for this new item. Live actions are blocked.",
+        403,
+      );
     if (
       state &&
       (!Array.isArray(state.assignments) || !Array.isArray(state.protections))
@@ -144,9 +169,9 @@ export function createListingRouter(file: string) {
       protectedListingSnapshot(
         d,
         state,
-        (products.data ?? []).map((p) => p.data as Product),
+        related.map((p) => p.data as Product),
       ) ||
-      (products.data ?? []).some((p) => protectedDraft(d, scopes, p.data))
+      related.some((p) => protectedDraft(d, scopes, p.data))
     )
       throw listingError(
         "This listing or its parent family is protected. Live actions are blocked.",

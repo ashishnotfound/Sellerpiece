@@ -105,3 +105,17 @@ The replacement Gmail App Password resolved the SMTP 535 rejection. The second a
 A separately authorized recovery request returned 202. The original test password still signed in during an independent check; the recipient then clarified that Update password had not been submitted. Recovery completion, old-password rejection and the resulting security notification are therefore pending, rather than recorded as passed. No new password was requested or exposed.
 
 Regression rerun: **148 checks in 22 files and all 25 browser tests passed**, with existing screenshot tolerances unchanged. Build and lint passed. Targeted Auth/template checks also passed (8 checks). The expected invalid-money recovery test logs its handled error. No repricer, PPC, financial, inventory or reporting implementation changed.
+
+## SellerPiece listing Phase 1 — 15 October 2026
+
+**168 automated checks in 25 files / 28 browser tests passed.** The starting 148 automated checks / 25 browser tests remain covered, and no screenshot baseline or tolerance was changed. Build/lint pass; production dependency audit reports 0 vulnerabilities.
+
+Added tests cover conditional Amazon 2019-09 schema requirements, UTF-8 byte limits, selector uniqueness, schema scope/staleness, protected product enrollments/global/SKU/ASIN/parent scopes, payload-ASIN protection, offer-ASIN consistency and variation-publish denial. Provider contracts test checksum/host restrictions, encoded seller/SKU paths, nonpersistent preview and no automatic retry for persistent writes. API tests cover creation, paginated search, duplicate SKU/stale-write rejection, revision history, duplicate drafts, unavailable requirements, fixture write gating, unsafe JSON/image URLs and origin denial. Database tests cover RLS, service-only helpers, transactional revisions, immutable submission binding and duplicate IDs per snapshot.
+
+Actual Supabase checks: four new RLS tables, 16 migrations total, browser roles cannot execute save/helper functions. A transaction against the real project tested service-role saving, own-workspace reads, cross-workspace denial and denied direct writes, then rolled back all temporary rows. This is not a live Amazon API test. No Auth users were created/deleted.
+
+Browser coverage includes save/copy/review/export, reload/search, history restore, blank-SKU duplication, archive, malformed JSON, inaccessible provider actions, 320px containment and axe. Desktop/mobile captures were visually inspected after disabling finite CSS transitions for screenshots. Built smoke additionally checks read-only public listing views and anonymous /api/listings rejection; existing Excel/PDF and automation smoke remains green.
+
+Amazon Product Listing authorization is unverified, so real schema retrieval, listing import/preview/publishing/status and marketplace acceptance remain blocked. Provider tests use explicit synthetic contract fixtures without fabricated market metrics. The current Supabase advisor reports one Auth warning (leaked-password protection disabled) plus the two existing informational private no-policy notices. See SELLERPIECE_IMPLEMENTATION.md and reports/listing-phase1-verification.json.
+
+The development-server privacy regression test blocks both ordinary and /@fs/ access to .testdata and local data files using non-secret canaries. Private scratch/configuration files are excluded from Vite serving and watching; real credentials were not requested or printed during testing. This was reproduced before the deny-rule fix and now passes with HTTP 403.

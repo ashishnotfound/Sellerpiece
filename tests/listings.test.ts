@@ -58,6 +58,40 @@ const definition: ProductDefinition = {
   },
 };
 describe("listing validation and protection", () => {
+  it("checks ASIN protection against the submitted attributes as well as draft metadata", () => {
+    const input = structuredClone(draft);
+    input.data.asin = "";
+    input.data.attributes.merchant_suggested_asin = [{ value: "B000000001" }];
+    expect(protectedDraft(input, [{ kind: "ASIN", value: "B000000001" }])).toBe(
+      true,
+    );
+  });
+  it("keeps variation publishing blocked until family semantics are implemented", () => {
+    const d = structuredClone(draft);
+    d.data.creationType = "parent";
+    expect(
+      validateListing(
+        d,
+        definition,
+        Date.parse("2026-10-15T08:00:00Z"),
+      ).issues.some((i) => i.code === "VARIATION_REVIEW_REQUIRED"),
+    ).toBe(true);
+  });
+  it("rejects a mismatch between an offer ASIN and the actual payload attributes", () => {
+    const d = structuredClone(draft);
+    d.data.creationType = "offer";
+    d.data.asin = "B000000001";
+    const def = { ...definition, requirements: "LISTING_OFFER" as const };
+    expect(
+      validateListing(d, def, Date.parse("2026-10-15T08:00:00Z")).issues.some(
+        (i) => i.code === "ASIN_ATTRIBUTE_MISMATCH",
+      ),
+    ).toBe(true);
+    d.data.attributes.merchant_suggested_asin = [{ value: d.data.asin }];
+    expect(
+      validateListing(d, def, Date.parse("2026-10-15T08:00:00Z")).ready,
+    ).toBe(true);
+  });
   it("reuses canonical per-product protected enrollment flags", () => {
     const state = defaultAutomation();
     const product = createFixture().products[0];

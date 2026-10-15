@@ -168,6 +168,31 @@ export function validateListing(
   now = Date.now(),
 ): ListingValidation {
   const issues: ListingValidation["issues"] = [];
+  if (["parent", "child"].includes(draft.data.creationType))
+    issues.push({
+      path: "/creationType",
+      code: "VARIATION_REVIEW_REQUIRED",
+      message:
+        "Variation publishing is not available yet. Save this family as a draft.",
+    });
+  if (draft.data.creationType === "offer" && draft.data.asin) {
+    const references = draft.data.attributes.merchant_suggested_asin;
+    if (
+      !Array.isArray(references) ||
+      !references.some(
+        (v) =>
+          v &&
+          typeof v === "object" &&
+          (v as { value?: unknown }).value === draft.data.asin,
+      )
+    )
+      issues.push({
+        path: "/merchant_suggested_asin",
+        code: "ASIN_ATTRIBUTE_MISMATCH",
+        message:
+          "The offer attributes must reference the same existing ASIN selected in Details.",
+      });
+  }
   if (!draft.data.sku)
     issues.push({
       path: "/sku",
@@ -271,11 +296,31 @@ export function protectedDraft(
               s.value === draft.data.parentSku))) ||
         (s.kind === "ASIN" &&
           Boolean(s.value) &&
-          (s.value === draft.data.asin || s.value === product?.asin)) ||
+          (listingAsins(draft).includes(s.value) ||
+            s.value === product?.asin)) ||
         (s.kind === "Group" && s.value === product?.group) ||
         (s.kind === "Category" && s.value === product?.category),
     )
   );
+}
+export function listingAsins(draft: ListingDraft) {
+  const values = draft.data.attributes.merchant_suggested_asin;
+  return [
+    ...new Set(
+      [
+        draft.data.asin,
+        ...(Array.isArray(values)
+          ? values.map((v) =>
+              v && typeof v === "object"
+                ? (v as { value?: unknown }).value
+                : null,
+            )
+          : []),
+      ].filter(
+        (v): v is string => typeof v === "string" && /^[A-Z0-9]{10}$/.test(v),
+      ),
+    ),
+  ];
 }
 export function protectedListingSnapshot(
   draft: ListingDraft,

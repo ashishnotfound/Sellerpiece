@@ -10,18 +10,18 @@ server/amazon.ts already supplies marketplace/region mapping, OAuth token exchan
 
 ## Feature gap and source matrix
 
-| Requirement | Current capability | Implementation/dependency |
-|---|---|---|
-| Listing drafts, revisions, copy, review | None | Phase 1: persistent drafts, optimistic versions, history, duplicate/export and local review |
-| Dynamic product-type attributes | None | Phase 1: authorized Product Type Definitions retrieval, checksum verification, seller/market-specific cache, JSON Schema 2019-09 validation with Amazon vocabulary |
-| Single-item preview/submission/status | Price preview only | Phase 1: reusable Listings Items adapter, explicit permission gate, durable submission intent, distinguish accepted/processing from live; live proof blocked by developer/seller authorization |
-| Bulk workbook and JSON feeds | JSON financial imports only | Phase 2: isolated listing importer, mapping, 1,000-row test, variations, jobs, feed reports, idempotent failed-only retry |
-| Product finder and keyword intelligence | Own catalog/Ads only | Phase 3: licensed providers or authorized reports, provenance and freshness; no invented volume/sales/rank data |
-| Launchpad and shared libraries | None | Phase 3: tenant research sessions, product/keyword lists, facts and cross-tool IDs |
-| Analyzer, optimizer, index diagnostics | None | Phase 4: measured coverage and schema checks first; indexing/ranking require explicit provider methods |
-| A+ content and audience | None | Phase 5: Amazon A+ roles, seller brand eligibility, documented modules; private experiment drafts before panel integration |
-| AI copy/chat and Autopilot | None | Phase 6: configured model/provider, fact provenance, controlled typed actions and worker permissions; Autopilot off |
-| Protection | Existing repricer protections | Reuse server-side SKU/ASIN/group/category/all matching; add family scope without bypassing existing protections |
+| Requirement                             | Current capability            | Implementation/dependency                                                                                                                                                                      |
+| --------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Listing drafts, revisions, copy, review | None                          | Phase 1: persistent drafts, optimistic versions, history, duplicate/export and local review                                                                                                    |
+| Dynamic product-type attributes         | None                          | Phase 1: authorized Product Type Definitions retrieval, checksum verification, seller/market-specific cache, JSON Schema 2019-09 validation with Amazon vocabulary                             |
+| Single-item preview/submission/status   | Price preview only            | Phase 1: reusable Listings Items adapter, explicit permission gate, durable submission intent, distinguish accepted/processing from live; live proof blocked by developer/seller authorization |
+| Bulk workbook and JSON feeds            | JSON financial imports only   | Phase 2: isolated listing importer, mapping, 1,000-row test, variations, jobs, feed reports, idempotent failed-only retry                                                                      |
+| Product finder and keyword intelligence | Own catalog/Ads only          | Phase 3: licensed providers or authorized reports, provenance and freshness; no invented volume/sales/rank data                                                                                |
+| Launchpad and shared libraries          | None                          | Phase 3: tenant research sessions, product/keyword lists, facts and cross-tool IDs                                                                                                             |
+| Analyzer, optimizer, index diagnostics  | None                          | Phase 4: measured coverage and schema checks first; indexing/ranking require explicit provider methods                                                                                         |
+| A+ content and audience                 | None                          | Phase 5: Amazon A+ roles, seller brand eligibility, documented modules; private experiment drafts before panel integration                                                                     |
+| AI copy/chat and Autopilot              | None                          | Phase 6: configured model/provider, fact provenance, controlled typed actions and worker permissions; Autopilot off                                                                            |
+| Protection                              | Existing repricer protections | Reuse server-side SKU/ASIN/group/category/all matching; add family scope without bypassing existing protections                                                                                |
 
 ## Verified official references and constraints
 

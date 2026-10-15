@@ -12,6 +12,7 @@ import {
   MapPin,
   Menu,
   Package,
+  Plus as PlusListing,
   Receipt,
   RotateCcw,
   Settings as SettingsIcon,
@@ -37,6 +38,9 @@ import { Alerts } from "./pages/Alerts";
 const Cashflow = lazy(() =>
   import("./pages/Cashflow").then((m) => ({ default: m.Cashflow })),
 );
+const Listings = lazy(() =>
+  import("./pages/Listings").then((m) => ({ default: m.Listings })),
+);
 const AutomationWorkspace = lazy(() =>
   import("./pages/AutomationWorkspace").then((m) => ({
     default: m.AutomationWorkspace,
@@ -56,6 +60,8 @@ const nav = [
   { name: "Cashflow", icon: Wallet },
   { name: "Reports", icon: Receipt },
   { name: "Alerts", icon: Bell },
+  { name: "Listing Manager", icon: Package, group: "LISTINGS" },
+  { name: "Create Listing", icon: PlusListing },
   { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
 ];
 const views = [
@@ -89,6 +95,7 @@ export default function App() {
       : "Dashboard",
   );
   const [view, setView] = useState<DashboardView>("Tiles");
+  const listingPage = page === "Listing Manager" || page === "Create Listing";
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -206,6 +213,7 @@ export default function App() {
             </button>
             <button
               className="account-button"
+              aria-label="Open account settings"
               onClick={() => navigate("Settings")}
             >
               <span className="user-avatar">
@@ -221,8 +229,14 @@ export default function App() {
           </div>
         </header>
         <main id="main">
-          <Filters />
-          {workspace.mode === "live" && (busy || !periodLoaded) ? (
+          {!listingPage && <Filters />}
+          {listingPage ? (
+            <Suspense
+              fallback={<p role="status">Loading listing workspace…</p>}
+            >
+              <Listings page={page} />
+            </Suspense>
+          ) : workspace.mode === "live" && (busy || !periodLoaded) ? (
             <section className="panel settings-panel">
               <p role="status">
                 {busy
