@@ -588,6 +588,7 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
     const j = await current(req, res);
     editable(j);
     j.status = "queued";
+    j.validationCursor = 0;
     j.task = "validate";
     j.attempts = 0;
     j.error = null;
@@ -634,6 +635,7 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
     } else {
       j.status = "queued";
       j.task = "validate";
+      j.validationCursor = 0;
       j.attempts = 0;
     }
     res.json(summary(await repo(res).save(j, j.revision)));

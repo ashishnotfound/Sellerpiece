@@ -9,6 +9,7 @@ import {
   type Transaction,
 } from "./amazon";
 import { decryptToken } from "./crypto";
+import { catalogQuery } from "./catalog-query";
 import {
   orderPageSchema,
   listingsPageSchema,
@@ -88,6 +89,13 @@ export async function clientFor(
   };
 }
 export async function startSync(identity: Identity, options: Options) {
+  if (process.env.VERCEL)
+    throw Object.assign(
+      new Error(
+        "Financial and catalog synchronization requires the persistent worker until its resumable synchronization adapter is deployed. No sync was started.",
+      ),
+      { status: 503 },
+    );
   await clientFor(identity.tenantId, options.provider, options.profileId);
   const id = randomUUID(),
     server = serviceClient();
@@ -456,16 +464,25 @@ async function syncListings(
   marketplace: "IN" | "US",
   products: Map<string, Product>,
 ) {
+  const server = serviceClient(),
+    before = new Date().toISOString();
+  const watermark = await server
+    .from("catalog_sync_watermarks")
+    .select("seller_id,last_success_at")
+    .eq("tenant_id", tenant)
+    .eq("marketplace", marketplace)
+    .maybeSingle();
+  if (watermark.error) throw watermark.error;
+  const since =
+    watermark.data?.seller_id === seller
+      ? watermark.data.last_success_at
+      : undefined;
+  let unknownSku = false;
   let next: string | undefined,
     pages = 0;
   const seen = new Set<string>();
   do {
-    const query: Record<string, string> = {
-      marketplaceIds: marketplaces[marketplace].id,
-      includedData: "summaries,fulfillmentAvailability",
-      pageSize: "20",
-    };
-    if (next) query.paginationToken = next;
+    const query = catalogQuery(marketplace, next, since, before);
     const page = await client.request<{
       items: {
         sku: string;
@@ -475,23 +492,32 @@ async function syncListings(
       pagination?: { nextToken?: string };
     }>(`/listings/2021-08-01/items/${encodeURIComponent(seller)}`, query);
     listingsPageSchema.parse(page);
+    const updates = [];
     for (const item of page.items) {
       const product = products.get(`${marketplace}:${item.sku}`);
-      if (!product) continue;
+      if (!product) {
+        unknownSku = true;
+        continue;
+      }
       const updated = {
         ...product,
         name: item.summaries?.[0]?.itemName ?? product.name,
         asin: item.summaries?.[0]?.asin ?? product.asin,
       };
-      const r = await serviceClient().from("products").upsert({
+      if (updated.name === product.name && updated.asin === product.asin)
+        continue;
+      updates.push({
         tenant_id: tenant,
         id: updated.id,
         marketplace,
         currency: updated.currency,
         data: updated,
       });
-      if (r.error) throw r.error;
       products.set(updated.id, updated);
+    }
+    if (updates.length) {
+      const r = await server.from("products").upsert(updates);
+      if (r.error) throw r.error;
     }
     next = page.pagination?.nextToken;
     if (next) {
@@ -501,6 +527,17 @@ async function syncListings(
       await pause(1000);
     }
   } while (next);
+  if (!unknownSku) {
+    const saved = await server
+      .from("catalog_sync_watermarks")
+      .upsert({
+        tenant_id: tenant,
+        marketplace,
+        seller_id: seller,
+        last_success_at: before,
+      });
+    if (saved.error) throw saved.error;
+  }
 }
 async function syncInventory(
   client: AmazonClient,

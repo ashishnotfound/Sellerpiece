@@ -97,10 +97,24 @@ export function LocalBulkBuilder() {
     };
     void verify();
     const focus = () => void verify();
+    const authChange = () => {
+      setJob(null);
+      setDefs([]);
+      setDrafts([]);
+      void verify();
+    };
+    const channel =
+      typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("sellerpiece-session")
+        : null;
+    if (channel) channel.onmessage = authChange;
     window.addEventListener("focus", focus);
+    window.addEventListener("sellerpiece-session-changed", authChange);
     return () => {
       active = false;
       window.removeEventListener("focus", focus);
+      window.removeEventListener("sellerpiece-session-changed", authChange);
+      channel?.close();
       worker.current?.terminate();
     };
   }, []);

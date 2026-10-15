@@ -9,6 +9,8 @@ export let config: AppConfig = {
   supabaseUrl: null,
   publishableKey: null,
 };
+const workspaceReads = new Map<string, Promise<Workspace>>();
+let sessionGeneration = 0;
 export async function initialize() {
   config = await request<AppConfig>("/api/config");
   return config;
@@ -39,12 +41,39 @@ export async function request<T>(
       ),
       { status: response.status, code: data.code, retryAfter: data.retryAfter },
     );
+  if (
+    method !== "GET" &&
+    /^\/api\/auth\/(login|logout|confirm|verify)/.test(path)
+  ) {
+    sessionGeneration++;
+    workspaceReads.clear();
+    window.dispatchEvent(new Event("sellerpiece-session-changed"));
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel("sellerpiece-session");
+      channel.postMessage("changed");
+      channel.close();
+    }
+  }
   return data as T;
 }
 export async function loadWorkspace(period?: { start: string; end: string }) {
   const query =
     period && config.mode === "live" ? `?${new URLSearchParams(period)}` : "";
-  return request<Workspace>(`/api/${config.mode}/workspace${query}`);
+  const key = JSON.stringify([
+    config.mode,
+    sessionStorage.getItem("ledgerboard_workspace"),
+    sessionGeneration,
+    query,
+  ]);
+  const existing = workspaceReads.get(key);
+  if (existing) return existing;
+  const pending = request<Workspace>(
+    `/api/${config.mode}/workspace${query}`,
+  ).finally(() => {
+    if (workspaceReads.get(key) === pending) workspaceReads.delete(key);
+  });
+  workspaceReads.set(key, pending);
+  return pending;
 }
 export async function mutate(
   path: string,

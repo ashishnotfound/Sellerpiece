@@ -258,6 +258,7 @@ export function newBulkJob(
   };
 }
 export function checkpoint(j: BulkJob, reason: string) {
+  j.validationCursor = 0;
   j.history.push({
     rows: structuredClone(j.rows),
     mapping: structuredClone(j.mapping),

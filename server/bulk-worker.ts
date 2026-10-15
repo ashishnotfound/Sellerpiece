@@ -28,6 +28,7 @@ export async function runBulkJob(
   repo: BulkRepository,
   id: string,
   listingFile: string,
+  options: { maxRows?: number; budgetMs?: number } = {},
 ) {
   let job = await repo.get(id);
   const now = Date.now();
@@ -57,7 +58,9 @@ export async function runBulkJob(
   }
   job.status = "processing";
   job.leaseToken = randomUUID();
-  job.leaseUntil = new Date(now + 30 * 60000).toISOString();
+  job.leaseUntil = new Date(
+    now + (options.budgetMs ? options.budgetMs + 30000 : 30 * 60000),
+  ).toISOString();
   job.attempts++;
   job = await repo.save(job, job.revision);
   const token = job.leaseToken;
@@ -77,17 +80,27 @@ export async function runBulkJob(
       new ListingFileStore(listingFile),
     );
     if (job.task === "validate") {
+      const cursor = job.validationCursor ?? 0,
+        end = Math.min(
+          job.rows.length,
+          cursor + (options.maxRows ?? job.rows.length),
+        );
+      const previous = job.rows
+        .slice(0, cursor)
+        .map((r) => ({ issues: r.issues, status: r.status }));
       validateBulk(job, await definitionsFor(job, listings));
+      previous.forEach((r, i) => Object.assign(job.rows[i], r));
+      const batch = job.rows.slice(cursor, end);
       const protection = await bulkProtectionCheck(
         repo.identity ?? undefined,
-        job.rows.map((row) => ({
+        batch.map((row) => ({
           id: job.id,
           revision: job.revision,
           updatedAt: job.updatedAt,
           data: row.data,
         })),
       );
-      for (const row of job.rows)
+      for (const row of batch)
         try {
           protection({
             id: job.id,
@@ -103,12 +116,19 @@ export async function runBulkJob(
           });
           row.status = "invalid";
         }
-      job.status = job.rows.every((r) => r.status === "valid")
-        ? "completed"
-        : job.rows.some((r) => r.status === "valid")
-          ? "partially_completed"
-          : "failed";
-      job.task = null;
+      job.validationCursor = end;
+      if (end < job.rows.length) {
+        job.rows.slice(end).forEach((r) => (r.status = "draft"));
+        job.status = "queued";
+        job.attempts = 0;
+      } else {
+        job.status = job.rows.every((r) => r.status === "valid")
+          ? "completed"
+          : job.rows.some((r) => r.status === "valid")
+            ? "partially_completed"
+            : "failed";
+        job.task = null;
+      }
     } else {
       if (
         !repo.identity ||

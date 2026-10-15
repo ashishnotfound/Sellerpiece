@@ -9,6 +9,7 @@ import { authRouter } from "./sessions";
 import { accountRouter } from "./accounts";
 import { createListingRouter } from "./listings";
 import { createBulkRouter } from "./bulk";
+import {createDispatchRouter} from './dispatch';
 import { BulkLocal } from "./bulk-repository";
 import { receiveSettlement } from "../src/domain/cashflow";
 import { automationActionSchema } from "./automation-validation";
@@ -63,6 +64,7 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
     }),
   );
   app.use("/api/auth", authRouter);
+  app.use('/api/internal/dispatch',createDispatchRouter(store.listingFile));
   app.use("/api/account", accountRouter);
   app.use("/api/live", liveRouter);
   app.use("/api/listings", createListingRouter(store.listingFile));

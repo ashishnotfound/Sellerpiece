@@ -1,0 +1,11 @@
+-- REVIEW ONLY. Do not run without explicit deployment/schedule authorization.
+-- First deploy the secured Edge adapter and configure Vault secrets named
+-- sellerpiece_dispatch_url (exact Edge HTTPS URL) and sellerpiece_cron_secret.
+-- Then review the desired frequency and plan limits before uncommenting:
+-- select cron.schedule('sellerpiece-bounded-dispatch','*/5 * * * *', $$
+--   select net.http_post(
+--     url := (select decrypted_secret from vault.decrypted_secrets where name='sellerpiece_dispatch_url'),
+--     headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer '||(select decrypted_secret from vault.decrypted_secrets where name='sellerpiece_cron_secret')),
+--     body := '{}'::jsonb, timeout_milliseconds := 28000
+--   );
+-- $$);

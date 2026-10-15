@@ -33,6 +33,7 @@ export type BulkRow = {
     | "uncertain";
 };
 export type BulkJob = {
+  validationCursor?: number;
   id: string;
   revision: number;
   filename: string;
