@@ -6,6 +6,9 @@ export class FixtureStore {
   private state: Workspace | null = null;
   private queue: Promise<unknown> = Promise.resolve();
   constructor(private file = path.resolve("data/fixture-workspace.json")) {}
+  get listingFile() {
+    return this.file + ".listings.json";
+  }
   async read() {
     if (!this.state) {
       try {

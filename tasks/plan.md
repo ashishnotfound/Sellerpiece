@@ -1,29 +1,60 @@
-# Ledgerboard implementation plan
+# SellerPiece research and listings implementation plan
 
-Independent Amazon seller analytics application. Reference: Sellerboard public website and knowledge base. No SellerPlus code or assets.
+15 October 2026. Repository: E:/sellerboard. The brief calls the product SellerPiece; the current application shell remains Ledgerboard and public Auth uses SellerLayer. Extend the existing application without renaming infrastructure, replacing authentication, or rebuilding analytics. No live Amazon action is authorized by merely opening these tools.
 
-## Decisions
-- React / TypeScript / Vite frontend, Express server, shared integer-minor-unit financial engine.
-- Local fixture workspace runs immediately; live mode requires Supabase and Amazon authorization. Never blend fixtures with live records.
-- Supabase relational tenant data, immutable financial events, tenant-scoped unique identifiers, RLS and private encrypted credentials.
-- Build the observable compact dashboard (five time-period tiles, chart, P&L, product drilldown). Private screens remain unverified.
+## Existing architecture assessment
 
-## Ordered slices
-1. Research and architecture: source inventory and explicit feature gaps.
-2. Financial engine: failing tests then arithmetic, deduplication, currency isolation, forecasting and exports.
-3. Dashboard: shell, filters, period tiles, chart, P&L and products backed by shared calculations.
-4. Operational flows: orders, costs, inventory, expenses, campaign analysis, returns, reports and preferences.
-5. Persistence and authorization: local isolated fixtures; Supabase schema, authenticated tenant API and credential encryption.
-6. Amazon: OAuth state, LWA exchange, API request retry/pagination and sync jobs. Live validation requires seller access.
-7. Verification: calculations, API/security, E2E, responsive screenshots, reference comparison and build.
+React 19/TypeScript/Vite renders hash-routed workspace pages in src/App.tsx with shared tables, forms, modals and responsive styling. Public pages and encrypted cookie authentication live separately in src/main.tsx and server/sessions.ts. Express serves authenticated APIs and built assets. server/supabase.ts verifies real, email-confirmed sessions and RLS memberships, derives tenant selection and checks owner/admin writes. Forty existing public tables, fourteen migrations, ordered PGlite tests and existing Auth/RLS tests cover analytics, orders, inventory, imports, cash, reports, repricing and PPC. Financial calculations use integer minor units and must remain unchanged.
 
-Each slice must have passing focused tests before a save point. Dependencies follow the order above. Cloud deployment and live synchronization cannot be accepted until a dedicated database and seller authorization are available.
+server/amazon.ts already supplies marketplace/region mapping, OAuth token exchange, bounded retries and request timing. server/sync.ts retrieves encrypted, tenant-scoped credentials; currently one SP connection per tenant is supported. Amazon India is EU endpoint A21TJRUUN4KGV. server/amazon-automation.ts supports nonpersistent listing validation previews; real price/bid/budget execution is prohibited. Reuse these boundaries, not a second credential system. Existing jobs run in-process and are not durable workers. No application AI chat/provider, research database, listing drafts, PTD registry, media library or A+ editor exists. Supabase Gmail templates are separate from this work; password recovery still awaits user completion.
 
-## Complete recreation continuation
+## Feature gap and source matrix
 
-8. Cashflow and manual settlements: independent money ledger, balances, pending receipts, immutable/idempotent observed cash, discrepancies and scheduled forecast. Implemented and tested locally; automatic Amazon settlement/bank ingestion remains open.
-9. Reporting: ten source-backed datasets, persisted definitions, CSV/XLSX/PDF, currency/source context and browser downloads. Implemented and tested locally; scheduled jobs/delivery remain open.
-10. Calendar analytics and evidence: daily/weekly/monthly/yearly buckets, conserved financial totals, reviewed local screenshot changes, visual/behavioral/limitations reports. Implemented/tested locally; exact private parity remains unverified.
-11. Continue independent missing subsystems from FEATURE_PARITY_MATRIX.md: inventory cost batches/movements/suppliers/shipments, reimbursements, broader alerts/review requests, roles/settings and advanced PPC. None is marked complete by the above slices.
+| Requirement | Current capability | Implementation/dependency |
+|---|---|---|
+| Listing drafts, revisions, copy, review | None | Phase 1: persistent drafts, optimistic versions, history, duplicate/export and local review |
+| Dynamic product-type attributes | None | Phase 1: authorized Product Type Definitions retrieval, checksum verification, seller/market-specific cache, JSON Schema 2019-09 validation with Amazon vocabulary |
+| Single-item preview/submission/status | Price preview only | Phase 1: reusable Listings Items adapter, explicit permission gate, durable submission intent, distinguish accepted/processing from live; live proof blocked by developer/seller authorization |
+| Bulk workbook and JSON feeds | JSON financial imports only | Phase 2: isolated listing importer, mapping, 1,000-row test, variations, jobs, feed reports, idempotent failed-only retry |
+| Product finder and keyword intelligence | Own catalog/Ads only | Phase 3: licensed providers or authorized reports, provenance and freshness; no invented volume/sales/rank data |
+| Launchpad and shared libraries | None | Phase 3: tenant research sessions, product/keyword lists, facts and cross-tool IDs |
+| Analyzer, optimizer, index diagnostics | None | Phase 4: measured coverage and schema checks first; indexing/ranking require explicit provider methods |
+| A+ content and audience | None | Phase 5: Amazon A+ roles, seller brand eligibility, documented modules; private experiment drafts before panel integration |
+| AI copy/chat and Autopilot | None | Phase 6: configured model/provider, fact provenance, controlled typed actions and worker permissions; Autopilot off |
+| Protection | Existing repricer protections | Reuse server-side SKU/ASIN/group/category/all matching; add family scope without bypassing existing protections |
 
-12. Repricer/PPC continuation: independent simulation engines, scoped rules and protections, conservative profit floors, managed SP entities, bounded bid/budget recommendations, modes, approval/replay, bulk controls, audit/rollback and emergency stop. Implemented with tenant schema and local test coverage. Live price/Ads execution, group editing, advanced targeting, continuous scheduling and provider reconciliation remain open; see AUTOMATION_SAFETY.md.
+## Verified official references and constraints
+
+- Amazon lifecycle and interoperable Listings/JSON feeds: https://developer-docs.amazon/sp-api/docs/manage-product-listings-guide
+- Workflow sequencing: https://developer-docs.amazon/sp-api/docs/building-listings-management-workflows-guide
+- Product Listing role and nonpersistent VALIDATION_PREVIEW: https://developer-docs.amazon/sp-api/lang-en_en/docs/preview-errors-before-creating-a-listing
+- PTD seller/market requirements: https://developer-docs.amazon/sp-api/lang-en_EN/reference/getdefinitionsproducttype
+- Amazon JSON Schema 2019-09 vocabulary includes selectors, min/maxUniqueItems and min/maxUtf8ByteLength: https://developer-docs.amazon/sp-api/lang-us/docs/product-type-definition-meta-schema
+- A+ createContentDocument: https://developer-docs.amazon/sp-api/reference/createcontentdocument ; brand eligibility and module schemas still require specific verification before Phase 5.
+- Legacy listing XML/flat-file feeds were removed on 31 July 2025: https://developer-docs.amazon/sp-api/changelog/update-removal-date-of-feeds-api-support-for-xml-and-flat-file-listings-feeds-changed-to-july-31-2025-1
+- Helium 10 now combines Magnet into Cerebro: https://kb.helium10.com/hc/en-us/articles/44289687010715-Where-Did-the-Magnet-Articles-Go
+- Listing Builder combines facts, keyword banks and editable generation: https://kb.helium10.com/hc/en-us/articles/4407213995419-Listing-Builder-Keyword-Research-Revamped-AI-Listing-Generation
+- Ajv uses a dedicated 2019 export: https://ajv.js.org/guide/schema-language
+
+SP-API does not supply arbitrary competitor keyword search volume or estimated monthly unit sales. Interactive installed connectors are not automatically licensed server-side SaaS providers. No paid account, customer panel, publishing call or scraping is assumed. Plan further provider coverage/terms before Phase 3. Publishing, sync and sponsored financial actions retain their existing independent gates.
+
+## Database and API plan
+
+Add tenant-owned listing_drafts, listing_revisions, listing_definitions and listing_submissions. Reuse tenants, memberships, credentials, audit_logs and account/session RLS. Definitions retain seller identity, marketplace, product type, requirements, checksum, collection timestamp, version and actual schema. Draft saves atomically increment revision, preserve history and audit. Service-only RPCs verify the actor's current writer role and active account; authenticated clients may only read their own tenant. Submissions bind an immutable draft revision and request ID, persist intent before provider execution and record ambiguous outcomes without blind resend. Pagination/search and bounded histories avoid loading complete catalogs.
+
+Use /api/listings with live authentication or explicitly local-only fixture persistence. Public live demo stays read-only. Tenant IDs/actor IDs never come from request bodies. UI forms show unknown Amazon attributes as unknown until PTD is retrieved; user notes/copy are draft facts, not fabricated Amazon validation. Never execute JavaScript formulas or follow user-supplied schema URLs. Signed schema downloads only come from the trusted provider response, with HTTPS AWS host restrictions, redirect denial, checksum/size/time limits and disabled remote JSON Schema references.
+
+## Incremental execution
+
+1. Establish typed draft/schema/result contracts and tests for conditional requirements, UTF-8 limits, selector uniqueness, provenance and safe links.
+2. Implement database migration and transactional draft/revision repository. Test two-tenant denial, viewer denial, stale writes, duplicate SKU handling and persistence.
+3. Add PTD and Listings adapter with real endpoint contracts, safe checksum download, preview-only mode, status reads and publishing disabled by default. Unit tests use explicitly synthetic contract fixtures, never presented as live data.
+4. Add Listing Manager and Create Listing flows: persisted draft create/edit/duplicate/archive, metadata/copy/attributes/review, dynamic schema fields, validation messages, version history, export, provider connection requirements and truthful submission status.
+5. Run focused checks, all baseline tests/build/lint and desktop/mobile browser tests. Apply only additive migration to the existing project and run security advisors. No old source, Auth users or business tables are reset.
+6. Record what actually works, commit tested changes and keep external live acceptance pending until authorized seller credentials/roles exist. Continue later phases from tasks/todo.md; do not claim complete suite parity.
+
+## Threat model and acceptance
+
+Protect seller credentials, draft intellectual property and the live catalog. Test forged tenant selection, direct RLS writes, viewer writes, forged revisions/schema IDs, prototype keys, oversized payloads, malformed JSON, SSRF/checksum errors, protected SKU/ASIN/family attempts, duplicate requests and ambiguous provider timeouts. Recheck ownership/protection/validation immediately before provider calls. Live publishing requires explicit runtime enablement, verified authorization and a manual confirmation of the exact SKU/revision. Accepted provider responses never imply buyability.
+
+Starting baseline: 148 automated checks, 25 browser tests, build and lint pass. Preserve existing financial and automation behavior. Any intentional sidebar snapshot change requires visual review; do not weaken thresholds or tests. New UI must have accessible labels, errors, keyboard support, no horizontal overflow and useful disconnected states. Live Amazon retrieval/publish acceptance remains blocked until independently verified Product Listing roles, seller consent and credentials are supplied.

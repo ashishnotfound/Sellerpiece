@@ -7,6 +7,7 @@ import { FixtureStore } from "./store";
 import { liveRouter } from "./live";
 import { authRouter } from "./sessions";
 import { accountRouter } from "./accounts";
+import { createListingRouter } from "./listings";
 import { receiveSettlement } from "../src/domain/cashflow";
 import { automationActionSchema } from "./automation-validation";
 import { executeAutomation } from "./automation-engine";
@@ -62,6 +63,7 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
   app.use("/api/auth", authRouter);
   app.use("/api/account", accountRouter);
   app.use("/api/live", liveRouter);
+  app.use("/api/listings", createListingRouter(store.listingFile));
   app.use("/api/fixture", (req, res, next) => {
     if (process.env.APP_MODE === "live")
       return res.status(404).json({ error: "Fixture mode is disabled" });

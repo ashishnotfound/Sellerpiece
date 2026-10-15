@@ -1,19 +1,20 @@
-# Tasks and acceptance checks
-- [x] Reference inventory: record inspected and inaccessible screens with source URLs.
-- [x] Financial ledger: expected net profit, refund reversal, no duplicate fees, zero-denominator ratios, currency isolation pass unit tests.
-- [x] Dashboard local slice: view/period/product/currency filters and drilldown work in browser; geographic map/forecast remain open.
-- [x] Operational local slice: period costs and expense edits persist; forecasting, PO receipt and CSV export work in tests.
-- [x] SQL migration executes and RLS prevents cross-tenant reads/writes in embedded PostgreSQL tests.
-- [ ] Full Supabase runtime: Auth/PostgREST lifecycle, database advisors and local/production environment validation.
-- [ ] Amazon: OAuth/retry/normalization tests pass; live authorization and imports verified with authorized seller.
-- [x] Local quality: build, type checking, lint, 132 unit/API/database checks and 17 E2E tests pass; responsive screenshots and baseline diffs reviewed.
-- [x] Cashflow local slice: independent balances, cash CRUD, entered settlements, idempotent receipt/discrepancy, forecast and CSV export tested.
-- [x] Reporting slice: twelve datasets including automation audits, saved filters/columns and real Excel/PDF exports tested; reports reopen correctly.
-- [x] Chart grouping: daily/weekly/monthly/yearly totals and Monday week boundaries verified.
-- [x] Required parity documentation: visual, behavioral and known-limitations reports added with explicit unverified/missing states.
-- [ ] Full parity: every documented subsystem, live integrations, production operations and verified visual comparisons meet acceptance criteria.
-- [x] Repricer/PPC local slice: rules, floors, scopes, protections, paused SP entities, profit-aware bid/budget proposals, modes, approval replay, bulk controls, audit/rollback and stop tested.
-- [ ] Repricer/PPC live completion: authorized provider writes/imports, outcome reconciliation, durable scheduling, group editing, product ads and advanced targeting.
-- [x] Repricer refinement: inspect accessible sources; three core strategies, profiles/formulas/overrides, provider-reference safeguards, ledger metrics, cost/competitor/history review and complete profile workflows tested locally.
-- [ ] Repricer reference acceptance: actual authorized private-screen capture, same-screen comparisons and exact proprietary timing; production-scale aggregate payload/load validation.
-- [x] Repricer profile experience: essential/advanced editor, explicit SKU selection and independent persisted enrollment, compact Products limits, atomic pricing preview/editor, pause/resume/removal and full regression coverage. See REPRICER_PROFILE_EXPERIENCE.md.
+# SellerPiece execution checklist
+
+## Phase 1 — core listing infrastructure
+
+- [x] Inspect architecture, existing boundaries, baseline and official references.
+- [x] Save architecture assessment, feature gap, sources, schema plan, dependencies and acceptance criteria in plan.md.
+- [ ] Implement/test reusable listing contracts and Amazon JSON Schema validation.
+- [ ] Implement/test tenant-owned drafts, definitions, revision history and submission records.
+- [ ] Implement/test real PTD/preview/status adapter, credential scoping and protection gates.
+- [ ] Deliver manager/editor and validate persistence, errors, preview, duplicate/history/export.
+- [ ] Apply additive migration, test direct RLS denial, regressions, accessibility and mobile.
+- [ ] Record live Amazon authorization blockers and tested limitations; commit.
+
+## Subsequent milestones (not complete)
+
+- [ ] Phase 2: 1,000-row workbook/CSV mapping, bulk edits/undo, variation constraints, durable workers, JSON feeds/reports and failed-item retry.
+- [ ] Phase 3: licensed research providers, provenance/freshness, shared product/keyword libraries, processor and launchpad.
+- [ ] Phase 4: explainable analyzer, live coverage editor, supported indexing/ranking observations and objectives.
+- [ ] Phase 5: A+ eligibility/modules/versioning/assignment and undelivered audience drafts; real panel integration separately.
+- [ ] Phase 6: configured AI action system, approval diffs, protected listing enforcement, off-by-default Autopilot and scheduling.

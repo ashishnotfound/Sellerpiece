@@ -42,6 +42,7 @@ export class AmazonClient {
     path: string,
     query: Record<string, string> = {},
     options: RequestInit = {},
+    retrySafe = true,
   ): Promise<T> {
     if (
       !path.startsWith("/") ||
@@ -74,7 +75,7 @@ export class AmazonClient {
         "x-amz-date",
         new Date().toISOString().replace(/[:-]|\.\d{3}/g, ""),
       );
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < (retrySafe ? 5 : 1); attempt++) {
       const remaining = this.nextRequest - Date.now();
       if (remaining > 0) await this.sleep(remaining);
       const response = await this.fetcher(url, {
@@ -85,8 +86,14 @@ export class AmazonClient {
       const rate = Number(response.headers.get("x-amzn-RateLimit-Limit"));
       if (rate > 0) this.nextRequest = Date.now() + Math.ceil(1000 / rate);
       if (response.ok) return (await response.json()) as T;
-      if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 4)
-        throw new Error(`Amazon API ${response.status}`);
+      if (
+        !retrySafe ||
+        ![429, 500, 502, 503, 504].includes(response.status) ||
+        attempt === 4
+      )
+        throw Object.assign(new Error(`Amazon API ${response.status}`), {
+          statusCode: response.status,
+        });
       const retry = response.headers.get("retry-after");
       const retryMs =
         retry === null

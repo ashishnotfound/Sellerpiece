@@ -34,6 +34,132 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("keeps the privileged listing permission helper service-only", async () => {
+    await expect(
+      asUser(userA, `select private.listing_writer('${userA}','${tenantA}')`),
+    ).rejects.toThrow();
+    await db.exec("set role service_role");
+    try {
+      expect(
+        (
+          await db.query<{ listing_writer: boolean }>(
+            "select private.listing_writer($1,$2)",
+            [userA, tenantA],
+          )
+        ).rows[0].listing_writer,
+      ).toBe(true);
+    } finally {
+      await db.exec("reset role");
+    }
+  });
+  it("persists listing revisions atomically and rejects cross-tenant access, direct client writes and stale versions", async () => {
+    const id = "f1111111-1111-4111-8111-111111111111";
+    const data = {
+      name: "Seller-owned draft",
+      sku: "TEST-LISTING",
+      marketplace: "IN",
+      productType: "WALL_ART",
+      creationType: "new",
+      asin: "",
+      parentSku: "",
+      attributes: {},
+      keywords: [],
+      notes: "",
+      images: [],
+      archived: false,
+    };
+    await db.query("select save_listing_draft($1,$2,$3,0,$4,null)", [
+      userA,
+      tenantA,
+      id,
+      JSON.stringify(data),
+    ]);
+    expect((await asUser(userA, "select id from listing_drafts")).rows).toEqual(
+      [{ id }],
+    );
+    expect(
+      (await asUser(userB, "select id from listing_drafts")).rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(userA, `update listing_drafts set revision=100 where id='${id}'`),
+    ).rejects.toThrow();
+    await expect(
+      db.query("select save_listing_draft($1,$2,$3,1,$4,null)", [
+        userB,
+        tenantA,
+        id,
+        JSON.stringify(data),
+      ]),
+    ).rejects.toThrow(/Writer/);
+    await db.query("select save_listing_draft($1,$2,$3,1,$4,null)", [
+      userA,
+      tenantA,
+      id,
+      JSON.stringify({ ...data, name: "Changed draft" }),
+    ]);
+    await expect(
+      db.query("select save_listing_draft($1,$2,$3,1,$4,null)", [
+        userA,
+        tenantA,
+        id,
+        JSON.stringify(data),
+      ]),
+    ).rejects.toThrow(/changed/);
+    expect(
+      (
+        await db.query(
+          "select revision from listing_revisions where draft_id=$1 order by revision",
+          [id],
+        )
+      ).rows,
+    ).toEqual([{ revision: 1 }, { revision: 2 }]);
+    expect(
+      (
+        await db.query<{ data: Record<string, unknown> }>(
+          "select data from listing_drafts where id=$1",
+          [id],
+        )
+      ).rows[0].data,
+    ).toMatchObject({ name: "Changed draft" });
+  });
+  it("does not reuse listing submission IDs for another revision and records uncertain outcomes without resubmitting", async () => {
+    const id = "f1111111-1111-4111-8111-111111111111",
+      request = "f2222222-2222-4222-8222-222222222222";
+    const call = (revision: number, status: string) =>
+      db.query<{
+        record_listing_submission: { replayed: boolean; status: string };
+      }>("select record_listing_submission($1,$2,$3,$4,$5,$6,$7)", [
+        userA,
+        tenantA,
+        request,
+        id,
+        revision,
+        status,
+        "{}",
+      ]);
+    expect(
+      (await call(2, "intent")).rows[0].record_listing_submission.replayed,
+    ).toBe(false);
+    expect(
+      (await call(2, "intent")).rows[0].record_listing_submission.replayed,
+    ).toBe(true);
+    expect(
+      (await call(2, "uncertain")).rows[0].record_listing_submission.status,
+    ).toBe("uncertain");
+    expect(
+      (await call(2, "intent")).rows[0].record_listing_submission.replayed,
+    ).toBe(true);
+    await expect(call(1, "intent")).rejects.toThrow(/already used/);
+    await expect(
+      db.query(
+        "select record_listing_submission($1,$2,$3,$4,2,'intent','{}')",
+        [userA, tenantA, "f3333333-3333-4333-8333-333333333333", id],
+      ),
+    ).rejects.toThrow(/unique|duplicate/);
+    expect(
+      (await asUser(userB, "select * from listing_submissions")).rows,
+    ).toHaveLength(0);
+  });
   it("opens registration without approval while requiring verified email for direct RLS access", async () => {
     const user = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
     await db.query(
