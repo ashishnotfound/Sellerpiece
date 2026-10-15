@@ -1,5 +1,7 @@
 # Architecture
 
+Phase 2 bulk listings extend the existing API/authentication and Phase 1 contracts. `server/bulk-import.ts` bounds workbook/CSV parsing; `bulk-domain.ts` handles actual-schema mapping/family validation; `bulk-repository.ts` supplies versioned tenant persistence; `bulk-worker.ts` leases durable work; `bulk-feed.ts` handles guarded Amazon documents/feeds/reports. `src/pages/BulkListings.tsx` renders 50 server-filtered rows at a time. See SELLERPIECE_BULK_LISTINGS.md for the complete boundary and recovery design.
+
 ## SaaS backend update — 14 October 2026
 
 The existing cloud project `owrztiubkhgfnsyiczzi` now runs independent Ledgerboard after verified retirement of SellerPlus resources. Public pages and protected `/app`, onboarding/account routes use server-side Supabase Auth and empty account provisioning. `account_profiles` defaults to public access with suspension controls; verified email, memberships and an active managed-session check isolate every tenant. Auth users never inherit another seller's workspace. Old service/public keys are revoked and the PostgreSQL password is rotated.

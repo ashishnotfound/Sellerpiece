@@ -28,7 +28,7 @@ import {
   getPath,
 } from "./bulk-domain";
 import { definitionsFor, runBulkJob } from "./bulk-worker";
-import { checkListingProtection } from "./listing-protection";
+import { bulkProtectionCheck } from "./listing-protection";
 import type { BulkJob } from "../src/domain/bulk-types";
 const mappingSchema = z
   .array(
@@ -246,8 +246,14 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
     if (body.definitionId && (!def || def.marketplace !== j.marketplace))
       throw listingError("Definition scope mismatch", 400);
     checkpoint(j, "Column mapping");
-    picked(j, body.rows).forEach((r) => (r.definitionId = body.definitionId));
-    applyMapping(j, body.mapping, await definitionsFor(j, listings(res)));
+    const mappedRows = picked(j, body.rows);
+    mappedRows.forEach((r) => (r.definitionId = body.definitionId));
+    applyMapping(
+      { ...j, rows: mappedRows },
+      body.mapping,
+      await definitionsFor(j, listings(res)),
+    );
+    j.mapping = body.mapping;
     res.json(summary(await repo(res).save(j, j.revision)));
   });
   router.post("/:id/edit", async (req, res) => {
@@ -265,6 +271,7 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
             with: z.string().max(1000),
           })
           .optional(),
+        sourceRow: z.number().int().optional(),
       })
       .strict()
       .parse(req.body);
@@ -307,9 +314,18 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
         : r.data[key as keyof typeof r.data];
       if (b.emptyOnly && old !== undefined && old !== null && old !== "")
         continue;
-      const value = b.replace
-        ? String(old ?? "").replaceAll(b.replace.find, b.replace.with)
-        : b.value;
+      const source = b.sourceRow
+        ? j.rows.find((row) => row.row === b.sourceRow)
+        : undefined;
+      if (b.sourceRow && !source)
+        throw listingError("Fill-down source row unavailable", 400);
+      const value = source
+        ? isAttr
+          ? getPath(source.data.attributes, p)
+          : source.data[key as keyof typeof source.data]
+        : b.replace
+          ? String(old ?? "").replaceAll(b.replace.find, b.replace.with)
+          : b.value;
       safeJson(value);
       if (isAttr) setPath(r.data.attributes, p, value);
       else Object.assign(r.data, { [key]: value });
@@ -531,9 +547,19 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
     if (j.feedId) {
       j.status = "queued";
       j.task = "poll";
-    } else if (j.requestId)
-      throw listingError("Uncertain submission cannot be resumed");
-    else {
+    } else if (j.requestId) {
+      if (
+        j.report?.stage === "submit_intent" ||
+        j.status === "requires_reconciliation"
+      )
+        throw listingError("Uncertain submission cannot be resumed");
+      j.requestId = null;
+      j.sellerId = null;
+      j.status = "draft";
+      j.task = null;
+      j.attempts = 0;
+      j.error = null;
+    } else {
       j.status = "queued";
       j.task = "validate";
       j.attempts = 0;
@@ -600,13 +626,24 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
   });
   router.get("/:id/export", async (req, res) => {
     const j = await repo(res).get(z.uuid().parse(req.params.id)),
-      kind = z.enum(["csv", "json", "errors", "feed"]).parse(req.query.kind);
+      kind = z
+        .enum(["csv", "json", "errors", "feed", "validated"])
+        .parse(req.query.kind);
     let result: string,
       type = "text/csv";
     if (kind === "feed") {
       validateBulk(j, await definitionsFor(j, listings(res)));
+      const protect = await bulkProtectionCheck(
+        repo(res).identity ?? undefined,
+        j.rows.map((r) => ({
+          id: j.id,
+          revision: j.revision,
+          updatedAt: j.updatedAt,
+          data: r.data,
+        })),
+      );
       for (const r of j.rows)
-        await checkListingProtection(repo(res).identity ?? undefined, {
+        protect({
           id: j.id,
           revision: j.revision,
           updatedAt: j.updatedAt,
@@ -618,6 +655,46 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
         throw listingError("A verified seller identity is required for a feed");
       result = JSON.stringify(generateFeed(j, [...sellers][0]), null, 2);
       type = "application/json";
+    } else if (kind === "validated") {
+      validateBulk(j, await definitionsFor(j, listings(res)));
+      const protection = await bulkProtectionCheck(
+        repo(res).identity ?? undefined,
+        j.rows.map((r) => ({
+          id: j.id,
+          revision: j.revision,
+          updatedAt: j.updatedAt,
+          data: r.data,
+        })),
+      );
+      for (const r of j.rows)
+        protection({
+          id: j.id,
+          revision: j.revision,
+          updatedAt: j.updatedAt,
+          data: r.data,
+        });
+      result = csvExport([
+        [
+          "Row",
+          "SKU",
+          "Product Name",
+          "Product Type",
+          "Role",
+          "Parent SKU",
+          "Attributes JSON",
+        ],
+        ...j.rows
+          .filter((r) => r.status === "valid")
+          .map((r) => [
+            r.row,
+            r.data.sku,
+            r.data.name,
+            r.data.productType,
+            r.data.creationType,
+            r.data.parentSku,
+            JSON.stringify(r.data.attributes),
+          ]),
+      ]);
     } else if (kind === "json") {
       result = JSON.stringify(
         j.rows.map((r) => r.data),

@@ -37,6 +37,59 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("retains bulk history without preventing workspace membership removal", async () => {
+    const tenant = randomUUID(),
+      j = newBulkJob(
+        "history.csv",
+        "IN",
+        [],
+        [
+          {
+            row: 2,
+            source: {},
+            data: blankListing("IN"),
+            definitionId: null,
+            issues: [],
+            provenance: {},
+            status: "draft",
+          },
+        ],
+      );
+    await db.query("insert into tenants(id,name) values($1,$2)", [
+      tenant,
+      "Isolated membership history probe",
+    ]);
+    await db.query(
+      "insert into memberships(tenant_id,user_id,role) values($1,$2,$3)",
+      [tenant, userA, "owner"],
+    );
+    await db.query("select save_bulk_listing_job($1,$2,$3,0,$4,null)", [
+      userA,
+      tenant,
+      j.id,
+      JSON.stringify(j),
+    ]);
+    await db.query(
+      "delete from memberships where tenant_id=$1 and user_id=$2",
+      [tenant, userA],
+    );
+    expect(
+      (
+        await asUser(
+          userA,
+          `select id from listing_bulk_jobs where id='${j.id}'`,
+        )
+      ).rows,
+    ).toHaveLength(0);
+    await expect(
+      db.query("select save_bulk_listing_job($1,$2,$3,1,$4,null)", [
+        userA,
+        tenant,
+        j.id,
+        JSON.stringify(j),
+      ]),
+    ).rejects.toThrow(/Writer/);
+  });
   it("isolates bulk jobs, original files, templates and submission claims; denies forged actors and stale writes", async () => {
     const j = newBulkJob(
       "private.csv",

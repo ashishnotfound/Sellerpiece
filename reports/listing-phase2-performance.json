@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-10-15T09:07:00.109Z",
+  "node": "v26.7.0",
+  "platform": "win32",
+  "note": "Synthetic contract data, one process; memory samples include GC noise and are not peak allocation or production SLAs.",
+  "results": [
+    {
+      "rows": 100,
+      "fileBytes": 8356,
+      "importMs": 49.33,
+      "mappingMs": 11.99,
+      "validationMs": 15.77,
+      "rssBytes": 142663680,
+      "heapUsedBytes": 48577376,
+      "heapDeltaBytes": 7782272,
+      "rssDeltaBytes": 3121152
+    },
+    {
+      "rows": 500,
+      "fileBytes": 15681,
+      "importMs": 30.69,
+      "mappingMs": 21.22,
+      "validationMs": 12.82,
+      "rssBytes": 148385792,
+      "heapUsedBytes": 53802048,
+      "heapDeltaBytes": 20844664,
+      "rssDeltaBytes": 3948544
+    },
+    {
+      "rows": 1000,
+      "fileBytes": 24822,
+      "importMs": 34.01,
+      "mappingMs": 37.55,
+      "validationMs": 9.71,
+      "rssBytes": 179105792,
+      "heapUsedBytes": 45359800,
+      "heapDeltaBytes": 5005912,
+      "rssDeltaBytes": 14921728
+    }
+  ]
+}

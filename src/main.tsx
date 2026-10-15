@@ -141,7 +141,7 @@ function Root() {
       .catch((e: Error) => setError(e.message));
   }, [path, protectedPage]);
   const legacyWorkspace =
-    /^#(?:Dashboard|Products|Orders|Advertising|Repricer|PPC(?:%20| )Manager|PPC(?:%20| )Automation|Inventory|Returns|Expenses|Cashflow|Reports|Alerts|Settings|Listing(?:%20| )Manager|Create(?:%20| )Listing)$/.test(
+    /^#(?:Dashboard|Products|Orders|Advertising|Repricer|PPC(?:%20| )Manager|PPC(?:%20| )Automation|Inventory|Returns|Expenses|Cashflow|Reports|Alerts|Settings|Bulk(?:%20| )Jobs|Listing(?:%20| )Manager|Create(?:%20| )Listing)$/.test(
       window.location.hash,
     );
   if (path === "/demo" || (path === "/" && legacyWorkspace))

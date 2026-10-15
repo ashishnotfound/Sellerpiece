@@ -1,5 +1,13 @@
 # SellerPiece research and listings progress
 
+## Phase 2 update — 15 October 2026
+
+The bulk listing workflow is now implemented in the existing **Listings → Bulk Jobs** section. It includes secure XLSX/CSV/JSON imports, retained originals, schema-confirmed mapping, paged editing/paste, autofill/presets, undo/redo, variation assembly/validation, persistent leased jobs, guarded JSON feed generation/provider contracts, report identity/error reconciliation and failed-item review. See [SELLERPIECE_BULK_LISTINGS.md](SELLERPIECE_BULK_LISTINGS.md) for API, migration, security, worker and limitation details. The older Phase 1 sections below describe that milestone; Phase 2 supersedes their bulk-workflow/worker/family infrastructure gaps, while the individual Phase 1 publisher retains its conservative family gate.
+
+Two additive migrations installed four RLS tables on the existing project: **48 public application tables / 18 migrations**. A real rollback-only service/RLS test persisted 1,000 rows, exercised owned/cross-workspace access and denied direct/forged writes. All test records were rolled back. No users were created/deleted, no database was reset and no live Amazon requests were sent. Existing-SKU update workflows and partially accepted family retries remain unavailable; authorization and both live write gates remain false.
+
+Current verification: **195 automated checks in 30 files**, the complete **29 browser tests** including the preserved 28-test Phase 1 suite, build, lint and production smoke. Detailed measurements and evidence are in `reports/listing-phase2-verification.json` and `reports/listing-phase2-performance.json`. AI remains a disabled provider contract, with full implementation reserved for Phase 6. Phase 3 research/shared-library work remains next.
+
 ## Assessment and implementation sequence
 
 The architecture assessment, feature-gap matrix, official API/data sources, database plan, six-phase roadmap, threat model and acceptance strategy are in [tasks/plan.md](tasks/plan.md). [tasks/todo.md](tasks/todo.md) records delivery and remaining milestones. This work extends the existing E:/sellerboard application; it does not rebrand its infrastructure or replace the financial system.

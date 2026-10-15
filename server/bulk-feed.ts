@@ -3,6 +3,7 @@ import { gunzipSync } from "node:zlib";
 import { AmazonClient, marketplaces } from "./amazon";
 import { listingError } from "./listing-repository";
 import type { BulkJob } from "../src/domain/bulk-types";
+import { assertReportSchema } from "./bulk-feed-schema";
 export const feedDocumentSchema = z.object({
   feedDocumentId: z.string().min(1),
   url: z.url(),
@@ -88,9 +89,8 @@ export async function submitFeed(
 const reportSchema = z
   .object({
     header: z
-      .object({ sellerId: z.string().optional() })
-      .passthrough()
-      .optional(),
+      .object({ sellerId: z.string(), feedId: z.string() })
+      .passthrough(),
     summary: z
       .object({
         errors: z.number().int().nonnegative(),
@@ -106,8 +106,10 @@ const reportSchema = z
           .object({
             messageId: z.number().int().optional(),
             severity: z.string(),
-            code: z.union([z.string(), z.number()]),
+            code: z.string().optional(),
             message: z.string(),
+            sku: z.string().optional(),
+            attributeName: z.string().optional(),
             attributeNames: z.array(z.string()).optional(),
           })
           .passthrough(),
@@ -116,6 +118,7 @@ const reportSchema = z
   })
   .passthrough();
 export function applyProcessingReport(job: BulkJob, raw: unknown) {
+  assertReportSchema(raw);
   const report = reportSchema.parse(raw),
     s = report.summary;
   if (
@@ -127,7 +130,14 @@ export function applyProcessingReport(job: BulkJob, raw: unknown) {
         i.messageId !== undefined &&
         (i.messageId < 1 || i.messageId > job.rows.length),
     ) ||
-    (report.header?.sellerId && report.header.sellerId !== job.sellerId)
+    report.header.sellerId !== job.sellerId ||
+    report.header.feedId !== job.feedId ||
+    report.issues.some(
+      (i) =>
+        i.messageId !== undefined &&
+        i.sku &&
+        i.sku !== job.rows[i.messageId - 1]?.data.sku,
+    )
   )
     throw listingError(
       "Feed report scope/count mismatch. Reconciliation required.",
@@ -152,8 +162,8 @@ export function applyProcessingReport(job: BulkJob, raw: unknown) {
     r.issues = report.issues
       .filter((e) => e.messageId === i + 1)
       .map((e) => ({
-        path: e.attributeNames?.join(",") ?? "",
-        code: String(e.code),
+        path: e.attributeName ?? e.attributeNames?.join(",") ?? "",
+        code: e.code ?? "PROCESSING_ISSUE",
         message: e.message,
       }));
   });

@@ -1,6 +1,14 @@
 import { it, expect } from "vitest";
 import ExcelJS from "exceljs";
 import { importListings, csvExport, parseCsv } from "../server/bulk-import";
+it("retains original spreadsheet row numbers across blank rows", async () => {
+  const r = await importListings(
+    Buffer.from("SKU,Title\nA,First\n\nB,Second"),
+    "gaps.csv",
+    "IN",
+  );
+  expect(r.rows.map((r) => r.row)).toEqual([2, 4]);
+});
 it("imports quoted CSV and preserves untrusted formulas as inert strings", async () => {
   const r = await importListings(
     Buffer.from('SKU,Title\r\nA,"A, title"\r\nB,=HYPERLINK(1)'),

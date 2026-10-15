@@ -84,8 +84,9 @@ it("maps partial processing failures to original rows and refuses incomplete rep
     })),
   );
   j.sellerId = "S";
+  j.feedId = "F";
   const report = {
-    header: { sellerId: "S" },
+    header: { sellerId: "S", version: "2.0", feedId: "F" },
     summary: {
       errors: 1,
       warnings: 0,

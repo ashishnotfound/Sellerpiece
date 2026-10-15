@@ -5,6 +5,7 @@ import type {
 } from "../src/domain/listing-types";
 import { listingDataSchema, safeJson, validateListing } from "./listing-domain";
 import { listingError } from "./listing-repository";
+import { assertFeedSchema } from "./bulk-feed-schema";
 const unsafe = ["__proto__", "constructor", "prototype"];
 export type Destination = {
   path: string;
@@ -357,6 +358,11 @@ export function validateBulk(
   return job;
 }
 export function generateFeed(job: BulkJob, sellerId: string) {
+  if (job.rows.some((r) => r.data.creationType === "import"))
+    throw listingError(
+      "Imported existing listings require a separately authorized update workflow. New-SKU feeds cannot replace them.",
+      409,
+    );
   if (
     !sellerId ||
     job.rows.some((r) => r.status !== "valid" || r.issues.length) ||
@@ -366,7 +372,7 @@ export function generateFeed(job: BulkJob, sellerId: string) {
       "Every row must pass current schema and family validation before feed generation",
       409,
     );
-  return {
+  const feed = {
     header: {
       sellerId,
       version: "2.0",
@@ -382,4 +388,6 @@ export function generateFeed(job: BulkJob, sellerId: string) {
       attributes: r.data.attributes,
     })),
   };
+  assertFeedSchema(feed);
+  return feed;
 }

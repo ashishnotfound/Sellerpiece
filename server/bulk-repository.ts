@@ -269,6 +269,6 @@ export function checkpoint(j: BulkJob, reason: string) {
   j.error = null;
   j.rows.forEach((r) => {
     r.status = "draft";
-    r.issues = [];
+    r.issues = r.issues.filter((i) => i.code === "EXTRA_CELLS");
   });
 }

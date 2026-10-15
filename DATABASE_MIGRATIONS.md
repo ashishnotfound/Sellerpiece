@@ -32,3 +32,7 @@ Current email migration: **20261014151320_public_verified_signup.sql** is applie
 | 20261015075102 | Unique nonrejected submission per draft revision and definition-reference index |
 
 Both migrations are applied to owrztiubkhgfnsyiczzi. Current total: **16 migrations**. The full ordered sequence passes embedded PostgreSQL tests. A live database transaction tested the actual service-role RPC and tenant/client-write denial, then rolled back all temporary data. No Auth user or existing application record was deleted.
+
+## Phase 2 — 15 October 2026
+
+Applied additive migrations 20261015083503_bulk_listing_jobs and 20261015085812_bulk_job_actor_history to owrztiubkhgfnsyiczzi (18 total migrations). Four new RLS tables, service-only save/template/reservation RPCs, optimistic revisions, private original-file retention and indexed account actor history. Rollback-only cloud verification persisted a 1,000-row job and tested access denial; all test records rolled back. No reset, user deletion or Amazon writes. Emergency feature rollback: remove the Bulk Jobs navigation/worker start and keep tables intact to preserve seller records; forward-fix migrations rather than dropping data.

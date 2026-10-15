@@ -6,10 +6,7 @@ import {
   listingError,
 } from "./listing-repository";
 import { validateBulk, generateFeed } from "./bulk-domain";
-import {
-  checkListingProtection,
-  bulkProtectionCheck,
-} from "./listing-protection";
+import { bulkProtectionCheck } from "./listing-protection";
 import { clientFor } from "./sync";
 import { serviceClient } from "./supabase";
 import { previewListing, readListing } from "./listing-provider";
@@ -44,6 +41,13 @@ export async function runBulkJob(
       return repo.save(job, job.revision);
     }
     job.status = job.attempts >= 3 ? "failed" : "queued";
+    if (job.status === "failed") {
+      job.error = "Validation retry limit reached after worker lease expiry";
+      job.task = null;
+      job.leaseToken = null;
+      job.leaseUntil = null;
+      return repo.save(job, job.revision);
+    }
   }
   if (job.status !== "queued") return job;
   if (job.attempts >= 3 && job.task !== "poll") {
@@ -132,8 +136,19 @@ export async function runBulkJob(
               "Existing submission requires reconciliation",
               409,
             );
-          validateBulk(job, await definitionsFor(job, listings));
+          const definitions = await definitionsFor(job, listings);
+          validateBulk(job, definitions);
           const feed = generateFeed(job, job.sellerId!);
+          const snapshots = job.rows.map((row) => ({
+            id: job.id,
+            revision: job.revision,
+            updatedAt: job.updatedAt,
+            data: row.data,
+          }));
+          const protectedCheck = await bulkProtectionCheck(
+            repo.identity,
+            snapshots,
+          );
           for (const row of job.rows) {
             const d: ListingDraft = {
               id: job.id,
@@ -141,10 +156,10 @@ export async function runBulkJob(
               updatedAt: job.updatedAt,
               data: row.data,
             };
-            const def = await listings.definition(row.definitionId!);
+            const def = definitions.get(row.definitionId!);
             if (def?.sellerId !== job.sellerId)
               throw listingError("Definition belongs to another seller", 409);
-            await checkListingProtection(repo.identity, d);
+            protectedCheck(d);
             const preview = await previewListing(client, job.sellerId!, d);
             if (
               !["VALID", "ACCEPTED"].includes(preview.status) ||
@@ -169,13 +184,11 @@ export async function runBulkJob(
               );
           }
           // Recheck all family protections immediately before creating the feed.
-          for (const row of job.rows)
-            await checkListingProtection(repo.identity, {
-              id: job.id,
-              revision: job.revision,
-              updatedAt: job.updatedAt,
-              data: row.data,
-            });
+          const finalProtection = await bulkProtectionCheck(
+            repo.identity,
+            snapshots,
+          );
+          snapshots.forEach(finalProtection);
           const submitted = await submitFeed(
             client,
             job.marketplace,
@@ -231,6 +244,7 @@ export function startBulkWorker(
   listingFile: string,
 ) {
   let active = false;
+  let queueOffset = 0;
   const timer = setInterval(async () => {
     if (active) return;
     active = true;
@@ -242,22 +256,27 @@ export function startBulkWorker(
             .select("tenant_id,id,actor_id")
             .in("status", ["queued", "processing"])
             .order("updated_at")
-            .limit(5);
+            .range(queueOffset, queueOffset + 4);
         if (r.error) throw Error("queue unavailable");
+        queueOffset = (r.data?.length ?? 0) < 5 ? 0 : queueOffset + 5;
         for (const j of r.data ?? [])
-          await runBulkJob(
-            new BulkRepository(
-              {
-                userId: j.actor_id,
-                tenantId: j.tenant_id,
-                role: "owner",
-                client,
-              },
-              repoLocal.local,
-            ),
-            j.id,
-            listingFile,
-          );
+          try {
+            await runBulkJob(
+              new BulkRepository(
+                {
+                  userId: j.actor_id,
+                  tenantId: j.tenant_id,
+                  role: "owner",
+                  client,
+                },
+                repoLocal.local,
+              ),
+              j.id,
+              listingFile,
+            );
+          } catch {
+            /* Revoked actors cannot execute; continue servicing other tenants. */
+          }
       } else
         for (const j of (await repoLocal.local.read()).jobs
           .filter((j) => ["queued", "processing"].includes(j.status))

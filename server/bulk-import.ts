@@ -201,7 +201,7 @@ export async function importListings(
               );
             values.push(s);
           }
-          table.push(values);
+          table[row.number - 1] = values;
         }
       }
     } catch (e) {
@@ -239,10 +239,12 @@ export async function importListings(
       checksum: createHash("sha256").update(buffer).digest("hex"),
     };
   } else fail("Supported formats: XLSX, CSV and SellerPiece JSON");
-  table = table.filter((r) => r.some((v) => v.trim()));
-  if (table.length < 2)
+  const nonempty = table
+    .map((r, index) => ({ values: r, row: index + 1 }))
+    .filter((r) => r.values.some((v) => v.trim()));
+  if (nonempty.length < 2)
     fail("File needs a header and at least one product row");
-  const columns = table[0].map((s) => s.trim());
+  const columns = nonempty[0].values.map((s) => s.trim());
   if (
     columns.some(
       (s) =>
@@ -253,8 +255,8 @@ export async function importListings(
     new Set(columns).size !== columns.length
   )
     fail("Headers must be unique, nonempty and safe");
-  const rows: BulkRow[] = table.slice(1).map((r, i) => ({
-    row: i + 2,
+  const rows: BulkRow[] = nonempty.slice(1).map(({ values: r, row }) => ({
+    row,
     source: Object.fromEntries(columns.map((c, j) => [c, r[j] ?? ""])),
     data: blankListing(marketplace),
     definitionId: null,
@@ -264,7 +266,7 @@ export async function importListings(
             {
               path: "source",
               code: "EXTRA_CELLS",
-              message: `Row ${i + 2}: more values than headers`,
+              message: `Row ${row}: more values than headers`,
             },
           ]
         : [],

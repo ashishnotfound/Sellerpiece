@@ -41,6 +41,9 @@ const Cashflow = lazy(() =>
 const Listings = lazy(() =>
   import("./pages/Listings").then((m) => ({ default: m.Listings })),
 );
+const BulkListings = lazy(() =>
+  import("./pages/BulkListings").then((m) => ({ default: m.BulkListings })),
+);
 const AutomationWorkspace = lazy(() =>
   import("./pages/AutomationWorkspace").then((m) => ({
     default: m.AutomationWorkspace,
@@ -62,6 +65,7 @@ const nav = [
   { name: "Alerts", icon: Bell },
   { name: "Listing Manager", icon: Package, group: "LISTINGS" },
   { name: "Create Listing", icon: PlusListing },
+  { name: "Bulk Jobs", icon: Package },
   { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
 ];
 const views = [
@@ -95,7 +99,10 @@ export default function App() {
       : "Dashboard",
   );
   const [view, setView] = useState<DashboardView>("Tiles");
-  const listingPage = page === "Listing Manager" || page === "Create Listing";
+  const listingPage =
+    page === "Listing Manager" ||
+    page === "Create Listing" ||
+    page === "Bulk Jobs";
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -234,7 +241,11 @@ export default function App() {
             <Suspense
               fallback={<p role="status">Loading listing workspace…</p>}
             >
-              <Listings page={page} />
+              {page === "Bulk Jobs" ? (
+                <BulkListings />
+              ) : (
+                <Listings page={page} />
+              )}
             </Suspense>
           ) : workspace.mode === "live" && (busy || !periodLoaded) ? (
             <section className="panel settings-panel">

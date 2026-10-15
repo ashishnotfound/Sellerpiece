@@ -1,0 +1,89 @@
+{
+  "checkedAt": "2026-10-15T09:19:03.119Z",
+  "scope": "Phase 2 bulk listing offline workflow and guarded Amazon feed contracts",
+  "project": "owrztiubkhgfnsyiczzi",
+  "projectName": "reyo-image-host",
+  "priorAutomatedBaseline": 168,
+  "priorBrowserBaseline": 28,
+  "automatedChecksPassed": 195,
+  "automatedTestFiles": 30,
+  "automatedCommand": "npm test -- --maxWorkers=4",
+  "browserTestsPassed": 29,
+  "browserCommand": "npx playwright test",
+  "buildPassed": true,
+  "lintPassed": true,
+  "productionSmokePassed": true,
+  "productionVulnerabilities": 0,
+  "existingTestsRemoved": 0,
+  "screenshotThresholdsChanged": false,
+  "financialEngineChanged": false,
+  "packageDependenciesAdded": 0,
+  "newBulkTables": 4,
+  "bulkTablesRlsEnabled": 4,
+  "publicApplicationTables": 48,
+  "appliedMigrations": 18,
+  "newMigrations": [
+    "20261015083503_bulk_listing_jobs",
+    "20261015085812_bulk_job_actor_history"
+  ],
+  "browserRoleCanCallSaveRpc": false,
+  "browserRoleCanCallReservationRpc": false,
+  "liveTransactionalServiceRoleAndRlsCheckPassed": true,
+  "cloudTransactionalRowsPersisted": 1000,
+  "allTransactionalTestRowsRolledBack": true,
+  "authUsersCreated": 0,
+  "authUsersDeleted": 0,
+  "liveAmazonRequestsSent": 0,
+  "amazonAuthorizationVerified": false,
+  "liveListingWritesEnabled": false,
+  "existingSkuReplacementEnabled": false,
+  "aiProviderConfigured": false,
+  "autopilotEnabled": false,
+  "importLimits": {
+    "bytes": 8388608,
+    "rows": 5000,
+    "columns": 200,
+    "expandedWorkbookBytes": 41943040
+  },
+  "browserResponsiveness": {
+    "rows": 1000,
+    "uploadMs": 1592,
+    "validationMs": 2990,
+    "pageMs": 540,
+    "renderedRows": 50
+  },
+  "performanceReport": "reports/listing-phase2-performance.json",
+  "testEnvironment": "Synthetic local provider contracts and isolated browser facts; cloud tests contain rollback-only records. No Amazon acceptance is claimed.",
+  "resourceContentionNote": "One 1000-row API test timed out at 5 seconds while full browser and unit runners competed. The complete unchanged assertions passed with four unit workers after browser completion. No timeout thresholds or prior tests were weakened.",
+  "officialSchemas": [
+    {
+      "path": "docs/reference/listings-feed-schema-v2.json",
+      "source": "https://github.com/amzn/selling-partner-api-models/blob/main/schemas/feeds/listings-feed-schema-v2.json",
+      "sha256": "9f6c00a109f086c269427ae1bc4afe1f9ba49ff8df46de9de939fa2c9f00e1ef"
+    },
+    {
+      "path": "docs/reference/listings-feed-processing-report-schema-v2.json",
+      "source": "https://github.com/amzn/selling-partner-api-models/blob/main/schemas/feeds/listings-feed-processing-report-schema-v2.json",
+      "sha256": "03daac9d3fa97d729efb3f3c2836c664036a8ef32a9829363d8026bb097178fd"
+    }
+  ],
+  "securityAdvisor": {
+    "existingWarning": "Leaked password protection disabled in Supabase Auth; no Auth settings changed",
+    "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+    "privateDenyByDefaultInfoNotices": 2,
+    "newSecurityWarnings": 0,
+    "newUnindexedForeignKeys": 0
+  },
+  "limitations": [
+    "Live developer/seller authorization, real PTD compatibility, feeds and report acceptance unverified",
+    "Existing-SKU updates/patches require a separate authorized workflow",
+    "Partially accepted variation families require manual review",
+    "Unknown feed IDs after ambiguous creation require operator reconciliation",
+    "No automatic source-file retention purge",
+    "Plain single-sheet XLSX and comma-delimited CSV only; complex Amazon templates require normalization",
+    "AI provider/job interfaces only; no configured generator",
+    "Continuous server worker required; fixture file mode supports one process"
+  ],
+  "documentation": "SELLERPIECE_BULK_LISTINGS.md",
+  "recommendedNextPhase": "Phase 3 licensed research providers and shared libraries; preserve independent live authorization gates"
+}

@@ -80,3 +80,38 @@ export type CopyJobRequest = {
   provider: string;
   approvalRequired: true;
 };
+export type BulkCopyJob = {
+  id: string;
+  request: CopyJobRequest;
+  status:
+    | "waiting_provider"
+    | "queued"
+    | "processing"
+    | "review"
+    | "cancelled"
+    | "failed";
+  batchSize: number;
+  maxConcurrentBatches: number;
+  retryLimit: number;
+  completedRows: number[];
+  inputTokens: number;
+  outputTokens: number;
+  costMinor: number | null;
+  currency: string | null;
+  error: string | null;
+  approvedRows: number[];
+};
+export interface BulkCopyProvider {
+  name: string;
+  generate(input: {
+    facts: ListingData;
+    fields: CopyJobRequest["fields"];
+    signal: AbortSignal;
+    maxTokens: number;
+  }): Promise<{
+    suggestions: Partial<ListingData["attributes"]>;
+    inputTokens: number;
+    outputTokens: number;
+    costMinor: number | null;
+  }>;
+}

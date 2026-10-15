@@ -61,3 +61,7 @@ Public verified signup migration 20261014151320 sets new account access to appro
 ## Listing workspace — 15 October 2026
 
 Added listing_drafts, listing_revisions, listing_definitions and listing_submissions, all scoped through the existing tenant/membership boundary. Drafts carry bounded JSON facts and an optimistic bigint revision; active SKU uniqueness is per tenant and marketplace. Definitions record the actual seller/market/type/requirements/version/checksum/time/schema. Revisions preserve saved data and actor identity. Submissions reference immutable revisions, persist intent, prevent replay under another request ID and retain seller/SKU context for later observations. Authenticated clients have SELECT only with RLS; only verified writers through server RPCs can mutate. No financial data contract changed. Current total: 44 public application tables and 16 applied migrations.
+
+## Phase 2 bulk listing tables
+
+The existing project now has 48 public application tables. listing_bulk_jobs stores revisioned bounded rows, provenance, edit checkpoints, worker leases, feed/report state and projected summaries. listing_bulk_files retains original bytes and SHA-256; listing_bulk_templates stores workspace mappings/presets; listing_bulk_claims reserves tenant/market/SKU identities. All four use membership RLS reads and service-only authorized writes. See SELLERPIECE_BULK_LISTINGS.md.

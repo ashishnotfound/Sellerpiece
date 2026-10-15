@@ -119,3 +119,7 @@ Browser coverage includes save/copy/review/export, reload/search, history restor
 Amazon Product Listing authorization is unverified, so real schema retrieval, listing import/preview/publishing/status and marketplace acceptance remain blocked. Provider tests use explicit synthetic contract fixtures without fabricated market metrics. The current Supabase advisor reports one Auth warning (leaked-password protection disabled) plus the two existing informational private no-policy notices. See SELLERPIECE_IMPLEMENTATION.md and reports/listing-phase1-verification.json.
 
 The development-server privacy regression test blocks both ordinary and /@fs/ access to .testdata and local data files using non-secret canaries. Private scratch/configuration files are excluded from Vite serving and watching; real credentials were not requested or printed during testing. This was reproduced before the deny-rule fix and now passes with HTTP 403.
+
+## Phase 2 bulk listing verification
+
+See reports/listing-phase2-verification.json and reports/listing-phase2-performance.json for final counts and measured 100/500/1,000-row results. The complete prior browser suite remains intact, including financial, repricer, PPC, inventory, reporting, Auth and visual checks. New tests cover actual browser bulk editing/families/feed export, RLS, original files, malformed/oversized uploads, source row gaps, concurrency, lease exhaustion and report identity. Actual Amazon processing is unverified; tests use isolated synthetic contracts. Cloud permission/persistence probes were rolled back.

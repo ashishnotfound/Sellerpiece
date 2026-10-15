@@ -37,6 +37,45 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
   process.env = previous;
 });
+it("recovers authorization-waiting drafts while refusing uncertain submissions", async () => {
+  const store = new FixtureStore(path.join(dir, "workspace.json")),
+    repo = new BulkRepository(
+      null,
+      new BulkLocal(store.listingFile + ".bulk.json"),
+    );
+  let j = newBulkJob(
+    "recovery.csv",
+    "IN",
+    [],
+    [
+      {
+        row: 2,
+        source: {},
+        data: blankListing("IN"),
+        definitionId: null,
+        issues: [],
+        provenance: {},
+        status: "draft",
+      },
+    ],
+  );
+  j.requestId = randomUUID();
+  j.status = "waiting_authorization";
+  j.task = "submit";
+  j = await repo.save(j, 0);
+  const r = await send("/" + j.id + "/resume", { revision: j.revision });
+  expect(r.status).toBe(200);
+  expect((await r.json()).status).toBe("draft");
+  j = await repo.get(j.id);
+  expect(j.requestId).toBeNull();
+  j.requestId = randomUUID();
+  j.report = { stage: "submit_intent" };
+  j.status = "requires_reconciliation";
+  j = await repo.save(j, j.revision);
+  expect(
+    (await send("/" + j.id + "/resume", { revision: j.revision })).status,
+  ).toBe(409);
+});
 it("persists an import with source checksum and paginates 1000 rows", async () => {
   const csv =
     "SKU,Product Name\n" +
@@ -215,4 +254,37 @@ it("uses compare-and-swap leases, survives restarts and never resends expired ex
   const result = await runBulkJob(repo, j.id, "none");
   expect(result.status).toBe("requires_reconciliation");
   expect((await repo.get(j.id)).feedId).toBeNull();
+});
+it("persists failure after the last expired validation lease and cannot run cancelled work", async () => {
+  const repo = new BulkRepository(
+    null,
+    new BulkLocal(path.join(dir, "expired-validation.json")),
+  );
+  let j = newBulkJob(
+    "x.csv",
+    "IN",
+    [],
+    [
+      {
+        row: 2,
+        source: {},
+        data: blankListing("IN"),
+        definitionId: null,
+        issues: [],
+        provenance: {},
+        status: "draft",
+      },
+    ],
+  );
+  j.status = "processing";
+  j.task = "validate";
+  j.attempts = 3;
+  j.leaseUntil = new Date(0).toISOString();
+  j = await repo.save(j, 0);
+  await runBulkJob(repo, j.id, "none");
+  expect((await repo.get(j.id)).status).toBe("failed");
+  j = await repo.get(j.id);
+  j.status = "cancelled";
+  j = await repo.save(j, j.revision);
+  expect((await runBulkJob(repo, j.id, "none")).status).toBe("cancelled");
 });

@@ -58,7 +58,7 @@ for (const route of ["Repricer", "PPC Manager", "PPC Automation"]) {
     fullPage: true,
   });
 }
-for (const route of ["Listing Manager", "Create Listing"]) {
+for (const route of ["Listing Manager", "Create Listing", "Bulk Jobs"]) {
   await page.goto("http://127.0.0.1:3001/demo/#" + encodeURIComponent(route));
   await page
     .getByText("The public demo is read-only.", { exact: false })
@@ -69,6 +69,11 @@ const denied = await context.request.get(
 );
 if (denied.status() !== 401)
   throw new Error("Anonymous listing API access was not rejected");
+const bulkDenied = await context.request.get(
+  "http://127.0.0.1:3001/api/bulk-listings",
+);
+if (bulkDenied.status() !== 401)
+  throw new Error("Anonymous bulk job access was not rejected");
 console.log(
   JSON.stringify({
     pageStatus: response.status(),

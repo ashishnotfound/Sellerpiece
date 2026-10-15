@@ -13,7 +13,8 @@
 
 ## Subsequent milestones (not complete)
 
-- [ ] Phase 2: 1,000-row workbook/CSV mapping, bulk edits/undo, variation constraints, durable workers, JSON feeds/reports and failed-item retry.
+- [x] Phase 2 offline workflow: secure workbook/CSV/JSON imports, 1,000-row mapping/editing, autofill/presets, variations, durable jobs, guarded JSON feed contracts and processing-report/failed-item review. See SELLERPIECE_BULK_LISTINGS.md.
+- [ ] Phase 2 live acceptance: independently verified Amazon developer/seller authorization, real PTDs and read/preview/feed/report observations. Both write gates remain false; existing-SKU updates and partial-family retry need separate reviewed workflows.
 - [ ] Phase 3: licensed research providers, provenance/freshness, shared product/keyword libraries, processor and launchpad.
 - [ ] Phase 4: explainable analyzer, live coverage editor, supported indexing/ranking observations and objectives.
 - [ ] Phase 5: A+ eligibility/modules/versioning/assignment and undelivered audience drafts; real panel integration separately.
@@ -22,3 +23,5 @@
 ## Acceptance boundary
 
 Phase 1 draft functionality and guarded provider contracts are implemented. Live Amazon retrieval/preview/publishing acceptance is blocked by unverified developer/seller authorization and missing credentials; do not mark it passed. See SELLERPIECE_IMPLEMENTATION.md. Future phases remain unchecked.
+
+Phase 2 safely testable offline capabilities are implemented and verified; this does not certify Amazon acceptance or complete existing-SKU update support. Phase 3 is the next development phase after preserving the authorization boundary.
