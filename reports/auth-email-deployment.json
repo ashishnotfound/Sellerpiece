@@ -4,8 +4,8 @@
   "smtpConfigured": true,
   "templatesPrepared": 5,
   "templatesIncluded": true,
-  "emailDeliveryVerified": false,
-  "blocker": "Gmail returned 535 Username and Password not accepted; replace the Google App Password privately before another authorized test",
+  "emailDeliveryVerified": true,
+  "blocker": null,
   "templatesDeployed": true,
   "exactRemoteTemplateMatches": 5,
   "passwordChangedNotificationEnabled": true

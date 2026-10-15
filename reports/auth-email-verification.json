@@ -17,11 +17,17 @@
   "remoteBrandedTemplatesActive": true,
   "passwordChangedNotificationActive": true,
   "smtpPartialUpdateAccepted": false,
-  "smtpBlocker": "Gmail returned 535 Username and Password not accepted; replace the Google App Password privately before another authorized test",
-  "testEmailsSent": 0,
-  "actualEmailDeliveryVerified": false,
+  "smtpBlocker": null,
+  "testEmailsSent": 1,
+  "actualEmailDeliveryVerified": true,
   "receivedSignupAndRecoveryVerified": false,
-  "cloudTestUsersCreated": 0,
+  "cloudTestUsersCreated": 1,
   "cloudUsersDeleted": 0,
-  "mailSendAuthorizationPending": false
+  "mailSendAuthorizationPending": false,
+  "signupVerificationThroughReceivedEmailPassed": true,
+  "regressionRerunDate": "2026-10-15",
+  "recoverySendAuthorized": true,
+  "recoveryRequestAccepted": true,
+  "recoveryResetPendingUserSubmission": true,
+  "passwordChangedNotificationDeliveryVerified": false
 }

@@ -7,7 +7,7 @@
 - Build, lint and production smoke passed. Built API/assets returned HTTP 200; genuine Excel/PDF demo downloads, repricer/PPC screens and no browser errors were verified. An initial browser run was disrupted by concurrent frontend edits/HMR; the complete clean rerun passed without changing checks or snapshots.
 - Live read-only configuration/database checks confirm open signup, mandatory email confirmation, double email-change confirmation, exact localhost callbacks, 60-second send cooldown, 3,600-second OTP expiry, default two-emails/hour quota, approved-access defaults, verified-email RLS guard and **14 applied migrations**.
 - Security advisors show no warning/error findings. The existing two private deny-by-default no-policy notices remain informational. No business calculation or automation module changed.
-- **Actual Gmail delivery is not verified.** As of 15 October, SMTP settings are saved and branded templates/security notification are deployed. The first user-authorized signup attempt failed with Gmail SMTP 535 credentials not accepted. No recipient account was created. A replacement App Password is pending. Local provider simulations are not delivery tests; see the dated Gmail check below.
+- **Controlled Gmail delivery is verified by the recipient.** On 15 October, signup verification was received and the recipient completed verification/onboarding. Independent API checks passed verified workspace access, persistence, refresh and logout revocation. Recovery was requested successfully; an old-password probe still passed and the recipient clarified that Update password had not been submitted. Recovery completion/new-password login/security notification remain pending. See reports/auth-email-live-flow.json.
 - The earlier 18 cloud flow groups below are historical evidence from the prior backend task, not a new real-mail test. That cleanup-based cloud script was not rerun under the current no-user-deletion instruction. Current tenant/isolation and recovery checks use the isolated database and protocol simulator.
 
 ## Previous backend reset verification (historical)
@@ -94,6 +94,14 @@ Synthetic production-asset catalog measurements (one local Chromium run; ten ord
 
 Both public September articles and the demo were inspected at 1440 × 900. The demo exposed loading/maintenance confirmation, not an actual Repricer. No Sellerboard same-screen Repricer pixel comparison or actual authorized Amazon pricing request passed. REPRICER_REFERENCE_AUDIT.md distinguishes documented behavior, approximation and remaining acceptance.
 
-## Gmail SMTP check — 15 October 2026
+## Initial Gmail SMTP attempt — 15 October 2026 (historical)
 
 Verified saved Gmail SMTP settings and exact remote content/subject matches for all five SellerLayer templates. Password-change notification is enabled. The single user-authorized signup attempt returned HTTP 400; restricted log inspection identified Gmail SMTP **535 / Username and Password not accepted**, without printing raw logs, tokens or passwords. No recipient Auth account was created. No delivery, received link, post-verification login or recovery via received mail can be claimed. A fresh Google App Password is pending private entry. Fixed the status inspector to read the correct supported notification flag, mailer_notifications_password_changed_enabled. Existing test counts above remain prior implementation evidence; targeted authentication protocol/template checks were rerun for this deployment.
+
+## Live Gmail signup and recovery progress — 15 October 2026
+
+The replacement Gmail App Password resolved the SMTP 535 rejection. The second authorized signup request returned 202; pre-verification login returned 403 without a session. The recipient confirmed receiving the branded message and completed verification/onboarding. Independent live API checks passed verified login, approved access without operator review, own-workspace access, cookie persistence, token refresh and test-session logout revocation. One recipient account was retained; no users were deleted.
+
+A separately authorized recovery request returned 202. The original test password still signed in during an independent check; the recipient then clarified that Update password had not been submitted. Recovery completion, old-password rejection and the resulting security notification are therefore pending, rather than recorded as passed. No new password was requested or exposed.
+
+Regression rerun: **148 checks in 22 files and all 25 browser tests passed**, with existing screenshot tolerances unchanged. Build and lint passed. Targeted Auth/template checks also passed (8 checks). The expected invalid-money recovery test logs its handled error. No repricer, PPC, financial, inventory or reporting implementation changed.

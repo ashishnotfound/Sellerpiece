@@ -69,3 +69,7 @@ Added mandatory verified-email access at API and RLS boundaries, public registra
 ## Gmail template deployment — 15 October 2026
 
 Confirmed Gmail SMTP saved and deployed all five SellerLayer templates through the supported partial Auth configuration. Exact remote content/subjects match. Password-change notification is active. The first authorized signup email request failed with Gmail SMTP 535 credentials not accepted; the recipient account was not created. User is creating a replacement App Password. Real delivery and received verification/recovery remain blocked. No business modules, users, tenant data or infrastructure identifiers changed.
+
+## Successful Gmail signup — 15 October 2026
+
+The privately replaced App Password resolved Gmail authentication. The recipient received the verification email and completed onboarding. Verified login, workspace ownership/access, cookie persistence, refresh and logout revocation passed live API checks. A separately authorized recovery request was accepted; the recipient has not yet submitted Update password, so recovery completion/security notification remain pending. All 148 checks, 25 browser tests, build and lint passed again. Corrected three documentation files affected by an earlier PowerShell string-array replacement; restored the original technical identifiers and applied the intended Auth status updates.

@@ -1,17 +1,19 @@
 {
   "exactTemplateMatches": 5,
-  "authorizedSignupSendAttempts": 1,
+  "authorizedSignupSendAttempts": 2,
   "recipient": "sellerlayer@gmail.com",
-  "retryAwaitingPrivatePasswordReplacement": true,
+  "retryAwaitingPrivatePasswordReplacement": false,
   "usersDeleted": 0,
-  "smtpErrorCode": 535,
+  "smtpErrorCode": null,
   "smtpSaved": true,
-  "deliveryVerified": false,
-  "recipientAccountCreated": false,
+  "deliveryVerified": true,
+  "recipientAccountCreated": true,
   "securityNotificationEnabled": true,
-  "checkedAt": "2026-10-15T07:05:41.4072824Z",
-  "signupHttpStatus": 400,
+  "checkedAt": "2026-10-15T07:09:12.1611449Z",
+  "signupHttpStatus": 202,
   "project": "owrztiubkhgfnsyiczzi",
-  "smtpError": "Username and Password not accepted",
-  "templatesDeployed": 5
+  "smtpError": null,
+  "templatesDeployed": 5,
+  "firstAttemptSmtpError": 535,
+  "deliveryEvidence": "User confirmed inbox arrival and completed verification; verified account state and login independently checked"
 }

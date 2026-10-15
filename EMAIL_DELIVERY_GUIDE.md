@@ -2,7 +2,7 @@
 
 ## Status
 
-Project **reyo-image-host**, ref **owrztiubkhgfnsyiczzi**, checked 15 October 2026: Gmail SMTP is saved using smtp.gmail.com:465, sellerlayer@gmail.com and SellerLayer. All five remote templates exactly match the repository files; password-change notification is enabled. Public signup and mandatory email confirmation remain enabled. The single authorized signup attempt failed: Gmail returned **535: Username and Password not accepted**. No recipient account was created and no message delivery is verified. The user is creating a replacement Google App Password; wait for confirmation it is saved before another authorized attempt. No users were deleted and no reset or purchase occurred. See reports/auth-email-delivery-check.json.
+Project **reyo-image-host**, ref **owrztiubkhgfnsyiczzi**, verified 15 October 2026: Gmail SMTP uses smtp.gmail.com:465, sellerlayer@gmail.com and SellerLayer. All five remote templates exactly match the editable repository files; password-change notification is enabled. Public signup is open and email confirmation is mandatory. After replacing the initially rejected App Password, the recipient confirmed signup email receipt and completed verification/onboarding. Recovery mail was requested successfully, but the recipient clarified that Update password had not been submitted; reset/new-password login and the resulting security notification remain pending. Independent API checks passed verified login, owned workspace access, cookie persistence, session refresh, local-session logout revocation; the original test password still works until reset is submitted. No users were deleted, no reset/purchase occurred and no password was exposed. See reports/auth-email-live-flow.json. Public HTTPS hosting, external-recipient delivery and independent received-message rendering remain unverified.
 
 ## Private manual setup
 
@@ -54,11 +54,11 @@ Edit HTML directly; deployment copies those files. `scripts/build-auth-emails.ts
 
 Current Site URL is `http://127.0.0.1:5173`, with exact callbacks `/verify-email` and `/reset-password` on that origin. Signup/resend uses verify-email; recovery uses reset-password. No wildcard or unrelated website is allowed. Local messages must be opened on the computer running this app. For production, supply the actual authorized HTTPS origin, update `APP_URL`, Site URL and both exact callbacks, then deploy the partial configuration. No production domain has been invented. A future email-change interface must use the exact verify-email destination and a server-bound flow.
 
-## Real delivery checklist — pending
+## Real delivery acceptance
 
 After private SMTP setup and explicit recipient authorization: send one real signup request; observe Inbox/Spam delivery, sender, subject and received HTML; follow verification; complete onboarding and reload; prove pre-verification login fails. Test resend after 60 seconds, invalid/used/expired links, recovery, new/old-password behavior, session revocation and security notification. Do not delete an existing account or bypass confirmation to make a test pass. If the chosen inbox is already registered, use a user-authorized fresh identity.
 
-An accepted send request is not inbox-delivery evidence. Earlier admin-generated cloud links did not send messages. Current API protocol tests, isolated PostgreSQL tests and local email previews do not satisfy this real-delivery checklist. Received email rendering in Gmail/Outlook remains unverified.
+The controlled Gmail recipient confirmed signup arrival and completed verification. Recovery delivery/reset/security notification still await completing the reset form. Independent API checks complement that user evidence. An accepted send request alone is not inbox-delivery evidence. Received HTML across Gmail/Outlook clients has not been independently inspected; mobile/desktop browser previews and contrast tests passed.
 
 ## Capacity and future provider migration
 

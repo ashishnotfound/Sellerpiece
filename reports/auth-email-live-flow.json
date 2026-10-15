@@ -1,0 +1,19 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "checkedAt": "2026-10-15T07:08:29.848Z",
+  "deliveryConfirmedByUser": true,
+  "emailConfirmedInSupabase": true,
+  "verifiedLoginPassed": true,
+  "accountApprovedWithoutAdministrator": true,
+  "ownedWorkspaceAccessible": true,
+  "onboardingCompleted": true,
+  "cookiePersistencePassed": true,
+  "sessionRefreshPassed": true,
+  "testSessionLogoutRevocationPassed": true,
+  "additionalEmailRequests": 0,
+  "passwordRecoveryEmailTested": false,
+  "passwordRecoveryRequested": true,
+  "passwordResetPendingUserSubmission": true,
+  "preResetPasswordRejected": false,
+  "securityNotificationDeliveryVerified": false
+}
