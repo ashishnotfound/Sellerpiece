@@ -13,6 +13,7 @@ import { createDispatchRouter } from "./dispatch";
 import { createAdminRouter } from "./platform-admin";
 import { observeRequests } from "./platform-observability";
 import { visitorRouter } from "./visitor-analytics";
+import { createResearchRouter } from "./research";
 import { BulkLocal } from "./bulk-repository";
 import { receiveSettlement } from "../src/domain/cashflow";
 import { automationActionSchema } from "./automation-validation";
@@ -44,6 +45,7 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
       },
     }),
   );
+  app.use("/api/research/generate", express.json({ limit: "512kb" }));
   app.use(express.json({ limit: "256kb" }));
   app.use(
     "/api",
@@ -74,6 +76,10 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
   app.use("/api/account", accountRouter);
   app.use("/api/live", liveRouter);
   app.use("/api/listings", createListingRouter(store.listingFile));
+  app.use(
+    "/api/research",
+    createResearchRouter(store.listingFile + ".research.json"),
+  );
   app.use(
     "/api/bulk-listings",
     createBulkRouter(

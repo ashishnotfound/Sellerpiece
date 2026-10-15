@@ -30,6 +30,7 @@ import {
 import { definitionsFor, runBulkJob } from "./bulk-worker";
 import { bulkProtectionCheck } from "./listing-protection";
 import type { BulkJob } from "../src/domain/bulk-types";
+import { ResearchRepository, ResearchFile } from "./research-repository";
 const mappingSchema = z
   .array(
     z
@@ -404,6 +405,39 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
       r.data = listingDataSchema.parse(r.data);
       r.provenance[b.path] =
         "Explicit seller bulk edit at " + new Date().toISOString();
+    }
+    res.json(summary(await repo(res).save(j, j.revision)));
+  });
+  router.post("/:id/research-keywords", async (req, res) => {
+    const b = z
+      .object({
+        revision,
+        rows: selection.min(1),
+        keywordIds: z.array(z.uuid()).min(1).max(100),
+        confirm: z.literal(true),
+      })
+      .strict()
+      .parse(req.body);
+    const j = await current(req, res);
+    editable(j);
+    const research = new ResearchRepository(
+      repo(res).identity,
+      new ResearchFile(listingFile + ".research.json"),
+    );
+    const keywords = await research.approved([...new Set(b.keywordIds)]);
+    if (keywords.length !== new Set(b.keywordIds).size)
+      throw listingError(
+        "Only approved keywords from this workspace can be applied",
+        409,
+      );
+    checkpoint(j, "Approved research keywords");
+    for (const row of picked(j, b.rows)) {
+      row.data.keywords = [
+        ...new Set([...row.data.keywords, ...keywords.map((k) => k.phrase)]),
+      ];
+      row.data = listingDataSchema.parse(row.data);
+      row.provenance["data.keywords"] =
+        "Seller applied approved research library keywords";
     }
     res.json(summary(await repo(res).save(j, j.revision)));
   });

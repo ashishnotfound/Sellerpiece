@@ -14,6 +14,7 @@ export type ChatConfig = {
   model: string;
   key: string;
   maxOutputTokens: number;
+  timeoutMs?: number;
 };
 export class ProviderFailure extends Error {
   constructor(
@@ -33,7 +34,7 @@ export function sanitizeProviderMessage(message: string, key: string) {
     .replace(/(?:sk-|nvapi-|gsk_)[A-Za-z0-9_-]+/g, "[redacted]")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
     .replace(/data:image[^\s"]+/gi, "[image]")
-    .replace(/[\u0000-\u001f]/g, " ")
+    .replace(/\p{Cc}/gu, " ")
     .slice(0, 240);
 }
 const root = (id: ProviderId) =>
@@ -74,7 +75,9 @@ async function send(
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
       redirect: "error",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(
+        Math.min(20000, Math.max(1, config.timeoutMs ?? 20000)),
+      ),
     });
   } catch {
     throw new ProviderFailure(
@@ -168,6 +171,9 @@ export async function completeChat(
       ...(config.id === "groq"
         ? { max_completion_tokens: config.maxOutputTokens }
         : { max_tokens: config.maxOutputTokens }),
+      ...(config.id === "groq" && config.model === "qwen/qwen3.8-27b"
+        ? { reasoning_effort: "none", response_format: { type: "json_object" } }
+        : {}),
     },
     transport,
   );

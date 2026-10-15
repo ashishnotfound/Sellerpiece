@@ -89,7 +89,7 @@ it("denies seller and anonymous identities and gates every privileged route behi
   expect(() =>
     requireStrongOwner({ userId: actor, aal: "aal2" }, false),
   ).toThrow(/owner/);
-  for (const path of ["/overview", "/data/users", "/retention"]) {
+  for (const path of ["/overview", "/data/users", "/retention", "/ai/usage"]) {
     expect(
       (await request("/api/admin" + path, "GET", undefined, "seller")).status,
     ).toBe(403);
@@ -109,6 +109,51 @@ it("denies seller and anonymous identities and gates every privileged route behi
     await request("/api/admin/session", "GET", undefined, "owner-aal1")
   ).json();
   expect(s.mfaRequired).toBe(true);
+});
+it("requires MFA and exact confirmation for AI budgets and inference tests", async () => {
+  for (const path of [
+    "/ai/policy",
+    "/ai/workspaces/" + actor,
+    "/ai/providers/groq/test",
+    "/ai/providers/groq/model-check",
+  ])
+    expect(
+      (
+        await request(
+          "/api/admin" + path,
+          path.includes("policy") || path.includes("workspaces")
+            ? "PUT"
+            : "POST",
+          {},
+          "owner-aal1",
+        )
+      ).status,
+    ).toBe(403);
+  expect(
+    (
+      await request("/api/admin/ai/policy", "PUT", {
+        enabled: true,
+        dailyCostMicro: 10000,
+        testCostMicro: 10000,
+        testRequests: 3,
+      })
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await request("/api/admin/ai/policy", "PUT", {
+        enabled: true,
+        dailyCostMicro: 10000,
+        testCostMicro: 10000,
+        testRequests: 3,
+        confirmation: "APPROVE AI BUDGETS",
+      })
+    ).status,
+  ).toBe(200);
+  expect(calls.at(-1)).toMatchObject({
+    name: "ai_set_limits",
+    args: { p_actor: actor, p_tenant: null },
+  });
 });
 it("validates report windows and passes bounded pagination and timezone to the database", async () => {
   expect(

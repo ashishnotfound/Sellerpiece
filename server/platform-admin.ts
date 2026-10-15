@@ -15,6 +15,7 @@ import {
 import { encryptToken, decryptToken } from "./crypto";
 import { platformEvent } from "./platform-observability";
 import { csvExport, safeCell } from "../src/domain/bulk-file-text";
+import { createAiAdminRouter } from "./ai-admin";
 const windowSchema = z
   .object({
     start: z.iso.date(),
@@ -58,6 +59,7 @@ export const providerSettings = z
     priority: z.number().int().min(0).max(20),
     dailyTokenLimit: z.number().int().min(1).max(100000000),
     maxRequestTokens: z.number().int().min(1).max(1000000),
+    contextTokens: z.number().int().min(2048).max(131072).optional(),
     estimatedInputPricePerMillion: z.number().nonnegative().nullable(),
     estimatedOutputPricePerMillion: z.number().nonnegative().nullable(),
     currency: z.enum(["USD", "INR"]).nullable(),
@@ -208,6 +210,14 @@ export function createAdminRouter(
         "Operational request counters are best-effort; no exact online-user count is claimed.",
     });
   });
+  router.use(
+    "/ai",
+    createAiAdminRouter(
+      actor,
+      async <T>(name: string, args: Record<string, unknown>) =>
+        (await call(name, args)) as T,
+    ),
+  );
   router.get("/data/:dataset", async (req, res) => {
     const kind = dataset.parse(req.params.dataset),
       q = z.string().max(100).default("").parse(req.query.q),

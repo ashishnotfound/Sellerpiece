@@ -26,6 +26,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await db?.close();
 });
+
 async function asUser(user: string, sql: string) {
   await db.exec(
     `set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);select set_config('request.jwt.claims','{"session_id":"${user}"}',false);`,
@@ -1025,5 +1026,287 @@ describe("Postgres tenant isolation", () => {
     await expect(
       asUser(userA, "select * from private.credentials"),
     ).rejects.toThrow();
+  });
+});
+
+describe("Phase 3A durable AI budgets and research isolation", () => {
+  it("denies spending by default and atomically reserves only approved bounded work", async () => {
+    await db.exec(
+      `update account_profiles set approval='approved' where user_id='${userA}';insert into private.platform_owners(user_id) values('${userA}') on conflict do nothing;insert into private.platform_providers(id,settings,ciphertext) values('groq','{"enabled":true,"model":"qwen/qwen3.8-27b","tasks":["keywords","vision"],"dailyTokenLimit":10000,"maxRequestTokens":1000,"estimatedInputPricePerMillion":1,"estimatedOutputPricePerMillion":2,"currency":"USD","pricingSource":"synthetic"}','synthetic-ciphertext') on conflict(id) do update set settings=excluded.settings,ciphertext=excluded.ciphertext;`,
+    );
+    const args = [
+      userA,
+      tenantA,
+      randomUUID(),
+      "groq",
+      "qwen/qwen3.8-27b",
+      "keywords",
+      "b".repeat(64),
+      "test-v1",
+      100,
+      100,
+      300,
+    ];
+    await expect(
+      db.query("select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", args),
+    ).rejects.toThrow(/disabled/);
+    await db.query("select ai_set_limits($1,null,$2)", [
+      userA,
+      JSON.stringify({
+        enabled: true,
+        dailyCostMicro: 10000,
+        testCostMicro: 1000,
+        testRequests: 3,
+      }),
+    ]);
+    await db.query("select ai_set_limits($1,$2,$3)", [
+      userA,
+      tenantA,
+      JSON.stringify({
+        enabled: true,
+        dailyRequests: 5,
+        dailyTokens: 2000,
+        dailyCostMicro: 2000,
+        concurrency: 1,
+      }),
+    ]);
+    const reserve = () =>
+      db.query<{ r: { kind: string; requestId: string } }>(
+        "select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as r",
+        args,
+      );
+    expect((await reserve()).rows[0].r.kind).toBe("created");
+    expect((await reserve()).rows[0].r.kind).toBe("reserved");
+    const duplicate = [...args];
+    duplicate[2] = randomUUID();
+    expect(
+      (
+        await db.query<{ r: { kind: string } }>(
+          "select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as r",
+          duplicate,
+        )
+      ).rows[0].r.kind,
+    ).toBe("reserved");
+    const other = [...duplicate];
+    other[6] = "c".repeat(64);
+    await expect(
+      db.query("select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", other),
+    ).rejects.toThrow(/concurrency/);
+    expect(
+      (
+        await db.query<{ ok: boolean }>("select ai_mark_sent($1,$2) as ok", [
+          userA,
+          args[2],
+        ])
+      ).rows[0].ok,
+    ).toBe(true);
+    expect(
+      (
+        await db.query<{ ok: boolean }>("select ai_mark_sent($1,$2) as ok", [
+          userA,
+          args[2],
+        ])
+      ).rows[0].ok,
+    ).toBe(false);
+    const result = {
+      keywords: [
+        {
+          phrase: "red poster",
+          kind: "primary",
+          intent: "Decor",
+          cluster: "Color",
+          explanation: "Supplied color",
+          facts: ["red"],
+          relevant: true,
+        },
+      ],
+      notes: [],
+    };
+    await db.query("select ai_finish($1,$2,$3,$4,$5,$6,$7,$8,$9)", [
+      userA,
+      args[2],
+      "succeeded",
+      JSON.stringify(result),
+      10,
+      10,
+      50,
+      null,
+      false,
+    ]);
+    expect(
+      (
+        await db.query<{ r: { kind: string } }>(
+          "select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as r",
+          duplicate,
+        )
+      ).rows[0].r.kind,
+    ).toBe("cached");
+    await db.query("select materialize_research($1,$2,$3,null,$4)", [
+      userA,
+      tenantA,
+      args[2],
+      JSON.stringify({ title: "red poster" }),
+    ]);
+    expect(
+      (await asUser(userA, "select phrase from research_keywords")).rows,
+    ).toHaveLength(1);
+    expect(
+      (await asUser(userB, "select phrase from research_keywords")).rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(userA, `select ai_configuration('${userA}','${tenantA}')`),
+    ).rejects.toThrow();
+    await expect(
+      asUser(userA, "select * from private.ai_requests"),
+    ).rejects.toThrow();
+  });
+  it("preserves uncertain charges and denies cross-tenant operations and direct writes", async () => {
+    const request = randomUUID();
+    await db.query("select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", [
+      userA,
+      tenantA,
+      request,
+      "groq",
+      "qwen/qwen3.8-27b",
+      "keywords",
+      "d".repeat(64),
+      "test-v1",
+      100,
+      100,
+      300,
+    ]);
+    await db.query("select ai_mark_sent($1,$2)", [userA, request]);
+    await db.query("select ai_finish($1,$2,$3,null,null,null,100,$4,true)", [
+      userA,
+      request,
+      "failed",
+      "transport_uncertain",
+    ]);
+    const r = await db.query<{
+      status: string;
+      cost_charged_micro: number;
+      input_tokens: number | null;
+    }>(
+      "select status,cost_charged_micro::int,input_tokens from private.ai_requests where id=$1",
+      [request],
+    );
+    expect(r.rows[0]).toMatchObject({
+      status: "uncertain",
+      cost_charged_micro: 300,
+      input_tokens: null,
+    });
+    await expect(
+      db.query("select ai_configuration($1,$2)", [userB, tenantA]),
+    ).rejects.toThrow(/authorization/);
+    await expect(
+      db.query("select materialize_research($1,$2,$3,null,$4)", [
+        userB,
+        tenantB,
+        request,
+        "{}",
+      ]),
+    ).rejects.toThrow();
+    await expect(
+      asUser(
+        userA,
+        `insert into research_groups(tenant_id,name) values('${tenantA}','forged')`,
+      ),
+    ).rejects.toThrow();
+    const kw = (
+      await db.query<{ id: string }>(
+        "select id from research_keywords where tenant_id=$1",
+        [tenantA],
+      )
+    ).rows[0];
+    await expect(
+      db.query("select review_research_keyword($1,$2,$3,$4,$5,$6)", [
+        userB,
+        tenantA,
+        kw.id,
+        "red poster",
+        "approved",
+        [],
+      ]),
+    ).rejects.toThrow(/Writer/);
+    await db.query("select review_research_keyword($1,$2,$3,$4,$5,$6)", [
+      userA,
+      tenantA,
+      kw.id,
+      "red poster",
+      "approved",
+      ["art"],
+    ]);
+    expect(
+      (
+        await asUser(
+          userA,
+          "select decision from research_keywords where phrase='red poster'",
+        )
+      ).rows[0],
+    ).toMatchObject({ decision: "approved" });
+  });
+
+  it("recovers expired unsent reservations and honors budget revocation immediately before send", async () => {
+    const first = randomUUID(),
+      second = randomUUID(),
+      hash = "e".repeat(64);
+    const args = (id: string) => [
+      userA,
+      tenantA,
+      id,
+      "groq",
+      "qwen/qwen3.8-27b",
+      "keywords",
+      hash,
+      "test-v1",
+      100,
+      100,
+      300,
+    ];
+    await db.query(
+      "select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
+      args(first),
+    );
+    await db.query(
+      "update private.ai_requests set expires_at=now()-interval '1 second' where id=$1",
+      [first],
+    );
+    const r = await db.query<{ r: { kind: string } }>(
+      "select ai_reserve($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as r",
+      args(second),
+    );
+    expect(r.rows[0].r.kind).toBe("created");
+    expect(
+      (
+        await db.query<{ n: number }>(
+          "select cost_charged_micro::int as n from private.ai_requests where id=$1",
+          [first],
+        )
+      ).rows[0].n,
+    ).toBe(0);
+    await db.exec("update private.ai_policy set enabled=false");
+    expect(
+      (
+        await db.query<{ ok: boolean }>("select ai_mark_sent($1,$2) as ok", [
+          userA,
+          second,
+        ])
+      ).rows[0].ok,
+    ).toBe(false);
+    await db.exec("update private.ai_policy set enabled=true");
+    expect(
+      (
+        await db.query<{ ok: boolean }>("select ai_mark_sent($1,$2) as ok", [
+          userA,
+          second,
+        ])
+      ).rows[0].ok,
+    ).toBe(true);
+    await db.query("select ai_finish($1,$2,$3,null,null,null,10,$4,false)", [
+      userA,
+      second,
+      "failed",
+      "synthetic_rejection",
+    ]);
   });
 });
