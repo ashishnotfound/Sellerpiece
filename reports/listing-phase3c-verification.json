@@ -1,0 +1,93 @@
+{
+  "at": "2026-10-22T09:06:59.443Z",
+  "testedCodeCommit": "450f5e9",
+  "project": {
+    "name": "reyo-image-host",
+    "id": "owrztiubkhgfnsyiczzi",
+    "organization": "mtfbolnxgpzcckgsfucs",
+    "identityRechecked": true
+  },
+  "automated": {
+    "command": "npm test -- --maxWorkers=1",
+    "checks": 256,
+    "files": 42,
+    "durationSeconds": 67.47,
+    "passed": true
+  },
+  "browser": {
+    "command": "npx playwright test",
+    "passed": 53,
+    "durationMinutesRounded": 7.2,
+    "priorTestsRetained": 47,
+    "assertionsAndVisualTolerancesWeakened": false
+  },
+  "build": "passed",
+  "typecheck": "passed",
+  "lint": "passed",
+  "productionSmoke": {
+    "mode": "live",
+    "pageStatus": 200,
+    "browserErrors": 0,
+    "anonymousProtectedApisDenied": true
+  },
+  "dependencyAudit": {
+    "allDependenciesKnownVulnerabilities": 0,
+    "productionKnownVulnerabilities": 0
+  },
+  "cloud": {
+    "flowGroupsPassed": 10,
+    "source": "listing-phase3c-cloud.json",
+    "isolatedRetainedTestIdentities": true,
+    "syntheticDefinitions": true,
+    "realRemoteAuthDatabaseStorage": true,
+    "editorAcceptedDrafts": 50,
+    "editorInterruptedAt": 20,
+    "editorRefreshResumeReplayVerified": true,
+    "editorCompletionMs": 13055,
+    "apiContextRecoveryMs": 13838,
+    "uniqueImageBytes": 3995390,
+    "uniqueImages": 4,
+    "persistedAttributesImagesAndCheckpointsInspected": true,
+    "directRlsNoMutationVerified": true
+  },
+  "performance": {
+    "source": "listing-phase3c-performance.json",
+    "counts": [
+      10,
+      50,
+      100,
+      500
+    ],
+    "inputMode": "local-file",
+    "uniqueImagesMaximum": 50,
+    "imageBytesMaximum": 34866938,
+    "fixedImageRequestLatencyMs": 120,
+    "bandwidthLimited": false,
+    "memoryMeasurement": "sampled renderer JavaScript heap; not native/process/backend peaks",
+    "bufferControlShowsAggregateHeapReduction": false
+  },
+  "security": {
+    "newAdvisorFindings": 0,
+    "existingLeakedPasswordProtectionWarning": true,
+    "intentionalPrivateRlsNoPolicyInfo": 2,
+    "publicMediaEnabled": false
+  },
+  "changes": {
+    "migrations": 0,
+    "existingUsersDeleted": 0,
+    "financialFormulasChanged": false,
+    "amazonCalls": 0,
+    "paidAiCalls": 0,
+    "deploymentPerformed": false
+  },
+  "incomplete": [
+    "seller-authorized live Amazon PTD/category acceptance",
+    "complex schema form parity",
+    "10/100/500 remote cloud workload measurements",
+    "bandwidth-constrained and low-memory device/native-memory testing",
+    "500 distinct production-photo workload",
+    "reviewed Amazon-compatible image delivery",
+    "production deployment and operations acceptance"
+  ],
+  "releaseClaim": "tested Amazon draft-readiness increment; full production readiness remains incomplete"
+}

@@ -1,5 +1,30 @@
 # Test results — updated 15 October 2026
 
+## Phase 3C verification — 22 October 2026
+
+- Baseline before changes: **249 checks / 40 files passed**, 47.38 s.
+- Final `npm test -- --maxWorkers=1`: **256 checks / 42 files passed**, 67.47 s. Includes 38 SQL/migration checks and new schema-reference/conditional/group, family relationship/inheritance and 4 MiB recovery-byte integrity checks. A prior concurrent build/browser/unit run hit the unchanged 5 s bulk API timeout; the isolated full rerun passed without increasing timeouts or weakening assertions.
+- Build, TypeScript, lint, built live-mode production smoke and both full/production-only dependency audits passed; **0 known vulnerabilities**. Existing worker/ExcelJS bundle warnings remain. Smoke observed health/live mode, no browser errors, public demo and anonymous API denial.
+- Actual existing Supabase project `owrztiubkhgfnsyiczzi`: **10 controlled cloud flow groups passed**, including the built bulk editor's 50-product Mass Submit, interruption after 20 actual accepts, refresh/local restore/resume/replay and exactly 50 independently inspected drafts/checkpoints/image sequences. Latest editor interval: **13,055 ms**, four unique PNG/JPEG files totaling 3,995,390 bytes, with existing owned-media deduplication. Separate authenticated API-driven 50-draft recovery: 13,838 ms. Synthetic definitions/products/test identities only; no email delivery or Amazon category acceptance claim.
+- Cloud checks also verify single edits/immutable revisions, duplicate rejection, partial category rejection/correction, private Storage exact-byte round trips, anonymous/foreign access denial, forged workspace rejection, direct authenticated PostgREST RLS/no-change checks and actual Auth refresh triggered by an expired sealed-cookie timestamp. Controlled test users/data are retained; no customer data was deleted, no migration or policy changed.
+- Security advisors: no new finding; existing leaked-password protection warning and two intentional private-schema/no-policy INFO findings remain. Amazon publication, price/PPC writes and paid AI calls: **0**. No deployment.
+- Final `npx playwright test`: **53 passed, 7.2 minutes**. Retains all 47 previous tests; adds two category workflows and four textured-image workloads. Financial, repricer, PPC, reports, local persistence, authentication protocol, snapshots, desktop/mobile and accessibility checks pass. The unchanged raw-attribute regression now passes with its editor visible when no definition exists. New schema tests select the exact SKU row rather than racing debounced search against an existing 25-row result. Existing snapshot tolerances and test assertions were not weakened. The intentional invalid-financial-record error-boundary console error remains expected and its test passes.
+
+Final local-file photo workload observations (not remote cloud throughput):
+
+| Products | Unique images | Image bytes | Import | Grid edit | Submission | Sampled renderer JS heap |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | 10 | 5,995,006 | 665 ms | 100 ms | 3,431 ms | 68,908,624 bytes |
+| 50 | 50 | 34,866,938 | 2,823 ms | 232 ms | 19,462 ms | 102,147,528 bytes |
+| 100 | 50 | 34,866,938 | 2,113 ms | 148 ms | 19,916 ms | 110,365,572 bytes |
+| 500 | 50 | 34,866,938 | 2,750 ms | 177 ms | 32,812 ms | 100,551,500 bytes |
+
+Each image request adds 120 ms of fixed latency; no bandwidth cap is simulated. The 50-product case aborts one image request and recovers through refresh/local restore in 18,526 ms. Sequential image decoding observations: 172 / 927 / 967 / 802 ms. Every saved image association is verified across paged API results. PNG/JPEG textures vary dimensions/encoding/content; 100/500 products reuse 50 files. These are not 500 distinct production photos. Browser origin quota/usage and full fixture dimensions/bytes are in `reports/listing-phase3c-performance.json`.
+
+Heap is sampled Chromium renderer JavaScript only, not native/GPU/browser-process/server peaks. Earlier automated-buffer recovery imports sampled roughly 0.9 GB; a same-mode repeat after decoder changes did not demonstrate lower aggregate heap. The final local-file path avoids automation's Base64 transfer overhead. Do not attribute cross-mode differences to the decoder alone or treat these observations as memory guarantees. JSON/base64 recovery still has whole-file costs. Baseline/control reports preserve the measurements.
+
+Reproduce: `npm test -- --maxWorkers=1`, `npx playwright test`, `npm run build`, `npm run lint`, `npm audit --fetch-retries=0 --fetch-timeout=20000`, `npx tsx scripts/production-smoke.ts`. Cloud harness: `npx tsx scripts/accept-listing-cloud.ts --run` (creates retained isolated accounts/data) or `--run --reuse` (reuses only verified test identities from its previous report). Credentials remain in ignored server configuration/process memory. `SELLERPIECE_PHOTO_BUFFER_INPUT=1` selects the separate automation-buffer measurement mode; default photo tests use actual local files. See [Phase 3C](SELLERPIECE_PHASE3C.md) for exact scope, retained-data behavior and remaining external acceptance.
+
 ## Phase 3B final verification — 22 October 2026
 
 - `npm test -- --maxWorkers=1`: **249 checks in 40 files passed**, 72.70s. Includes all 38 SQL checks, durable intake/image APIs, restart/replay, partial rejection, image budgets/decoding/checksums, inheritance and stateless AI accounting.

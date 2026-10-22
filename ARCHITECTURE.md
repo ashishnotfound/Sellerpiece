@@ -1,5 +1,9 @@
 # Architecture
 
+## Phase 3C addition — 22 October 2026
+
+Owned Product Type Definitions now drive reusable category fields in the single/shared/bulk detail editors. Presentation-only schema resolution reuses the existing validator dialect; server acceptance still independently checks the full definition. Family creation preserves complete explicit relationships. Portable image recovery decodes into a byte buffer without mapped character arrays. Controlled built-browser acceptance now exercises actual Auth, PostgREST transactions and private Storage in isolated retained workspaces, including a 50-draft interrupted/resumed editor handoff. No migration or Amazon/AI write gate changed. See [Phase 3C](SELLERPIECE_PHASE3C.md) for evidence and remaining live-category requirements.
+
 ## Phase 3B addition — 22 October 2026
 
 The existing local bulk editor now opens shared-information product batches with scoped IndexedDB image blobs and portable recovery. Confirmed Mass Submit sends bounded immutable chunks to the existing bulk repository; private media readiness and transactional row acceptance support interruption/replay without overwriting accepted drafts. Optional draft assistance reuses AI accounting but discards private draft facts/results instead of creating Research sessions. Node/Sharp validates uploads. See [Phase 3B](SELLERPIECE_PHASE3B.md) for protocol, limits, cleanup and unverified live category acceptance. Financial calculations and Amazon publishing gates are unchanged.

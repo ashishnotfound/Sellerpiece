@@ -1,5 +1,9 @@
 # Supabase integration
 
+## Phase 3C — 22 October 2026
+
+The existing project's actual Auth/API/PostgREST/private Storage stack now passes controlled authenticated 50-draft editor interruption/resume/replay and independent persisted-reference checks, direct RLS/no-mutation checks, session refresh, duplicate rejection and partial correction. The harness uses isolated retained test identities/workspaces and explicitly synthetic definitions; it does not send mail or certify Amazon category acceptance. No migration, bucket policy, provider secret, user deletion or project change. See SELLERPIECE_PHASE3C.md and reports/listing-phase3c-cloud.json. Historical Phase 3B acceptance limitations below no longer describe this controlled cloud check.
+
 ## Phase 3B — 22 October 2026
 
 Two additive migrations bring existing `reyo-image-host` (`owrztiubkhgfnsyiczzi`) to 24 migrations. New media and row-acceptance tables enforce tenant RLS and service-only mutation. The private listing bucket has a 5 MiB/object restriction; browser direct uploads were not enabled. A controlled 414-byte Storage probe round-tripped, denied anonymous access and removed its own object. This is service-side Storage verification, not signed-in seller submission acceptance. No new security advisor warnings; existing leaked-password protection remains disabled. Setup/operating details and remaining acceptance: [Phase 3B](SELLERPIECE_PHASE3B.md).

@@ -1,5 +1,9 @@
 # Implementation progress
 
+## Phase 3C — 22 October 2026
+
+Schema-driven category forms, nested units/arrays/enums/conditions, shared category inheritance, complete family relationships and image-recovery allocation improvements are implemented. Actual built live-editor Mass Submit recovers from 20 accepted rows to exactly 50 verified drafts using isolated test identities and real Supabase/private Storage; direct RLS, refresh, duplicate and partial correction checks pass. Requirements/products remain synthetic; actual Amazon category acceptance and 10/100/500 cloud benchmarks remain incomplete. See [Phase 3C](SELLERPIECE_PHASE3C.md) and current TEST_RESULTS.md. Historical Phase 3B gaps below describe that earlier release.
+
 ## Phase 3B — 22 October 2026
 
 Core manual listing/image workflows, shared-information local batches, per-row overrides, IndexedDB blob recovery, bounded resumable Mass Submit, private image persistence, atomic draft acceptance and optional stateless AI review are implemented. Controlled end-to-end 10/50/100/500 workloads persist real drafts and images and replay without duplicates. Cloud Storage round-trip/anonymous denial and additive RLS/grants are verified. Full live seller/category acceptance, public deployment and marketplace image publication remain unverified/disabled. See [Phase 3B delivery guide](SELLERPIECE_PHASE3B.md) and TEST_RESULTS.md for exact scope/evidence; do not interpret this as blanket production certification.

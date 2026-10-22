@@ -37,6 +37,9 @@ See SELLERPIECE_PHASE3A.md. Existing broader milestones below remain independent
 
 ## Subsequent milestones (not complete)
 
+- [x] Phase 3C functional increment: owned-schema category forms, family relationship protection, recovery allocation improvement, actual 50-draft cloud editor interruption/replay and private-media/RLS checks. See SELLERPIECE_PHASE3C.md.
+- [ ] Phase 3C external acceptance: seller-authorized actual PTDs/category matrix, 10/100/500 cloud workloads, constrained bandwidth/device/native-memory profiles and separately reviewed Amazon-compatible image delivery. No publishing enabled.
+
 - [x] Phase 2 offline workflow: secure workbook/CSV/JSON imports, 1,000-row mapping/editing, autofill/presets, variations, durable jobs, guarded JSON feed contracts and processing-report/failed-item review. See SELLERPIECE_BULK_LISTINGS.md.
 - [ ] Phase 2 live acceptance: independently verified Amazon developer/seller authorization, real PTDs and read/preview/feed/report observations. Both write gates remain false; existing-SKU updates and partial-family retry need separate reviewed workflows.
 - [ ] Phase 3: licensed research providers, provenance/freshness, shared product/keyword libraries, processor and launchpad.

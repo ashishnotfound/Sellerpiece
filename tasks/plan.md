@@ -86,3 +86,10 @@ Extend `/api/bulk-listings`, the existing authentication and the Phase 1 listing
 6. Verify import/validation at 100/500/1,000 rows; isolated browser workflow, permissions/RLS, regressions, build/lint, additive migration and rollback-only cloud verification. Commit tested milestones and report actual evidence.
 
 Official feed workflow: https://developer-docs.amazon/sp-api/docs/submit-a-feed . Current RLS grant/policy guidance: https://supabase.com/docs/guides/database/postgres/row-level-security . Supabase changelog reviewed; the November TLS cipher change does not affect this Node runtime. No project reset, user deletion, credential changes or remote listing writes are authorized by this phase.
+
+## Phase 3C — 22 October 2026
+
+1. Verify 249-check baseline and actual authenticated Supabase acceptance in isolated retained test workspaces.
+2. Build reusable bounded schema forms over existing validation, shared/single/row attribute contracts; retain advanced JSON and fail-closed final validation.
+3. Exercise representative PNG/JPEG workloads, recovery and tenant isolation; preserve publishing/AI gates.
+4. Run regression/browser/build/lint/security checks, document external gaps and commit a tested functional slice.
