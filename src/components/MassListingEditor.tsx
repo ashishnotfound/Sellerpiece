@@ -22,6 +22,7 @@ import {
   textAttribute,
 } from "./ListingFields";
 import { ListingImageManager } from "./ListingImageManager";
+import { SchemaListingForm } from "./SchemaListingForm";
 import { DraftAssistance } from "./DraftAssistance";
 function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob),
@@ -308,6 +309,7 @@ export function MassListingEditor({
         <label>
           Product-type definition
           <select
+            aria-label="Product-type definition"
             value={
               job.creation!.definitionId ?? job.rows[0]?.definitionId ?? ""
             }
@@ -331,6 +333,20 @@ export function MassListingEditor({
               ))}
           </select>
         </label>
+        <fieldset disabled={!canWrite}>
+          <SchemaListingForm
+            shared
+            data={job.creation!.shared}
+            definition={definitions.find(
+              (d) =>
+                d.id ===
+                (job.creation!.definitionId ?? job.rows[0]?.definitionId),
+            )}
+            onChange={(name, value) =>
+              change((j) => updateShared(j, "attributes." + name, value))
+            }
+          />
+        </fieldset>
         <button
           disabled={!canWrite || !job.creation!.shared.productType}
           onClick={() =>
@@ -730,6 +746,11 @@ export function MassListingEditor({
             <ListingFields
               data={row.data}
               onChange={(f, v) => edit(row, f, v)}
+            />
+            <SchemaListingForm
+              definition={definitions.find((d) => d.id === row.definitionId)}
+              data={row.data}
+              onChange={(name, value) => edit(row, "attributes." + name, value)}
             />
             <ListingImageManager
               ids={row.localImages ?? []}

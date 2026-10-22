@@ -75,7 +75,7 @@ export function safeJson(value: unknown) {
   if (utf8Bytes(JSON.stringify(value)) > 192000)
     throw new Error("JSON too large");
 }
-function validator() {
+export function listingSchemaValidator() {
   const ajv = new Ajv2019({
     allErrors: true,
     strictSchema: true,
@@ -164,12 +164,12 @@ function path(error: ErrorObject) {
 }
 const schemaValidators = new WeakMap<
   object,
-  ReturnType<ReturnType<typeof validator>["compile"]>
+  ReturnType<ReturnType<typeof listingSchemaValidator>["compile"]>
 >();
 function compiledDefinition(schema: ProductDefinition["schema"]) {
   let check = schemaValidators.get(schema);
   if (!check) {
-    check = validator().compile(schema);
+    check = listingSchemaValidator().compile(schema);
     schemaValidators.set(schema, check);
   }
   return check;

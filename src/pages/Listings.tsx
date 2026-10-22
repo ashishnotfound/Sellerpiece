@@ -28,6 +28,7 @@ import type {
 import "./listings.css";
 import { ResearchKeywordPicker } from "../components/ResearchKeywordPicker";
 import { ListingFields } from "../components/ListingFields";
+import { SchemaListingForm } from "../components/SchemaListingForm";
 import { ListingImageManager } from "../components/ListingImageManager";
 import { DraftAssistance } from "../components/DraftAssistance";
 import { putField } from "../domain/mass-editor";
@@ -1051,30 +1052,38 @@ export function Listings({ page }: { page: string }) {
                     still preserve your supplied attributes as a draft.
                   </p>
                 )}
-                {properties ? (
-                  Object.entries(properties).map(([name, property]) => (
+                <SchemaListingForm
+                  definition={definition}
+                  data={data}
+                  onChange={attribute}
+                />
+                <details>
+                  <summary>Advanced product attributes JSON</summary>
+                  {properties ? (
+                    Object.entries(properties).map(([name, property]) => (
+                      <JsonField
+                        key={`${saved?.id}-${definition?.id}-${name}`}
+                        name={`${property.title ?? name} (${name})${required.includes(name) ? " — required" : " — optional or conditional"}`}
+                        value={data.attributes[name]}
+                        description={property.description}
+                        onValue={(v) => attribute(name, v)}
+                      />
+                    ))
+                  ) : (
                     <JsonField
-                      key={`${saved?.id}-${definition?.id}-${name}`}
-                      name={`${property.title ?? name} (${name})${required.includes(name) ? " — required" : " — optional or conditional"}`}
-                      value={data.attributes[name]}
-                      description={property.description}
-                      onValue={(v) => attribute(name, v)}
+                      key={saved?.id ?? "new"}
+                      name="Product attributes JSON"
+                      requiredObject
+                      value={data.attributes}
+                      onValue={(v) => {
+                        if (v && typeof v === "object" && !Array.isArray(v))
+                          edit("attributes", v as Record<string, unknown>);
+                        else
+                          setError("Product attributes must be a JSON object.");
+                      }}
                     />
-                  ))
-                ) : (
-                  <JsonField
-                    key={saved?.id ?? "new"}
-                    name="Product attributes JSON"
-                    requiredObject
-                    value={data.attributes}
-                    onValue={(v) => {
-                      if (v && typeof v === "object" && !Array.isArray(v))
-                        edit("attributes", v as Record<string, unknown>);
-                      else
-                        setError("Product attributes must be a JSON object.");
-                    }}
-                  />
-                )}
+                  )}
+                </details>
               </div>
             )}
             {tab === "Review" && (
