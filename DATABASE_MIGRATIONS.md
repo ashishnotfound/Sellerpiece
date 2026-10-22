@@ -1,5 +1,12 @@
 # Database migrations
 
+## Phase 3B — applied 21 October 2026
+
+- `20261021120242_mass_listing_intake.sql`: tenant-RLS media/acceptance tables, restricted writer RPCs and empty-intake support limited to Mass Submit jobs.
+- `20261021145754_listing_media_lifecycle.sql`: readiness/deletion lifecycle, bounded cleanup claims, media-locking draft writer and abandoned-intake guard.
+
+Both are applied to existing `owrztiubkhgfnsyiczzi`; 24 migrations total. No reset or user/listing deletion. All 38 embedded database tests pass, including cross-tenant media/RPC denial, atomic replay after later edits and cleanup reference protection. Cloud checks confirm RLS and absent browser write/RPC grants. Bucket creation uses the supported Storage API. Applied files are immutable; use a forward migration for corrections. See [Phase 3B](SELLERPIECE_PHASE3B.md).
+
 ## Phase 3A — 15 October 2026
 
 Applied additive migration `20261015133935_ai_research_engine.sql` to the existing `owrztiubkhgfnsyiczzi` project; 22 migrations total. It adds AI accounting/allowances and tenant Research libraries, service-only RPCs and protected snapshot usage integration. It does not reset existing data/users. All 37 database checks pass within the 236-check suite. Cloud grants deny authenticated private AI reads/privileged writes and anonymous reservation calls. Advisors show no new security warnings. Never rewrite this applied migration; corrections require a forward migration. Details: [Phase 3A](SELLERPIECE_PHASE3A.md).

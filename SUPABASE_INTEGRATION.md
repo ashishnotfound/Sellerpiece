@@ -1,5 +1,9 @@
 # Supabase integration
 
+## Phase 3B — 22 October 2026
+
+Two additive migrations bring existing `reyo-image-host` (`owrztiubkhgfnsyiczzi`) to 24 migrations. New media and row-acceptance tables enforce tenant RLS and service-only mutation. The private listing bucket has a 5 MiB/object restriction; browser direct uploads were not enabled. A controlled 414-byte Storage probe round-tripped, denied anonymous access and removed its own object. This is service-side Storage verification, not signed-in seller submission acceptance. No new security advisor warnings; existing leaked-password protection remains disabled. Setup/operating details and remaining acceptance: [Phase 3B](SELLERPIECE_PHASE3B.md).
+
 ## Phase 3A — 15 October 2026
 
 Existing project `reyo-image-host` (`owrztiubkhgfnsyiczzi`) now has additive AI/research migration `20261015133935_ai_research_engine.sql`, 22 total migrations. Encrypted provider store, verified membership, workspace RLS and UUID/AAL2 owner gate are preserved. No reset or user deletion. Atomic service-only AI reservations and tenant Research RPCs have database/API coverage; direct cloud permission checks deny browser roles. No new advisor security warnings; existing leaked-password warning remains. Current pricing/test limits and privacy details: [Phase 3A](SELLERPIECE_PHASE3A.md).

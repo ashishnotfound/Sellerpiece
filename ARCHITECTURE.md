@@ -1,5 +1,9 @@
 # Architecture
 
+## Phase 3B addition — 22 October 2026
+
+The existing local bulk editor now opens shared-information product batches with scoped IndexedDB image blobs and portable recovery. Confirmed Mass Submit sends bounded immutable chunks to the existing bulk repository; private media readiness and transactional row acceptance support interruption/replay without overwriting accepted drafts. Optional draft assistance reuses AI accounting but discards private draft facts/results instead of creating Research sessions. Node/Sharp validates uploads. See [Phase 3B](SELLERPIECE_PHASE3B.md) for protocol, limits, cleanup and unverified live category acceptance. Financial calculations and Amazon publishing gates are unchanged.
+
 ## Phase 3A addition — 15 October 2026
 
 Research and AI are separate modules: bounded provider adapter, durable budgeted router, restricted owner controls, tenant Research repository and lazy Research UI. Existing encrypted provider records are reused. Atomic SQL reservations precede every inference send; unknown outcomes retain reservations. Approved keyword pickers connect single/local/cloud listing drafts. No financial calculation or Amazon write gate changed. See [Phase 3A architecture and operating guide](SELLERPIECE_PHASE3A.md).

@@ -1,5 +1,29 @@
 # Test results — updated 15 October 2026
 
+## Phase 3B final verification — 22 October 2026
+
+- `npm test -- --maxWorkers=1`: **249 checks in 40 files passed**, 72.70s. Includes all 38 SQL checks, durable intake/image APIs, restart/replay, partial rejection, image budgets/decoding/checksums, inheritance and stateless AI accounting.
+- `npx playwright test`: **47 passed**, 3.4m. Previous 37 retained; ten new tests cover manual/image/local recovery, 10/50/100/500 submissions, interrupted-request recovery, private single images, AI partial approval, IndexedDB upgrade, navigation flush and storage failure/export. Controlled manual preparation observed zero listing-data mutation requests before Mass Submit.
+- Build, lint and `npx tsx scripts/production-smoke.ts`: passed. Built live-mode health OK; no browser errors; read-only public demo; anonymous listing media, Mass Submit and draft-assistance access denied. Existing ExcelJS/worker size warnings remain.
+- `npm audit --omit=dev --fetch-retries=0 --fetch-timeout=20000`: **0 vulnerabilities**. An earlier audit timed out; the bounded retry succeeded.
+- Both Phase 3B migrations applied (24 total), cloud RLS/grants verified. Private Storage round-trip/anonymous denial/own-probe removal passed. Signed-in seller cloud submission is not claimed. No new advisor security warnings; existing leaked-password protection warning remains.
+- Phase 3B live inference calls/spend: **0**. Positive AI UI responses are explicitly mocked; actual fixture denial, partial approval and discarded accounting-result semantics are tested. Marketplace writes: **0**. No public deployment.
+
+Final measured Review Mass Submit to first durable completion:
+
+| Products | Elapsed | Accepted | Unique images |
+| --- | --- | --- | --- |
+| 10 | 1,094 ms | 10 | 5 |
+| 50 | 4,145 ms | 50 | 5 |
+| 100 | 2,963 ms | 100 | 5 |
+| 500 | 15,951 ms | 500 | 5 |
+
+The 50-product case includes a deliberately failed request and reload/resume. Each batch reuses five compressible 1000×1000 PNGs (65,687 bytes), not hundreds of unique full-resolution photos. Every saved product's image association is checked across pages; replay preserves draft counts. Renderer metrics after replay are not peak process memory or cloud throughput. See [performance](reports/listing-phase3b-performance.json), [storage](reports/listing-phase3b-storage.json), [verification](reports/listing-phase3b-verification.json) and [Phase 3B guide](SELLERPIECE_PHASE3B.md).
+
+Test infrastructure now uses isolated synthetic listing files, version-aware IndexedDB inspection, consistent fixture-date automation clocks on server/browser, and a polling resize assertion with the same overflow threshold. Production freshness rules, financial formulas and screenshot tolerances are unchanged. The financial error-boundary test deliberately emits its expected console error and passes.
+
+Implementation commits: `62de5eb`, `5b74e82`. Earlier results below are historical.
+
 ## Phase 3A final verification
 
 - `npm test -- --maxWorkers=1`: **236 checks / 37 files passed**, 51.41s. Includes SQL tenant isolation/atomic budget/idempotency/cache, provider validation/errors, API persistence/exports/approved bulk draft application.

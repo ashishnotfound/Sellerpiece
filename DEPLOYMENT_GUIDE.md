@@ -1,5 +1,9 @@
 # Deployment guide
 
+## Phase 3B deployment note
+
+Local build/API/browser verification does not deploy this release. Both listing-media migrations are applied and private bucket setup is verified on `owrztiubkhgfnsyiczzi`. Reproduce with `scripts/setup-listing-media.ts` only against the intended project; it refuses a different hostname. Keep credentials server-side. Upload decoding uses pinned native Sharp on Node; verify native dependency packaging before any serverless deployment. The new Mass Submit processor is bounded/resumable but client-driven, not an autonomous deployed scheduler. Private image publication and live Amazon writes remain blocked. See [Phase 3B](SELLERPIECE_PHASE3B.md).
+
 ## Phase 3A deployment note
 
 The AI/research migration is applied to existing `owrztiubkhgfnsyiczzi`; frontend/API changes are locally verified, not publicly deployed. Preserve service-role/encryption secrets only on the server. The existing serverless include-files configuration now includes the small diagnostic PNG; verify artifact packaging before deployment. Do not enable workspace inference or raise global budgets implicitly during deployment. Fixed provider endpoints, explicit approved prices, atomic SQL reservations and the AAL2 owner gate are required. Review provider privacy terms and choose a retention policy before public production use. See [Phase 3A](SELLERPIECE_PHASE3A.md); prior hosting/Cron limitations remain.

@@ -1,5 +1,9 @@
 # Database schema
 
+## Phase 3B addition
+
+Added public tenant-RLS `listing_media` (hash, size, dimensions, type, readiness/deletion) and `listing_mass_rows` (durable job/row-to-draft acceptance). Images live in private `sellerpiece-listing-media`, with server-derived tenant/hash paths. `listing_bulk_jobs.data.mass` carries the immutable intake manifest, progress, acceptance IDs and image-byte reservations. Application service-only RPCs register media, accept a row transactionally and claim cleanup. Draft writes lock referenced media against deletion. Existing revisions retain image references. See [Phase 3B](SELLERPIECE_PHASE3B.md); 24 migrations total.
+
 ## Phase 3A addition
 
 Migration `20261015133935_ai_research_engine.sql` adds private service-only `ai_policy`, `ai_workspace_limits`, `ai_provider_state`, `ai_requests`; public tenant-RLS `research_products`, `research_sessions`, `research_keywords`, `research_groups`, `research_history`. Browser writes and privileged RPC execution are denied. Server RPCs verify the current actor/workspace, reserve budgets atomically, finalize usage and materialize successful owned results. Research products use revision checks. No new credential table. See [Phase 3A](SELLERPIECE_PHASE3A.md) for cache/privacy and API boundaries.

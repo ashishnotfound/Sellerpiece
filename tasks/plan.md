@@ -1,5 +1,20 @@
 # SellerPiece research and listings implementation plan
 
+## Phase 3B extension — 21 October 2026
+
+Core implementation is committed as `62de5eb` (durable intake/private media/contracts/security) and `5b74e82` (editor/recovery/optional AI/browser coverage). See SELLERPIECE_PHASE3B.md for final acceptance boundaries. Cloud migrations and private Storage are applied/verified; live seller/PTD acceptance and deployment remain unverified. Final regression evidence is recorded in TEST_RESULTS.md.
+
+Extend the existing local editor, listing forms, schema validator, protected-listing checks and durable bulk repository. Preserve all earlier incomplete milestones below. No production deployment, inference spend or Amazon publishing is authorized by this implementation.
+
+1. Manual contracts: shared attributes with explicit overrides, row creation/duplication/reorder, consistent detailed/spreadsheet values and preliminary validation. Verify inheritance/undo/families in focused tests.
+2. Local assets: versioned IndexedDB blob store, bounded PNG/JPEG validation, lazy previews, ordering/replacement and portable bounded export/import. Verify refresh/storage failures/account isolation without listing-data server writes.
+3. Mass Submit: explicit confirmation creates a tenant-owned durable intake. Bounded row chunks and content-addressed image uploads, immutable manifest/checkpoints, actual schema/protection validation and idempotent per-row draft saves. Private image access, partial errors, retry/recovery and abandoned-asset cleanup. Verify API/database tests before UI integration.
+4. Existing single listing: reusable complete structured attribute fields with raw category-specific schema editing; real image handling and saved revision support. Preserve existing APIs and Amazon gates.
+5. Optional assistance: extend existing budgeted engine with stateless result handling; no Research session/result persistence for unsubmitted draft facts. Explicit consent and field-by-field approval; no live charge during regression.
+6. Acceptance: existing complete suite, real fixture end-to-end single and 10/50/100 batches with images, measured 500 workload, refresh/interruption/duplicate recovery, build/lint/security inspection. Additive migration only, actual cloud verification when available. Document partial/unverified external acceptance honestly.
+
+Dependencies follow this order; each slice gets focused failing tests first and a verified commit. Detailed task tracking is appended to tasks/todo.md. Maximum batch 500 for the new creation flow; legacy imports retain their existing limits. Image upload bound 5 MiB each, max 9 per listing; upload one image at a time and metadata chunks of 20. No public image bucket and no arbitrary remote fetching. Shared changes preserve explicit per-row overrides. Local drafts stay retained after durable acceptance.
+
 15 October 2026. Repository: E:/sellerboard. The brief calls the product SellerPiece; the current application shell remains Ledgerboard and public Auth uses SellerLayer. Extend the existing application without renaming infrastructure, replacing authentication, or rebuilding analytics. No live Amazon action is authorized by merely opening these tools.
 
 ## Existing architecture assessment

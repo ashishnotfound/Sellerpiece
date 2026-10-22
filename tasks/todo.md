@@ -1,5 +1,16 @@
 # SellerPiece execution checklist
 
+## Phase 3B — current implementation
+
+- [x] Shared information, overrides, row operations and synchronized manual detailed/grid editor; focused domain tests.
+- [x] Versioned local image blobs, lazy management and portable recovery with refresh/quota/isolation coverage.
+- [x] Bounded resumable Mass Submit, private image persistence, per-row idempotent draft processing and partial-error recovery; API/SQL tests.
+- [x] Common single-listing fields and actual image workflow; saved revisions and controlled browser acceptance.
+- [x] Optional stateless budgeted AI draft assistance with explicit partial approval and preserved manual data.
+- [x] Measured 10/50/100/500 controlled acceptance and implementation commits. Final command results: TEST_RESULTS.md.
+- [ ] Live Amazon category/definition and signed-in seller cloud acceptance; no production deployment/publication claim.
+- [ ] Complete nontechnical category form rendering and representative large-photo profiling before a broad production release.
+
 ## Phase 3A — verified 15 October 2026
 
 - [x] Exact-model provider checks, bounded structured adapter and durable compatible routing.

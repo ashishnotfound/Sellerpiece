@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-21",
+  "projectRef": "owrztiubkhgfnsyiczzi",
+  "bucket": "sellerpiece-listing-media",
+  "privateRoundTrip": true,
+  "anonymousReadDenied": true,
+  "probeRemoved": true,
+  "bytes": 414,
+  "scope": "Service-side storage probe only; not a signed-in seller API acceptance test"
+}

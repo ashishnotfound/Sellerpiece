@@ -1,5 +1,9 @@
 # Implementation progress
 
+## Phase 3B — 22 October 2026
+
+Core manual listing/image workflows, shared-information local batches, per-row overrides, IndexedDB blob recovery, bounded resumable Mass Submit, private image persistence, atomic draft acceptance and optional stateless AI review are implemented. Controlled end-to-end 10/50/100/500 workloads persist real drafts and images and replay without duplicates. Cloud Storage round-trip/anonymous denial and additive RLS/grants are verified. Full live seller/category acceptance, public deployment and marketplace image publication remain unverified/disabled. See [Phase 3B delivery guide](SELLERPIECE_PHASE3B.md) and TEST_RESULTS.md for exact scope/evidence; do not interpret this as blanket production certification.
+
 ## Phase 3A — verified 15 October 2026
 
 Implemented budgeted multi-provider AI, reviewed keyword/visible-image suggestions, tenant product/session/keyword/group/history libraries, draft keyword reuse and owner usage/allowance controls. Groq real text and vision diagnostics passed; four requests including two failures cost an estimated $0.004137, actual billing unknown. NVIDIA exact-model discovery passed but inference awaits verified pricing. Workspace inference remains opt-in; global diagnostic ceiling stays $0.01. Regression: 236 automated checks, 37 browser tests, build/lint/built smoke passed. Full scope, tests and limitations: [SELLERPIECE_PHASE3A.md](SELLERPIECE_PHASE3A.md). Broader research roadmap remains open.

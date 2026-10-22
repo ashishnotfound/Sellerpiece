@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-22",
+  "environment": "Local Chromium and real controlled fixture HTTP/filesystem services",
+  "samples": [
+    {
+      "count": 10,
+      "elapsedMs": 1094,
+      "uniqueImages": 5,
+      "imageBytes": 65687,
+      "rendererMetrics": [
+        {
+          "name": "TaskDuration",
+          "value": 0.451196
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 34353896
+        }
+      ],
+      "accepted": 10,
+      "replayedWithoutDuplicates": true
+    },
+    {
+      "count": 50,
+      "elapsedMs": 4145,
+      "uniqueImages": 5,
+      "imageBytes": 65687,
+      "rendererMetrics": [
+        {
+          "name": "TaskDuration",
+          "value": 1.169077
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 40899240
+        }
+      ],
+      "accepted": 50,
+      "replayedWithoutDuplicates": true
+    },
+    {
+      "count": 100,
+      "elapsedMs": 2963,
+      "uniqueImages": 5,
+      "imageBytes": 65687,
+      "rendererMetrics": [
+        {
+          "name": "TaskDuration",
+          "value": 0.983024
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 38129492
+        }
+      ],
+      "accepted": 100,
+      "replayedWithoutDuplicates": true
+    },
+    {
+      "count": 500,
+      "elapsedMs": 15951,
+      "uniqueImages": 5,
+      "imageBytes": 65687,
+      "rendererMetrics": [
+        {
+          "name": "TaskDuration",
+          "value": 2.924815
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 68800836
+        }
+      ],
+      "accepted": 500,
+      "replayedWithoutDuplicates": true
+    }
+  ],
+  "imageWorkload": "Five compressible 1000x1000 PNGs, 65687 bytes total, reused across products",
+  "peakProcessMemoryMeasured": false,
+  "cloudThroughputMeasured": false,
+  "marketplaceWrites": false
+}

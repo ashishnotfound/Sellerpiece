@@ -1,5 +1,9 @@
 # Platform administration — Phase 2.5
 
+## Phase 3B integration
+
+Draft assistance uses the same encrypted provider store, owner/workspace allowances, atomic reservations and usage dashboard. It stores only a discarded-result marker, not unsubmitted listing facts, image bytes or Research sessions. No Phase 3B live inference or budget increase occurred. Media cleanup is a workspace-writer operation scoped to unreferenced files, retaining saved revisions and active intakes. Owner UUID/MFA and role boundaries are unchanged. See SELLERPIECE_PHASE3B.md.
+
 ## Phase 3A controls
 
 AI Providers now includes exact saved-model checks, explicit budgeted text/image tests, global daily/test caps, per-workspace request/token/cost/concurrency allowances and UTC usage/errors/rate-limit/estimated-cost tables. Owner UUID, active session and AAL2 are still required. Keys use the original encrypted store. Tests never run on page load. Four authorized diagnostics are consumed; global ceiling remains $0.01. Groq text/vision passed; NVIDIA awaits verified pricing. Workspace allowances default disabled. See [Phase 3A operating guide](SELLERPIECE_PHASE3A.md) before approving further spend.

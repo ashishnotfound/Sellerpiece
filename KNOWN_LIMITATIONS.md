@@ -1,5 +1,9 @@
 # Known limitations
 
+## Phase 3B — 22 October 2026
+
+The new local creation path is verified through controlled server persistence; legacy cloud import/snapshot paths remain separate compatibility flows. Mass Submit is capped at 500 products, 12 MiB client metadata and 100 MiB unique uploaded image bytes; each PNG/JPEG is at most 5 MiB, nine per product. Bounded processing pauses when the browser closes and resumes from durable checkpoints. Common fields use actual-schema validation plus an additional JSON editor, not a complete nontechnical renderer for every Amazon category. Live Amazon authorization/fresh PTDs, a signed-in seller cloud submission and public image-publication workflow remain unverified. Private assets cannot be published through old feed paths. Single-listing pending image bytes require Save before refresh; persistent local image recovery belongs to Bulk Listing. The 500-row benchmark uses five compressible test images, not 500 unique full-resolution photographs. See [Phase 3B](SELLERPIECE_PHASE3B.md).
+
 ## Phase 3A boundaries — 15 October 2026
 
 Groq text/vision diagnostics passed; NVIDIA inference awaits verified pricing. Real keyword-content generation has mocked regression coverage but no live content smoke. Global diagnostic ceiling remains $0.01/four requests consumed; workspace inference is disabled until explicit owner allowance. A normal request's conservative output reservation can exceed today's remaining allowance. No automatic budget increase. Preview model replacement needs reviewed capabilities/tests. AI phrases require semantic review; no volume/rank/CPC/sales/indexing observations are invented. Research archives do not erase records; 30-day cache reuse is not automatic retention deletion. Group chooser shows first 50 groups; libraries themselves are paginated. Full autonomous assistant, public deployment and Amazon publishing are outside this phase. See [Phase 3A](SELLERPIECE_PHASE3A.md).

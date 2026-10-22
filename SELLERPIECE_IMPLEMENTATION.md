@@ -1,5 +1,9 @@
 # SellerPiece research and listings progress
 
+## Phase 3B core workflows — 22 October 2026
+
+Shared-information batches, synchronized grid/detail editing, scoped local image blobs, portable recovery, explicit Mass Submit, per-row durable acceptance and private media are implemented on the existing systems. Optional AI assistance is consented and does not retain unsubmitted draft results in Research/cache. Real controlled 10/50/100/500 browser submissions and server restart/replay tests verify persistence and image association. Live Amazon category/seller cloud acceptance remains a separate unverified milestone. [Phase 3B guide](SELLERPIECE_PHASE3B.md) records working features, limits and evidence.
+
 ## Phase 3A delivered — 15 October 2026
 
 Research now supplies reviewed AI keywords/visible observations, persistent tenant libraries, groups/tags/history/export and approved keyword reuse in single/local/cloud drafts. Multi-provider inference uses existing encrypted keys, verified pricing and atomic budgets. Real Groq text/vision diagnostics passed within $0.01; NVIDIA remains blocked on pricing. Regression: 236 automated checks and 37 browser tests passed plus build/lint/built smoke. This completes the requested Phase 3A slice, not the broader licensed marketplace research/processor/launchpad roadmap. See [Phase 3A guide](SELLERPIECE_PHASE3A.md) for explicit allowance requirements and limitations.
