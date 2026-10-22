@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   Plus,
   ArrowLeft,
@@ -21,6 +27,10 @@ import type {
 } from "../domain/listing-types";
 import "./listings.css";
 import { ResearchKeywordPicker } from "../components/ResearchKeywordPicker";
+import { ListingFields } from "../components/ListingFields";
+import { ListingImageManager } from "../components/ListingImageManager";
+import { DraftAssistance } from "../components/DraftAssistance";
+import { putField } from "../domain/mass-editor";
 type Settings = {
   canWrite: boolean;
   connection: { sellerId: string; marketplace: string } | null;
@@ -137,6 +147,31 @@ export function Listings({ page }: { page: string }) {
     [image, setImage] = useState("");
   const form = useRef<HTMLFormElement>(null),
     publishKey = useRef(crypto.randomUUID());
+  const pendingImages = useRef(new Map<string, Blob>());
+  const readImage = useCallback(async (hash: string) => {
+    const local = pendingImages.current.get(hash);
+    if (local) return local;
+    const tenant = sessionStorage.getItem("ledgerboard_workspace");
+    const r = await fetch("/api/listings/media/" + hash, {
+      credentials: "same-origin",
+      headers: tenant ? { "X-Tenant-ID": tenant } : {},
+    });
+    if (!r.ok) throw Error("Saved image could not be read");
+    return r.blob();
+  }, []);
+  const storeImage = useCallback(async (hash: string, blob: Blob) => {
+    pendingImages.current.set(hash, blob);
+  }, []);
+  useEffect(() => {
+    const leave = (e: BeforeUnloadEvent) => {
+      if (pendingImages.current.size) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", leave);
+    return () => window.removeEventListener("beforeunload", leave);
+  }, []);
   useEffect(() => {
     if (page === "Create Listing") {
       setSaved(null);
@@ -220,6 +255,7 @@ export function Listings({ page }: { page: string }) {
       submissions: ListingSubmission[];
     }>("/api/listings/" + id);
     setSaved(result.draft);
+    pendingImages.current.clear();
     setData(structuredClone(result.draft.data));
     setDefinition(result.definition);
     setRevisions(result.revisions);
@@ -240,12 +276,57 @@ export function Listings({ page }: { page: string }) {
       (saved.definitionId ?? null) === definitionId
     )
       return saved;
-    const d = await request<ListingDraft>(
+    let d = await request<ListingDraft>(
       "/api/listings/" + (saved?.id ?? ""),
-      { data, revision: saved?.revision ?? 0, definitionId },
+      {
+        data: {
+          ...data,
+          ...(data.imageAssets
+            ? {
+                imageAssets: data.imageAssets.filter(
+                  (hash) => !pendingImages.current.has(hash),
+                ),
+              }
+            : {}),
+        },
+        revision: saved?.revision ?? 0,
+        definitionId,
+      },
       saved ? "PATCH" : "POST",
     );
     setSaved(d);
+    if (data.imageAssets?.some((hash) => pendingImages.current.has(hash))) {
+      for (const hash of data.imageAssets) {
+        const blob = pendingImages.current.get(hash);
+        if (!blob) continue;
+        const tenant = sessionStorage.getItem("ledgerboard_workspace");
+        const response = await fetch(
+          `/api/listings/${d.id}/media/${hash}?revision=${d.revision}`,
+          {
+            method: "PUT",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/octet-stream",
+              "X-Confirm-Image-Upload": "SAVE DRAFT IMAGE",
+              ...(tenant ? { "X-Tenant-ID": tenant } : {}),
+            },
+            body: blob,
+          },
+        );
+        if (!response.ok)
+          throw Error(
+            (await response.json()).error ??
+              "Image upload failed. Your selected images remain available in this tab.",
+          );
+      }
+      d = await request<ListingDraft>(
+        "/api/listings/" + d.id,
+        { data, revision: d.revision, definitionId },
+        "PATCH",
+      );
+      setSaved(d);
+      pendingImages.current.clear();
+    }
     setRefresh((n) => n + 1);
     publishKey.current = crypto.randomUUID();
     return d;
@@ -403,6 +484,30 @@ export function Listings({ page }: { page: string }) {
             </button>
           </div>
           <div className="listing-toolbar">
+            <button
+              type="button"
+              disabled={!canWrite || busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Remove up to 25 unreferenced images older than 48 hours? Images needed by saved revisions or active intakes are retained.",
+                  )
+                )
+                  void act(async () => {
+                    const r = await request<{ removed: number }>(
+                      "/api/listings/media-cleanup",
+                      {
+                        confirm:
+                          "REMOVE UNREFERENCED IMAGES OLDER THAN 48 HOURS",
+                      },
+                      "POST",
+                    );
+                    setNotice(r.removed + " unreferenced images removed.");
+                  });
+              }}
+            >
+              Clean up abandoned images
+            </button>
             <label>
               Search drafts
               <input
@@ -541,7 +646,14 @@ export function Listings({ page }: { page: string }) {
             </button>
           </div>
           <nav className="listing-tabs" aria-label="Listing editor">
-            {["Details", "Copy", "Attributes", "Review", "History"].map((t) => (
+            {[
+              "Details",
+              "Copy",
+              "Images",
+              "Attributes",
+              "Review",
+              "History",
+            ].map((t) => (
               <button
                 type="button"
                 key={t}
@@ -556,6 +668,13 @@ export function Listings({ page }: { page: string }) {
           <fieldset disabled={!canWrite || busy} className="listing-fieldset">
             {tab === "Details" && (
               <div className="panel listing-editor">
+                <p>
+                  For many products, use{" "}
+                  <a href="#Local Bulk Builder">
+                    Bulk Listing — shared information and local images
+                  </a>
+                  .
+                </p>
                 <div className="listing-form-grid">
                   <label>
                     Draft name
@@ -660,6 +779,16 @@ export function Listings({ page }: { page: string }) {
                     />
                   </label>
                 </div>
+                <ListingFields
+                  data={data}
+                  shared
+                  onChange={(field, value) => {
+                    const next = structuredClone(data);
+                    putField(next, field, value);
+                    setData(next);
+                    setValidation(null);
+                  }}
+                />
                 {data.creationType === "import" && (
                   <div className="listing-connection">
                     <p>
@@ -766,13 +895,30 @@ export function Listings({ page }: { page: string }) {
                 </ol>
               </div>
             )}
+            {tab === "Images" && (
+              <div className="panel listing-editor">
+                <p>
+                  Selected images remain in this tab until Save draft uploads
+                  them to private workspace storage. Use Bulk Listing for
+                  refresh-safe local image drafts.
+                </p>
+                <ListingImageManager
+                  ids={data.imageAssets ?? []}
+                  read={readImage}
+                  store={storeImage}
+                  disabled={!canWrite || busy}
+                  onChange={(ids) => edit("imageAssets", ids)}
+                />
+              </div>
+            )}
             {tab === "Copy" && (
               <div className="panel listing-editor">
                 <h3>Write from your product facts</h3>
                 <p className="listing-muted">
                   Manual copy is always editable. Limits come from the retrieved
                   Amazon definition; a count by itself does not prove
-                  compliance. AI generation is not configured.
+                  compliance. Optional AI suggestions require consent and an
+                  approved workspace allowance.
                 </p>
                 {[
                   ["item_name", "Product title"],
@@ -839,6 +985,22 @@ export function Listings({ page }: { page: string }) {
                     unavailable without a provider.
                   </small>
                 </label>
+                <DraftAssistance
+                  data={data}
+                  disabled={!canWrite || busy}
+                  readImage={
+                    data.imageAssets?.[0]
+                      ? () => readImage(data.imageAssets![0])
+                      : undefined
+                  }
+                  onApply={(changes) => {
+                    const next = structuredClone(data);
+                    for (const [field, value] of Object.entries(changes))
+                      putField(next, field, value);
+                    setData(next);
+                    setValidation(null);
+                  }}
+                />
                 <ResearchKeywordPicker
                   disabled={!canWrite || busy}
                   onApply={(keywords) =>

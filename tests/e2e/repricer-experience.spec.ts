@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Workspace } from "../../src/domain/types";
+import { FIXTURE_TODAY } from "../../src/domain/fixtures";
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date(FIXTURE_TODAY + "T12:00:00.000Z"));
+});
 
 test("seller creates a profile, assigns and enrolls exactly three SKUs, edits safe prices and persists pause/removal", async ({
   page,

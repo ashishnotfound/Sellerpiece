@@ -58,13 +58,15 @@ test("cashflow entry edit, settlement receipt, forecast and exports", async ({
     .analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 900 });
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth + 1,
-    ),
-  ).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth + 1,
+      ),
+    )
+    .toBe(true);
 });
 test("profit charts change grouping with real aggregate tables", async ({
   page,

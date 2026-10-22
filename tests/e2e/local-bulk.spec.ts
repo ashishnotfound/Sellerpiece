@@ -74,7 +74,7 @@ test("local workbook edits persist without cloud writes and restore through Inde
   const storage = await page.evaluate(async () => {
     const estimate = await navigator.storage.estimate();
     const bytes = await new Promise<number>((resolve, reject) => {
-      const request = indexedDB.open("sellerpiece-local-drafts", 1);
+      const request = indexedDB.open("sellerpiece-local-drafts");
       request.onerror = () => reject(Error("open"));
       request.onsuccess = () => {
         const db = request.result;
@@ -176,13 +176,11 @@ test("local draft lists stay isolated across verified workspace identities", asy
     r.fulfill({ json: { userId: "user-A", tenantId: tenant, canWrite: true } }),
   );
   await page.goto("/#Local Bulk Builder");
-  await page
-    .getByLabel("Local spreadsheet")
-    .setInputFiles({
-      name: "scope.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("SKU,Title\nA,Scoped fact"),
-    });
+  await page.getByLabel("Local spreadsheet").setInputFiles({
+    name: "scope.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("SKU,Title\nA,Scoped fact"),
+  });
   await page
     .getByRole("button", { name: "Import locally", exact: true })
     .click();

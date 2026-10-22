@@ -85,12 +85,20 @@ for (const path of [
   "/api/admin/ai/usage",
   "/api/research/config",
   "/api/bulk-listings/local-context",
+  "/api/bulk-listings/mass/11111111-1111-4111-8111-111111111111",
+  "/api/listings/media/" + "a".repeat(64),
 ]) {
   if (
     (await context.request.get("http://127.0.0.1:3001" + path)).status() !== 401
   )
     throw new Error("Anonymous protected API access was not rejected");
 }
+const assistDenied = await context.request.post(
+  "http://127.0.0.1:3001/api/listings/draft-assist",
+  { data: { consent: true } },
+);
+if (assistDenied.status() !== 401)
+  throw Error("Anonymous draft assistance was not rejected");
 const analyticsConfig = await context.request.get(
   "http://127.0.0.1:3001/api/visitors/config",
 );

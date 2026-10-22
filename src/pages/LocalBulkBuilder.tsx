@@ -22,6 +22,8 @@ import type { ProductDefinition, ListingData } from "../domain/listing-types";
 import "./listings.css";
 import "./bulk-listings.css";
 import { ResearchKeywordPicker } from "../components/ResearchKeywordPicker";
+import { MassListingEditor } from "../components/MassListingEditor";
+import { createBatch } from "../domain/mass-editor";
 const store = new LocalDrafts();
 function exportFile(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -39,6 +41,7 @@ export function LocalBulkBuilder() {
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [saved, setSaved] = useState(false),
+    [localSaveError, setLocalSaveError] = useState(""),
     [market, setMarket] = useState<"IN" | "US">("IN"),
     [defs, setDefs] = useState<ProductDefinition[]>([]),
     [definition, setDefinition] = useState(""),
@@ -75,7 +78,6 @@ export function LocalBulkBuilder() {
   useEffect(() => {
     let active = true;
     const verify = async () => {
-      setScope(null);
       try {
         const s = await request<LocalScope>("/api/bulk-listings/local-context");
         if (!active) return;
@@ -99,6 +101,7 @@ export function LocalBulkBuilder() {
     void verify();
     const focus = () => void verify();
     const authChange = () => {
+      setScope(null);
       setJob(null);
       setDefs([]);
       setDrafts([]);
@@ -141,13 +144,60 @@ export function LocalBulkBuilder() {
           .then(() => {
             if (key === scopeRef.current) {
               setSaved(true);
+              setLocalSaveError("");
               void refreshDrafts(scope);
             }
           })
-          .catch((e) => setError((e as Error).message));
+          .catch((e) => {
+            setError((e as Error).message);
+            setLocalSaveError((e as Error).message);
+          });
       }, 500);
     return () => clearTimeout(timer);
   }, [scope, job]);
+  useEffect(() => {
+    const navigate = (event: MouseEvent) => {
+      const anchor =
+        event.target instanceof Element
+          ? (event.target.closest("a[href]") as HTMLAnchorElement | null)
+          : null;
+      if (
+        !anchor ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download") ||
+        !scope?.canWrite ||
+        saved ||
+        !current.current
+      )
+        return;
+      const url = new URL(anchor.href);
+      if (url.origin !== location.origin || url.href === location.href) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const snapshot = current.current,
+        key = scopeKey(scope);
+      void store
+        .save(scope, snapshot)
+        .then(() => {
+          if (key !== scopeRef.current) return;
+          if (
+            current.current?.id !== snapshot.id ||
+            current.current.revision !== snapshot.revision
+          ) {
+            setNotice(
+              "New edits appeared while saving. Choose the destination again when ready.",
+            );
+            return;
+          }
+          setSaved(true);
+          setLocalSaveError("");
+          location.assign(url.href);
+        })
+        .catch((e) => setLocalSaveError((e as Error).message));
+    };
+    document.addEventListener("click", navigate, true);
+    return () => document.removeEventListener("click", navigate, true);
+  }, [scope, saved]);
   useEffect(() => {
     const leave = (e: BeforeUnloadEvent) => {
       if (current.current && !saved) {
@@ -330,6 +380,29 @@ export function LocalBulkBuilder() {
         {error && <p role="alert">{error}</p>}
       </section>
     );
+  if (job?.creation)
+    return (
+      <MassListingEditor
+        key={scopeKey(scope) + ":" + job.id}
+        job={job}
+        scope={scope}
+        store={store}
+        definitions={defs}
+        saved={saved}
+        storageError={localSaveError}
+        onClose={() => {
+          if (saved) setJob(null);
+          else
+            void store
+              .save(scope, job)
+              .then(() => setJob(null))
+              .catch((e) => setLocalSaveError((e as Error).message));
+        }}
+        onChange={(j) => {
+          if (scopeKey(scope) === scopeRef.current) setJob(j);
+        }}
+      />
+    );
   return (
     <section
       className="listing-shell bulk-shell"
@@ -390,6 +463,15 @@ export function LocalBulkBuilder() {
           >
             Import locally
           </button>
+          <button
+            disabled={!scope.canWrite || busy}
+            onClick={() => {
+              setJob(createBatch(market));
+              setSelected([]);
+            }}
+          >
+            Create product batch
+          </button>
           <a href="#Bulk Jobs">Cloud compatibility workflow</a>
         </div>
         <p>
@@ -434,6 +516,44 @@ export function LocalBulkBuilder() {
       {job && (
         <>
           <div className="listing-actions">
+            <button
+              disabled={busy || !scope.canWrite || job.rows.length > 500}
+              onClick={() => {
+                const next = structuredClone(job);
+                next.creation = {
+                  version: 1,
+                  shared: {
+                    ...createBatch(job.marketplace).creation!.shared,
+                    productType: job.rows[0]?.data.productType ?? "",
+                  },
+                  confirmed: false,
+                  definitionId: job.rows[0]?.definitionId ?? null,
+                };
+                next.rows.forEach((r) => {
+                  r.localImages = [];
+                  r.overrides = [
+                    ...Object.keys(r.data.attributes).map(
+                      (k) => "attributes." + k,
+                    ),
+                    ...(
+                      [
+                        "name",
+                        "sku",
+                        "productType",
+                        "creationType",
+                        "asin",
+                        "parentSku",
+                        "keywords",
+                        "notes",
+                      ] as const
+                    ).filter((k) => Boolean(r.data[k]?.length)),
+                  ];
+                });
+                setJob(next);
+              }}
+            >
+              Continue in Bulk Listing creation
+            </button>
             <strong>
               {job.filename} · {job.rows.length} rows
             </strong>

@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { FIXTURE_TODAY } from "../../src/domain/fixtures";
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date(FIXTURE_TODAY + "T12:00:00.000Z"));
+});
 test("pricing profile formulas, duplication, overrides, competitor details, history, filters and safe deletion", async ({
   page,
 }) => {

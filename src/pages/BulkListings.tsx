@@ -272,6 +272,100 @@ export function BulkListings() {
         </p>
       </section>
     );
+  if (detail?.job.mass) {
+    const intake = detail.job.mass;
+    return (
+      <section
+        className="listing-shell panel bulk-shell"
+        aria-label="Saved Mass Submit intake"
+      >
+        <h2>Mass Submit intake</h2>
+        <p>These are SellerPiece drafts. No Amazon publication is implied.</p>
+        <p>
+          {Object.keys(intake.accepted).length} drafts accepted ·{" "}
+          {intake.cursor} of {intake.total} products processed ·{" "}
+          {detail.job.status}
+        </p>
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        <button
+          disabled={busy}
+          onClick={() => {
+            setId("");
+            setDetail(null);
+          }}
+        >
+          All bulk jobs
+        </button>
+        <a href="#Listing Manager">Open saved listing drafts</a>
+        <a href="#Local Bulk Builder">Open retained local drafts</a>
+        <button
+          disabled={
+            busy ||
+            !intake.sealed ||
+            intake.cursor >= intake.total ||
+            detail.job.status === "cancelled"
+          }
+          onClick={() =>
+            void action(async () => {
+              let response = await request<
+                import("../domain/bulk-types").BulkJob
+              >(`${root}/mass/${id}/process`, {}, "POST");
+              while (response.mass!.cursor < response.rows.length)
+                response = await request(
+                  `${root}/mass/${id}/process`,
+                  {},
+                  "POST",
+                );
+            }, "Saved intake processing acknowledged")
+          }
+        >
+          Resume saved intake processing
+        </button>
+        <button
+          disabled={busy || detail.job.status === "cancelled"}
+          onClick={() => {
+            if (
+              window.confirm(
+                "Abandon remaining intake work? Accepted drafts will remain.",
+              )
+            )
+              void action(
+                () =>
+                  request(
+                    `${root}/mass/${id}/abandon`,
+                    { confirm: "ABANDON INTAKE" },
+                    "POST",
+                  ),
+                "Intake abandoned; accepted drafts retained",
+              );
+          }}
+        >
+          Abandon saved intake
+        </button>
+        <ul>
+          {detail.rows.map((row) => (
+            <li key={row.row}>
+              {row.data.name} · {row.data.sku} ·{" "}
+              {intake.accepted[String(row.row)]
+                ? "Draft saved"
+                : row.issues.map((i) => i.message).join("; ") ||
+                  "Awaiting processing"}
+            </li>
+          ))}
+        </ul>
+        <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          Previous intake products
+        </button>
+        <button
+          disabled={page * 50 >= detail.filteredTotal}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Next intake products
+        </button>
+      </section>
+    );
+  }
   return (
     <section
       className="listing-shell bulk-shell"
