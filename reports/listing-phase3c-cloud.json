@@ -1,0 +1,37 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "run": "f618c01a-54d3-4826-b95e-3786df36f7e3",
+  "at": "2026-10-22T08:52:40.606Z",
+  "checks": [
+    "Two actual Auth OTP confirmations and independent approved workspaces; no email delivery claimed",
+    "Anonymous, malformed session and forged workspace selection rejected",
+    "Single create/edit and two actual persisted immutable revisions; cross-tenant lookup denied",
+    "Built live bulk editor imports local images, confirms shared info and Mass Submit, interrupts after 20 actual accepts, refreshes/restores/resumes/replays to exactly 50 independently verified drafts and checkpoints",
+    "Exactly 50 persisted drafts and acceptance checkpoints after process interruption, browser refresh/new context, resume and replay; all image references and overrides verified",
+    "Real PNG/JPEG private Storage bytes round-trip; cross-tenant API and anonymous Storage denied",
+    "Duplicate active SKU rejected without overwriting saved draft",
+    "Direct authenticated PostgREST RLS denies foreign drafts, definitions, media, acceptance rows and browser updates",
+    "Expired sealed access-session timestamp refreshes against actual Auth and rotated cookie retains workspace access",
+    "Actual partial intake accepts one row, rejects invalid category and duplicate SKU, then accepts a corrected row without repeating successes"
+  ],
+  "failure": null,
+  "elapsedMs": 13838,
+  "cloudUiMs": 13055,
+  "imageBytes": 3995390,
+  "uniqueImages": 4,
+  "retained": [
+    {
+      "user": "1ecaa22c-6814-4408-9659-4d3229b97c54",
+      "tenant": "013592e4-35ed-4b6a-96f4-c64846f565c8"
+    },
+    {
+      "user": "08a6087d-5c57-4abf-b634-179c6f4b06f9",
+      "tenant": "8ab898de-3965-41c5-ac11-0d2d4027c32e"
+    }
+  ],
+  "testUsersDeleted": false,
+  "syntheticDefinitions": true,
+  "emailDeliveryTested": false,
+  "amazonCalls": 0,
+  "aiCalls": 0
+}

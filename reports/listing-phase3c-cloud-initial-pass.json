@@ -1,0 +1,32 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "run": "7e5ffae7-b1bd-4d5c-b5e6-e1655eeecbf2",
+  "at": "2026-10-22T08:17:22.750Z",
+  "checks": [
+    "Two actual Auth OTP confirmations and independent approved workspaces; no email delivery claimed",
+    "Anonymous, malformed session and forged workspace selection rejected",
+    "Single create/edit and two actual persisted immutable revisions; cross-tenant lookup denied",
+    "Exactly 50 persisted drafts and acceptance checkpoints after process interruption, browser refresh/new context, resume and replay; all image references and overrides verified",
+    "Real PNG/JPEG private Storage bytes round-trip; cross-tenant API and anonymous Storage denied",
+    "Duplicate active SKU rejected without overwriting saved draft"
+  ],
+  "failure": null,
+  "elapsedMs": 17008,
+  "imageBytes": 3995390,
+  "uniqueImages": 4,
+  "retained": [
+    {
+      "user": "1ecaa22c-6814-4408-9659-4d3229b97c54",
+      "tenant": "013592e4-35ed-4b6a-96f4-c64846f565c8"
+    },
+    {
+      "user": "08a6087d-5c57-4abf-b634-179c6f4b06f9",
+      "tenant": "8ab898de-3965-41c5-ac11-0d2d4027c32e"
+    }
+  ],
+  "testUsersDeleted": false,
+  "syntheticDefinitions": true,
+  "emailDeliveryTested": false,
+  "amazonCalls": 0,
+  "aiCalls": 0
+}

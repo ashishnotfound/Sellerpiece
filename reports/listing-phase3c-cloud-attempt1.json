@@ -1,0 +1,29 @@
+{
+  "project": "owrztiubkhgfnsyiczzi",
+  "run": "5192a539-c460-4241-a2f1-df05575feb96",
+  "at": "2026-10-22T08:16:10.794Z",
+  "checks": [
+    "Two actual Auth OTP confirmations and independent approved workspaces; no email delivery claimed",
+    "Anonymous, malformed session and forged workspace selection rejected",
+    "Single create/edit and two actual persisted immutable revisions; cross-tenant lookup denied"
+  ],
+  "failure": "expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: 'Dashboard', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('heading', { name: 'Dashboard', exact: true }) with timeout 5000ms\n  - waiting for getByRole('heading', { name: 'Dashboard', exact: true })\n",
+  "elapsedMs": 0,
+  "imageBytes": 3995390,
+  "uniqueImages": 4,
+  "retained": [
+    {
+      "user": "87a8e0ff-fea0-4272-8ff7-37d718460684",
+      "tenant": "9f52361f-25c5-4697-bd5c-d773fbf9c4d1"
+    },
+    {
+      "user": "b703c4ec-fb0b-4dab-9318-ae82d479e127",
+      "tenant": "257d7b91-302c-4e33-9c71-2b929203734b"
+    }
+  ],
+  "testUsersDeleted": false,
+  "syntheticDefinitions": true,
+  "emailDeliveryTested": false,
+  "amazonCalls": 0,
+  "aiCalls": 0
+}
