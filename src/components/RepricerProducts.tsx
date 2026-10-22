@@ -23,6 +23,8 @@ import {
 } from "../domain/finance";
 import { DataTable, Modal, type Column } from "./Shared";
 import { defaultAutomation } from "../domain/automation";
+import { contribution, validateFinancial } from "../domain/repricer-financial";
+import { RepricerDecisionExplanation } from "./RepricerDecisionExplanation";
 const PriceChart = lazy(() => import("./RepricerPriceChart"));
 export function RepricerProducts({
   workspace,
@@ -136,7 +138,7 @@ export function RepricerProducts({
         !!observation &&
         fresh(observation.observedAt, now, rule.staleMinutes) &&
         !!models.get(product.id) &&
-        fresh(models.get(product.id)!.confirmedAt, now, rule.staleMinutes);
+        !validateFinancial(models.get(product.id)!.financial, now, end).length;
       const decision = reprice(productWorkspace, product, now);
       const active =
         !!executableRule &&
@@ -507,7 +509,8 @@ export function RepricerProducts({
                             ? "Repricing"
                             : !r.assignment?.enabled
                               ? "Enrolled · paused"
-                              : "Blocked by safety checks"}
+                              : (r.decision.decision?.status ??
+                                "Blocked by safety checks")}
                     </span>
                     <small>
                       {r.protected
@@ -610,6 +613,11 @@ export function RepricerProducts({
             outside this repricer.
           </p>
           <h3>Suggested price</h3>
+          <RepricerDecisionExplanation
+            decision={selectedRow.decision}
+            currency={selectedRow.product.currency}
+            approvalRequired={state.repricer.mode === "Manual approval"}
+          />
           <p>
             {selectedRow.decision?.rejection ??
               selectedRow.decision?.reason ??
@@ -625,46 +633,82 @@ export function RepricerProducts({
           {selectedRow.bounds ? (
             <>
               <DataTable
-                rows={[
-                  { label: "Current COGS", amount: selectedRow.bounds.cost },
-                  {
-                    label: "Referral / variable fees at the minimum",
-                    amount: priceDeductions(
-                      selectedRow.bounds.min,
-                      selectedRow.bounds.model,
-                    ).fees,
-                  },
-                  {
-                    label: "Tax allocation at the minimum",
-                    amount: priceDeductions(
-                      selectedRow.bounds.min,
-                      selectedRow.bounds.model,
-                    ).tax,
-                  },
-                  ...(
-                    [
-                      "fixedFee",
-                      "shipping",
-                      "packaging",
-                      "returns",
-                      "advertising",
-                    ] as const
-                  ).map((key) => ({
-                    label: {
-                      fixedFee: "Fixed fulfillment fee",
-                      shipping: "Shipping",
-                      packaging: "Packaging",
-                      returns: "Refund-cost allowance",
-                      advertising: "Advertising allowance",
-                    }[key],
-                    amount: selectedRow.bounds!.model[key],
-                  })),
-                  {
-                    label:
-                      "Net estimated unit profit at minimum (after rounding reserve)",
-                    amount: selectedRow.bounds.profit,
-                  },
-                ]}
+                rows={
+                  selectedRow.bounds.model.financial
+                    ? (() => {
+                        const m = selectedRow.bounds!.model.financial!,
+                          value = contribution(selectedRow.bounds!.min, m);
+                        return [
+                          {
+                            label: "Total modeled revenue at minimum",
+                            amount: value.revenue,
+                          },
+                          ...m.components
+                            .filter(
+                              (c) =>
+                                c.state === "Known" &&
+                                c.amount &&
+                                !c.includedIn,
+                            )
+                            .map((c) => ({
+                              label: c.id + " (reviewed)",
+                              amount: c.amount!,
+                            })),
+                          ...value.feeDetails.map((f) => ({
+                            label: f.id + " (applicable fee)",
+                            amount: f.amount,
+                          })),
+                          { label: "Tax at minimum", amount: value.tax },
+                          {
+                            label: "Modeled contribution at minimum",
+                            amount: value.profit,
+                          },
+                        ];
+                      })()
+                    : [
+                        {
+                          label: "Current COGS",
+                          amount: selectedRow.bounds.cost,
+                        },
+                        {
+                          label: "Referral / variable fees at the minimum",
+                          amount: priceDeductions(
+                            selectedRow.bounds.min,
+                            selectedRow.bounds.model,
+                          ).fees,
+                        },
+                        {
+                          label: "Tax allocation at the minimum",
+                          amount: priceDeductions(
+                            selectedRow.bounds.min,
+                            selectedRow.bounds.model,
+                          ).tax,
+                        },
+                        ...(
+                          [
+                            "fixedFee",
+                            "shipping",
+                            "packaging",
+                            "returns",
+                            "advertising",
+                          ] as const
+                        ).map((key) => ({
+                          label: {
+                            fixedFee: "Fixed fulfillment fee",
+                            shipping: "Shipping",
+                            packaging: "Packaging",
+                            returns: "Refund-cost allowance",
+                            advertising: "Advertising allowance",
+                          }[key],
+                          amount: selectedRow.bounds!.model[key],
+                        })),
+                        {
+                          label:
+                            "Net estimated unit profit at minimum (after rounding reserve)",
+                          amount: selectedRow.bounds.profit,
+                        },
+                      ]
+                }
                 rowKey={(r) => r.label}
                 columns={[
                   {
@@ -686,10 +730,12 @@ export function RepricerProducts({
                   {money(selectedRow.bounds.max, filter.currency)}
                 </strong>
                 . Inputs: {selectedRow.bounds.model.source}; confirmed{" "}
-                {new Date(selectedRow.bounds.model.confirmedAt).toLocaleString(
-                  "en-IN",
-                  { timeZone: workspace.preferences.timezone },
-                )}
+                {new Date(
+                  selectedRow.bounds.model.financial?.verifiedAt ??
+                    selectedRow.bounds.model.confirmedAt,
+                ).toLocaleString("en-IN", {
+                  timeZone: workspace.preferences.timezone,
+                })}
                 . GST inclusive assumes the configured tax is non-recoverable;
                 credits and COD settlements are not inferred.
               </p>
@@ -742,6 +788,21 @@ export function RepricerProducts({
                   o.sellerRating === undefined
                     ? "Unavailable"
                     : `${o.sellerRating}%`,
+              },
+              {
+                key: "eligibility",
+                label: "Featured Offer eligibility",
+                render: (o) =>
+                  o.eligible === undefined
+                    ? "Unknown"
+                    : o.eligible
+                      ? "Eligible"
+                      : "Ineligible",
+              },
+              {
+                key: "delivery",
+                label: "Shipping time",
+                render: (o) => o.delivery ?? "Unavailable",
               },
               {
                 key: "featured",

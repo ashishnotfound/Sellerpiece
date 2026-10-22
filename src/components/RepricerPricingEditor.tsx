@@ -6,16 +6,11 @@ import {
   latestObservation,
   formulaPrice,
 } from "../domain/repricer-profiles";
-import {
-  costAt,
-  fresh,
-  profitAt,
-  reprice,
-  selectRule,
-  minimumPrice,
-} from "../domain/repricer";
+import { costAt, fresh, reprice, selectRule } from "../domain/repricer";
+import { contribution, financialFloor } from "../domain/repricer-financial";
 import { money } from "../domain/finance";
 import { Modal } from "./Shared";
+import { inputIntegrity } from "../domain/repricer-integrity";
 
 export function RepricerPricingEditor({
   workspace,
@@ -97,12 +92,15 @@ export function RepricerPricingEditor({
     (m) => m.productId === product.id && m.currency === product.currency,
   );
   const cost = costAt(workspace, product, now);
+  const financialReady =
+    !!model?.financial &&
+    !inputIntegrity(workspace, product, model, observation, now);
   const inheritedBoundary = (side: "min" | "max") => {
     if (!selectedRule) return undefined;
     const formula = selectedRule[`${side}Formula`];
     if (!formula || formula.kind === "Manual")
       return selectedRule[`${side}Price`];
-    if (!model || cost <= 0) return undefined;
+    if (!model || !financialReady || cost <= 0) return undefined;
     try {
       return formulaPrice(formula, cost, model, selectedRule[`${side}Price`]);
     } catch {
@@ -113,10 +111,15 @@ export function RepricerPricingEditor({
   const selectedMaximum = updates.maxPrice ?? inheritedBoundary("max");
   let floor = bounds?.profitFloor;
   try {
-    if (floor === undefined && model && selectedRule && cost > 0)
-      floor = minimumPrice(
-        cost,
-        model,
+    if (
+      floor === undefined &&
+      model?.financial &&
+      financialReady &&
+      selectedRule &&
+      cost > 0
+    )
+      floor = financialFloor(
+        model.financial,
         selectedRule.minProfit,
         selectedRule.marginBps,
       );
@@ -124,13 +127,23 @@ export function RepricerPricingEditor({
     /* Invalid assumptions remain unavailable and block repricing. */
   }
   const profit = (price?: number) =>
-    model &&
+    model?.financial &&
+    financialReady &&
     cost > 0 &&
     price !== undefined &&
     Number.isSafeInteger(price) &&
     price > 0 &&
     price <= 100000000000
-      ? money(profitAt(price, cost, model), product.currency)
+      ? (() => {
+          try {
+            return money(
+              contribution(price, model.financial!).profit,
+              product.currency,
+            );
+          } catch {
+            return "Unavailable";
+          }
+        })()
       : "Unavailable";
   const field = (
     label: string,

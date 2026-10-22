@@ -25,6 +25,8 @@ import {
 import { RepricerProductSelector } from "../components/RepricerProductSelector";
 import { RepricerPricingEditor } from "../components/RepricerPricingEditor";
 import { RepricerProducts } from "../components/RepricerProducts";
+import { RepricerFinancialReview } from "../components/RepricerFinancialReview";
+import { RepricerDecisionExplanation } from "../components/RepricerDecisionExplanation";
 import {
   AutomationForm,
   options,
@@ -48,6 +50,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [profileProducts, setProfileProducts] = useState<string[]>([]);
   const [pricingId, setPricingId] = useState<string | null>(null);
+  const [financialId, setFinancialId] = useState<string | null>(null);
   const [pickerError, setPickerError] = useState("");
   const selectionScope =
     page === "Repricer"
@@ -561,6 +564,10 @@ export function AutomationWorkspace({ page }: { page: Page }) {
     });
   }
   function modelForm(productId: string) {
+    if (module === "repricer") {
+      setFinancialId(productId);
+      return;
+    }
     const model: CostModel = s.models.find(
       (m) => m.productId === productId,
     ) ?? {
@@ -1239,7 +1246,22 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                 {
                   key: "reason",
                   label: "Explanation",
-                  render: (p) => p.reason,
+                  render: (p) =>
+                    p.module === "repricer" ? (
+                      <details>
+                        <summary>{p.decision?.status ?? p.reason}</summary>
+                        <RepricerDecisionExplanation
+                          decision={p}
+                          currency={
+                            workspace.products.find((x) => x.id === p.entityId)
+                              ?.currency ?? filter.currency
+                          }
+                          approvalRequired={current.mode === "Manual approval"}
+                        />
+                      </details>
+                    ) : (
+                      p.reason
+                    ),
                 },
                 { key: "action", label: "Actions", render: proposalActions },
               ]}
@@ -1864,6 +1886,15 @@ export function AutomationWorkspace({ page }: { page: Page }) {
           </>
         )}
       </section>
+      {financialId && workspace.products.find((p) => p.id === financialId) && (
+        <RepricerFinancialReview
+          workspace={workspace}
+          product={workspace.products.find((p) => p.id === financialId)!}
+          busy={busy}
+          onSave={action}
+          onClose={() => setFinancialId(null)}
+        />
+      )}
       {form && (
         <AutomationForm
           title={form.title}

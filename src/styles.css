@@ -2006,3 +2006,36 @@ th,
 /* Signed-in identity stays visible above the seller workspace. */
 .live-account-bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 20px;background:#eaf2ec;color:#274a3b;font-size:11px;border-bottom:1px solid #cbdfd1}.live-account-bar label{display:flex;align-items:center;gap:7px}.live-account-bar select{max-width:220px;padding:4px}.live-account-bar a{color:inherit}.live-account-bar button{background:transparent;border:1px solid #b4cbbc;padding:5px 9px;border-radius:4px;cursor:pointer}
 .live-account-bar span{min-width:0;overflow-wrap:anywhere;max-width:100%}
+.repricer-financial-review fieldset {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #dbe1e8;
+  border-radius: 4px;
+  min-width: 0;
+}
+.repricer-financial-review fieldset legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.repricer-financial-review input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+.repricer-financial-review .table-scroll {
+  margin: 14px 0;
+}
+.repricer-financial-review .table-scroll input {
+  min-width: 110px;
+}
+.repricer-financial-review textarea {
+  max-width: 100%;
+  width: 100%;
+}
+.repricer-financial-review button {
+  padding: 7px 11px;
+  border: 1px solid #cdd6e1;
+  border-radius: 4px;
+  background: #fff;
+  color: #244264;
+  cursor: pointer;
+}
