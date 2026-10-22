@@ -60,3 +60,9 @@ Phase 2 safely testable offline capabilities are implemented and verified; this 
 - [x] C: UUID/MFA private admin metadata, providers, reports, privacy controls and audited owner binding.
 - [x] D: Regression/browser/security/performance checks and documented limitations.
 - [ ] Owner completes actual authenticator enrollment; external deployment/Cron/Amazon/provider acceptance remains separately gated.
+# Repricer R1 — current increment
+
+- [x] Financial contracts, known/unknown components, provenance, tier evaluator and independent financial tests.
+- [x] Listing binding, freshness/coverage, structured HOLDs, approval revalidation and seven-strategy regressions.
+- [x] Seller review UI, model history, explanations, persistence/browser compatibility.
+- [x] Full regressions, performance, security review, handoff and final commits.

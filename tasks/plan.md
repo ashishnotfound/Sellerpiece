@@ -93,3 +93,13 @@ Official feed workflow: https://developer-docs.amazon/sp-api/docs/submit-a-feed 
 2. Build reusable bounded schema forms over existing validation, shared/single/row attribute contracts; retain advanced JSON and fail-closed final validation.
 3. Exercise representative PNG/JPEG workloads, recovery and tenant isolation; preserve publishing/AI gates.
 4. Run regression/browser/build/lint/security checks, document external gaps and commit a tested functional slice.
+# Phase R1 implementation increment — 22 October 2026
+
+The existing listing milestones below remain unchanged. This increment implements the user-approved R1 brief after audit commit 982396b.
+
+1. Add versioned, explicit financial components and identity contracts; test unknown/zero, freshness and generic fee-tier math before integration.
+2. Integrate structured HOLDs, identity/coverage checks, safe recovery and approval revalidation; preserve seven strategies and all live-write refusals.
+3. Add seller review and decision explanations using existing UI patterns. Preserve old JSON records and append prior reviewed model versions; no destructive migration.
+4. Run focused and complete regressions, browser flows, type/build/lint and isolated 10–5,000-SKU benchmarks. Document limitations and commit verified increments.
+
+Financial decisions use BigInt minor units, reviewed generic schedules (no invented Amazon rates), explicit tax/revenue basis and versioned evidence. Existing incomplete models hold until reviewed. Source-of-truth financial accounting remains unchanged. New JSON fields are additive and preserve historical arrays; no production reset or worker activation.

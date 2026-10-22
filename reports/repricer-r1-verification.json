@@ -1,0 +1,175 @@
+{
+  "at": "2026-10-22T11:47:01.551Z",
+  "baseline": "982396b9b577e4cac383647c4918b1f9bfcc26ca",
+  "scope": "R1 deterministic financial accuracy, reviewed inputs, identity binding and existing approval safety; no live marketplace execution",
+  "finalUnit": {
+    "checks": 315,
+    "passedChecks": 315,
+    "failedChecks": 0,
+    "files": 45,
+    "passed": true,
+    "durationSeconds": 62.34472509765625,
+    "command": "npm test -- --maxWorkers=1 --reporter=json --outputFile=.testdata/r1-unit.json"
+  },
+  "build": {
+    "passed": true,
+    "command": "npm run build",
+    "includes": "TypeScript noEmit and Vite production build",
+    "advisory": "Existing worker and large JavaScript chunks"
+  },
+  "lint": {
+    "passed": true,
+    "command": "npm run lint"
+  },
+  "regressionNotes": [
+    "An earlier concurrent unit/build/browser run hit the existing 5-second bulk API timeout. The final isolated unit run passed with unchanged timeout and assertions.",
+    "SQL persistence, migrations, RLS and tenant-isolation checks ran in isolated PGlite; no new cloud security or real Amazon acceptance claim."
+  ],
+  "performance": {
+    "cases": 26,
+    "maximumSkus": 5000,
+    "command": "npx tsx scripts/audit-repricer-performance.ts --r1",
+    "path": "reports/repricer-r1-performance.json",
+    "model": "Reviewed synthetic two-band variable fees; not Amazon rates",
+    "measurement": "Dedicated local process; wall time, CPU and before/after memory snapshots, not measured peak; fixture HTTP/file persistence, no production database"
+  },
+  "safety": {
+    "amazonRequests": 0,
+    "marketplaceWrites": 0,
+    "paidAICalls": 0,
+    "productionApplicationMutations": 0,
+    "productionDatabaseQueries": 0,
+    "newSqlMigrations": 0,
+    "liveAutomaticEnabled": false,
+    "newAutonomousWorkers": 0,
+    "originalAccountingFormulasPreserved": true
+  },
+  "unverified": [
+    "Real Amazon getListingOffers behavior, seller roles and preview acceptance",
+    "Real Amazon fees and settlement/tax reconciliation",
+    "Production database performance and distributed execution",
+    "Historical strategy uplift, order/stock coverage and realized profit"
+  ],
+  "knownLimits": [
+    "Conservative floor may hold feasible boundary points; aggregate nominal slopes >=100% unsupported",
+    "Positive input tax credits unsupported",
+    "IN/INR and US/USD only",
+    "Global state revisions, retained histories, duplicate intents and queue scaling remain R2"
+  ],
+  "artifacts": [
+    {
+      "path": "src/domain/repricer-financial.ts",
+      "bytes": 13134,
+      "sha256": "b3b608f57e3152b09e3eeb2f3da2c35abd11a17cfbd3f0c0ecd2663517cb6632"
+    },
+    {
+      "path": "src/domain/repricer-integrity.ts",
+      "bytes": 6831,
+      "sha256": "43ae1025e4c0edf296db5a6f7b84c328abd36d22176d08f0bd1f4c73dddde94e"
+    },
+    {
+      "path": "src/domain/repricer.ts",
+      "bytes": 20175,
+      "sha256": "49a23445d6bf657a8f60a072c67ea262e7c4e87ac2c01a13b556d54b65d75424"
+    },
+    {
+      "path": "src/domain/repricer-profiles.ts",
+      "bytes": 7518,
+      "sha256": "a2afe85ad54f529f7e040786316672b2fff5a3be0e0fe9bb3671385dd7475d12"
+    },
+    {
+      "path": "server/amazon-automation.ts",
+      "bytes": 9926,
+      "sha256": "06508320824aa38dbef8bfde131930b72769ac961b3c2dd083e7af65bd666b01"
+    },
+    {
+      "path": "server/automation-engine.ts",
+      "bytes": 31140,
+      "sha256": "d7fec5f9e0f18dd9fc661034dfe4d9cd5e363360f207b7b42773e9252506417c"
+    },
+    {
+      "path": "tests/repricer-financial-r1.test.ts",
+      "bytes": 7513,
+      "sha256": "7272ee68d7037ed7889cf5ef165fa7effbb520332e03215902b2f02e6db8b9b8"
+    },
+    {
+      "path": "tests/repricer-r1.test.ts",
+      "bytes": 8699,
+      "sha256": "3f22ba833b81b02ab3edecb75934db50cb060ba9d26db74146216c06a6d70063"
+    },
+    {
+      "path": "tests/database.test.ts",
+      "bytes": 47831,
+      "sha256": "d4996ab68351d5c5830c7b4227713a087e2b70a6ac807b6ebd2d5dc226c6804b"
+    },
+    {
+      "path": "tests/e2e/repricer-r1.spec.ts",
+      "bytes": 5662,
+      "sha256": "a7917609644d8b09d27f9dd82ef8c5dbd7ae05566e66553c67cd722913725501"
+    },
+    {
+      "path": "reports/repricer-r1-performance.json",
+      "bytes": 20406,
+      "sha256": "98a159552d38d1fcec3d61b8835561155cd661a871d7e0a7b58f35b822e687e8"
+    },
+    {
+      "path": "src/components/RepricerFinancialReview.tsx",
+      "bytes": 20676,
+      "sha256": "fcf4cf38cb6c9095d87d553f5e11bce92856f771cf5ba1127351da12f66f73f3"
+    },
+    {
+      "path": "src/components/RepricerFeeEditor.tsx",
+      "bytes": 6093,
+      "sha256": "3b0175c33156f2d88c65c6a1c2f31fc7f82fbe38e0560e1586f18b7d3a64bdc8"
+    },
+    {
+      "path": "src/components/RepricerAmountInput.tsx",
+      "bytes": 1336,
+      "sha256": "a52f18869a0117ebed38ccefb6584977547f791c7371996c4ef855bd0eb33954"
+    },
+    {
+      "path": "src/components/RepricerDecisionExplanation.tsx",
+      "bytes": 2984,
+      "sha256": "edf3045bc5433377dd69f9c8ae1dc1607795b5be22abb1b23db65d2ea8b2bffc"
+    },
+    {
+      "path": "SELLERPIECE_REPRICER_R1.md",
+      "bytes": 24698,
+      "sha256": "6cd85268b860133214e088cc6410e1d3d5d58b44c5e6af18493ded73eb273c4a"
+    },
+    {
+      "path": "TEST_RESULTS.md",
+      "bytes": 36189,
+      "sha256": "3c256123834d6685cd176dd66ef445e50aede0f5fdc7b7bbdab4558745cff2d3"
+    },
+    {
+      "path": "src/pages/AutomationWorkspace.tsx",
+      "bytes": 67190,
+      "sha256": "3b1a552d126373a308fd9a2bdaa234ac84ec562e4a191962c2cc3d024cbaacb8"
+    }
+  ],
+  "fullBrowser": {
+    "checks": 54,
+    "skipped": 0,
+    "failed": 0,
+    "flaky": 0,
+    "passed": true,
+    "durationSeconds": 349.502721,
+    "command": "npx playwright test --reporter=list,json,html",
+    "coverage": "All prior 53 browser checks plus R1 reviewed model save/reload/history, exact decimal conversion, decision provenance, 320px/desktop containment and axe",
+    "visualReview": "artifacts/screenshots/repricer-r1-financial-review.png inspected",
+    "delivery": "No new real email delivery test"
+  },
+  "implementationCommits": [
+    "1eb6d94",
+    "7056350",
+    "4d85496"
+  ],
+  "postRestoreBrowser": {
+    "checks": 3,
+    "passed": true,
+    "durationSeconds": 30.6,
+    "command": "npx playwright test tests/e2e/automation.spec.ts tests/e2e/repricer-r1.spec.ts",
+    "reason": "User requested restoration of committed AutomationWorkspace.tsx after an external editor removed proposal explanations during the full browser run"
+  }
+}

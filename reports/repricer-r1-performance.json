@@ -1,0 +1,718 @@
+{
+  "at": "2026-10-22T11:14:58.470Z",
+  "clock": "2026-10-13T10:00:00.000Z",
+  "runtime": "v26.7.0",
+  "platform": "win32",
+  "architecture": "x64",
+  "synthetic": true,
+  "productionMutations": 0,
+  "amazonRequests": 0,
+  "databaseQueries": 0,
+  "memory": "process before/after snapshots, not measured peak or isolated per-request allocation; no forced GC",
+  "results": [
+    {
+      "count": 10,
+      "path": "pure decision",
+      "strategy": "Match lowest",
+      "samples": [
+        {
+          "elapsedMs": 6.8278999999993175,
+          "recommendationsPerSecond": 1464.57915318048,
+          "cpuUserMs": 47,
+          "cpuSystemMs": 0,
+          "heapBefore": 58926112,
+          "heapAfter": 61257824,
+          "rssBefore": 184016896,
+          "rssAfter": 184827904
+        },
+        {
+          "elapsedMs": 14.51050000000032,
+          "recommendationsPerSecond": 689.1561283208559,
+          "cpuUserMs": 47,
+          "cpuSystemMs": 0,
+          "heapBefore": 61266032,
+          "heapAfter": 63284296,
+          "rssBefore": 184832000,
+          "rssAfter": 184836096
+        },
+        {
+          "elapsedMs": 11.251399999999194,
+          "recommendationsPerSecond": 888.7782853689955,
+          "cpuUserMs": 0,
+          "cpuSystemMs": 0,
+          "heapBefore": 63284976,
+          "heapAfter": 65009384,
+          "rssBefore": 184856576,
+          "rssAfter": 188325888
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 10,
+      "path": "pure decision",
+      "strategy": "Maximize profit",
+      "samples": [
+        {
+          "elapsedMs": 6.711800000000039,
+          "recommendationsPerSecond": 1489.9132870466851,
+          "cpuUserMs": 47,
+          "cpuSystemMs": 0,
+          "heapBefore": 65011872,
+          "heapAfter": 66796656,
+          "rssBefore": 188481536,
+          "rssAfter": 186363904
+        },
+        {
+          "elapsedMs": 10.881899999999405,
+          "recommendationsPerSecond": 918.9571674064774,
+          "cpuUserMs": 47,
+          "cpuSystemMs": 0,
+          "heapBefore": 66797488,
+          "heapAfter": 68544496,
+          "rssBefore": 186372096,
+          "rssAfter": 185839616
+        },
+        {
+          "elapsedMs": 4.61869999999999,
+          "recommendationsPerSecond": 2165.1113949812766,
+          "cpuUserMs": 0,
+          "cpuSystemMs": 0,
+          "heapBefore": 68545096,
+          "heapAfter": 70278232,
+          "rssBefore": 185839616,
+          "rssAfter": 185155584
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 10,
+      "path": "pure decision",
+      "strategy": "Liquidation",
+      "samples": [
+        {
+          "elapsedMs": 11.932799999999588,
+          "recommendationsPerSecond": 838.0262805041855,
+          "cpuUserMs": 47,
+          "cpuSystemMs": 0,
+          "heapBefore": 70279072,
+          "heapAfter": 72098296,
+          "rssBefore": 185155584,
+          "rssAfter": 183009280
+        },
+        {
+          "elapsedMs": 4.040099999999256,
+          "recommendationsPerSecond": 2475.1862577663524,
+          "cpuUserMs": 0,
+          "cpuSystemMs": 0,
+          "heapBefore": 72099144,
+          "heapAfter": 73820336,
+          "rssBefore": 183009280,
+          "rssAfter": 183009280
+        },
+        {
+          "elapsedMs": 8.248000000000502,
+          "recommendationsPerSecond": 1212.4151309407603,
+          "cpuUserMs": 0,
+          "cpuSystemMs": 0,
+          "heapBefore": 73821032,
+          "heapAfter": 75512192,
+          "rssBefore": 183009280,
+          "rssAfter": 183336960
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 10,
+      "path": "actual executor recommendations",
+      "elapsedMs": 15.907599999999547,
+      "cpuUserMs": 16,
+      "cpuSystemMs": 0,
+      "heapBefore": 80599584,
+      "heapAfter": 82307576,
+      "rssBefore": 187797504,
+      "rssAfter": 190648320,
+      "canonicalAutomationBytes": 58458,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 10,
+      "path": "actual loopback fixture HTTP and JSON-file persistence",
+      "elapsedMs": 269.22550000000047,
+      "responseBytes": 61867,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 100,
+      "path": "pure decision",
+      "strategy": "Match lowest",
+      "samples": [
+        {
+          "elapsedMs": 97.65329999999994,
+          "recommendationsPerSecond": 1024.0309339264527,
+          "cpuUserMs": 125,
+          "cpuSystemMs": 0,
+          "heapBefore": 71180576,
+          "heapAfter": 57224520,
+          "rssBefore": 209743872,
+          "rssAfter": 220499968
+        },
+        {
+          "elapsedMs": 64.82549999999992,
+          "recommendationsPerSecond": 1542.6028337614075,
+          "cpuUserMs": 93,
+          "cpuSystemMs": 0,
+          "heapBefore": 57225368,
+          "heapAfter": 72869048,
+          "rssBefore": 220499968,
+          "rssAfter": 220233728
+        },
+        {
+          "elapsedMs": 52.03470000000016,
+          "recommendationsPerSecond": 1921.7944948274844,
+          "cpuUserMs": 110,
+          "cpuSystemMs": 15,
+          "heapBefore": 72869776,
+          "heapAfter": 57226336,
+          "rssBefore": 220233728,
+          "rssAfter": 221622272
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 100,
+      "path": "pure decision",
+      "strategy": "Maximize profit",
+      "samples": [
+        {
+          "elapsedMs": 60.57860000000073,
+          "recommendationsPerSecond": 1650.7479538978912,
+          "cpuUserMs": 78,
+          "cpuSystemMs": 0,
+          "heapBefore": 57227640,
+          "heapAfter": 72240016,
+          "rssBefore": 221626368,
+          "rssAfter": 222220288
+        },
+        {
+          "elapsedMs": 60.21860000000015,
+          "recommendationsPerSecond": 1660.616487264728,
+          "cpuUserMs": 47,
+          "cpuSystemMs": 0,
+          "heapBefore": 72240960,
+          "heapAfter": 86688184,
+          "rssBefore": 222220288,
+          "rssAfter": 222228480
+        },
+        {
+          "elapsedMs": 36.581599999999526,
+          "recommendationsPerSecond": 2733.6147134078687,
+          "cpuUserMs": 31,
+          "cpuSystemMs": 0,
+          "heapBefore": 86688896,
+          "heapAfter": 67665544,
+          "rssBefore": 222228480,
+          "rssAfter": 221851648
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 100,
+      "path": "pure decision",
+      "strategy": "Liquidation",
+      "samples": [
+        {
+          "elapsedMs": 37.60369999999966,
+          "recommendationsPerSecond": 2659.3127803913153,
+          "cpuUserMs": 31,
+          "cpuSystemMs": 0,
+          "heapBefore": 67666552,
+          "heapAfter": 82115312,
+          "rssBefore": 221851648,
+          "rssAfter": 221921280
+        },
+        {
+          "elapsedMs": 37.65129999999954,
+          "recommendationsPerSecond": 2655.9507905437854,
+          "cpuUserMs": 78,
+          "cpuSystemMs": 0,
+          "heapBefore": 82116176,
+          "heapAfter": 62994056,
+          "rssBefore": 221921280,
+          "rssAfter": 222937088
+        },
+        {
+          "elapsedMs": 33.14860000000044,
+          "recommendationsPerSecond": 3016.7186547847773,
+          "cpuUserMs": 16,
+          "cpuSystemMs": 16,
+          "heapBefore": 62994768,
+          "heapAfter": 76049528,
+          "rssBefore": 222937088,
+          "rssAfter": 222257152
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 100,
+      "path": "actual executor recommendations",
+      "elapsedMs": 40.40430000000015,
+      "cpuUserMs": 47,
+      "cpuSystemMs": 0,
+      "heapBefore": 81495520,
+      "heapAfter": 61641832,
+      "rssBefore": 222343168,
+      "rssAfter": 222343168,
+      "canonicalAutomationBytes": 575688,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 100,
+      "path": "actual loopback fixture HTTP and JSON-file persistence",
+      "elapsedMs": 85.73679999999968,
+      "responseBytes": 606277,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 500,
+      "path": "pure decision",
+      "strategy": "Match lowest",
+      "samples": [
+        {
+          "elapsedMs": 165.33559999999943,
+          "recommendationsPerSecond": 3024.1520882375103,
+          "cpuUserMs": 187,
+          "cpuSystemMs": 0,
+          "heapBefore": 70530680,
+          "heapAfter": 71969760,
+          "rssBefore": 229748736,
+          "rssAfter": 229535744
+        },
+        {
+          "elapsedMs": 280.90599999999995,
+          "recommendationsPerSecond": 1779.954860344742,
+          "cpuUserMs": 156,
+          "cpuSystemMs": 0,
+          "heapBefore": 71970624,
+          "heapAfter": 65850360,
+          "rssBefore": 229535744,
+          "rssAfter": 229040128
+        },
+        {
+          "elapsedMs": 378.7304000000004,
+          "recommendationsPerSecond": 1320.2003324792504,
+          "cpuUserMs": 157,
+          "cpuSystemMs": 0,
+          "heapBefore": 65851072,
+          "heapAfter": 91386600,
+          "rssBefore": 229040128,
+          "rssAfter": 229707776
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 500,
+      "path": "pure decision",
+      "strategy": "Maximize profit",
+      "samples": [
+        {
+          "elapsedMs": 249.69280000000072,
+          "recommendationsPerSecond": 2002.4606236142915,
+          "cpuUserMs": 140,
+          "cpuSystemMs": 0,
+          "heapBefore": 91388408,
+          "heapAfter": 83703912,
+          "rssBefore": 229707776,
+          "rssAfter": 230060032
+        },
+        {
+          "elapsedMs": 307.14300000000003,
+          "recommendationsPerSecond": 1627.9062195785023,
+          "cpuUserMs": 188,
+          "cpuSystemMs": 0,
+          "heapBefore": 83704776,
+          "heapAfter": 75868144,
+          "rssBefore": 230060032,
+          "rssAfter": 228884480
+        },
+        {
+          "elapsedMs": 222.3184000000001,
+          "recommendationsPerSecond": 2249.0266212783094,
+          "cpuUserMs": 172,
+          "cpuSystemMs": 0,
+          "heapBefore": 75868856,
+          "heapAfter": 68003608,
+          "rssBefore": 228884480,
+          "rssAfter": 229826560
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 500,
+      "path": "pure decision",
+      "strategy": "Liquidation",
+      "samples": [
+        {
+          "elapsedMs": 237.10069999999905,
+          "recommendationsPerSecond": 2108.8086201348287,
+          "cpuUserMs": 218,
+          "cpuSystemMs": 15,
+          "heapBefore": 68004496,
+          "heapAfter": 93437520,
+          "rssBefore": 229826560,
+          "rssAfter": 230551552
+        },
+        {
+          "elapsedMs": 230.71219999999994,
+          "recommendationsPerSecond": 2167.20225458385,
+          "cpuUserMs": 203,
+          "cpuSystemMs": 0,
+          "heapBefore": 93438384,
+          "heapAfter": 85219072,
+          "rssBefore": 230551552,
+          "rssAfter": 230572032
+        },
+        {
+          "elapsedMs": 232.14279999999962,
+          "recommendationsPerSecond": 2153.8466840238025,
+          "cpuUserMs": 204,
+          "cpuSystemMs": 16,
+          "heapBefore": 85219784,
+          "heapAfter": 76960200,
+          "rssBefore": 230572032,
+          "rssAfter": 230678528
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 500,
+      "path": "actual executor recommendations",
+      "elapsedMs": 322.65550000000076,
+      "cpuUserMs": 250,
+      "cpuSystemMs": 0,
+      "heapBefore": 84139936,
+      "heapAfter": 81195944,
+      "rssBefore": 231485440,
+      "rssAfter": 231292928,
+      "canonicalAutomationBytes": 2879688,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 500,
+      "path": "actual loopback fixture HTTP and JSON-file persistence",
+      "elapsedMs": 800.0151000000005,
+      "responseBytes": 3032277,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 1000,
+      "path": "pure decision",
+      "strategy": "Match lowest",
+      "samples": [
+        {
+          "elapsedMs": 845.5088000000014,
+          "recommendationsPerSecond": 1182.7198013787654,
+          "cpuUserMs": 594,
+          "cpuSystemMs": 32,
+          "heapBefore": 107393976,
+          "heapAfter": 111541416,
+          "rssBefore": 279183360,
+          "rssAfter": 260358144
+        },
+        {
+          "elapsedMs": 997.7512999999999,
+          "recommendationsPerSecond": 1002.2537680482101,
+          "cpuUserMs": 828,
+          "cpuSystemMs": 31,
+          "heapBefore": 111542280,
+          "heapAfter": 94124168,
+          "rssBefore": 260358144,
+          "rssAfter": 261799936
+        },
+        {
+          "elapsedMs": 420.8126999999986,
+          "recommendationsPerSecond": 2376.35413569981,
+          "cpuUserMs": 406,
+          "cpuSystemMs": 15,
+          "heapBefore": 94124880,
+          "heapAfter": 105653192,
+          "rssBefore": 261799936,
+          "rssAfter": 262008832
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 1000,
+      "path": "pure decision",
+      "strategy": "Maximize profit",
+      "samples": [
+        {
+          "elapsedMs": 672.1114999999991,
+          "recommendationsPerSecond": 1487.8483703968782,
+          "cpuUserMs": 563,
+          "cpuSystemMs": 16,
+          "heapBefore": 105654136,
+          "heapAfter": 118037888,
+          "rssBefore": 262008832,
+          "rssAfter": 262205440
+        },
+        {
+          "elapsedMs": 587.4758000000002,
+          "recommendationsPerSecond": 1702.1977756360343,
+          "cpuUserMs": 422,
+          "cpuSystemMs": 0,
+          "heapBefore": 118038752,
+          "heapAfter": 96872160,
+          "rssBefore": 262205440,
+          "rssAfter": 262275072
+        },
+        {
+          "elapsedMs": 611.1738000000005,
+          "recommendationsPerSecond": 1636.1957924243468,
+          "cpuUserMs": 547,
+          "cpuSystemMs": 16,
+          "heapBefore": 96872872,
+          "heapAfter": 109224808,
+          "rssBefore": 262275072,
+          "rssAfter": 262483968
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 1000,
+      "path": "pure decision",
+      "strategy": "Liquidation",
+      "samples": [
+        {
+          "elapsedMs": 755.0474999999988,
+          "recommendationsPerSecond": 1324.4199868220232,
+          "cpuUserMs": 468,
+          "cpuSystemMs": 15,
+          "heapBefore": 109225696,
+          "heapAfter": 122592464,
+          "rssBefore": 262483968,
+          "rssAfter": 262553600
+        },
+        {
+          "elapsedMs": 779.9843999999975,
+          "recommendationsPerSecond": 1282.0769235897578,
+          "cpuUserMs": 594,
+          "cpuSystemMs": 0,
+          "heapBefore": 122593328,
+          "heapAfter": 102411152,
+          "rssBefore": 262553600,
+          "rssAfter": 262684672
+        },
+        {
+          "elapsedMs": 985.1599000000024,
+          "recommendationsPerSecond": 1015.0636460131981,
+          "cpuUserMs": 625,
+          "cpuSystemMs": 0,
+          "heapBefore": 102411864,
+          "heapAfter": 115745744,
+          "rssBefore": 262684672,
+          "rssAfter": 262823936
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 1000,
+      "path": "actual executor recommendations",
+      "elapsedMs": 1605.9719000000005,
+      "cpuUserMs": 1031,
+      "cpuSystemMs": 32,
+      "heapBefore": 124620776,
+      "heapAfter": 115014768,
+      "rssBefore": 264855552,
+      "rssAfter": 266518528,
+      "canonicalAutomationBytes": 5759688,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 1000,
+      "path": "actual loopback fixture HTTP and JSON-file persistence",
+      "elapsedMs": 1609.7066000000013,
+      "responseBytes": 6064777,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 5000,
+      "path": "pure decision",
+      "strategy": "Match lowest",
+      "samples": [
+        {
+          "elapsedMs": 12221.7723,
+          "recommendationsPerSecond": 409.1059690254579,
+          "cpuUserMs": 8094,
+          "cpuSystemMs": 78,
+          "heapBefore": 152693192,
+          "heapAfter": 156505504,
+          "rssBefore": 317829120,
+          "rssAfter": 331292672
+        },
+        {
+          "elapsedMs": 10172.9332,
+          "recommendationsPerSecond": 491.5003275554783,
+          "cpuUserMs": 6828,
+          "cpuSystemMs": 125,
+          "heapBefore": 156506368,
+          "heapAfter": 170851360,
+          "rssBefore": 331292672,
+          "rssAfter": 332161024
+        },
+        {
+          "elapsedMs": 11817.668899999997,
+          "recommendationsPerSecond": 423.0952857377821,
+          "cpuUserMs": 7422,
+          "cpuSystemMs": 172,
+          "heapBefore": 170852072,
+          "heapAfter": 185196640,
+          "rssBefore": 332161024,
+          "rssAfter": 332832768
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 5000,
+      "path": "pure decision",
+      "strategy": "Maximize profit",
+      "samples": [
+        {
+          "elapsedMs": 10981.689599999998,
+          "recommendationsPerSecond": 455.3033442139906,
+          "cpuUserMs": 7469,
+          "cpuSystemMs": 140,
+          "heapBefore": 185197584,
+          "heapAfter": 173358920,
+          "rssBefore": 332832768,
+          "rssAfter": 334020608
+        },
+        {
+          "elapsedMs": 15345.77930000001,
+          "recommendationsPerSecond": 325.8224885327262,
+          "cpuUserMs": 9312,
+          "cpuSystemMs": 203,
+          "heapBefore": 173359784,
+          "heapAfter": 161259864,
+          "rssBefore": 334020608,
+          "rssAfter": 333586432
+        },
+        {
+          "elapsedMs": 15880.433700000009,
+          "recommendationsPerSecond": 314.85286198449336,
+          "cpuUserMs": 9250,
+          "cpuSystemMs": 125,
+          "heapBefore": 161260576,
+          "heapAfter": 182590960,
+          "rssBefore": 333586432,
+          "rssAfter": 334467072
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 5000,
+      "path": "pure decision",
+      "strategy": "Liquidation",
+      "samples": [
+        {
+          "elapsedMs": 10549.150200000004,
+          "recommendationsPerSecond": 473.9718276074976,
+          "cpuUserMs": 7094,
+          "cpuSystemMs": 79,
+          "heapBefore": 182591848,
+          "heapAfter": 173239576,
+          "rssBefore": 334467072,
+          "rssAfter": 335585280
+        },
+        {
+          "elapsedMs": 13884.05309999999,
+          "recommendationsPerSecond": 360.12538730495083,
+          "cpuUserMs": 8156,
+          "cpuSystemMs": 93,
+          "heapBefore": 173240440,
+          "heapAfter": 162703312,
+          "rssBefore": 335585280,
+          "rssAfter": 336396288
+        },
+        {
+          "elapsedMs": 8657.641899999988,
+          "recommendationsPerSecond": 577.5244642539451,
+          "cpuUserMs": 6125,
+          "cpuSystemMs": 94,
+          "heapBefore": 162704024,
+          "heapAfter": 185729112,
+          "rssBefore": 336588800,
+          "rssAfter": 337932288
+        }
+      ],
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 5000,
+      "path": "actual executor recommendations",
+      "elapsedMs": 12098.631099999999,
+      "cpuUserMs": 8766,
+      "cpuSystemMs": 140,
+      "heapBefore": 179724128,
+      "heapAfter": 197345472,
+      "rssBefore": 348094464,
+      "rssAfter": 368230400,
+      "canonicalAutomationBytes": 28851688,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "count": 5000,
+      "path": "actual loopback fixture HTTP and JSON-file persistence",
+      "elapsedMs": 21132.08249999999,
+      "responseBytes": 30388777,
+      "databaseQueries": 0,
+      "amazonRequests": 0
+    },
+    {
+      "path": "five concurrent duplicate 100-SKU runs on one FixtureStore",
+      "elapsedMs": 780.2808999999834,
+      "finalRevision": 5,
+      "retainedProposals": 500,
+      "eventDeduplication": false,
+      "storeSerialization": true,
+      "boundedQueue": false
+    }
+  ]
+}

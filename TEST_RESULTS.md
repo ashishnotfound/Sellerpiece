@@ -1,4 +1,15 @@
-# Test results — updated 15 October 2026
+# Test results — updated 22 October 2026
+
+## Repricer R1 verification — 22 October 2026
+
+- Starting audit baseline: **270 checks / 53 browser tests** at `982396b`. Final isolated `npm test -- --maxWorkers=1`: **315 checks in 45 files passed**, 62.34 s. Includes all prior modules, exact tier/rounding/tax arithmetic, current COGS dates, listing/account binding, seven strategies, unknown eligibility, recovery evidence, approval mutation/CAS and live-write refusal. SQL tests preserve new/legacy/history JSON and existing tenant isolation through actual migrations in isolated PGlite.
+- TypeScript, production build and lint passed. Existing large bundle/worker warnings remain. One earlier run overlapped unit/build/browser work and hit the unchanged 5 s bulk API timeout; the isolated final run passed without changing timeouts or weakening assertions.
+- Final `npx playwright test --reporter=list,json,html`: **54 passed**, 349.50 s, zero skipped/flaky/unexpected results. All 53 prior browser checks remain; one new R1 flow verifies the review UI. Existing screenshots/tolerances are unchanged. The invalid-financial-record error-boundary console error is intentional and its recovery test passes. These Auth checks use the existing controlled browser protocol/fixtures; no new real email delivery test was performed.
+- An external editor removed proposal explanations during that browser run. At the user's instruction the committed implementation was restored; **all three affected repricer/PPC browser checks passed again**, 30.6 s. No other application source changed after the passing build/unit checks.
+- Reviewed legacy inputs start Unknown; missing dates remain blank until explicit review. Browser coverage verifies decimal currency/percentage conversion to saved minor units/basis points, two fee bands, reload/history, decision provenance, 320px/desktop containment and accessibility.
+- Synthetic benchmark completed at **10 / 100 / 500 / 1,000 / 5,000 SKUs**, 26 cases. At 5,000: recommendation executor **12,098.63 ms**, loopback fixture HTTP/file persistence **21,132.08 ms**, process RSS afterward **351.2 MiB**. These are local synthetic measurements, not peak memory, Supabase latency or Amazon capacity. Rich financial snapshots increase retained-state size; orchestration/storage scaling remains R2.
+- No SQL migration, cloud data change, real Amazon request, paid AI call, marketplace write or autonomous worker activation. Live Automatic and price application remain disabled. Real SKU-offer/fee/tax acceptance and production performance remain unverified.
+- Details and evidence: `SELLERPIECE_REPRICER_R1.md`, `reports/repricer-r1-verification.json`, `reports/repricer-r1-performance.json`. Existing audit artifacts remain historical evidence.
 
 ## Phase 3C verification — 22 October 2026
 

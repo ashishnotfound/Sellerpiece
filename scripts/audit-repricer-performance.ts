@@ -11,16 +11,27 @@ import {
   AUDIT_NOW,
   repricerAuditFixture,
 } from "../tests/fixtures/repricer-audit";
+const r1 = process.argv.includes("--r1");
+function catalog(count = 1) {
+  const fixture = repricerAuditFixture(count);
+  if (r1)
+    for (const model of fixture.s.models)
+      model.financial!.fees[0].bands = [
+        { from: 0, to: 10000, rateBps: 1000, fixed: 0, rounding: "Ceil" },
+        { from: 10000, rateBps: 1200, fixed: 50, rounding: "Ceil" },
+      ];
+  return fixture;
+}
 const results: unknown[] = [];
 const previous = process.env.APP_MODE;
 process.env.APP_MODE = "fixture";
 const dir = await mkdtemp(path.join(tmpdir(), "sellerpiece-repricer-audit-"));
 try {
   // Warm imports and the Intl/validator/JIT paths without affecting measured catalogs.
-  const warm = repricerAuditFixture();
+  const warm = catalog();
   for (let n = 0; n < 20; n++) reprice(warm.w, warm.p, AUDIT_NOW);
   for (const count of [10, 100, 500, 1000, 5000]) {
-    const { w } = repricerAuditFixture(count);
+    const { w } = catalog(count);
     for (const strategy of [
       "Match lowest",
       "Maximize profit",
@@ -61,7 +72,7 @@ try {
         amazonRequests: 0,
       });
     }
-    const executor = repricerAuditFixture(count).w;
+    const executor = catalog(count).w;
     const cpu = process.cpuUsage(),
       before = process.memoryUsage(),
       start = performance.now();
@@ -93,7 +104,7 @@ try {
       amazonRequests: 0,
     });
     const file = path.join(dir, count + ".json");
-    await writeFile(file, JSON.stringify(repricerAuditFixture(count).w));
+    await writeFile(file, JSON.stringify(catalog(count).w));
     const server = createApp(new FixtureStore(file), {
       automationNow: AUDIT_NOW,
     }).listen(0, "127.0.0.1");
@@ -129,7 +140,7 @@ try {
   }
   // Backpressure/duplicate event probe against the actual serialized fixture store.
   const file = path.join(dir, "concurrent.json");
-  await writeFile(file, JSON.stringify(repricerAuditFixture(100).w));
+  await writeFile(file, JSON.stringify(catalog(100).w));
   const store = new FixtureStore(file),
     start = performance.now();
   await Promise.all(
@@ -158,7 +169,9 @@ try {
   });
   await mkdir("reports", { recursive: true });
   await writeFile(
-    "reports/repricer-audit-performance.json",
+    r1
+      ? "reports/repricer-r1-performance.json"
+      : "reports/repricer-audit-performance.json",
     JSON.stringify(
       {
         at: new Date().toISOString(),
