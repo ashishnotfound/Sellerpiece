@@ -6,6 +6,7 @@ export type Scope = {
   value: string;
 };
 export type CostModel = {
+  financial?: import("./repricer-financial").FinancialModel;
   productId: string;
   currency: Currency;
   feeBps: number;
@@ -65,6 +66,17 @@ export type PriceFormula = {
   value: number;
 };
 export type Observation = {
+  binding?: import("./repricer-financial").ListingBinding;
+  quality?: {
+    coverage: "Complete" | "Lowest offers" | "Partial" | "Unknown";
+    eligibility: "Eligible" | "Ineligible" | "Unknown";
+    confidence: "Provider" | "Seller reviewed" | "Simulation";
+    recoveryEvidence?: {
+      verifiedAt: string;
+      reference: string;
+      noCompetition: boolean;
+    };
+  };
   id: string;
   productId: string;
   observedAt: string;
@@ -87,6 +99,8 @@ export type Observation = {
     featured: boolean;
     condition: "New" | "Used";
     sellerRating?: number;
+    eligible?: boolean;
+    delivery?: string;
   }[];
 };
 export type Assignment = {
@@ -189,6 +203,26 @@ export type AutomationControl = {
   authorizedAt?: string;
 };
 export type Proposal = {
+  decision?: {
+    status: string;
+    code: string;
+    observationId?: string;
+    observedAt?: string;
+    coverage?: NonNullable<Observation["quality"]>["coverage"];
+    strategy?: RepricingRule["strategy"];
+    binding?: import("./repricer-financial").ListingBinding;
+    modelRevision?: number;
+    feeVersion?: string;
+    verifiedAt?: string;
+    validUntil?: string;
+    minimum?: number;
+    maximum?: number;
+    limits?: { label: string; min?: number; max?: number }[];
+    assumptions: string[];
+    contribution?: ReturnType<
+      typeof import("./repricer-financial").contribution
+    >;
+  };
   id: string;
   module: "repricer" | "ppc";
   entityId: string;
@@ -240,6 +274,7 @@ export type Approval = {
   revision: number;
 };
 export type AutomationState = {
+  modelHistory?: CostModel[];
   revision: number;
   repricer: AutomationControl;
   ppc: AutomationControl;

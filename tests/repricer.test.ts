@@ -8,6 +8,7 @@ import {
   costAt,
 } from "../src/domain/repricer";
 import { defaultAutomation } from "../src/domain/automation";
+import { reviewSimulation } from "../src/domain/repricer-simulation";
 import { createFixture } from "../src/domain/fixtures";
 import type { CostModel, RepricingRule } from "../src/domain/automation-types";
 const now = "2026-10-13T10:00:00Z";
@@ -50,8 +51,12 @@ const rule: RepricingRule = {
 };
 describe("profit protected repricing", () => {
   it("applies cost changes on the seller's calendar date across India midnight", () => {
-    const w = createFixture(), p = w.products[0];
-    w.costPeriods = [{ productId: p.id, currency: "INR", date: "2026-10-12", cost: 100 }, { productId: p.id, currency: "INR", date: "2026-10-13", cost: 90000 }];
+    const w = createFixture(),
+      p = w.products[0];
+    w.costPeriods = [
+      { productId: p.id, currency: "INR", date: "2026-10-12", cost: 100 },
+      { productId: p.id, currency: "INR", date: "2026-10-13", cost: 90000 },
+    ];
     expect(costAt(w, p, "2026-10-12T20:00:00Z")).toBe(90000);
     w.preferences.timezone = "UTC";
     expect(costAt(w, p, "2026-10-12T20:00:00Z")).toBe(100);
@@ -127,6 +132,7 @@ describe("profit protected repricing", () => {
         ],
       },
     ];
+    reviewSimulation(w);
     expect(reprice(w, w.products[0], now).after).toBe(
       w.products[0].price - 250,
     );

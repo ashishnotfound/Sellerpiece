@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createFixture } from "../src/domain/fixtures";
 import { defaultAutomation } from "../src/domain/automation";
+import { reviewSimulation } from "../src/domain/repricer-simulation";
 import {
   effectiveBounds,
   formulaPrice,
@@ -275,6 +276,7 @@ function ready(strategy: RepricingRule["strategy"] = "Maximize profit") {
     },
   ];
   w.costPeriods = [];
+  reviewSimulation(w);
   return {
     w,
     p,
@@ -347,8 +349,8 @@ describe("documented repricer profiles and strategies", () => {
       r.startHour = 11;
       expect(reprice(w, p, now).rejection).toContain("schedule");
       r.startHour = 0;
-      m.confirmedAt = "2026-10-12T10:00:00Z";
-      expect(reprice(w, p, now).rejection).toContain("cost/fee");
+      m.financial!.validUntil = "2026-10-12T10:00:00Z";
+      expect(reprice(w, p, now).rejection).toContain("Stale financial");
     }
   });
   it("uses fixed overrides even when the inherited formula itself is unsolvable", () => {
@@ -365,6 +367,9 @@ describe("documented repricer profiles and strategies", () => {
   it("applies landed competitive thresholds after shipping and pauses if the initial reference is missing", () => {
     const { w, p, o, a, r } = ready();
     o.ownLanded = 11000;
+    w.automation!.models[0].financial!.components.find(
+      (c) => c.id === "customerShipping",
+    )!.amount = 1000;
     o.competitiveThreshold = 13000;
     expect(effectiveBounds(w, p, r, now).max).toBe(12000);
     delete a.initialPrice;
@@ -390,6 +395,7 @@ describe("documented repricer profiles and strategies", () => {
     });
     s.models.push({ ...m, productId: second.id });
     s.observations.push({ ...o, id: "second", productId: second.id });
+    reviewSimulation(w);
     o.ownFeatured = true;
     executeAutomation(
       w,
@@ -625,6 +631,7 @@ describe("documented repricer profiles and strategies", () => {
   it("single-seller tests require velocity evidence and never invent competing offers", () => {
     const { w, p, o, a, r } = ready();
     o.offers = [];
+    o.quality!.recoveryEvidence!.noCompetition = true;
     w.orders = [];
     expect(reprice(w, p, now).rejection).toMatch(/velocity|evidence/i);
     w.orders = [

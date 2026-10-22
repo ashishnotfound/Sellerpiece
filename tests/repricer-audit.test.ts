@@ -36,7 +36,8 @@ it("pauses missing Featured Offer, pending/suppressed, stale/future observations
     if (scenario === "stale") o.observedAt = "2026-10-12T10:00:00Z";
     if (scenario === "future") o.observedAt = "2026-10-14T10:00:00Z";
     if (scenario === "missing-cost") p.cost = 0;
-    if (scenario === "stale-model") m.confirmedAt = "2026-10-12T10:00:00Z";
+    if (scenario === "stale-model")
+      m.financial!.validUntil = "2026-10-12T10:00:00Z";
     expect(reprice(w, p, now).rejection, scenario).toBeDefined();
   }
 });
@@ -123,7 +124,7 @@ it("never applies or authorizes a live price in any existing execution mode", ()
     w.mode = "live";
     s.repricer.mode = mode;
     executeAutomation(w, { type: "run", module: "repricer" }, "audit", now);
-    if (mode === "Manual approval")
+    if (mode === "Manual approval" && s.proposals[0].status === "Recommended")
       executeAutomation(
         w,
         { type: "approve", proposalIds: [s.proposals[0].id], confirm: true },
@@ -179,21 +180,21 @@ it("keeps floors safe across minor-unit boundaries under the configured linear c
       }
 });
 // Audit probes below document existing limitations; passing does NOT certify them as safe live behavior.
-it("AUDIT R1: a fresh zero-fee confirmation and very old COGS are accepted as complete assumptions", () => {
+it("R1 regression: fresh settings do not verify very old COGS", () => {
   const { w, p, m } = fixture();
   m.feeBps = 0;
   w.costPeriods = [
     { productId: p.id, currency: "INR", date: "2020-01-01", cost: 3000 },
   ];
-  expect(reprice(w, p, now).rejection).toBeUndefined();
+  expect(reprice(w, p, now).rejection).toContain("COGS");
   const floor = minimumPrice(3000, m, 500, 1000);
   expect(profitAt(floor, 3000, { ...m, fixedFee: 2000 })).toBeLessThan(0);
 });
-it("AUDIT R2: a changed ASIN is not bound to the stored observation identity", () => {
+it("R1 regression: a changed ASIN rejects the old observation identity", () => {
   const { w, p, o } = fixture();
   o.source = "Amazon";
   p.asin = "B999999999";
-  expect(reprice(w, p, now).rejection).toBeUndefined();
+  expect(reprice(w, p, now).rejection).toContain("identity");
 });
 it("AUDIT R3: repeated runs create duplicate recommendation intents rather than deduplicating events", () => {
   const { w, s } = fixture();
@@ -203,19 +204,22 @@ it("AUDIT R3: repeated runs create duplicate recommendation intents rather than 
   expect(s.proposals[0].after).toBe(s.proposals[1].after);
   expect(s.proposals[0].id).not.toBe(s.proposals[1].id);
 });
-it("AUDIT R4: an empty lowest-offers response can drive legacy recovery, while core recovery requires velocity evidence", () => {
+it("R1 regression: recovery requires independent evidence, and core recovery also requires velocity", () => {
   const legacy = fixture();
   legacy.o.offers = [];
   legacy.r.increaseWithoutCompetition = true;
+  expect(reprice(legacy.w, legacy.p, now).rejection).toContain("evidence");
+  legacy.o.quality!.recoveryEvidence!.noCompetition = true;
   expect(reprice(legacy.w, legacy.p, now).after).toBe(10100);
   const core = fixture(1, "Maximize profit");
   core.o.offers = [];
+  core.o.quality!.recoveryEvidence!.noCompetition = true;
   core.r.increaseWithoutCompetition = true;
   expect(reprice(core.w, core.p, now).rejection).toContain(
     "Insufficient sales",
   );
 });
-it("AUDIT R5: a wrong marketplace echo and missing eligibility are not rejected or retained", async () => {
+it("R1 regression: a wrong marketplace echo is rejected before observations are stored", async () => {
   const { p } = fixture();
   const offer = (sellerId: string) => ({
     SellerId: sellerId,
@@ -231,6 +235,7 @@ it("AUDIT R5: a wrong marketplace echo and missing eligibility are not rejected 
       JSON.stringify({
         payload: {
           ASIN: p.asin,
+          SKU: p.sku,
           marketplaceId: "WRONG_MARKETPLACE",
           status: "Success",
           Offers: [offer("own"), offer("other")],
@@ -239,15 +244,14 @@ it("AUDIT R5: a wrong marketplace echo and missing eligibility are not rejected 
       { status: 200 },
     ),
   );
-  const observation = await readCompetitorOffers(
-    new AmazonClient("sp", "EU", "test", "test", undefined, mock),
-    p,
-    "own",
-    now,
-  );
-  expect(observation.offers).toHaveLength(1);
-  expect(observation).not.toHaveProperty("eligible");
-  expect(observation.offers[0]).not.toHaveProperty("eligible");
+  await expect(
+    readCompetitorOffers(
+      new AmazonClient("sp", "EU", "test", "test", undefined, mock),
+      p,
+      "own",
+      now,
+    ),
+  ).rejects.toThrow("marketplace");
 });
 it("AUDIT R6: full-catalog engine runs have no 500-product cap when selection is omitted", () => {
   expect(

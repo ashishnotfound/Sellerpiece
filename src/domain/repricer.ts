@@ -6,6 +6,9 @@ import type {
 } from "./automation-types";
 import type { Product, Workspace } from "./types";
 import { integral, safeMoney } from "./cashflow";
+import { dateInSellerZone } from "./seller-calendar";
+import { contribution } from "./repricer-financial";
+import { inputIntegrity, recoveryEvidence } from "./repricer-integrity";
 import {
   effectiveBounds,
   latestObservation,
@@ -62,9 +65,7 @@ export function profitAt(price: number, cost: number, model: CostModel) {
   );
 }
 export function costAt(workspace: Workspace, product: Product, now: string) {
-  const date = new Intl.DateTimeFormat("en-CA", {
-    timeZone: workspace.preferences.timezone,
-  }).format(new Date(now));
+  const date = dateInSellerZone(workspace.preferences.timezone, now);
   return (
     [...(workspace.costPeriods ?? [])]
       .filter(
@@ -209,13 +210,60 @@ export function reprice(
     after: product.price,
     reason: "",
   };
-  const reject = (reason: string) => ({ ...result, reason, rejection: reason });
+  const reject = (reason: string, code?: string) => {
+    const key =
+      code ??
+      (/Protected/.test(reason)
+        ? "protected"
+        : /disabled|read-only|No eligible enabled|schedule|Cooldown|Daily|Global|Initial price/.test(
+              reason,
+            )
+          ? "paused"
+          : /No safe price|floor|maximum boundary/.test(reason)
+            ? "bounds"
+            : /cost|COGS|financial|fee/i.test(reason)
+              ? "costs"
+              : "evidence");
+    const status = (
+      {
+        protected: "Protected",
+        paused: "Paused",
+        identity: "Held: Invalid Competitor Identity",
+        costs: "Held: Missing Costs",
+        staleCosts: "Held: Stale Financial Data",
+        bounds: "Held: Conflicting Price Bounds",
+        evidence: "Held: Insufficient Competitive Evidence",
+      } as Record<string, string>
+    )[key];
+    return {
+      ...result,
+      reason,
+      rejection: reason,
+      decision: {
+        ...result.decision,
+        status,
+        code: key,
+        assumptions: [reason],
+      },
+    };
+  };
   if (state.repricer.emergencyStop) return reject("Emergency stop is active");
   if (!state.repricer.enabled || state.repricer.mode === "Read only")
     return reject("Repricer is disabled or read-only");
   if (isProtected(product, state))
     return reject("Protected listing: price changes are prohibited");
-  if (!rule) return reject("No eligible enabled rule assigned");
+  if (!rule) {
+    const integrity = inputIntegrity(
+      workspace,
+      product,
+      state.models.find((m) => m.productId === product.id),
+      latestObservation(state, product.id),
+      now,
+    );
+    if (integrity?.code === "identity")
+      return reject(integrity.reasons.join("; "), "identity");
+    return reject("No eligible enabled rule assigned");
+  }
   if (
     ["Maximize profit", "Maximize sales", "Liquidation"].includes(
       rule.strategy,
@@ -241,26 +289,64 @@ export function reprice(
     (m) => m.productId === product.id && m.currency === product.currency,
   );
   const cost = costAt(workspace, product, now);
-  if (!model || cost <= 0 || !fresh(model.confirmedAt, now, rule.staleMinutes))
+  const observation = latestObservation(state, product.id);
+  result.decision = {
+    status: "Held",
+    code: "pending",
+    assumptions: [],
+    observationId: observation?.id,
+    modelRevision: model?.financial?.revision,
+    feeVersion: model?.financial?.feeVersion,
+    verifiedAt: model?.financial?.verifiedAt,
+    validUntil: model?.financial?.validUntil,
+  };
+  const integrity = inputIntegrity(workspace, product, model, observation, now);
+  if (integrity) return reject(integrity.reasons.join("; "), integrity.code);
+  if (!model || cost <= 0)
     return reject("Missing or stale cost/fee assumptions");
   let floor: number, ceiling: number;
   try {
     const bounds = effectiveBounds(workspace, product, rule, now);
     floor = bounds.min;
     ceiling = bounds.max;
+    result.decision = {
+      status: "Recommended",
+      code: "recommended",
+      assumptions: ["Modeled contribution, not guaranteed realized net profit"],
+      observationId: observation!.id,
+      observedAt: observation!.observedAt,
+      coverage: observation!.quality?.coverage,
+      strategy: rule.strategy,
+      binding: observation!.binding,
+      modelRevision: model!.financial!.revision,
+      feeVersion: model!.financial!.feeVersion,
+      verifiedAt: model!.financial!.verifiedAt,
+      validUntil: model!.financial!.validUntil,
+      minimum: floor,
+      maximum: ceiling,
+      limits: bounds.limits,
+    };
   } catch (error) {
     return reject((error as Error).message);
   }
   result.floor = floor;
   if (floor > ceiling)
     return reject("Profit safety floor exceeds maximum price");
-  const observation = latestObservation(state, product.id);
   if (!observation || !fresh(observation.observedAt, now, rule.staleMinutes))
     return reject("Stale or missing competitor data");
   if (observation.pendingUpdate)
     return reject("Pending Amazon price update; pause until reconciled");
   if (observation.suppressed)
     return reject("Suppressed listing; review Amazon pricing warnings");
+  if (
+    ["Maximize profit", "Maximize sales", "Featured offer"].includes(
+      rule.strategy,
+    ) &&
+    observation.quality?.eligibility !== "Eligible"
+  )
+    return reject(
+      "Featured Offer eligibility is unknown or ineligible; refresh authorized evidence",
+    );
   const ownShipping =
     observation.ownLanded - (observation.ownPrice ?? product.price);
   if (ownShipping < 0) return reject("Invalid own landed price");
@@ -270,7 +356,12 @@ export function reprice(
     );
   const offers = observation.offers.filter(
     (o) =>
+      o.sellerId !== observation.binding?.sellerId &&
       o.condition === "New" &&
+      (!["Maximize profit", "Maximize sales", "Featured offer"].includes(
+        rule.strategy,
+      ) ||
+        o.eligible === true) &&
       (rule.fulfillment === "Any" || o.fulfillment === rule.fulfillment) &&
       (!rule.sameFulfillment ||
         (observation.ownFulfillment !== undefined &&
@@ -349,6 +440,10 @@ export function reprice(
       );
       result.reason = `Liquidation: ${remaining} units in ${days} days; required ${required.toFixed(2)}/day, observed ${velocity.toFixed(2)}/day`;
     } else if (!observation.offers.length) {
+      if (!recoveryEvidence(observation, now, rule.staleMinutes))
+        return reject(
+          "Incomplete competition coverage; independent no-competition evidence required",
+        );
       const baseline = assignment?.baselineVelocity;
       if (baseline === undefined || baseline <= 0 || velocity <= 0)
         return reject(
@@ -433,6 +528,13 @@ export function reprice(
         : offers;
     if (!eligible.length) {
       if (
+        observation.offers.length ||
+        !recoveryEvidence(observation, now, rule.staleMinutes)
+      )
+        return reject(
+          "No eligible offers: filtered or incomplete evidence is not proof of no competition",
+        );
+      if (
         !rule.increaseWithoutCompetition ||
         rule.strategy === "Featured offer"
       )
@@ -463,7 +565,18 @@ export function reprice(
       integral(product.price) * integral(rule.deadbandBps ?? 0)
   )
     return reject("Competitive price is within deadband; hold price");
-  result.profit = profitAt(result.after, cost, model);
+  const economics = contribution(result.after, model.financial!);
+  result.decision!.contribution = economics;
+  result.profit = economics.profit;
+  if (
+    economics.profit < rule.minProfit ||
+    integral(economics.profit) * 10000n <
+      integral(economics.revenue) * integral(rule.marginBps)
+  )
+    return reject(
+      "Candidate fee tier violates contribution profit or margin; review price bounds",
+      "bounds",
+    );
   if (
     integral(Math.abs(result.after - product.price)) * 10000n >
     integral(product.price) * integral(rule.maxMoveBps)

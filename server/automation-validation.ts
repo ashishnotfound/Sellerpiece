@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { financialSchema } from "../src/domain/repricer-financial";
 const money = z.number().int().min(0).max(100000000000);
 const bps = z.number().int().min(0).max(9900);
 const id = z.string().min(1).max(200);
@@ -124,6 +125,15 @@ const ppcRule = z
   .strict()
   .refine((r) => r.minBid <= r.maxBid, "Minimum bid exceeds maximum bid");
 export const automationActionSchema = z.discriminatedUnion("type", [
+  z
+    .object({
+      type: z.literal("financialModel"),
+      productId: id,
+      expectedRevision: z.number().int().min(0),
+      financial: financialSchema,
+      confirm: z.literal(true),
+    })
+    .strict(),
   z
     .object({
       type: z.literal("bulkChange"),

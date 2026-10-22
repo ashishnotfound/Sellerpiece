@@ -4,6 +4,7 @@ import { AmazonClient, decimalMinor, marketplaces } from "./amazon";
 import { isProtected, reprice } from "../src/domain/repricer";
 import type { Observation, Proposal } from "../src/domain/automation-types";
 import type { Product, Workspace } from "../src/domain/types";
+import type { ListingBinding } from "../src/domain/repricer-financial";
 const amount = z.object({
   Amount: z.union([z.string(), z.number()]),
   CurrencyCode: z.enum(["INR", "USD"]),
@@ -11,6 +12,16 @@ const amount = z.object({
 const offersSchema = z.object({
   payload: z.object({
     ASIN: z.string(),
+    SKU: z.string().optional(),
+    MarketplaceID: z.string().optional(),
+    marketplaceId: z.string().optional(),
+    Identifier: z
+      .object({
+        MarketplaceId: z.string(),
+        ASIN: z.string().optional(),
+        SellerSKU: z.string().optional(),
+      })
+      .optional(),
     status: z.literal("Success"),
     Offers: z
       .array(
@@ -21,6 +32,14 @@ const offersSchema = z.object({
           Shipping: amount,
           IsFulfilledByAmazon: z.boolean(),
           IsBuyBoxWinner: z.boolean().optional(),
+          MyOffer: z.boolean().optional(),
+          ShippingTime: z
+            .object({
+              minimumHours: z.number().int().min(0).optional(),
+              maximumHours: z.number().int().min(0).optional(),
+            })
+            .optional(),
+          IsFeaturedMerchant: z.boolean().optional(),
           SellerFeedbackRating: z
             .object({
               SellerPositiveFeedbackRating: z
@@ -40,13 +59,14 @@ export async function readCompetitorOffers(
   product: Product,
   sellerId: string,
   now = new Date().toISOString(),
+  binding?: Omit<ListingBinding, "fulfillment">,
 ): Promise<Observation> {
   const market = marketplaces[product.marketplace as "IN" | "US"];
   if (!market || market.currency !== product.currency)
     throw new Error("Unsupported marketplace/currency");
   const page = offersSchema.parse(
     await client.request(
-      `/products/pricing/v0/items/${encodeURIComponent(product.asin)}/offers`,
+      `/products/pricing/v0/listings/${encodeURIComponent(product.sku)}/offers`,
       {
         MarketplaceId: market.id,
         ItemCondition: "New",
@@ -56,6 +76,28 @@ export async function readCompetitorOffers(
   );
   if (page.payload.ASIN !== product.asin)
     throw new Error("Offer ASIN mismatch");
+  const skuEcho = page.payload.SKU ?? page.payload.Identifier?.SellerSKU;
+  if (
+    skuEcho !== product.sku ||
+    (page.payload.SKU &&
+      page.payload.Identifier?.SellerSKU &&
+      page.payload.SKU !== page.payload.Identifier.SellerSKU)
+  )
+    throw new Error("Offer seller SKU identity mismatch or missing echo");
+  const echoes = [
+    page.payload.MarketplaceID,
+    page.payload.marketplaceId,
+    page.payload.Identifier?.MarketplaceId,
+  ].filter(Boolean);
+  if (
+    !echoes.length ||
+    echoes.some((id) => id !== market.id) ||
+    (page.payload.Identifier?.ASIN &&
+      page.payload.Identifier.ASIN !== product.asin)
+  )
+    throw new Error("Offer marketplace/ASIN identity mismatch or missing echo");
+  if (!Number.isFinite(Date.parse(now)) || Date.parse(now) > Date.now())
+    throw new Error("Invalid offer timestamp");
   const offers = page.payload.Offers.map((o) => {
     if (
       o.ListingPrice.CurrencyCode !== product.currency ||
@@ -76,14 +118,41 @@ export async function readCompetitorOffers(
           ? ("New" as const)
           : ("Used" as const),
       sellerRating: o.SellerFeedbackRating?.SellerPositiveFeedbackRating,
+      eligible: o.IsFeaturedMerchant,
+      delivery:
+        o.ShippingTime?.minimumHours !== undefined &&
+        o.ShippingTime?.maximumHours !== undefined
+          ? `Ships in ${o.ShippingTime.minimumHours}–${o.ShippingTime.maximumHours} hours (provider estimate)`
+          : undefined,
+      myOffer: o.MyOffer,
     };
   });
-  const own = offers.find((o) => o.sellerId === sellerId);
+  if (offers.some((o) => o.myOffer && o.sellerId !== sellerId))
+    throw new Error("Own-offer seller identity mismatch");
+  const ownOffers = offers.filter(
+    (o) => o.sellerId === sellerId && o.myOffer === true,
+  );
+  if (ownOffers.length > 1)
+    throw new Error(
+      "Ambiguous own offers; verify exact SKU and fulfillment before repricing",
+    );
+  const own = ownOffers[0];
   if (!own)
     throw new Error(
       "Own offer not returned; cannot verify current listing price",
     );
   return {
+    binding: binding ? { ...binding, fulfillment: own.fulfillment } : undefined,
+    quality: {
+      coverage: "Lowest offers",
+      eligibility:
+        own.eligible === undefined
+          ? "Unknown"
+          : own.eligible
+            ? "Eligible"
+            : "Ineligible",
+      confidence: "Provider",
+    },
     id: randomUUID(),
     productId: product.id,
     observedAt: now,
@@ -92,8 +161,9 @@ export async function readCompetitorOffers(
     ownFulfillment: own.fulfillment,
     ownLanded: own.price + own.shipping,
     ownFeatured:
-      page.payload.Offers.find((o) => o.SellerId === sellerId)
-        ?.IsBuyBoxWinner ?? null,
+      page.payload.Offers.find(
+        (o) => o.SellerId === sellerId && o.MyOffer === true,
+      )?.IsBuyBoxWinner ?? null,
     offers: offers.filter((o) => o.sellerId !== sellerId),
   };
 }
@@ -120,8 +190,13 @@ const purchasable = z
   })
   .passthrough();
 const listingSchema = z.object({
+  sku: z.string(),
   summaries: z.array(
-    z.object({ marketplaceId: z.string(), productType: z.string() }),
+    z.object({
+      marketplaceId: z.string(),
+      productType: z.string(),
+      asin: z.string(),
+    }),
   ),
   attributes: z
     .object({ purchasable_offer: z.array(purchasable) })
@@ -144,6 +219,8 @@ export async function validatePricePreview(
   )
     throw new Error("Protected or unavailable listing");
   const decision = reprice(workspace, product, now);
+  if (workspace.repricerAccount?.sellerId !== sellerId)
+    throw new Error("Preview seller identity mismatch");
   if (
     decision.rejection ||
     decision.before !== proposal.before ||
@@ -159,6 +236,8 @@ export async function validatePricePreview(
     }),
   );
   const summary = listing.summaries.find((s) => s.marketplaceId === market.id);
+  if (listing.sku !== product.sku || summary?.asin !== product.asin)
+    throw new Error("Listing SKU/ASIN identity mismatch");
   const attributes = structuredClone(listing.attributes.purchasable_offer);
   const offer = attributes.find(
     (o) =>

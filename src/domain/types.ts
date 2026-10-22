@@ -25,6 +25,7 @@ export type FinancialEvent = {
   source: string;
 };
 export type Product = {
+  repricerInputRevision?: number;
   id: string;
   sku: string;
   asin: string;
@@ -92,6 +93,7 @@ export type PurchaseOrder = {
   status: "Draft" | "Ordered" | "Received";
 };
 export type Workspace = {
+  repricerAccount?: { sellerId: string; marketplace: string; revision: string };
   loadedPeriod?: { start: string; end: string };
   automation?: import("./automation-types").AutomationState;
   version: 1;

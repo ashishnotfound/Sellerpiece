@@ -869,6 +869,19 @@ describe("Postgres tenant isolation", () => {
     const state = JSON.stringify({
       revision: 1,
       rules: [{ id: "r1", name: "A rule" }],
+      models: [
+        {
+          productId: "r1-product",
+          financial: { version: 1, revision: 2, feeVersion: "synthetic-v2" },
+        },
+      ],
+      modelHistory: [
+        {
+          productId: "r1-product",
+          feeBps: 1700,
+          confirmedAt: "2020-01-01T00:00:00Z",
+        },
+      ],
       approvals: [],
       executions: [],
     });
@@ -896,6 +909,8 @@ describe("Postgres tenant isolation", () => {
     expect(
       (await asUser(userA, "select id from repricing_rules")).rows,
     ).toEqual([{ id: "r1" }]);
+    const persisted = await asUser(userA, "select data from automation_state");
+    expect(persisted.rows).toEqual([{ data: JSON.parse(state) }]);
     await expect(
       asUser(
         userA,

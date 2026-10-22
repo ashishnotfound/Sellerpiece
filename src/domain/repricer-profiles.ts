@@ -7,23 +7,29 @@ import type {
 import type { Product, Workspace } from "./types";
 import { integral, safeMoney } from "./cashflow";
 import { costAt, minimumPrice, profitAt } from "./repricer";
+import { contribution, financialFloor } from "./repricer-financial";
+import { inputIntegrity } from "./repricer-integrity";
+import { dateInSellerZone } from "./seller-calendar";
 export function latestObservation(state: AutomationState, productId: string) {
   return state.observations
     .filter((o) => o.productId === productId)
     .reduce<AutomationState["observations"][number] | undefined>(
-      (latest, o) =>
-        !latest ||
-        o.observedAt > latest.observedAt ||
-        (o.observedAt === latest.observedAt && o.id > latest.id)
+      (latest, o) => {
+        const at = Date.parse(o.observedAt),
+          previous = latest ? Date.parse(latest.observedAt) : NaN;
+        return !latest ||
+          (Number.isFinite(at) &&
+            (!Number.isFinite(previous) ||
+              at > previous ||
+              (at === previous && o.id > latest.id)))
           ? o
-          : latest,
+          : latest;
+      },
       undefined,
     );
 }
 export function sellerDate(workspace: Workspace, now: string) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: workspace.preferences.timezone,
-  }).format(new Date(now));
+  return dateInSellerZone(workspace.preferences.timezone, now);
 }
 export function velocityAt(
   workspace: Workspace,
@@ -55,14 +61,26 @@ export function formulaPrice(
 ) {
   if (!formula || formula.kind === "Manual") return manual;
   if (formula.kind === "Margin")
-    return minimumPrice(cost, model, 0, formula.value);
+    return model.financial
+      ? financialFloor(model.financial, 0, formula.value)
+      : minimumPrice(cost, model, 0, formula.value);
   if (formula.kind === "ROI")
-    return minimumPrice(
-      cost,
-      model,
-      safeMoney((integral(cost) * integral(formula.value) + 9999n) / 10000n),
-      0,
-    );
+    return model.financial
+      ? financialFloor(
+          model.financial,
+          safeMoney(
+            (integral(cost) * integral(formula.value) + 9999n) / 10000n,
+          ),
+          0,
+        )
+      : minimumPrice(
+          cost,
+          model,
+          safeMoney(
+            (integral(cost) * integral(formula.value) + 9999n) / 10000n,
+          ),
+          0,
+        );
   return safeMoney(
     (integral(cost) * (10000n + integral(formula.value)) + 9999n) / 10000n,
   );
@@ -81,7 +99,19 @@ export function effectiveBounds(
   if (!model) throw new Error("Missing cost/fee assumptions");
   const cost = costAt(workspace, product, now);
   if (cost <= 0) throw new Error("Missing COGS");
-  const profitFloor = minimumPrice(cost, model, rule.minProfit, rule.marginBps);
+  const integrity = inputIntegrity(
+    workspace,
+    product,
+    model,
+    latestObservation(state, product.id),
+    now,
+  );
+  if (integrity) throw new Error(integrity.reasons.join("; "));
+  const profitFloor = financialFloor(
+    model.financial!,
+    rule.minProfit,
+    rule.marginBps,
+  );
   const profileMin =
       a?.minPrice ?? formulaPrice(rule.minFormula, cost, model, rule.minPrice),
     profileMax =
@@ -130,8 +160,8 @@ export function effectiveBounds(
       label: "90-day median +25% ceiling",
       max: safeMoney((integral(o.medianPrice90d) * 125n) / 100n),
     });
-  const min = Math.max(...limits.map((l) => l.min ?? 0)),
-    max = Math.min(...limits.map((l) => l.max ?? Number.MAX_SAFE_INTEGER));
+  let min = Math.max(...limits.map((l) => l.min ?? 0));
+  const max = Math.min(...limits.map((l) => l.max ?? Number.MAX_SAFE_INTEGER));
   if (min > max) {
     const floorSource = limits
       .filter((l) => l.min === min)
@@ -145,6 +175,26 @@ export function effectiveBounds(
       `No safe price: minimum floor ${(min / 100).toFixed(2)} ${product.currency} from ${floorSource} exceeds maximum ${(max / 100).toFixed(2)} ${product.currency} from ${ceilingSource}`,
     );
   }
+  const atMinimum = contribution(min, model.financial!);
+  const minimumSafe =
+    atMinimum.profit >= rule.minProfit &&
+    integral(atMinimum.profit) * 10000n >=
+      integral(atMinimum.revenue) * integral(rule.marginBps);
+  const tierFloor = minimumSafe
+    ? min
+    : financialFloor(
+        model.financial!,
+        rule.minProfit,
+        rule.marginBps,
+        max,
+        min,
+      );
+  if (tierFloor > min)
+    limits.push({
+      label: "Applicable fee tier contribution safeguard",
+      min: tierFloor,
+    });
+  min = tierFloor;
   return {
     min,
     max,
@@ -154,7 +204,9 @@ export function effectiveBounds(
     profileMin,
     profileMax,
     limits,
-    profit: profitAt(min, cost, model),
+    profit: model.financial
+      ? contribution(min, model.financial).profit
+      : profitAt(min, cost, model),
   };
 }
 export function ownership24h(

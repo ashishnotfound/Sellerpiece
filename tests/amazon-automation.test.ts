@@ -72,8 +72,13 @@ it("submits only a non-persistent listing preview and rejects protected listings
     .mockResolvedValueOnce(
       new Response(
         JSON.stringify({
+          sku: product.sku,
           summaries: [
-            { marketplaceId: "A21TJRUUN4KGV", productType: "BOTTLE" },
+            {
+              marketplaceId: "A21TJRUUN4KGV",
+              productType: "BOTTLE",
+              asin: product.asin,
+            },
           ],
           attributes: {
             purchasable_offer: [
@@ -111,7 +116,13 @@ it("submits only a non-persistent listing preview and rejects protected listings
     mock,
   );
   const proposal = w.automation.proposals.at(-1)!;
-  const result = await validatePricePreview(client, w, proposal, "seller", now);
+  const result = await validatePricePreview(
+    client,
+    w,
+    proposal,
+    "simulation-own",
+    now,
+  );
   expect(result.status).toBe("VALID");
   expect(String(mock.mock.calls[1][0])).toContain("mode=VALIDATION_PREVIEW");
   const body = JSON.parse(mock.mock.calls[1][1].body);
@@ -124,11 +135,44 @@ it("submits only a non-persistent listing preview and rejects protected listings
   expect(mock).toHaveBeenCalledTimes(2);
 });
 const offer = (sellerId: string, price: number) => ({
+  MyOffer: sellerId === "own",
   SellerId: sellerId,
   SubCondition: "new",
   ListingPrice: { Amount: price, CurrencyCode: "INR" },
   Shipping: { Amount: 10, CurrencyCode: "INR" },
   IsFulfilledByAmazon: true,
+});
+it("uses the requested SKU's MyOffer ownership rather than a sibling seller offer", async () => {
+  const mock = vi.fn().mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        payload: {
+          ASIN: product.asin,
+          SKU: product.sku,
+          marketplaceId: "A21TJRUUN4KGV",
+          status: "Success",
+          Offers: [
+            { ...offer("own", 800), MyOffer: false, IsBuyBoxWinner: true },
+            { ...offer("own", 899), MyOffer: true, IsBuyBoxWinner: false },
+            offer("other", 890),
+          ],
+        },
+      }),
+      { status: 200 },
+    ),
+  );
+  const result = await readCompetitorOffers(
+    new AmazonClient("sp", "EU", "test", "test", undefined, mock),
+    product,
+    "own",
+    "2026-10-13T10:00:00Z",
+  );
+  expect(result.ownPrice).toBe(89900);
+  expect(result.ownFeatured).toBe(false);
+  expect(result.offers).toHaveLength(1);
+  expect(String(mock.mock.calls[0][0])).toContain(
+    "/listings/" + product.sku + "/offers",
+  );
 });
 it("validates authorized offer data, excludes own offer, and preserves missing Featured Offer signals", async () => {
   const mock = vi.fn().mockResolvedValue(
@@ -136,6 +180,8 @@ it("validates authorized offer data, excludes own offer, and preserves missing F
       JSON.stringify({
         payload: {
           ASIN: product.asin,
+          SKU: product.sku,
+          Identifier: { MarketplaceId: "A21TJRUUN4KGV", ASIN: product.asin },
           status: "Success",
           Offers: [offer("own", 899), offer("other", 890)],
         },
@@ -169,6 +215,8 @@ it("rejects currency mismatch, missing own price and real HTTP failures", async 
   const data = {
     payload: {
       ASIN: product.asin,
+      SKU: product.sku,
+      Identifier: { MarketplaceId: "A21TJRUUN4KGV", ASIN: product.asin },
       status: "Success",
       Offers: [
         { ...offer("own", 899), Shipping: { Amount: 10, CurrencyCode: "USD" } },

@@ -228,7 +228,21 @@ export async function loadLiveWorkspace(
     .order("finished_at", { ascending: false })
     .limit(1);
   if (jobs.error) throw jobs.error;
+  // Return only non-secret identity metadata. Credential material never enters Workspace.
+  const account = await serviceClient().rpc("read_credential", {
+    p_tenant: tenantId,
+    p_provider: "sp",
+  });
+  if (account.error) throw account.error;
+  const authorized = account.data?.[0];
   return {
+    repricerAccount: authorized?.seller_id
+      ? {
+          sellerId: authorized.seller_id,
+          marketplace: authorized.marketplace,
+          revision: authorized.updated_at,
+        }
+      : undefined,
     version: 1,
     mode: "live",
     loadedPeriod: readPeriod,

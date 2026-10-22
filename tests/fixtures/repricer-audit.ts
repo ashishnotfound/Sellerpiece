@@ -1,5 +1,6 @@
 import { createFixture } from "../../src/domain/fixtures";
 import { defaultAutomation } from "../../src/domain/automation";
+import { reviewSimulation } from "../../src/domain/repricer-simulation";
 import type { RepricingRule } from "../../src/domain/automation-types";
 export const AUDIT_NOW = "2026-10-13T10:00:00.000Z";
 /** Deterministic test-only catalog. Never install these records in a seller database. */
@@ -106,6 +107,7 @@ export function repricerAuditFixture(
       },
     ],
   }));
+  reviewSimulation(w);
   return {
     w,
     s,

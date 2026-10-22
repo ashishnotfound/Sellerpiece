@@ -1,6 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { defaultAutomation } from "../src/domain/automation";
 import {
+  contribution,
+  validateFinancial,
+} from "../src/domain/repricer-financial";
+import {
+  inputIntegrity,
+  listingBinding,
+  sameBinding,
+} from "../src/domain/repricer-integrity";
+import { reviewSimulation } from "../src/domain/repricer-simulation";
+import {
   changeGate,
   costAt,
   fresh,
@@ -21,6 +31,7 @@ import {
   effectiveBounds,
   latestObservation,
   velocityAt,
+  sellerDate,
 } from "../src/domain/repricer-profiles";
 import type { Workspace } from "../src/domain/types";
 import type { Proposal, Execution } from "../src/domain/automation-types";
@@ -70,9 +81,17 @@ export function executeAutomation(
         );
       if (isProtected(p, s))
         return "Protected listing: price changes are prohibited";
-      if (!r || !m || !fresh(m.confirmedAt, now, r.staleMinutes))
-        return "Missing or stale pricing configuration";
+      if (!r || !m) return "Missing or stale pricing configuration";
+      if (r.id !== proposal.ruleId)
+        return "Assigned pricing profile changed; regenerate recommendations";
       const observation = latestObservation(s, p.id);
+      const integrity = inputIntegrity(workspace, p, m, observation, now);
+      if (integrity) return integrity.reasons.join("; ");
+      if (
+        !sameBinding(proposal.decision?.binding, observation?.binding) ||
+        proposal.decision?.modelRevision !== m?.financial?.revision
+      )
+        return "Decision inputs changed; regenerate recommendations";
       if (!observation || !fresh(observation.observedAt, now, r.staleMinutes))
         return "Stale competitor observations";
       if (observation.pendingUpdate || observation.suppressed)
@@ -91,6 +110,19 @@ export function executeAutomation(
       }
       if (proposal.after < bounds.min || proposal.after > bounds.max)
         return "Price outside profit floor or maximum boundary";
+      const economics = contribution(proposal.after, m.financial!);
+      if (
+        economics.profit < r.minProfit ||
+        integral(economics.profit) * 10000n <
+          integral(economics.revenue) * integral(r.marginBps)
+      )
+        return "Candidate fee tier violates contribution constraints";
+      const currentDecision = reprice(workspace, p, now);
+      if (currentDecision.rejection || currentDecision.after !== proposal.after)
+        return (
+          currentDecision.rejection ??
+          "Competitive decision changed; regenerate recommendations"
+        );
       if (
         integral(Math.abs(proposal.after - p.price)) * 10000n >
         integral(p.price) * integral(r.maxMoveBps)
@@ -254,7 +286,7 @@ export function executeAutomation(
     data: Omit<Proposal, "id" | "status" | "revision" | "createdAt">,
   ) {
     const p: Proposal = {
-      ...data,
+      ...structuredClone(data),
       id: randomUUID(),
       status: data.rejection ? "Rejected" : "Recommended",
       revision: s.revision + 1,
@@ -460,6 +492,51 @@ export function executeAutomation(
         },
       ];
     }
+  } else if (action.type === "financialModel") {
+    const p = product(action.productId),
+      old = s.models.find((m) => m.productId === p.id);
+    if ((old?.financial?.revision ?? 0) !== action.expectedRevision)
+      fail("Financial model changed; reload and review again");
+    const f = action.financial;
+    if (
+      !sameBinding(
+        f.identity,
+        listingBinding(workspace, p, f.identity.fulfillment),
+      )
+    )
+      fail("Financial listing identity does not match authorized workspace");
+    if (
+      f.source !== "Seller reviewed" ||
+      f.revision !== action.expectedRevision + 1
+    )
+      fail("Seller review source or model revision is invalid");
+    const issues = validateFinancial(f, now, sellerDate(workspace, now));
+    if (issues.length) fail(issues.join("; "));
+    const cost = costAt(workspace, p, now),
+      cogs = f.components.find((c) => c.id === "cogs");
+    if (cogs?.amount !== cost)
+      fail("Reviewed COGS must match the catalog cost record");
+    if (old) (s.modelHistory ??= []).push(structuredClone(old));
+    const model = {
+      ...(old ?? {
+        productId: p.id,
+        currency: p.currency,
+        feeBps: 0,
+        taxBps: 0,
+        fixedFee: 0,
+        shipping: 0,
+        packaging: 0,
+        returns: 0,
+        advertising: 0,
+      }),
+      productId: p.id,
+      currency: p.currency,
+      // Tier schedules do not refresh the separate legacy PPC flat-cost estimate.
+      confirmedAt: "",
+      source: "Seller estimate" as const,
+      financial: structuredClone(f),
+    };
+    s.models = [...s.models.filter((m) => m.productId !== p.id), model];
   } else if (action.type === "model") {
     const p = product(action.model.productId);
     if (
@@ -467,6 +544,8 @@ export function executeAutomation(
       percentageCostBps(action.model) >= 10000
     )
       fail("Currency or percentage cost assumptions are invalid");
+    const previous = s.models.find((m) => m.productId === p.id);
+    if (previous) (s.modelHistory ??= []).push(structuredClone(previous));
     s.models = [
       ...s.models.filter((m) => m.productId !== p.id),
       { ...action.model, confirmedAt: now, source: "Seller estimate" },
@@ -512,6 +591,7 @@ export function executeAutomation(
         ],
       });
     }
+    reviewSimulation(workspace);
     for (const c of workspace.campaigns) {
       if (!s.campaigns.some((m) => m.id === c.id))
         s.campaigns.push({

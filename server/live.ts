@@ -26,6 +26,7 @@ import { readCompetitorOffers } from "./amazon-automation";
 import { sameOrigin } from "./sessions";
 import { automationActionSchema } from "./automation-validation";
 import { executeAutomation } from "./automation-engine";
+import { listingBinding } from "../src/domain/repricer-integrity";
 import { importSchema } from "./import-validation";
 import { analytics } from "../src/domain/finance";
 export const liveRouter = express.Router();
@@ -286,10 +287,21 @@ liveRouter.post("/automation/offers", async (req, res) => {
       error:
         "Selected product does not match the authorized seller marketplace",
     });
+  if (
+    w.repricerAccount?.sellerId !== credential.seller_id ||
+    w.repricerAccount?.revision !== credential.updated_at
+  )
+    return res
+      .status(409)
+      .json({
+        error: "Seller authorization changed; reload before refreshing offers",
+      });
   const observation = await readCompetitorOffers(
     client,
     product,
     credential.seller_id,
+    new Date().toISOString(),
+    listingBinding(w, product, "FBA"),
   );
   const expected = w.automation?.revision ?? 0;
   const { defaultAutomation } = await import("../src/domain/automation");
