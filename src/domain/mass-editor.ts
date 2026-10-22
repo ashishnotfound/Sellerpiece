@@ -85,6 +85,59 @@ export function overrideField(row: BulkRow, field: string, value: unknown) {
   row.status = "draft";
   row.issues = [];
 }
+export function createDraftFamily(
+  j: BulkJob,
+  selected: number[],
+  parentSku: string,
+  theme: string,
+  dimension: string,
+) {
+  const family = selected.map((id) => j.rows.find((row) => row.row === id));
+  if (
+    new Set(selected).size !== selected.length ||
+    family.length < 2 ||
+    family.some((row) => !row) ||
+    !parentSku.trim() ||
+    !theme.trim() ||
+    !dimension.startsWith("/")
+  )
+    throw Error(
+      "Select a distinct parent and children, SKU, theme and category dimension",
+    );
+  family.forEach((row, index) => {
+    const r = row!;
+    overrideField(r, "creationType", index ? "child" : "parent");
+    overrideField(r, "sku", index ? r.data.sku : parentSku.trim());
+    overrideField(r, "parentSku", index ? parentSku.trim() : "");
+    const first = (key: string) => {
+      const values = r.data.attributes[key];
+      const value = Array.isArray(values) ? values[0] : undefined;
+      return value && typeof value === "object"
+        ? (value as Record<string, unknown>)
+        : {};
+    };
+    overrideField(r, "attributes.parentage_level", [
+      { ...first("parentage_level"), value: index ? "child" : "parent" },
+    ]);
+    overrideField(r, "attributes.variation_theme", [
+      { ...first("variation_theme"), name: theme.trim() },
+    ]);
+    overrideField(
+      r,
+      "attributes.child_parent_sku_relationship",
+      index
+        ? [
+            {
+              ...first("child_parent_sku_relationship"),
+              parent_sku: parentSku.trim(),
+              child_relationship_type: "variation",
+            },
+          ]
+        : undefined,
+    );
+    r.variationDimensions = [dimension];
+  });
+}
 export function updateShared(j: BulkJob, field: string, value: unknown) {
   if (!j.creation) throw Error("This is not a creation batch");
   if (field === "productType" && value !== j.creation.shared.productType) {

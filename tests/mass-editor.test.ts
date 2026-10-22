@@ -9,6 +9,7 @@ import {
   removeRows,
   moveRow,
   portableBatch,
+  createDraftFamily,
 } from "../src/domain/mass-editor";
 it("assigns a definition selected before the first product and clears stale inherited definitions when the type changes", () => {
   const j = createBatch("IN");
@@ -19,6 +20,30 @@ it("assigns a definition selected before the first product and clears stale inhe
   expect(j.rows[0].definitionId).toBe(j.creation!.definitionId);
   updateShared(j, "productType", "TWO");
   expect(j.rows[0].definitionId).toBeNull();
+});
+it("creates complete variation relationships that survive shared updates", () => {
+  const j = createBatch("IN");
+  addRows(j, 3);
+  j.rows.forEach((row, index) => (row.data.sku = "CHILD-" + index));
+  createDraftFamily(
+    j,
+    j.rows.map((r) => r.row),
+    "PARENT-ONE",
+    "SIZE",
+    "/size/0/value",
+  );
+  expect(j.rows[0].data.creationType).toBe("parent");
+  expect(j.rows[1].data.attributes.child_parent_sku_relationship).toEqual([
+    { parent_sku: "PARENT-ONE", child_relationship_type: "variation" },
+  ]);
+  updateShared(j, "attributes.child_parent_sku_relationship", []);
+  expect(j.rows[1].data.attributes.child_parent_sku_relationship).toEqual([
+    { parent_sku: "PARENT-ONE", child_relationship_type: "variation" },
+  ]);
+  expect(j.rows[1].variationDimensions).toEqual(["/size/0/value"]);
+  expect(() =>
+    createDraftFamily(j, [1, 1], "P", "SIZE", "/size/0/value"),
+  ).toThrow();
 });
 it("updates inherited values while preserving explicit overrides, including empty overrides", () => {
   const j = createBatch("IN");

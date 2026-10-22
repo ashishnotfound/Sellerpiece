@@ -10,8 +10,9 @@ import {
   duplicateRow,
   moveRow,
   removeRows,
+  createDraftFamily,
 } from "../domain/mass-editor";
-import { validateBulk, setPath } from "../domain/bulk-editor";
+import { validateBulk, schemaDestinations } from "../domain/bulk-editor";
 import { listingDataSchema } from "../domain/listing-validation";
 import { exportRecovery, importRecovery } from "../domain/mass-recovery";
 import { submitMass } from "../domain/mass-submit";
@@ -638,12 +639,31 @@ export function MassListingEditor({
             />
           </label>
           <label>
-            Variation dimension JSON path
-            <input
-              placeholder="/size/0/value"
+            Variation dimension
+            <select
+              aria-label="Variation dimension"
               value={dimension}
               onChange={(e) => setDimension(e.target.value)}
-            />
+            >
+              <option value="">Choose a category attribute</option>
+              {(() => {
+                const first = job.rows.find((r) => r.row === selected[0]);
+                const def = definitions.find(
+                  (d) => d.id === first?.definitionId,
+                );
+                return def
+                  ? schemaDestinations(def)
+                      .filter((d) =>
+                        ["string", "number", "integer"].includes(d.type),
+                      )
+                      .map((d) => (
+                        <option key={d.path} value={d.path}>
+                          {d.title} ({d.path})
+                        </option>
+                      ))
+                  : [];
+              })()}
+            </select>
           </label>
           <p>
             Choose a parent first, then children. The actual definition must
@@ -658,33 +678,15 @@ export function MassListingEditor({
               !dimension.startsWith("/")
             }
             onClick={() =>
-              change((j) => {
-                const family = selected
-                  .map((id) => j.rows.find((r) => r.row === id)!)
-                  .filter(Boolean);
-                family.forEach((r, i) => {
-                  overrideField(r, "creationType", i ? "child" : "parent");
-                  overrideField(r, "sku", i ? r.data.sku : familySku);
-                  overrideField(r, "parentSku", i ? familySku : "");
-                  setPath(
-                    r.data.attributes,
-                    "/parentage_level/0/value",
-                    i ? "child" : "parent",
-                  );
-                  setPath(
-                    r.data.attributes,
-                    "/variation_theme/0/name",
-                    familyTheme,
-                  );
-                  if (i)
-                    setPath(
-                      r.data.attributes,
-                      "/child_parent_sku_relationship/0/parent_sku",
-                      familySku,
-                    );
-                  r.variationDimensions = [dimension];
-                });
-              })
+              change((j) =>
+                createDraftFamily(
+                  j,
+                  selected,
+                  familySku,
+                  familyTheme,
+                  dimension,
+                ),
+              )
             }
           >
             Create draft family
