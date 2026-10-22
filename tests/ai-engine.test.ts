@@ -97,6 +97,67 @@ class MemoryAi implements AiPersistence {
 beforeEach(() => {
   process.env.TOKEN_ENCRYPTION_KEY = "ab".repeat(32);
 });
+it("discards private draft-assistance results while retaining usage and refusing automatic replay", async () => {
+  const store = new MemoryAi();
+  store.providers[0].settings.tasks.push("listing_copy");
+  let posts = 0;
+  const answer = {
+    title: "Red poster",
+    bullets: ["Red geometric poster"],
+    description: "Red artwork",
+    evidence: ["Red"],
+    uncertainties: [],
+  };
+  const engine = new AiEngine(store, async (url: unknown) => {
+    if (String(url).endsWith("/models"))
+      return Response.json({ data: [{ id: "exact/text" }] });
+    posts++;
+    return Response.json({
+      choices: [
+        { message: { content: JSON.stringify(answer) }, finish_reason: "stop" },
+      ],
+      usage: { prompt_tokens: 100, completion_tokens: 30 },
+    });
+  });
+  const result = await engine.execute(
+    "user",
+    "tenant",
+    "stateless",
+    "listing_copy",
+    facts,
+    [],
+    undefined,
+    { stateless: true },
+  );
+  expect(result.result).toEqual(answer);
+  expect([...store.reservations.values()][0].result).toEqual({
+    discarded: true,
+  });
+  await expect(
+    engine.execute(
+      "user",
+      "tenant",
+      "stateless",
+      "listing_copy",
+      facts,
+      [],
+      undefined,
+      { stateless: true },
+    ),
+  ).rejects.toThrow(/not retained/);
+  expect(posts).toBe(1);
+  await engine.execute(
+    "user",
+    "tenant",
+    "stateless-new-explicit-request",
+    "listing_copy",
+    facts,
+    [],
+    undefined,
+    { stateless: true },
+  );
+  expect(posts).toBe(2);
+});
 it("routes vision exclusively to the verified compatible model and respects provider priority", () => {
   expect(
     selectProviders(

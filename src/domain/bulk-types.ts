@@ -16,6 +16,8 @@ export type BulkMapping = {
   confirmed: boolean;
 };
 export type BulkRow = {
+  overrides?: string[];
+  localImages?: string[];
   row: number;
   source: Record<string, string>;
   data: ListingData;
@@ -33,6 +35,23 @@ export type BulkRow = {
     | "uncertain";
 };
 export type BulkJob = {
+  mass?: {
+    imageReservations?: Record<string, number>;
+    total: number;
+    manifest: string;
+    sealed: boolean;
+    accepted: Record<string, string>;
+    cursor: number;
+  };
+  creation?: {
+    recovered?: boolean;
+    definitionId?: string | null;
+    version: 1;
+    shared: ListingData;
+    confirmed: boolean;
+    submissionId?: string;
+    submittedRevision?: number;
+  };
   validationCursor?: number;
   id: string;
   revision: number;

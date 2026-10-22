@@ -38,6 +38,166 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("atomically accepts mass rows once, retains edited drafts on replay and denies cross-tenant media", async () => {
+    const userA = randomUUID(),
+      tenantA = randomUUID();
+    await db.exec(
+      `insert into auth.users(id) values('${userA}');insert into auth.sessions values('${userA}','${userA}');update account_profiles set approval='approved' where user_id='${userA}';insert into tenants(id,name) values('${tenantA}','Mass test');insert into memberships values('${tenantA}','${userA}','owner');`,
+    );
+    const job = randomUUID(),
+      draft = randomUUID(),
+      hash = "a".repeat(64),
+      image = "b".repeat(64);
+    const data = {
+      ...blankListing("IN"),
+      name: "Mass SQL product",
+      sku: "MASS-SQL-ONE",
+      productType: "WALL_ART",
+      imageAssets: [image],
+    };
+    await db.query("select register_listing_media($1,$2,$3)", [
+      userA,
+      tenantA,
+      JSON.stringify({
+        id: image,
+        size: 100,
+        width: 1000,
+        height: 1000,
+        type: "image/png",
+      }),
+    ]);
+    expect(
+      (await asUser(userB, "select * from listing_media")).rows,
+    ).toHaveLength(0);
+    await expect(
+      asUser(
+        userA,
+        `select register_listing_media('${userA}','${tenantA}','{}')`,
+      ),
+    ).rejects.toThrow();
+    const intake = newBulkJob(
+      "Mass SQL",
+      "IN",
+      [],
+      [
+        {
+          row: 1,
+          source: {},
+          data,
+          definitionId: null,
+          issues: [],
+          provenance: {},
+          status: "valid",
+        },
+      ],
+    );
+    intake.id = job;
+    intake.mass = {
+      total: 1,
+      manifest: hash,
+      sealed: true,
+      accepted: {},
+      cursor: 0,
+    };
+    await db.query("select save_bulk_listing_job($1,$2,$3,0,$4,null)", [
+      userA,
+      tenantA,
+      job,
+      JSON.stringify(intake),
+    ]);
+    const args = [
+      userA,
+      tenantA,
+      job,
+      1,
+      hash,
+      draft,
+      JSON.stringify(data),
+      null,
+    ];
+    await db.query(
+      "select accept_mass_listing_row($1,$2,$3,$4,$5,$6,$7,$8)",
+      args,
+    );
+    await db.query("select save_listing_draft($1,$2,$3,1,$4,null)", [
+      userA,
+      tenantA,
+      draft,
+      JSON.stringify({ ...data, name: "Later seller edit" }),
+    ]);
+    await db.query(
+      "select accept_mass_listing_row($1,$2,$3,$4,$5,$6,$7,$8)",
+      args,
+    );
+    expect(
+      (
+        await db.query<{ n: number }>(
+          "select count(*)::int n from listing_mass_rows where job_id=$1",
+          [job],
+        )
+      ).rows[0].n,
+    ).toBe(1);
+    expect(
+      (
+        await db.query<{ name: string }>(
+          "select data->>'name' name from listing_drafts where id=$1",
+          [draft],
+        )
+      ).rows[0].name,
+    ).toBe("Later seller edit");
+    await expect(
+      db.query("select accept_mass_listing_row($1,$2,$3,$4,$5,$6,$7,$8)", [
+        userB,
+        tenantA,
+        ...args.slice(2),
+      ]),
+    ).rejects.toThrow(/Writer/);
+    await expect(
+      asUser(
+        userA,
+        `select accept_mass_listing_row('${userA}','${tenantA}','${job}',1,'${hash}','${draft}','{}',null)`,
+      ),
+    ).rejects.toThrow();
+    expect(
+      (await asUser(userB, "select * from listing_mass_rows")).rows,
+    ).toHaveLength(0);
+    const orphan = "d".repeat(64);
+    await db.query("select register_listing_media($1,$2,$3)", [
+      userA,
+      tenantA,
+      JSON.stringify({
+        id: orphan,
+        size: 100,
+        width: 1000,
+        height: 1000,
+        type: "image/png",
+        ready: false,
+      }),
+    ]);
+    await db.query(
+      "update listing_media set created_at=now()-interval '3 days' where tenant_id=$1",
+      [tenantA],
+    );
+    const cleanup = await db.query<{ ids: string[] }>(
+      "select claim_listing_media_cleanup($1,$2) ids",
+      [userA, tenantA],
+    );
+    expect(cleanup.rows[0].ids).toEqual([orphan]);
+    await expect(
+      db.query("select save_listing_draft($1,$2,$3,0,$4,null)", [
+        userA,
+        tenantA,
+        randomUUID(),
+        JSON.stringify({ ...data, sku: "CLEANUP-RACE", imageAssets: [orphan] }),
+      ]),
+    ).rejects.toThrow(/Image/);
+    await expect(
+      asUser(
+        userB,
+        `select claim_listing_media_cleanup('${userB}','${tenantA}')`,
+      ),
+    ).rejects.toThrow();
+  });
   it("separates platform ownership from seller roles and protects all private admin records", async () => {
     expect(
       (

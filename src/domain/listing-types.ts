@@ -1,4 +1,5 @@
 export type ListingData = {
+  imageAssets?: string[];
   name: string;
   sku: string;
   marketplace: "IN" | "US";

@@ -14,6 +14,10 @@ import type {
 export type { ListingDraft, ProductDefinition } from "./listing-types";
 export const listingDataSchema = z
   .object({
+    imageAssets: z
+      .array(z.string().regex(/^[a-f0-9]{64}$/))
+      .max(9)
+      .optional(),
     name: z.string().trim().min(1).max(200),
     sku: z
       .string()

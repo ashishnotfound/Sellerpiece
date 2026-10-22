@@ -31,6 +31,7 @@ import { definitionsFor, runBulkJob } from "./bulk-worker";
 import { bulkProtectionCheck } from "./listing-protection";
 import type { BulkJob } from "../src/domain/bulk-types";
 import { ResearchRepository, ResearchFile } from "./research-repository";
+import { createMassRouter } from "./mass-listings";
 const mappingSchema = z
   .array(
     z
@@ -80,8 +81,24 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
   const repo = (res: express.Response) => res.locals.bulk as BulkRepository;
   const listings = (res: express.Response) =>
     res.locals.listings as ListingRepository;
+  // Fixture storage partitions new intakes from retained legacy workbook/history payloads.
+  // Live mode continues to use the same tenant-isolated bulk table and repository.
+  const massLocal = new BulkLocal(listingFile + ".mass.json");
+  router.use(
+    "/mass",
+    createMassRouter(
+      (res) => new BulkRepository(repo(res).identity, massLocal),
+      listings,
+      listingFile + ".media",
+    ),
+  );
   const current = async (req: express.Request, res: express.Response) => {
     const j = await repo(res).get(z.uuid().parse(req.params.id));
+    if (j.mass)
+      throw listingError(
+        "Use the Mass Submit recovery workflow for this immutable draft intake. Amazon publishing is separate.",
+        423,
+      );
     if (j.revision !== revision.parse(req.body.revision))
       throw listingError("Bulk job changed; reload before saving");
     return j;

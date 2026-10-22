@@ -50,10 +50,14 @@ export class LocalDrafts {
             "Local storage is unavailable. Export your work or use cloud drafts.",
           ),
         );
-      const r = this.factory.open("sellerpiece-local-drafts", 1);
+      const r = this.factory.open("sellerpiece-local-drafts", 2);
       r.onupgradeneeded = () => {
-        const store = r.result.createObjectStore("drafts", { keyPath: "id" });
-        store.createIndex("scope", "scope");
+        if (!r.result.objectStoreNames.contains("drafts")) {
+          const store = r.result.createObjectStore("drafts", { keyPath: "id" });
+          store.createIndex("scope", "scope");
+        }
+        if (!r.result.objectStoreNames.contains("images"))
+          r.result.createObjectStore("images", { keyPath: "id" });
       };
       r.onsuccess = () => resolve(r.result);
       r.onerror = () =>
@@ -65,12 +69,13 @@ export class LocalDrafts {
   private async transaction<T>(
     mode: IDBTransactionMode,
     fn: (s: IDBObjectStore, finish: (value: T) => void) => void,
+    name = "drafts",
   ): Promise<T> {
     const db = await this.open();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction("drafts", mode);
+      const tx = db.transaction(name, mode);
       let result: T;
-      fn(tx.objectStore("drafts"), (v) => {
+      fn(tx.objectStore(name), (v) => {
         result = v;
       });
       tx.oncomplete = () => {
@@ -118,12 +123,57 @@ export class LocalDrafts {
     });
   }
   async get(scope: LocalScope, id: string) {
-    return (await this.list(scope)).find((d) => d.job.id === id)?.job ?? null;
+    return this.transaction<BulkJob | null>("readonly", (s, done) => {
+      const r = s.get(scopeKey(scope) + ":" + id);
+      r.onsuccess = () => done(r.result?.job ?? null);
+    });
   }
   delete(scope: LocalScope, id: string) {
-    return this.transaction<void>("readwrite", (s, done) => {
-      s.delete(scopeKey(scope) + ":" + id);
-      done();
-    });
+    return this.deleteImages(scope, id).then(() =>
+      this.transaction<void>("readwrite", (s, done) => {
+        s.delete(scopeKey(scope) + ":" + id);
+        done();
+      }),
+    );
+  }
+  putImage(scope: LocalScope, job: string, id: string, blob: Blob) {
+    if (!scope.canWrite) throw Error("Writer access required");
+    if (blob.size > 5 * 1024 * 1024)
+      throw Error("Images must be at most 5 MiB");
+    return this.transaction<void>(
+      "readwrite",
+      (s, done) => {
+        s.put({ id: scopeKey(scope) + ":" + job + ":" + id, blob });
+        done();
+      },
+      "images",
+    );
+  }
+  image(scope: LocalScope, job: string, id: string) {
+    return this.transaction<Blob | null>(
+      "readonly",
+      (s, done) => {
+        const r = s.get(scopeKey(scope) + ":" + job + ":" + id);
+        r.onsuccess = () => done(r.result?.blob ?? null);
+      },
+      "images",
+    );
+  }
+  deleteImages(scope: LocalScope, job: string) {
+    return this.transaction<void>(
+      "readwrite",
+      (s, done) => {
+        const prefix = scopeKey(scope) + ":" + job + ":";
+        const r = s.openCursor(IDBKeyRange.bound(prefix, prefix + "\uffff"));
+        r.onsuccess = () => {
+          const c = r.result;
+          if (c) {
+            c.delete();
+            c.continue();
+          } else done();
+        };
+      },
+      "images",
+    );
   }
 }

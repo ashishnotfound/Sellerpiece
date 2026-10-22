@@ -30,7 +30,10 @@ import {
   reportSchema,
 } from "./validation";
 
-export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
+export function createApp(
+  store = new FixtureStore(process.env.FIXTURE_FILE),
+  options: { automationNow?: string } = {},
+) {
   const app = express();
   app.disable("x-powered-by");
   app.use(observeRequests);
@@ -47,6 +50,8 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
     }),
   );
   app.use("/api/research/generate", express.json({ limit: "512kb" }));
+  app.use("/api/listings/draft-assist", express.json({ limit: "512kb" }));
+  app.use("/api/bulk-listings/mass", express.json({ limit: "3mb" }));
   app.use(express.json({ limit: "256kb" }));
   app.use(
     "/api",
@@ -114,7 +119,7 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
     const action = automationActionSchema.parse(req.body);
     res.json(
       await store.update((w) => {
-        executeAutomation(w, action, "local-owner");
+        executeAutomation(w, action, "local-owner", options.automationNow);
       }),
     );
   });
@@ -372,14 +377,12 @@ export function createApp(store = new FixtureStore(process.env.FIXTURE_FILE)) {
       const status = (error as Error & { status?: number }).status;
       if (error instanceof ProviderFailure) {
         if (error.retryAfter) res.set("Retry-After", String(error.retryAfter));
-        return res
-          .status(error.category === "rate_limited" ? 429 : 409)
-          .json({
-            error: error.message,
-            code: error.category,
-            providerStatus: error.httpStatus,
-            retryAfter: error.retryAfter || undefined,
-          });
+        return res.status(error.category === "rate_limited" ? 429 : 409).json({
+          error: error.message,
+          code: error.category,
+          providerStatus: error.httpStatus,
+          retryAfter: error.retryAfter || undefined,
+        });
       }
       if (status && status >= 400 && status < 500)
         return res.status(status).json({ error: error.message });

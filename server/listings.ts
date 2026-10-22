@@ -1,4 +1,7 @@
 import { checkListingProtection } from "./listing-protection";
+import { ListingMedia } from "./listing-media";
+import { AiEngine } from "./ai-engine";
+import { productFacts } from "../src/domain/research";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -10,10 +13,7 @@ import {
 } from "./supabase";
 import { sameOrigin } from "./sessions";
 import { clientFor } from "./sync";
-import {
-  listingDataSchema,
-  validateListing,
-} from "./listing-domain";
+import { listingDataSchema, validateListing } from "./listing-domain";
 import {
   ListingRepository,
   ListingFileStore,
@@ -65,6 +65,81 @@ export function createListingRouter(file: string) {
     res.locals.repository as ListingRepository;
   const identity = (res: express.Response) =>
     res.locals.identity as Identity | undefined;
+  const media = (res: express.Response) =>
+    new ListingMedia(identity(res) ?? null, file + ".media");
+  router.post("/media-cleanup", async (req, res) => {
+    z.object({
+      confirm: z.literal("REMOVE UNREFERENCED IMAGES OLDER THAN 48 HOURS"),
+    })
+      .strict()
+      .parse(req.body);
+    res.json(await media(res).cleanup());
+  });
+  router.post(
+    "/draft-assist",
+    express.json({ limit: "512kb" }),
+    async (req, res) => {
+      const b = z
+        .object({
+          requestId: z.uuid(),
+          consent: z.literal(true),
+          task: z.enum(["listing_copy", "vision"]),
+          facts: productFacts,
+          images: z.array(z.string().max(180000)).max(2).default([]),
+        })
+        .strict()
+        .parse(req.body);
+      const id = identity(res);
+      if (!id)
+        throw listingError(
+          "AI is disabled in fixture mode. Manual listing creation remains available.",
+          409,
+        );
+      res.json({
+        ...(await new AiEngine().execute(
+          id.userId,
+          id.tenantId,
+          b.requestId,
+          b.task,
+          b.facts,
+          b.images,
+          undefined,
+          { stateless: true },
+        )),
+        reviewRequired: true,
+        persistedDraft: false,
+      });
+    },
+  );
+  router.get("/media/:hash", async (req, res) => {
+    const r = await media(res).read(String(req.params.hash));
+    res
+      .set({
+        "Content-Type": r.meta.type,
+        "Content-Length": String(r.bytes.length),
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "inline",
+      })
+      .send(r.bytes);
+  });
+  router.put(
+    "/:id/media/:hash",
+    express.raw({ type: "application/octet-stream", limit: "5mb" }),
+    async (req, res) => {
+      const d = await get(res, req.params.id);
+      if (
+        d.revision !== z.coerce.number().int().parse(req.query.revision) ||
+        req.headers["x-confirm-image-upload"] !== "SAVE DRAFT IMAGE"
+      )
+        throw listingError(
+          "Save the current draft and confirm image upload",
+          409,
+        );
+      if (!Buffer.isBuffer(req.body))
+        throw listingError("Upload image bytes", 400);
+      res.json(await media(res).put(req.body, String(req.params.hash)));
+    },
+  );
   async function get(res: express.Response, id: unknown) {
     const draft = await repo(res).get(uuid(id));
     if (!draft) throw listingError("Listing draft unavailable", 404);
@@ -161,6 +236,9 @@ export function createListingRouter(file: string) {
   });
   router.post("/", async (req, res) => {
     const input = saveBody.parse(req.body);
+    for (const hash of input.data.imageAssets ?? [])
+      if (!(await media(res).info(hash)))
+        throw listingError("Image is unavailable in this workspace", 400);
     if (input.revision !== 0)
       throw listingError("New drafts start at revision zero", 400);
     res
@@ -185,6 +263,9 @@ export function createListingRouter(file: string) {
   router.patch("/:id", async (req, res) => {
     const d = await get(res, req.params.id),
       input = saveBody.parse(req.body);
+    for (const hash of input.data.imageAssets ?? [])
+      if (!(await media(res).info(hash)))
+        throw listingError("Image is unavailable in this workspace", 400);
     res.json(
       await repo(res).save(
         d.id,
@@ -292,6 +373,11 @@ export function createListingRouter(file: string) {
     });
   });
   router.post("/:id/publish", remoteLimit, async (req, res) => {
+    if ((await get(res, req.params.id)).data.imageAssets?.length)
+      throw listingError(
+        "Private listing images are not public Amazon image URLs. A separately reviewed publication workflow is required.",
+        423,
+      );
     const input = z
       .object({
         revision: z.number().int().min(1),

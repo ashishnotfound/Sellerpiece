@@ -3,6 +3,11 @@ import { listingError } from "./listing-repository";
 import { assertFeedSchema } from "./bulk-feed-schema";
 export * from "../src/domain/bulk-editor";
 export function generateFeed(job: BulkJob, sellerId: string) {
+  if (job.mass || job.rows.some((r) => r.data.imageAssets?.length))
+    throw listingError(
+      "Mass Submit drafts and private images need a separately reviewed publication workflow. No Amazon feed was generated.",
+      423,
+    );
   if (job.rows.some((r) => r.data.creationType === "import"))
     throw listingError(
       "Imported existing listings require a separately authorized update workflow. New-SKU feeds cannot replace them.",

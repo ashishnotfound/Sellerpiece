@@ -23,7 +23,7 @@ type LocalState = {
 export const listingError = (message: string, status = 409) =>
   Object.assign(new Error(message), { status });
 export class ListingFileStore {
-  private queue: Promise<unknown> = Promise.resolve();
+  private static queues = new Map<string, Promise<unknown>>();
   constructor(private file: string) {}
   async read(): Promise<LocalState> {
     try {
@@ -34,15 +34,21 @@ export class ListingFileStore {
     }
   }
   async update<T>(mutator: (s: LocalState) => T): Promise<T> {
-    const task = this.queue.then(async () => {
-      const state = await this.read();
-      const result = mutator(state);
-      await mkdir(path.dirname(this.file), { recursive: true });
-      await writeFile(this.file + ".tmp", JSON.stringify(state));
-      await rename(this.file + ".tmp", this.file);
-      return structuredClone(result);
-    });
-    this.queue = task.catch(() => {});
+    const key = path.resolve(this.file);
+    const task = (ListingFileStore.queues.get(key) ?? Promise.resolve()).then(
+      async () => {
+        const state = await this.read();
+        const result = mutator(state);
+        await mkdir(path.dirname(this.file), { recursive: true });
+        await writeFile(this.file + ".tmp", JSON.stringify(state));
+        await rename(this.file + ".tmp", this.file);
+        return structuredClone(result);
+      },
+    );
+    ListingFileStore.queues.set(
+      key,
+      task.catch(() => {}),
+    );
     return task;
   }
 }
@@ -175,6 +181,7 @@ export class ListingRepository {
     expected: number,
     data: ListingData,
     definitionId: string | null,
+    stableCreate = false,
   ) {
     const key = id ?? randomUUID();
     if (!this.identity)
@@ -182,7 +189,7 @@ export class ListingRepository {
         const current = s.drafts.find((d) => d.id === key);
         if (
           (current?.revision ?? 0) !== expected ||
-          Boolean(current) !== Boolean(id)
+          (!stableCreate && Boolean(current) !== Boolean(id))
         )
           throw listingError("Listing draft changed; reload before saving.");
         if (
@@ -288,21 +295,19 @@ export class ListingRepository {
         s.definitions.push(definition);
         return definition;
       });
-    const r = await serviceClient()
-      .from("listing_definitions")
-      .insert({
-        tenant_id: this.identity.tenantId,
-        id: definition.id,
-        seller_id: definition.sellerId,
-        marketplace: definition.marketplace,
-        product_type: definition.productType,
-        requirements: definition.requirements,
-        fetched_at: definition.fetchedAt,
-        version: definition.version,
-        checksum: definition.checksum,
-        schema_data: definition.schema,
-        groups: definition.groups,
-      });
+    const r = await serviceClient().from("listing_definitions").insert({
+      tenant_id: this.identity.tenantId,
+      id: definition.id,
+      seller_id: definition.sellerId,
+      marketplace: definition.marketplace,
+      product_type: definition.productType,
+      requirements: definition.requirements,
+      fetched_at: definition.fetchedAt,
+      version: definition.version,
+      checksum: definition.checksum,
+      schema_data: definition.schema,
+      groups: definition.groups,
+    });
     if (r.error) databaseError(r.error);
     return definition;
   }

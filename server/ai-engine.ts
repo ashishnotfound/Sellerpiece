@@ -222,7 +222,7 @@ function prompt(
         : task === "test_text"
           ? 'Return exactly {"ok":true}.'
           : task === "listing_copy"
-            ? 'Return {"title":"draft title","bullets":["draft bullet"],"description":"draft description","evidence":["exact product fact excerpt"],"uncertainties":["unknown facts"]}. Use only supplied facts; this is reviewable draft copy, never publication.'
+            ? 'Return {"title":"draft title","bullets":["draft bullet"],"description":"draft description","keywords":["relevant keyword idea"],"aplusText":"optional A+ text draft","evidence":["exact product fact excerpt"],"uncertainties":["unknown facts"]}. Use only supplied facts; this is reviewable draft copy, never publication. Never invent hidden specifications, keyword metrics or A+ eligibility.'
             : task === "analysis"
               ? 'Return {"summary":"product analysis","findings":["fact-based finding"],"evidence":["exact product fact excerpt"],"uncertainties":["unknown facts"]}. Analyze only supplied information.'
               : task === "assistant"
@@ -257,6 +257,8 @@ function parseTextTask(task: AiTask, value: unknown, facts: ProductFacts) {
             title: z.string().min(1).max(500),
             bullets: z.array(z.string().max(500)).max(10),
             description: z.string().max(5000),
+            keywords: z.array(z.string().min(1).max(120)).max(20).optional(),
+            aplusText: z.string().max(4000).optional(),
             evidence,
             uncertainties,
           })
@@ -304,6 +306,7 @@ export class AiEngine {
     facts: ProductFacts,
     images: string[] = [],
     testProvider?: ProviderId,
+    options: { stateless?: boolean } = {},
   ) {
     const deadline = Date.now() + 45000;
     images.forEach(assertImage);
@@ -362,6 +365,8 @@ export class AiEngine {
           key: p.keyId,
           config: p.updatedAt,
           prompt: PROMPT_VERSION,
+          stateless: options.stateless ?? false,
+          statelessRequest: options.stateless ? requestId : undefined,
         }),
         id = attemptId(requestId, p.id),
         output = Math.min(outputTokens, p.settings.maxRequestTokens),
@@ -382,6 +387,16 @@ export class AiEngine {
         p_output: output,
         p_cost: cost,
       });
+      if (
+        options.stateless &&
+        ["cached", "succeeded"].includes(reservation.kind)
+      )
+        throw Object.assign(
+          Error(
+            "This assistance request already completed. Its private result was not retained. Start a new explicitly approved request if needed.",
+          ),
+          { status: 409 },
+        );
       if (["cached", "succeeded"].includes(reservation.kind))
         return {
           requestId: reservation.requestId,
@@ -514,7 +529,7 @@ export class AiEngine {
           p_actor: actor,
           p_id: id,
           p_status: "succeeded",
-          p_result: result,
+          p_result: options.stateless ? { discarded: true } : result,
           p_input: observed.inputTokens,
           p_output: observed.outputTokens,
           p_latency: observed.latencyMs,

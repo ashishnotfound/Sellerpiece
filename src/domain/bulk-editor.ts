@@ -342,6 +342,20 @@ export function validateBulk(
       ...result.issues.filter((i) => i.code !== "VARIATION_REVIEW_REQUIRED"),
       ...(families.get(r.row) ?? []),
     ];
+    const format = listingDataSchema.safeParse(r.data);
+    if (!format.success)
+      for (const issue of format.error.issues) {
+        const path = "/" + issue.path.join("/");
+        if (
+          !r.issues.some(
+            (i) =>
+              i.code === "ROW_FORMAT" &&
+              i.path === path &&
+              i.message === issue.message,
+          )
+        )
+          r.issues.push({ path, code: "ROW_FORMAT", message: issue.message });
+      }
     if ((skus.get(r.data.sku) ?? 0) > 1)
       r.issues.push({
         path: "/sku",
