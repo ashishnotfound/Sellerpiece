@@ -108,7 +108,11 @@ test("single category form edits references, five bullets, units and conditions,
   const draft = await response.json();
   await page.goto("/#Listing Manager");
   await page.getByLabel("Search drafts").fill(sku);
-  await page.getByRole("button", { name: "Open draft", exact: true }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: sku })
+    .getByRole("button", { name: "Open draft", exact: true })
+    .click();
   await page.getByRole("button", { name: "Attributes", exact: true }).click();
   await page
     .getByLabel("Category: Brand", { exact: true })
@@ -163,7 +167,11 @@ test("single category form edits references, five bullets, units and conditions,
   ]);
   await page.reload();
   await page.getByLabel("Search drafts").fill(sku);
-  await page.getByRole("button", { name: "Open draft", exact: true }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: sku })
+    .getByRole("button", { name: "Open draft", exact: true })
+    .click();
   await page.getByRole("button", { name: "Attributes", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(

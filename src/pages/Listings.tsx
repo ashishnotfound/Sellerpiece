@@ -1057,7 +1057,7 @@ export function Listings({ page }: { page: string }) {
                   data={data}
                   onChange={attribute}
                 />
-                <details>
+                <details open={!properties}>
                   <summary>Advanced product attributes JSON</summary>
                   {properties ? (
                     Object.entries(properties).map(([name, property]) => (
