@@ -1,0 +1,1206 @@
+[
+  {
+    "count": 100,
+    "uniqueImages": 50,
+    "imageBytes": 34866938,
+    "recoveryFileBytes": 46549144,
+    "importMs": 14825,
+    "editMs": 194,
+    "submissionMs": 16253,
+    "recoveryMs": null,
+    "storage": {
+      "usage": 35049472,
+      "quota": 10772467712,
+      "decodedImages": 50,
+      "sequentialDecodeMs": 915
+    },
+    "sampledRendererJsHeapMaxBytes": 950149516,
+    "imageRequestLatencyMs": 120,
+    "environment": "local fixture HTTP/file persistence; no cloud or Amazon acceptance",
+    "fixtures": [
+      {
+        "hash": "e8897f2ad4e9b16c063839171776f1710db3932cc9d1dbca09aeaaf133c94522",
+        "width": 800,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1031107
+      },
+      {
+        "hash": "a8810b3003079e98595e1ae8083a635b4dc2e390dbff9df50cae4d0a4eab61e7",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 310033
+      },
+      {
+        "hash": "5a00528dcb2b2373bd8050a714cfd8a30fd8032a335f1f3d711c8df358dbf664",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 417913
+      },
+      {
+        "hash": "7beb47d0d7f1876c03443ca8566b6c2258bd4bc13e0018962cf4ed8248d2448e",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 532719
+      },
+      {
+        "hash": "0a76647d4d5fdcb1eb96d5d2cdea912e2ba9eac8357d71a0ba9672d82008adae",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 626851
+      },
+      {
+        "hash": "08499465207b1199468ce433113394ec71505a9fa06626b44c885536d7121225",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 758021
+      },
+      {
+        "hash": "a52e8196489766a672583fa5fc8810e09b99a3eb92ce2fba5302c733908b2068",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 468802
+      },
+      {
+        "hash": "3f639a60358c9a82a66c9ec730258846ae33994d7e594e99e0a020219dc279ab",
+        "width": 1640,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 1107360
+      },
+      {
+        "hash": "0fb41307acc4495c420a148da594e3b5acd398bfa716b82326f9da6afe8ae8c0",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 323198
+      },
+      {
+        "hash": "f11b7f06cb5ea2195a92dcd2cce7710acebf55514d859968d0d03718a20bbe95",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 419002
+      },
+      {
+        "hash": "cf6cd19f24005ce98146724c109b9951359b51f32ae8a9ff142a6512d0f1bd39",
+        "width": 1040,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 561623
+      },
+      {
+        "hash": "5934597088eedbd67cf1971a83acb8673c04a0de9791c8e499b64f9b31dbda90",
+        "width": 1160,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 675976
+      },
+      {
+        "hash": "ffc949c5df931f3cbeefab447e5830780b1845c997bd7b45a163521f76b1c341",
+        "width": 1280,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 439314
+      },
+      {
+        "hash": "58b21ed9b75a371720a02473487ec2cc444cffc8708719191f80d0bd7ed3276f",
+        "width": 1400,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 559515
+      },
+      {
+        "hash": "9002695cb8378c61ba952b2bcab379af8e095b0c4e6512eef693e425293a9fd4",
+        "width": 1520,
+        "height": 920,
+        "type": "image/png",
+        "bytes": 2480620
+      },
+      {
+        "hash": "ffe59300e755186154a2de4efed429baaff601fe12182b298b78a14fcb81b9a5",
+        "width": 1640,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 815980
+      },
+      {
+        "hash": "cb1d7b1efdb0716baa7ce3c0e8489db18f40fdffd86a0fc9c6799cd7103a9a20",
+        "width": 800,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 464708
+      },
+      {
+        "hash": "31d5f9ffb2c0050d6790d771fdfbe31ff51843fc3b253cebe28861738ef62398",
+        "width": 920,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 599559
+      },
+      {
+        "hash": "c413a15333ce74607957d4dd581d239eb3ff794d2b70e466f9ba1b66cedc43ab",
+        "width": 1040,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 382812
+      },
+      {
+        "hash": "9e2504ae23f2cc616f08e77c2c32c4ef451227d3c917c2d888034c694663074c",
+        "width": 1160,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 511529
+      },
+      {
+        "hash": "2dded90a1ef0ec18e6aa3fbc82f6ac867eaf8c4a16e2ac19cc444aab9bed6223",
+        "width": 1280,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 642907
+      },
+      {
+        "hash": "7054766d35d24ebd56f7f87a13afcdf5741d1a03b8fd62092ef88fe4241b0305",
+        "width": 1400,
+        "height": 1030,
+        "type": "image/png",
+        "bytes": 1229647
+      },
+      {
+        "hash": "0815688e963f7e8ffc69daa44987a5adf903707e633f5b1e39e94b6cd89a57d9",
+        "width": 1520,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 990506
+      },
+      {
+        "hash": "de8eea46c64bb3e694f9a5fa0be93dca52667b8ec2879059c7954ed9e01c6867",
+        "width": 1640,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1283172
+      },
+      {
+        "hash": "a9d1a84ae735c3d0d7d1f170a59d958963c21734916aefe27db394e809ce7ab6",
+        "width": 800,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 330972
+      },
+      {
+        "hash": "df28641a9d3070db283724059781e1e58e038b520899044cc0fb1bb0283c33fc",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 481173
+      },
+      {
+        "hash": "7435f75f11204e6f45a6825a22a0e5d807ccf33bae06ca0b9c86f1d4b040c692",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 603027
+      },
+      {
+        "hash": "a4fe02e443e72ee3b7bfb40728ad4a265e3035be555cef423e06f8ff4d0da9a2",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 815548
+      },
+      {
+        "hash": "8b01233b8f8f84a770838556e7a6e4502ae0c40a719bca4e2ef345e3d3dfa93a",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/png",
+        "bytes": 2474459
+      },
+      {
+        "hash": "fadae15e004d31e19d396314c906849b4d3c049601aad034d16280f35bea7d1a",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1094607
+      },
+      {
+        "hash": "102739f934cbaca518d643be0e569f42e2423f6a1c2b1ae2e7f38b63b5393c50",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 382451
+      },
+      {
+        "hash": "cc94bcc856d11c7187788efdccde169a34d9acc2b513098498dc9b3d426bfd24",
+        "width": 1640,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 499604
+      },
+      {
+        "hash": "f7574ab84c29cc0ab51ffb7e4a4f1545ab3b65fa4322627828b62af9b51b08c5",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 269769
+      },
+      {
+        "hash": "3378de07270d12d523eebaced882dd3c28a04017785ed97cf5da1b7c0a821780",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 356868
+      },
+      {
+        "hash": "a199f5fe47068c96cbb73904f3bbb3337f8fcc44b1cf8c8fba4c224499663780",
+        "width": 1040,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 441051
+      },
+      {
+        "hash": "72102ab6073b7d751164d6f323c8d5de0ace60513253c73292a54afb631a73a6",
+        "width": 1160,
+        "height": 1250,
+        "type": "image/png",
+        "bytes": 705796
+      },
+      {
+        "hash": "a208fd834530c267413d1c3fec5d87fc7e3ea33851bf4091275840a83843d9f1",
+        "width": 1280,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 349650
+      },
+      {
+        "hash": "55664593d34f21cd5633f12412a3ec2d1c2cd4071aca4bf2582b9303338f3ab3",
+        "width": 1400,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 455367
+      },
+      {
+        "hash": "bfc6ade359d4549fdab7e5b8e336aa7a6a4b580a7e1139cffb136f31f18c65c9",
+        "width": 1520,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 576222
+      },
+      {
+        "hash": "27be4782fdf7c3be357861bcd606557382bf9e20b0759ce97e7ae50aa725a1e3",
+        "width": 1640,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 721492
+      },
+      {
+        "hash": "938ef1f8c1627250a495b866f329691991d7620f1f6c02e0bd7e54cbafb82262",
+        "width": 800,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 393179
+      },
+      {
+        "hash": "89cc00660eba76a8348aff39bc93a74cd987f98855fe545b5b5e30dc09687607",
+        "width": 920,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 505707
+      },
+      {
+        "hash": "60afa573ccf5345bca61e58c4c624c626995ae72ef2958acfc24647b906db81f",
+        "width": 1040,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1151378
+      },
+      {
+        "hash": "12554d7c214723442d66530428262f934ee27f747084333267d3efab51f718b7",
+        "width": 1160,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 421651
+      },
+      {
+        "hash": "425ad5882b98f1b3803e4f61f7a2afa3f497a5405c4896ed44f0341bbfd3be9c",
+        "width": 1280,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 563958
+      },
+      {
+        "hash": "f21b0d76975e8e4f691df4ff5827caf484b7b3ddfdd4cbb48d74b7be858e5789",
+        "width": 1400,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 706455
+      },
+      {
+        "hash": "e678dafb6dc55c27d26c81038caecc0e521700956df3ed91fa91360e1aacb721",
+        "width": 1520,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 865387
+      },
+      {
+        "hash": "644c81b6d9e8ad10a4ef9aa65f73016dd469c5608f416de7f78409f6601ebcec",
+        "width": 1640,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1068323
+      },
+      {
+        "hash": "82ab958d099cb2b93a4d49dc6a051bda32416dd63a8374e4580f376e3e17a202",
+        "width": 800,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 296482
+      },
+      {
+        "hash": "b93211024c69fa5adfe9662e1b42417522fd79fe178776d2d135671d22a9eb10",
+        "width": 920,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 703488
+      }
+    ]
+  },
+  {
+    "count": 50,
+    "uniqueImages": 50,
+    "imageBytes": 34866938,
+    "recoveryFileBytes": 46522143,
+    "importMs": 15664,
+    "editMs": 144,
+    "submissionMs": 17937,
+    "recoveryMs": 16466,
+    "storage": {
+      "usage": 35049472,
+      "quota": 10772467712,
+      "decodedImages": 50,
+      "sequentialDecodeMs": 775
+    },
+    "sampledRendererJsHeapMaxBytes": 908146620,
+    "imageRequestLatencyMs": 120,
+    "environment": "local fixture HTTP/file persistence; no cloud or Amazon acceptance",
+    "fixtures": [
+      {
+        "hash": "e8897f2ad4e9b16c063839171776f1710db3932cc9d1dbca09aeaaf133c94522",
+        "width": 800,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1031107
+      },
+      {
+        "hash": "a8810b3003079e98595e1ae8083a635b4dc2e390dbff9df50cae4d0a4eab61e7",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 310033
+      },
+      {
+        "hash": "5a00528dcb2b2373bd8050a714cfd8a30fd8032a335f1f3d711c8df358dbf664",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 417913
+      },
+      {
+        "hash": "7beb47d0d7f1876c03443ca8566b6c2258bd4bc13e0018962cf4ed8248d2448e",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 532719
+      },
+      {
+        "hash": "0a76647d4d5fdcb1eb96d5d2cdea912e2ba9eac8357d71a0ba9672d82008adae",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 626851
+      },
+      {
+        "hash": "08499465207b1199468ce433113394ec71505a9fa06626b44c885536d7121225",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 758021
+      },
+      {
+        "hash": "a52e8196489766a672583fa5fc8810e09b99a3eb92ce2fba5302c733908b2068",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 468802
+      },
+      {
+        "hash": "3f639a60358c9a82a66c9ec730258846ae33994d7e594e99e0a020219dc279ab",
+        "width": 1640,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 1107360
+      },
+      {
+        "hash": "0fb41307acc4495c420a148da594e3b5acd398bfa716b82326f9da6afe8ae8c0",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 323198
+      },
+      {
+        "hash": "f11b7f06cb5ea2195a92dcd2cce7710acebf55514d859968d0d03718a20bbe95",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 419002
+      },
+      {
+        "hash": "cf6cd19f24005ce98146724c109b9951359b51f32ae8a9ff142a6512d0f1bd39",
+        "width": 1040,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 561623
+      },
+      {
+        "hash": "5934597088eedbd67cf1971a83acb8673c04a0de9791c8e499b64f9b31dbda90",
+        "width": 1160,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 675976
+      },
+      {
+        "hash": "ffc949c5df931f3cbeefab447e5830780b1845c997bd7b45a163521f76b1c341",
+        "width": 1280,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 439314
+      },
+      {
+        "hash": "58b21ed9b75a371720a02473487ec2cc444cffc8708719191f80d0bd7ed3276f",
+        "width": 1400,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 559515
+      },
+      {
+        "hash": "9002695cb8378c61ba952b2bcab379af8e095b0c4e6512eef693e425293a9fd4",
+        "width": 1520,
+        "height": 920,
+        "type": "image/png",
+        "bytes": 2480620
+      },
+      {
+        "hash": "ffe59300e755186154a2de4efed429baaff601fe12182b298b78a14fcb81b9a5",
+        "width": 1640,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 815980
+      },
+      {
+        "hash": "cb1d7b1efdb0716baa7ce3c0e8489db18f40fdffd86a0fc9c6799cd7103a9a20",
+        "width": 800,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 464708
+      },
+      {
+        "hash": "31d5f9ffb2c0050d6790d771fdfbe31ff51843fc3b253cebe28861738ef62398",
+        "width": 920,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 599559
+      },
+      {
+        "hash": "c413a15333ce74607957d4dd581d239eb3ff794d2b70e466f9ba1b66cedc43ab",
+        "width": 1040,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 382812
+      },
+      {
+        "hash": "9e2504ae23f2cc616f08e77c2c32c4ef451227d3c917c2d888034c694663074c",
+        "width": 1160,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 511529
+      },
+      {
+        "hash": "2dded90a1ef0ec18e6aa3fbc82f6ac867eaf8c4a16e2ac19cc444aab9bed6223",
+        "width": 1280,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 642907
+      },
+      {
+        "hash": "7054766d35d24ebd56f7f87a13afcdf5741d1a03b8fd62092ef88fe4241b0305",
+        "width": 1400,
+        "height": 1030,
+        "type": "image/png",
+        "bytes": 1229647
+      },
+      {
+        "hash": "0815688e963f7e8ffc69daa44987a5adf903707e633f5b1e39e94b6cd89a57d9",
+        "width": 1520,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 990506
+      },
+      {
+        "hash": "de8eea46c64bb3e694f9a5fa0be93dca52667b8ec2879059c7954ed9e01c6867",
+        "width": 1640,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1283172
+      },
+      {
+        "hash": "a9d1a84ae735c3d0d7d1f170a59d958963c21734916aefe27db394e809ce7ab6",
+        "width": 800,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 330972
+      },
+      {
+        "hash": "df28641a9d3070db283724059781e1e58e038b520899044cc0fb1bb0283c33fc",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 481173
+      },
+      {
+        "hash": "7435f75f11204e6f45a6825a22a0e5d807ccf33bae06ca0b9c86f1d4b040c692",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 603027
+      },
+      {
+        "hash": "a4fe02e443e72ee3b7bfb40728ad4a265e3035be555cef423e06f8ff4d0da9a2",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 815548
+      },
+      {
+        "hash": "8b01233b8f8f84a770838556e7a6e4502ae0c40a719bca4e2ef345e3d3dfa93a",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/png",
+        "bytes": 2474459
+      },
+      {
+        "hash": "fadae15e004d31e19d396314c906849b4d3c049601aad034d16280f35bea7d1a",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1094607
+      },
+      {
+        "hash": "102739f934cbaca518d643be0e569f42e2423f6a1c2b1ae2e7f38b63b5393c50",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 382451
+      },
+      {
+        "hash": "cc94bcc856d11c7187788efdccde169a34d9acc2b513098498dc9b3d426bfd24",
+        "width": 1640,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 499604
+      },
+      {
+        "hash": "f7574ab84c29cc0ab51ffb7e4a4f1545ab3b65fa4322627828b62af9b51b08c5",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 269769
+      },
+      {
+        "hash": "3378de07270d12d523eebaced882dd3c28a04017785ed97cf5da1b7c0a821780",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 356868
+      },
+      {
+        "hash": "a199f5fe47068c96cbb73904f3bbb3337f8fcc44b1cf8c8fba4c224499663780",
+        "width": 1040,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 441051
+      },
+      {
+        "hash": "72102ab6073b7d751164d6f323c8d5de0ace60513253c73292a54afb631a73a6",
+        "width": 1160,
+        "height": 1250,
+        "type": "image/png",
+        "bytes": 705796
+      },
+      {
+        "hash": "a208fd834530c267413d1c3fec5d87fc7e3ea33851bf4091275840a83843d9f1",
+        "width": 1280,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 349650
+      },
+      {
+        "hash": "55664593d34f21cd5633f12412a3ec2d1c2cd4071aca4bf2582b9303338f3ab3",
+        "width": 1400,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 455367
+      },
+      {
+        "hash": "bfc6ade359d4549fdab7e5b8e336aa7a6a4b580a7e1139cffb136f31f18c65c9",
+        "width": 1520,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 576222
+      },
+      {
+        "hash": "27be4782fdf7c3be357861bcd606557382bf9e20b0759ce97e7ae50aa725a1e3",
+        "width": 1640,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 721492
+      },
+      {
+        "hash": "938ef1f8c1627250a495b866f329691991d7620f1f6c02e0bd7e54cbafb82262",
+        "width": 800,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 393179
+      },
+      {
+        "hash": "89cc00660eba76a8348aff39bc93a74cd987f98855fe545b5b5e30dc09687607",
+        "width": 920,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 505707
+      },
+      {
+        "hash": "60afa573ccf5345bca61e58c4c624c626995ae72ef2958acfc24647b906db81f",
+        "width": 1040,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1151378
+      },
+      {
+        "hash": "12554d7c214723442d66530428262f934ee27f747084333267d3efab51f718b7",
+        "width": 1160,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 421651
+      },
+      {
+        "hash": "425ad5882b98f1b3803e4f61f7a2afa3f497a5405c4896ed44f0341bbfd3be9c",
+        "width": 1280,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 563958
+      },
+      {
+        "hash": "f21b0d76975e8e4f691df4ff5827caf484b7b3ddfdd4cbb48d74b7be858e5789",
+        "width": 1400,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 706455
+      },
+      {
+        "hash": "e678dafb6dc55c27d26c81038caecc0e521700956df3ed91fa91360e1aacb721",
+        "width": 1520,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 865387
+      },
+      {
+        "hash": "644c81b6d9e8ad10a4ef9aa65f73016dd469c5608f416de7f78409f6601ebcec",
+        "width": 1640,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1068323
+      },
+      {
+        "hash": "82ab958d099cb2b93a4d49dc6a051bda32416dd63a8374e4580f376e3e17a202",
+        "width": 800,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 296482
+      },
+      {
+        "hash": "b93211024c69fa5adfe9662e1b42417522fd79fe178776d2d135671d22a9eb10",
+        "width": 920,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 703488
+      }
+    ]
+  },
+  {
+    "count": 500,
+    "uniqueImages": 50,
+    "imageBytes": 34866938,
+    "recoveryFileBytes": 46766344,
+    "importMs": 15178,
+    "editMs": 153,
+    "submissionMs": 31759,
+    "recoveryMs": null,
+    "storage": {
+      "usage": 35057664,
+      "quota": 10772475904,
+      "decodedImages": 50,
+      "sequentialDecodeMs": 732
+    },
+    "sampledRendererJsHeapMaxBytes": 862013776,
+    "imageRequestLatencyMs": 120,
+    "environment": "local fixture HTTP/file persistence; no cloud or Amazon acceptance",
+    "fixtures": [
+      {
+        "hash": "e8897f2ad4e9b16c063839171776f1710db3932cc9d1dbca09aeaaf133c94522",
+        "width": 800,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1031107
+      },
+      {
+        "hash": "a8810b3003079e98595e1ae8083a635b4dc2e390dbff9df50cae4d0a4eab61e7",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 310033
+      },
+      {
+        "hash": "5a00528dcb2b2373bd8050a714cfd8a30fd8032a335f1f3d711c8df358dbf664",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 417913
+      },
+      {
+        "hash": "7beb47d0d7f1876c03443ca8566b6c2258bd4bc13e0018962cf4ed8248d2448e",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 532719
+      },
+      {
+        "hash": "0a76647d4d5fdcb1eb96d5d2cdea912e2ba9eac8357d71a0ba9672d82008adae",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 626851
+      },
+      {
+        "hash": "08499465207b1199468ce433113394ec71505a9fa06626b44c885536d7121225",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 758021
+      },
+      {
+        "hash": "a52e8196489766a672583fa5fc8810e09b99a3eb92ce2fba5302c733908b2068",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 468802
+      },
+      {
+        "hash": "3f639a60358c9a82a66c9ec730258846ae33994d7e594e99e0a020219dc279ab",
+        "width": 1640,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 1107360
+      },
+      {
+        "hash": "0fb41307acc4495c420a148da594e3b5acd398bfa716b82326f9da6afe8ae8c0",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 323198
+      },
+      {
+        "hash": "f11b7f06cb5ea2195a92dcd2cce7710acebf55514d859968d0d03718a20bbe95",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 419002
+      },
+      {
+        "hash": "cf6cd19f24005ce98146724c109b9951359b51f32ae8a9ff142a6512d0f1bd39",
+        "width": 1040,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 561623
+      },
+      {
+        "hash": "5934597088eedbd67cf1971a83acb8673c04a0de9791c8e499b64f9b31dbda90",
+        "width": 1160,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 675976
+      },
+      {
+        "hash": "ffc949c5df931f3cbeefab447e5830780b1845c997bd7b45a163521f76b1c341",
+        "width": 1280,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 439314
+      },
+      {
+        "hash": "58b21ed9b75a371720a02473487ec2cc444cffc8708719191f80d0bd7ed3276f",
+        "width": 1400,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 559515
+      },
+      {
+        "hash": "9002695cb8378c61ba952b2bcab379af8e095b0c4e6512eef693e425293a9fd4",
+        "width": 1520,
+        "height": 920,
+        "type": "image/png",
+        "bytes": 2480620
+      },
+      {
+        "hash": "ffe59300e755186154a2de4efed429baaff601fe12182b298b78a14fcb81b9a5",
+        "width": 1640,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 815980
+      },
+      {
+        "hash": "cb1d7b1efdb0716baa7ce3c0e8489db18f40fdffd86a0fc9c6799cd7103a9a20",
+        "width": 800,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 464708
+      },
+      {
+        "hash": "31d5f9ffb2c0050d6790d771fdfbe31ff51843fc3b253cebe28861738ef62398",
+        "width": 920,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 599559
+      },
+      {
+        "hash": "c413a15333ce74607957d4dd581d239eb3ff794d2b70e466f9ba1b66cedc43ab",
+        "width": 1040,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 382812
+      },
+      {
+        "hash": "9e2504ae23f2cc616f08e77c2c32c4ef451227d3c917c2d888034c694663074c",
+        "width": 1160,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 511529
+      },
+      {
+        "hash": "2dded90a1ef0ec18e6aa3fbc82f6ac867eaf8c4a16e2ac19cc444aab9bed6223",
+        "width": 1280,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 642907
+      },
+      {
+        "hash": "7054766d35d24ebd56f7f87a13afcdf5741d1a03b8fd62092ef88fe4241b0305",
+        "width": 1400,
+        "height": 1030,
+        "type": "image/png",
+        "bytes": 1229647
+      },
+      {
+        "hash": "0815688e963f7e8ffc69daa44987a5adf903707e633f5b1e39e94b6cd89a57d9",
+        "width": 1520,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 990506
+      },
+      {
+        "hash": "de8eea46c64bb3e694f9a5fa0be93dca52667b8ec2879059c7954ed9e01c6867",
+        "width": 1640,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1283172
+      },
+      {
+        "hash": "a9d1a84ae735c3d0d7d1f170a59d958963c21734916aefe27db394e809ce7ab6",
+        "width": 800,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 330972
+      },
+      {
+        "hash": "df28641a9d3070db283724059781e1e58e038b520899044cc0fb1bb0283c33fc",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 481173
+      },
+      {
+        "hash": "7435f75f11204e6f45a6825a22a0e5d807ccf33bae06ca0b9c86f1d4b040c692",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 603027
+      },
+      {
+        "hash": "a4fe02e443e72ee3b7bfb40728ad4a265e3035be555cef423e06f8ff4d0da9a2",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 815548
+      },
+      {
+        "hash": "8b01233b8f8f84a770838556e7a6e4502ae0c40a719bca4e2ef345e3d3dfa93a",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/png",
+        "bytes": 2474459
+      },
+      {
+        "hash": "fadae15e004d31e19d396314c906849b4d3c049601aad034d16280f35bea7d1a",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1094607
+      },
+      {
+        "hash": "102739f934cbaca518d643be0e569f42e2423f6a1c2b1ae2e7f38b63b5393c50",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 382451
+      },
+      {
+        "hash": "cc94bcc856d11c7187788efdccde169a34d9acc2b513098498dc9b3d426bfd24",
+        "width": 1640,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 499604
+      },
+      {
+        "hash": "f7574ab84c29cc0ab51ffb7e4a4f1545ab3b65fa4322627828b62af9b51b08c5",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 269769
+      },
+      {
+        "hash": "3378de07270d12d523eebaced882dd3c28a04017785ed97cf5da1b7c0a821780",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 356868
+      },
+      {
+        "hash": "a199f5fe47068c96cbb73904f3bbb3337f8fcc44b1cf8c8fba4c224499663780",
+        "width": 1040,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 441051
+      },
+      {
+        "hash": "72102ab6073b7d751164d6f323c8d5de0ace60513253c73292a54afb631a73a6",
+        "width": 1160,
+        "height": 1250,
+        "type": "image/png",
+        "bytes": 705796
+      },
+      {
+        "hash": "a208fd834530c267413d1c3fec5d87fc7e3ea33851bf4091275840a83843d9f1",
+        "width": 1280,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 349650
+      },
+      {
+        "hash": "55664593d34f21cd5633f12412a3ec2d1c2cd4071aca4bf2582b9303338f3ab3",
+        "width": 1400,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 455367
+      },
+      {
+        "hash": "bfc6ade359d4549fdab7e5b8e336aa7a6a4b580a7e1139cffb136f31f18c65c9",
+        "width": 1520,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 576222
+      },
+      {
+        "hash": "27be4782fdf7c3be357861bcd606557382bf9e20b0759ce97e7ae50aa725a1e3",
+        "width": 1640,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 721492
+      },
+      {
+        "hash": "938ef1f8c1627250a495b866f329691991d7620f1f6c02e0bd7e54cbafb82262",
+        "width": 800,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 393179
+      },
+      {
+        "hash": "89cc00660eba76a8348aff39bc93a74cd987f98855fe545b5b5e30dc09687607",
+        "width": 920,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 505707
+      },
+      {
+        "hash": "60afa573ccf5345bca61e58c4c624c626995ae72ef2958acfc24647b906db81f",
+        "width": 1040,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1151378
+      },
+      {
+        "hash": "12554d7c214723442d66530428262f934ee27f747084333267d3efab51f718b7",
+        "width": 1160,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 421651
+      },
+      {
+        "hash": "425ad5882b98f1b3803e4f61f7a2afa3f497a5405c4896ed44f0341bbfd3be9c",
+        "width": 1280,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 563958
+      },
+      {
+        "hash": "f21b0d76975e8e4f691df4ff5827caf484b7b3ddfdd4cbb48d74b7be858e5789",
+        "width": 1400,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 706455
+      },
+      {
+        "hash": "e678dafb6dc55c27d26c81038caecc0e521700956df3ed91fa91360e1aacb721",
+        "width": 1520,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 865387
+      },
+      {
+        "hash": "644c81b6d9e8ad10a4ef9aa65f73016dd469c5608f416de7f78409f6601ebcec",
+        "width": 1640,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 1068323
+      },
+      {
+        "hash": "82ab958d099cb2b93a4d49dc6a051bda32416dd63a8374e4580f376e3e17a202",
+        "width": 800,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 296482
+      },
+      {
+        "hash": "b93211024c69fa5adfe9662e1b42417522fd79fe178776d2d135671d22a9eb10",
+        "width": 920,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 703488
+      }
+    ]
+  },
+  {
+    "count": 10,
+    "uniqueImages": 10,
+    "imageBytes": 5995006,
+    "recoveryFileBytes": 8000557,
+    "importMs": 2991,
+    "editMs": 87,
+    "submissionMs": 3274,
+    "recoveryMs": null,
+    "storage": {
+      "usage": 6090752,
+      "quota": 10743508992,
+      "decodedImages": 10,
+      "sequentialDecodeMs": 153
+    },
+    "sampledRendererJsHeapMaxBytes": 179788744,
+    "imageRequestLatencyMs": 120,
+    "environment": "local fixture HTTP/file persistence; no cloud or Amazon acceptance",
+    "fixtures": [
+      {
+        "hash": "e8897f2ad4e9b16c063839171776f1710db3932cc9d1dbca09aeaaf133c94522",
+        "width": 800,
+        "height": 700,
+        "type": "image/png",
+        "bytes": 1031107
+      },
+      {
+        "hash": "a8810b3003079e98595e1ae8083a635b4dc2e390dbff9df50cae4d0a4eab61e7",
+        "width": 920,
+        "height": 810,
+        "type": "image/jpeg",
+        "bytes": 310033
+      },
+      {
+        "hash": "5a00528dcb2b2373bd8050a714cfd8a30fd8032a335f1f3d711c8df358dbf664",
+        "width": 1040,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 417913
+      },
+      {
+        "hash": "7beb47d0d7f1876c03443ca8566b6c2258bd4bc13e0018962cf4ed8248d2448e",
+        "width": 1160,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 532719
+      },
+      {
+        "hash": "0a76647d4d5fdcb1eb96d5d2cdea912e2ba9eac8357d71a0ba9672d82008adae",
+        "width": 1280,
+        "height": 1140,
+        "type": "image/jpeg",
+        "bytes": 626851
+      },
+      {
+        "hash": "08499465207b1199468ce433113394ec71505a9fa06626b44c885536d7121225",
+        "width": 1400,
+        "height": 1250,
+        "type": "image/jpeg",
+        "bytes": 758021
+      },
+      {
+        "hash": "a52e8196489766a672583fa5fc8810e09b99a3eb92ce2fba5302c733908b2068",
+        "width": 1520,
+        "height": 700,
+        "type": "image/jpeg",
+        "bytes": 468802
+      },
+      {
+        "hash": "3f639a60358c9a82a66c9ec730258846ae33994d7e594e99e0a020219dc279ab",
+        "width": 1640,
+        "height": 810,
+        "type": "image/png",
+        "bytes": 1107360
+      },
+      {
+        "hash": "0fb41307acc4495c420a148da594e3b5acd398bfa716b82326f9da6afe8ae8c0",
+        "width": 800,
+        "height": 920,
+        "type": "image/jpeg",
+        "bytes": 323198
+      },
+      {
+        "hash": "f11b7f06cb5ea2195a92dcd2cce7710acebf55514d859968d0d03718a20bbe95",
+        "width": 920,
+        "height": 1030,
+        "type": "image/jpeg",
+        "bytes": 419002
+      }
+    ]
+  }
+]
