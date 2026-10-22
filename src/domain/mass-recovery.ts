@@ -2,7 +2,7 @@ import { z } from "zod";
 import { listingDataSchema, safeJson } from "./listing-validation";
 import { portableBatch } from "./mass-editor";
 import { LocalDrafts, type LocalScope } from "./local-drafts";
-import { validateLocalImage } from "./listing-images";
+import { validateLocalImage, decodeRecoveryBytes } from "./listing-images";
 import type { BulkJob } from "./bulk-types";
 // Recovery accepts unfinished local names; strict listing validation is mandatory at handoff.
 const localListingSchema = listingDataSchema.extend({
@@ -127,10 +127,9 @@ export async function importRecovery(
   for (const id of new Set(rows.flatMap((r) => r.localImages))) {
     const item = assets[id];
     if (!item) throw Error("Recovery is missing an image");
-    const blob = new Blob(
-      [Uint8Array.from(atob(item.base64), (c) => c.charCodeAt(0))],
-      { type: item.type },
-    );
+    const blob = new Blob([decodeRecoveryBytes(item.base64)], {
+      type: item.type,
+    });
     total += blob.size;
     if (total > 100 * 1024 * 1024)
       throw Error("Recovery images exceed 100 MiB");

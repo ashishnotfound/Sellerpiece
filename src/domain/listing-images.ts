@@ -1,5 +1,13 @@
 export const IMAGE_LIMIT = 5 * 1024 * 1024;
 export const MAX_IMAGES = 9;
+export function decodeRecoveryBytes(base64: string) {
+  // TypedArray.from(string, mapper) materializes a large character collection.
+  // Fill one byte buffer instead; actual image validation still follows decoding.
+  const binary = atob(base64),
+    bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
 export async function imageHash(blob: Blob) {
   return Array.from(
     new Uint8Array(
