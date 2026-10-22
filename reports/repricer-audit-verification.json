@@ -1,0 +1,80 @@
+{
+  "at": "2026-10-22T09:55:09.971Z",
+  "baseline": "d84b252ab346e02ba2974af9ad6f1cd32d775f02",
+  "scope": "Audit documentation, isolated tests and local synthetic benchmark only; no application source changes",
+  "baselineFocused": {
+    "checks": 58,
+    "files": 6,
+    "passed": true,
+    "durationSeconds": 2.74
+  },
+  "finalUnit": {
+    "checks": 270,
+    "files": 43,
+    "newAuditChecks": 14,
+    "passed": true,
+    "durationSeconds": 37.42,
+    "command": "npm test"
+  },
+  "focusedBrowser": {
+    "checks": 5,
+    "passed": true
+  },
+  "fullBrowser": {
+    "checks": 53,
+    "passed": true,
+    "durationMinutes": 5.8,
+    "command": "npm run test:e2e"
+  },
+  "build": {
+    "passed": true,
+    "command": "npm run build",
+    "advisory": "Existing large JavaScript chunks"
+  },
+  "lint": {
+    "passed": true,
+    "command": "npm run lint"
+  },
+  "performance": {
+    "cases": 26,
+    "maximumSkus": 5000,
+    "command": "npx tsx scripts/audit-repricer-performance.ts",
+    "path": "reports/repricer-audit-performance.json"
+  },
+  "safety": {
+    "amazonRequests": 0,
+    "paidAICalls": 0,
+    "productionApplicationMutations": 0,
+    "productionReads": "Project/function/policy/grant metadata only",
+    "publishingEnabled": false
+  },
+  "unverified": [
+    "Real Amazon read correctness and granted roles",
+    "Live repricer send/reconcile path: absent and prohibited",
+    "Real fee schedules, fee tiers and realized profit",
+    "Production database performance and distributed execution",
+    "Business uplift and historical stability"
+  ],
+  "artifacts": [
+    {
+      "path": "tests/repricer-audit.test.ts",
+      "bytes": 10198,
+      "sha256": "eb5dad7f0dc4047cc87c1da64097a9ff5848a9730c7c67f8ce539059bbe5a567"
+    },
+    {
+      "path": "tests/fixtures/repricer-audit.ts",
+      "bytes": 2799,
+      "sha256": "a52dff12468df1a2642c26a718115de5c8e3e4692e528d90665e520f67288f84"
+    },
+    {
+      "path": "scripts/audit-repricer-performance.ts",
+      "bytes": 6885,
+      "sha256": "4fe0fc520ab4432267dc9de418951c91315d7d0476a7439f2d258132ba64fea9"
+    },
+    {
+      "path": "reports/repricer-audit-performance.json",
+      "bytes": 20396,
+      "sha256": "48b0b71c04dd5884df773155cbbc0203c3ec5f849a0ec00bdada14256a840718"
+    }
+  ]
+}
