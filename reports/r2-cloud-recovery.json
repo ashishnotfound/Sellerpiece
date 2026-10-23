@@ -1,0 +1,186 @@
+{
+  "at": "2026-10-23T07:34:09.319Z",
+  "source": "cciccdynztlmujiudkcu",
+  "target": "cmveqcqjfhwlpcgwqhks",
+  "production": "owrztiubkhgfnsyiczzi remains untouched and authoritative; lab source is a synthetic surrogate",
+  "prefix": "r2-1792740849317",
+  "transport": "Actual cloud SQL via connected Supabase tools",
+  "faults": "Injected unavailability by withholding receiver calls; deliberately expired synthetic leases; no real project outage or pause",
+  "steps": [
+    {
+      "name": "Injected receiver/network outage",
+      "passed": true,
+      "details": {
+        "source": [
+          {
+            "status": "pending",
+            "attempts": 1,
+            "n": 2
+          }
+        ],
+        "targetRows": 0
+      }
+    },
+    {
+      "name": "Partial synchronization and acknowledgement loss",
+      "passed": true,
+      "details": {
+        "receiver": [
+          {
+            "entity_id": "r2-1792740849317-a",
+            "revision": 1
+          }
+        ],
+        "sourceA": "committed lease retained without acknowledgement",
+        "sourceB": "pending"
+      }
+    },
+    {
+      "name": "Restart, idempotent retry and stale lease rejection",
+      "passed": true,
+      "details": {
+        "source": [
+          {
+            "status": "sent",
+            "attempts": 3,
+            "n": 2
+          }
+        ],
+        "receiverDistinctEvents": 2
+      }
+    },
+    {
+      "name": "Out-of-order revisions",
+      "passed": true,
+      "details": {
+        "checkpoint": 3,
+        "staleVersionRetained": true
+      }
+    },
+    {
+      "name": "Conflicting revision and partial-write rollback",
+      "passed": true,
+      "details": {
+        "persistedInvalidEvents": 0
+      }
+    },
+    {
+      "name": "Missed-event reconciliation from retained authoritative snapshot",
+      "passed": true,
+      "details": {
+        "checkpoint": 5,
+        "exhaustedEventPreserved": true,
+        "repairAcknowledged": true
+      }
+    },
+    {
+      "name": "Concurrent bounded claims",
+      "passed": true,
+      "details": {
+        "claimed": 10,
+        "unique": 10,
+        "persistedReceiverEvents": 10
+      }
+    },
+    {
+      "name": "Cross-tenant/origin and direct client denial",
+      "passed": true,
+      "details": {
+        "foreignTenantRejected": true,
+        "unknownOriginRejected": true,
+        "authenticatedAndAnonDeniedBothProjects": true
+      }
+    }
+  ],
+  "finalSource": [
+    {
+      "status": "dead",
+      "n": 1
+    },
+    {
+      "status": "sent",
+      "n": 15
+    }
+  ],
+  "finalReceiver": [
+    {
+      "entity_id": "r2-1792740849317-a",
+      "revision": 3
+    },
+    {
+      "entity_id": "r2-1792740849317-b",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-c",
+      "revision": 5
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-0",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-1",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-2",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-3",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-4",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-5",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-6",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-7",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-8",
+      "revision": 1
+    },
+    {
+      "entity_id": "r2-1792740849317-parallel-9",
+      "revision": 1
+    }
+  ],
+  "passed": true,
+  "postReview": {
+    "passed": true,
+    "envelopeBoundaryRejected": true,
+    "cleanupLimit": 1,
+    "statesAfterFirstClaim": [
+      {
+        "status": "dead",
+        "n": 1
+      },
+      {
+        "status": "leased",
+        "n": 2
+      }
+    ],
+    "finalStates": [
+      {
+        "status": "dead",
+        "n": 3
+      },
+      {
+        "status": "sent",
+        "n": 1
+      }
+    ],
+    "notes": "Only synthetic expired leases were injected; payload-size and cleanup regressions were corrected before final verification"
+  }
+}

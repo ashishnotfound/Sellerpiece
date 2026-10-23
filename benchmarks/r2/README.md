@@ -2,7 +2,7 @@
 
 Only the two authorized development projects may host this schema. Core remains authoritative and is never a lab installation target.
 
-Fresh setup: `npx tsx scripts/prepare-r2-lab.ts` generates `cloud-lab.generated.sql` from the checked-in original/optimized functions plus `harness.sql` and `recovery.sql`. It also generates the function-only application rollback. Install fresh setup only on a verified empty development schema. Existing labs received the separately retained recovery, revision, retained-benchmark and bounded-recovery patch files; do not replay those historical patches after installing their equivalent fresh definitions.
+Fresh setup: `npx tsx scripts/prepare-r2-lab.ts` generates `cloud-lab.generated.sql` from the checked-in original/optimized functions plus `harness.sql` and `recovery.sql`. It also generates the function-only application rollback. Install fresh setup only on a verified empty development schema. After fresh setup, apply `cloud-retained.generated.sql` to add the retained-history benchmark. Existing labs received the separately retained recovery, revision and bounded-recovery patch files; do not replay those historical patches after installing their equivalent fresh definitions. The retained-history function is separate from the fresh setup generator.
 
 Cloud SQL comparison on each development project:
 

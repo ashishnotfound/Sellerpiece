@@ -66,3 +66,12 @@ Phase 2 safely testable offline capabilities are implemented and verified; this 
 - [x] Listing binding, freshness/coverage, structured HOLDs, approval revalidation and seven-strategy regressions.
 - [x] Seller review UI, model history, explanations, persistence/browser compatibility.
 - [x] Full regressions, performance, security review, handoff and final commits.
+
+## Phase R2 — database architecture
+
+- [x] Verify all intended project identities/access and audit current resources.
+- [x] Measure baseline versus optimized single-database transaction; preserve all safety contracts.
+- [x] Compare distributed prototype, retries/recovery/deduplication and tenant isolation; distinguish local evidence from cloud acceptance.
+- [x] Keep justified reversible improvements; document routing, costs, migration/rollback, full regressions and commits.
+
+R2 development verification delivered; production migration/cutover, deployed distributed transport and infrastructure disaster acceptance remain separately unperformed. See the architecture report for evidence and limits.

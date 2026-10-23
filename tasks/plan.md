@@ -103,3 +103,17 @@ The existing listing milestones below remain unchanged. This increment implement
 4. Run focused and complete regressions, browser flows, type/build/lint and isolated 10–5,000-SKU benchmarks. Document limitations and commit verified increments.
 
 Financial decisions use BigInt minor units, reviewed generic schedules (no invented Amazon rates), explicit tax/revenue basis and versioned evidence. Existing incomplete models hold until reviewed. Source-of-truth financial accounting remains unchanged. New JSON fields are additive and preserve historical arrays; no production reset or worker activation.
+
+## Phase R2 — measured database architecture, 22 October 2026
+
+Authorized project set: existing `owrztiubkhgfnsyiczzi`, development projects `cciccdynztlmujiudkcu` and `cmveqcqjfhwlpcgwqhks`. Initial access denial was resolved by connecting the SellerLayer account. Both development projects are healthy/empty of application data, Mumbai, PostgreSQL 17.11, organization `qqtqilrwtopzovnsgock`. Do not substitute other projects. Private synthetic lab schemas are authorized for actual cloud comparisons; application authority stays in core until measurements and recovery/security evidence justify a split.
+
+1. Record read-only project identity/resource/advisor and current SQL/load-path evidence; verify R1 baseline.
+2. Benchmark the unchanged canonical-state/projection transaction against a set-based, change-only single-database implementation in isolated Postgres. Keep improvements only when repeated measurements exceed noise; preserve writer authorization, CAS, RLS and historical immutability.
+3. Compare one-database ownership with an isolated three-database outbox/inbox experiment using identical synthetic input and explicit transport assumptions. Actual cross-project performance requires access to the intended projects; local experiments cannot establish cloud throughput or reliability.
+4. Implement justified, reversible improvements with migration/rollback and recovery/security tests. Avoid adding unused distributed routing, copying Auth users or activating a background marketplace executor. Existing canonical JSON compatibility can remain while unnecessary projection writes are removed.
+5. Run complete unit/database/browser/build/lint regressions, record measurements/cost assumptions and remaining access limitations in SELLERPIECE_R2_DISTRIBUTED_ARCHITECTURE.md and machine-readable reports; commit verified increments.
+
+Trust boundaries: client -> existing authenticated server -> tenant-scoped core transaction; optional future server-only outbox delivery -> isolated development receiver. No client-selectable database, foreign-tenant envelopes, credential replication or distributed approval authority. Performance acceptance: at least 20% median reduction for repeated 5,000-record projection saves across three trials, with identical canonical state/history and no assertion weakening. Do not deploy or migrate live workloads without independently verified rollback and intended-project identity.
+
+R2 development delivery verified on 23 October: 331 automated checks and 54 browser tests pass, with actual cloud persisted recovery checks and repeat measurements. Keep core ownership; no demonstrated distributed performance gain. Production is unchanged. Full-state growth and undeployed transport/failover remain explicit limitations in the R2 architecture report.

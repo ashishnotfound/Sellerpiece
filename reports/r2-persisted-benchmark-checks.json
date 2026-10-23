@@ -1,0 +1,166 @@
+{
+  "at": "2026-10-23T08:05:27.588Z",
+  "passed": true,
+  "scope": "Independent post-timing read queries; excluded from measured request counts and durations",
+  "checks": [
+    {
+      "project_id": "cciccdynztlmujiudkcu",
+      "partitions": [
+        {
+          "run": "1792742106099",
+          "trial": 0,
+          "mode": "D",
+          "n": 50,
+          "first_index": 0,
+          "last_index": 49,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 0,
+          "mode": "S",
+          "n": 100,
+          "first_index": 0,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 1,
+          "mode": "D",
+          "n": 50,
+          "first_index": 0,
+          "last_index": 49,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 1,
+          "mode": "S",
+          "n": 100,
+          "first_index": 0,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 2,
+          "mode": "D",
+          "n": 50,
+          "first_index": 0,
+          "last_index": 49,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 2,
+          "mode": "S",
+          "n": 100,
+          "first_index": 0,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 3,
+          "mode": "D",
+          "n": 50,
+          "first_index": 0,
+          "last_index": 49,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 3,
+          "mode": "S",
+          "n": 100,
+          "first_index": 0,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 4,
+          "mode": "D",
+          "n": 50,
+          "first_index": 0,
+          "last_index": 49,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 4,
+          "mode": "S",
+          "n": 100,
+          "first_index": 0,
+          "last_index": 99,
+          "content_matches": true
+        }
+      ],
+      "finalRetainedSave": {
+        "revision": 3,
+        "canonical_enabled": false,
+        "projected_enabled": false,
+        "observations": 15000,
+        "price_history": 15000
+      }
+    },
+    {
+      "project_id": "cmveqcqjfhwlpcgwqhks",
+      "partitions": [
+        {
+          "run": "1792742106099",
+          "trial": 0,
+          "mode": "D",
+          "n": 50,
+          "first_index": 50,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 1,
+          "mode": "D",
+          "n": 50,
+          "first_index": 50,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 2,
+          "mode": "D",
+          "n": 50,
+          "first_index": 50,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 3,
+          "mode": "D",
+          "n": 50,
+          "first_index": 50,
+          "last_index": 99,
+          "content_matches": true
+        },
+        {
+          "run": "1792742106099",
+          "trial": 4,
+          "mode": "D",
+          "n": 50,
+          "first_index": 50,
+          "last_index": 99,
+          "content_matches": true
+        }
+      ],
+      "finalRetainedSave": {
+        "revision": 3,
+        "canonical_enabled": false,
+        "projected_enabled": false,
+        "observations": 15000,
+        "price_history": 15000
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "at": "2026-10-23T07:55:06.099Z",
+  "scope": "Actual cloud control-plane orchestration of a core metadata read and identical 100-event SQL inbox writes; NOT application REST/authentication throughput",
+  "configuration": {
+    "single": "Core metadata read, one batch in development project 1",
+    "distributed": "Same core metadata read, two parallel 50-event batches in projects 1 and 2"
+  },
+  "order": "Five trials alternating mode order, equal-sized mode identifiers, no overlapping database benchmarks",
+  "samples": [
+    {
+      "trial": 0,
+      "mode": "single",
+      "elapsedMs": 5349,
+      "coreMetadataBarrierMs": 2228,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 2,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 0,
+      "mode": "distributed",
+      "elapsedMs": 8913,
+      "coreMetadataBarrierMs": 2468,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 3,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 1,
+      "mode": "distributed",
+      "elapsedMs": 7575,
+      "coreMetadataBarrierMs": 2093,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 3,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 1,
+      "mode": "single",
+      "elapsedMs": 5405,
+      "coreMetadataBarrierMs": 2236,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 2,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 2,
+      "mode": "single",
+      "elapsedMs": 6727,
+      "coreMetadataBarrierMs": 2760,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 2,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 2,
+      "mode": "distributed",
+      "elapsedMs": 8739,
+      "coreMetadataBarrierMs": 2386,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 3,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 3,
+      "mode": "distributed",
+      "elapsedMs": 8577,
+      "coreMetadataBarrierMs": 3114,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 3,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 3,
+      "mode": "single",
+      "elapsedMs": 5367,
+      "coreMetadataBarrierMs": 2505,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 2,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 4,
+      "mode": "single",
+      "elapsedMs": 5530,
+      "coreMetadataBarrierMs": 2500,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 2,
+      "persistedInsertCount": 100
+    },
+    {
+      "trial": 4,
+      "mode": "distributed",
+      "elapsedMs": 8240,
+      "coreMetadataBarrierMs": 2243,
+      "logicalPayloadBytes": 108691,
+      "sqlRequests": 3,
+      "persistedInsertCount": 100
+    }
+  ]
+}

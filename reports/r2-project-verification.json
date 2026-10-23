@@ -1,0 +1,532 @@
+{
+  "at": "2026-10-23T07:53:56.603Z",
+  "projects": [
+    {
+      "project": {
+        "id": "owrztiubkhgfnsyiczzi",
+        "ref": "owrztiubkhgfnsyiczzi",
+        "organization_id": "mtfbolnxgpzcckgsfucs",
+        "organization_slug": "mtfbolnxgpzcckgsfucs",
+        "name": "reyo-image-host",
+        "region": "ap-south-1",
+        "status": "ACTIVE_HEALTHY",
+        "database": {
+          "host": "db.owrztiubkhgfnsyiczzi.supabase.co",
+          "version": "17.6.1.166",
+          "postgres_engine": "17",
+          "release_channel": "ga"
+        },
+        "created_at": "2026-09-02T12:59:20.076534Z"
+      },
+      "resources": {
+        "tenants": 6,
+        "auth_users": 6,
+        "automation": [
+          {
+            "bytes": 3066,
+            "revision": 2
+          }
+        ],
+        "migrations": 24,
+        "connections": 7,
+        "database_bytes": 31354003,
+        "shared_buffers": "224MB",
+        "max_connections": "60",
+        "storage_objects": 8
+      },
+      "advisors": [
+        {
+          "type": "security",
+          "passed": true,
+          "result": {
+            "lints": [
+              {
+                "name": "rls_enabled_no_policy",
+                "title": "RLS Enabled No Policy",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "SECURITY"
+                ],
+                "description": "Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+                "count": 2,
+                "findings": [
+                  {
+                    "detail": "Table \\`private.credentials\\` has RLS enabled, but no policies exist",
+                    "metadata": {
+                      "name": "credentials",
+                      "type": "table",
+                      "schema": "private"
+                    },
+                    "observed_at": "2026-10-23T07:59:14.164Z"
+                  },
+                  {
+                    "detail": "Table \\`private.oauth_states\\` has RLS enabled, but no policies exist",
+                    "metadata": {
+                      "name": "oauth_states",
+                      "type": "table",
+                      "schema": "private"
+                    },
+                    "observed_at": "2026-10-23T07:59:14.164Z"
+                  }
+                ]
+              },
+              {
+                "name": "auth_leaked_password_protection",
+                "title": "Leaked Password Protection Disabled",
+                "level": "WARN",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "SECURITY"
+                ],
+                "description": "Leaked password protection is currently disabled.",
+                "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+                "count": 1,
+                "findings": [
+                  {
+                    "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.",
+                    "metadata": {
+                      "type": "auth",
+                      "entity": "Auth"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "performance",
+          "passed": true,
+          "result": {
+            "lints": [
+              {
+                "name": "unused_index",
+                "title": "Unused Index",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "PERFORMANCE"
+                ],
+                "description": "Detects if an index has never been used and may be a candidate for removal.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index",
+                "count": 13,
+                "findings": [
+                  {
+                    "detail": "Index \\`events_by_period\\` on table \\`public.financial_events\\` has not been used",
+                    "metadata": {
+                      "name": "financial_events",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`events_by_component\\` on table \\`public.financial_events\\` has not been used",
+                    "metadata": {
+                      "name": "financial_events",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`events_actual_order_totals\\` on table \\`public.financial_events\\` has not been used",
+                    "metadata": {
+                      "name": "financial_events",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`platform_events_user\\` on table \\`private.platform_events\\` has not been used",
+                    "metadata": {
+                      "name": "platform_events",
+                      "type": "table",
+                      "schema": "private"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`platform_events_session\\` on table \\`private.platform_events\\` has not been used",
+                    "metadata": {
+                      "name": "platform_events",
+                      "type": "table",
+                      "schema": "private"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`listing_bulk_claim_job\\` on table \\`public.listing_bulk_claims\\` has not been used",
+                    "metadata": {
+                      "name": "listing_bulk_claims",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`listing_bulk_job_actor\\` on table \\`public.listing_bulk_jobs\\` has not been used",
+                    "metadata": {
+                      "name": "listing_bulk_jobs",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`ai_requests_cache\\` on table \\`private.ai_requests\\` has not been used",
+                    "metadata": {
+                      "name": "ai_requests",
+                      "type": "table",
+                      "schema": "private"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`listing_revision_actor\\` on table \\`public.listing_revisions\\` has not been used",
+                    "metadata": {
+                      "name": "listing_revisions",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`research_keywords_decision\\` on table \\`public.research_keywords\\` has not been used",
+                    "metadata": {
+                      "name": "research_keywords",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`research_keywords_session\\` on table \\`public.research_keywords\\` has not been used",
+                    "metadata": {
+                      "name": "research_keywords",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`research_history_actor\\` on table \\`public.research_history\\` has not been used",
+                    "metadata": {
+                      "name": "research_history",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  },
+                  {
+                    "detail": "Index \\`listing_media_cleanup\\` on table \\`public.listing_media\\` has not been used",
+                    "metadata": {
+                      "name": "listing_media",
+                      "type": "table",
+                      "schema": "public"
+                    },
+                    "observed_at": "2026-10-23T07:59:16.671Z"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "project": {
+        "id": "cciccdynztlmujiudkcu",
+        "ref": "cciccdynztlmujiudkcu",
+        "organization_id": "qqtqilrwtopzovnsgock",
+        "organization_slug": "qqtqilrwtopzovnsgock",
+        "name": "sellerlayer@gmail.com's Project",
+        "region": "ap-south-1",
+        "status": "ACTIVE_HEALTHY",
+        "database": {
+          "host": "db.cciccdynztlmujiudkcu.supabase.co",
+          "version": "17.11.0.003",
+          "postgres_engine": "17",
+          "release_channel": "ga"
+        },
+        "created_at": "2026-10-22T10:48:18.865382Z"
+      },
+      "resources": {
+        "outbox": {
+          "dead": 4,
+          "sent": 16
+        },
+        "lab_bytes": 50937856,
+        "auth_users": 0,
+        "inbox_rows": 1000,
+        "connections": 7,
+        "database_bytes": 62232243,
+        "shared_buffers": "224MB",
+        "max_connections": "60",
+        "storage_objects": 0,
+        "replica_entities": 0,
+        "client_schema_access": {
+          "anon": false,
+          "authenticated": false
+        },
+        "unprotected_lab_tables": 0,
+        "publicly_executable_lab_functions": 0
+      },
+      "advisors": [
+        {
+          "type": "security",
+          "passed": true,
+          "result": {
+            "lints": []
+          }
+        },
+        {
+          "type": "performance",
+          "passed": true,
+          "result": {
+            "lints": [
+              {
+                "name": "unindexed_foreign_keys",
+                "title": "Unindexed foreign keys",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "PERFORMANCE"
+                ],
+                "description": "Identifies foreign key constraints without a covering index, which can impact database performance.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys",
+                "count": 1,
+                "findings": [
+                  {
+                    "detail": "Table \\`sellerpiece_r2_lab.replica_current\\` has a foreign key \\`replica_current_tenant_id_entity_id_revision_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+                    "metadata": {
+                      "name": "replica_current",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab",
+                      "fkey_name": "replica_current_tenant_id_entity_id_revision_fkey",
+                      "fkey_columns": [
+                        1,
+                        2,
+                        3
+                      ]
+                    },
+                    "observed_at": "2026-10-23T07:59:21.764Z"
+                  }
+                ]
+              },
+              {
+                "name": "no_primary_key",
+                "title": "No Primary Key",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "PERFORMANCE"
+                ],
+                "description": "Detects if a table does not have a primary key. Tables without a primary key can be inefficient to interact with at scale.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0004_no_primary_key",
+                "count": 2,
+                "findings": [
+                  {
+                    "detail": "Table \\`sellerpiece_r2_lab.memberships\\` does not have a primary key",
+                    "metadata": {
+                      "name": "memberships",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab"
+                    },
+                    "observed_at": "2026-10-23T07:59:21.764Z"
+                  },
+                  {
+                    "detail": "Table \\`sellerpiece_r2_lab.audit_logs\\` does not have a primary key",
+                    "metadata": {
+                      "name": "audit_logs",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab"
+                    },
+                    "observed_at": "2026-10-23T07:59:21.764Z"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "project": {
+        "id": "cmveqcqjfhwlpcgwqhks",
+        "ref": "cmveqcqjfhwlpcgwqhks",
+        "organization_id": "qqtqilrwtopzovnsgock",
+        "organization_slug": "qqtqilrwtopzovnsgock",
+        "name": "sellerlayer@gmail.com's Project2",
+        "region": "ap-south-1",
+        "status": "ACTIVE_HEALTHY",
+        "database": {
+          "host": "db.cmveqcqjfhwlpcgwqhks.supabase.co",
+          "version": "17.11.0.003",
+          "postgres_engine": "17",
+          "release_channel": "ga"
+        },
+        "created_at": "2026-10-22T10:47:51.263706Z"
+      },
+      "resources": {
+        "outbox": null,
+        "lab_bytes": 49922048,
+        "auth_users": 0,
+        "inbox_rows": 316,
+        "connections": 7,
+        "database_bytes": 61257395,
+        "shared_buffers": "224MB",
+        "max_connections": "60",
+        "storage_objects": 0,
+        "replica_entities": 13,
+        "client_schema_access": {
+          "anon": false,
+          "authenticated": false
+        },
+        "unprotected_lab_tables": 0,
+        "publicly_executable_lab_functions": 0
+      },
+      "advisors": [
+        {
+          "type": "security",
+          "passed": true,
+          "result": {
+            "lints": []
+          }
+        },
+        {
+          "type": "performance",
+          "passed": true,
+          "result": {
+            "lints": [
+              {
+                "name": "unindexed_foreign_keys",
+                "title": "Unindexed foreign keys",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "PERFORMANCE"
+                ],
+                "description": "Identifies foreign key constraints without a covering index, which can impact database performance.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys",
+                "count": 1,
+                "findings": [
+                  {
+                    "detail": "Table \\`sellerpiece_r2_lab.replica_current\\` has a foreign key \\`replica_current_tenant_id_entity_id_revision_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+                    "metadata": {
+                      "name": "replica_current",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab",
+                      "fkey_name": "replica_current_tenant_id_entity_id_revision_fkey",
+                      "fkey_columns": [
+                        1,
+                        2,
+                        3
+                      ]
+                    },
+                    "observed_at": "2026-10-23T07:59:26.720Z"
+                  }
+                ]
+              },
+              {
+                "name": "no_primary_key",
+                "title": "No Primary Key",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "PERFORMANCE"
+                ],
+                "description": "Detects if a table does not have a primary key. Tables without a primary key can be inefficient to interact with at scale.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0004_no_primary_key",
+                "count": 2,
+                "findings": [
+                  {
+                    "detail": "Table \\`sellerpiece_r2_lab.memberships\\` does not have a primary key",
+                    "metadata": {
+                      "name": "memberships",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab"
+                    },
+                    "observed_at": "2026-10-23T07:59:26.720Z"
+                  },
+                  {
+                    "detail": "Table \\`sellerpiece_r2_lab.audit_logs\\` does not have a primary key",
+                    "metadata": {
+                      "name": "audit_logs",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab"
+                    },
+                    "observed_at": "2026-10-23T07:59:26.720Z"
+                  }
+                ]
+              },
+              {
+                "name": "unused_index",
+                "title": "Unused Index",
+                "level": "INFO",
+                "facing": "EXTERNAL",
+                "categories": [
+                  "PERFORMANCE"
+                ],
+                "description": "Detects if an index has never been used and may be a candidate for removal.",
+                "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index",
+                "count": 1,
+                "findings": [
+                  {
+                    "detail": "Index \\`r2_outbox_available\\` on table \\`sellerpiece_r2_lab.outbox\\` has not been used",
+                    "metadata": {
+                      "name": "outbox",
+                      "type": "table",
+                      "schema": "sellerpiece_r2_lab"
+                    },
+                    "observed_at": "2026-10-23T07:59:26.720Z"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "ownership": "Organization IDs and authenticated administrative access verified; connector does not expose individual billing-role membership",
+  "productionChanges": 0,
+  "advisorParsingNote": "The initial SQL-result parser was incompatible with structured advisor results. It was corrected and all advisor checks were fetched again; no unexecuted advisor check is claimed as successful.",
+  "coreUnauthorizedRls": {
+    "passed": true,
+    "scope": "Actual authenticated SQL role with nonexistent user/session, no write attempted",
+    "visible_orders": 0,
+    "visible_tenants": 0,
+    "can_execute_save": false,
+    "visible_products": 0,
+    "visible_automation": 0,
+    "can_insert_automation": false
+  },
+  "organizations": [
+    {
+      "id": "mtfbolnxgpzcckgsfucs",
+      "name": "sellerboardv2",
+      "plan": "free",
+      "tier": "tier_free",
+      "opt_in_tags": [],
+      "allowed_release_channels": [
+        "ga",
+        "preview"
+      ]
+    },
+    {
+      "id": "qqtqilrwtopzovnsgock",
+      "name": "sellerlayer@gmail.com's Org",
+      "plan": "free",
+      "tier": "tier_free",
+      "opt_in_tags": [],
+      "allowed_release_channels": [
+        "ga",
+        "preview"
+      ]
+    }
+  ]
+}

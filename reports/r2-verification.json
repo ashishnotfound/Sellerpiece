@@ -1,0 +1,345 @@
+{
+  "generatedAt": "2026-10-23T08:16:50.542Z",
+  "phase": "R2",
+  "scope": "Verified development optimization and private distributed recovery laboratory; production unchanged",
+  "baselineCommit": "a2198b9",
+  "implementationCommits": [
+    "8c95729",
+    "e61d5ca03e073375d829599ee22a0186c72e9334"
+  ],
+  "deliveryCommit": "The commit containing this report; use git log -1 --format=%H -- reports/r2-verification.json (avoids self-reference)",
+  "projects": {
+    "authoritative": "owrztiubkhgfnsyiczzi",
+    "syntheticSource": "cciccdynztlmujiudkcu",
+    "syntheticReceiver": "cmveqcqjfhwlpcgwqhks"
+  },
+  "verification": {
+    "unit": {
+      "command": "npm test -- --maxWorkers=1 --reporter=json --outputFile=.testdata/r2-final-unit.json",
+      "exitCode": 0,
+      "passed": 331,
+      "failed": 0,
+      "pending": 0,
+      "files": 48,
+      "durationMs": 79765.4091796875
+    },
+    "browser": {
+      "command": "npx playwright test --reporter=list,json,html",
+      "exitCode": 0,
+      "startTime": "2026-10-23T08:03:05.168Z",
+      "duration": 297199.409,
+      "expected": 54,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "database": {
+      "existingMigrationRlsChecks": 38,
+      "r2SaveChecks": 6,
+      "recoveryChecks": 8,
+      "persistedProcessRestartChecks": 1
+    },
+    "cloudRecovery": {
+      "report": "reports/r2-cloud-recovery.json",
+      "passed": true,
+      "groups": 8,
+      "postReviewPassed": true,
+      "postReviewBoundaryChecks": 2,
+      "persistedCheckpointEntities": 13,
+      "faultScope": "Withheld receiver calls and changed synthetic lease clocks; not real infrastructure outages"
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "includes": "tsc --noEmit and Vite production build",
+      "advisories": "Existing bundle size and worker callback timing"
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0
+    },
+    "audit": {
+      "command": "npm audit --json --fetch-retries=0 --fetch-timeout=20000",
+      "exitCode": 0,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 319,
+        "dev": 208,
+        "optional": 96,
+        "peer": 1,
+        "peerOptional": 0,
+        "total": 597
+      }
+    },
+    "builtSmoke": {
+      "command": "npx tsx scripts/production-smoke.ts",
+      "exitCode": 0,
+      "pageStatus": 200,
+      "api": {
+        "status": "ok",
+        "mode": "live"
+      },
+      "csp": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests;connect-src 'self' https://owrztiubkhgfnsyiczzi.supabase.co",
+      "errors": [],
+      "isolation": "Temporary built-asset server using createApp and private fixture path, no index import/background worker"
+    },
+    "image": {
+      "originalTestsChanged": false,
+      "timeoutRaised": false,
+      "priorTimeoutCause": "Unconfirmed intermittent observation",
+      "finalOriginalDurationMs": [
+        82.25,
+        80.47
+      ],
+      "concurrentSixFixtureDurationMs": 137.75
+    },
+    "persistedBenchmarkVerification": {
+      "report": "reports/r2-persisted-benchmark-checks.json",
+      "passed": true
+    },
+    "review": "Built-in review only; reviewed fixes verified by failing/passing regressions and actual cloud checks"
+  },
+  "performance": {
+    "originalCloudCases": 60,
+    "controlledRepeatCases": 60,
+    "localHttpRequests": 72,
+    "synchronizationCases": 10,
+    "listingCounts": [
+      100,
+      500,
+      1000,
+      5000
+    ],
+    "originalComparable5000UnchangedReductionPercent": [
+      43,
+      51
+    ],
+    "repeatComparable5000UnchangedReductionPercent": [
+      38.62,
+      43.18
+    ],
+    "retained5000UnchangedReductionPercent": [
+      52.71,
+      58.01
+    ],
+    "synchronizationMedianMcpMs": {
+      "single": 5405,
+      "distributed": 8577
+    },
+    "conclusion": "No demonstrated distributed application performance improvement; retain authoritative core and reserve development capacity",
+    "limits": [
+      "Cloud timing is development server SQL; MCP latency is not application REST latency",
+      "Local HTTP is an embedded Postgres benchmark, not the application API",
+      "Memory samples are not peaks or cloud resource metrics",
+      "No measured production percentage or repricing throughput gain"
+    ]
+  },
+  "restrictions": {
+    "productionCutover": false,
+    "applicationMigrationAppliedToCore": false,
+    "destructiveMigration": false,
+    "liveAmazonWrites": false,
+    "paidAiCalls": false,
+    "customerDataReplicated": false
+  },
+  "limitations": [
+    "No deployed cross-project application transport or failover",
+    "No real infrastructure pause/outage or storage-crash durability test",
+    "Lab isolation uses a fixed synthetic tenant/origin; no claim of general production multi-tenant replication",
+    "No new real email delivery or Amazon marketplace acceptance tests",
+    "Canonical full-state rewrites and retained-history transfer remain",
+    "Existing core security warnings and lab performance INFO findings recorded in project-verification report"
+  ],
+  "artifacts": [
+    {
+      "path": "benchmarks/r2/README.md",
+      "bytes": 3614,
+      "sha256": "1fc426083f789371f616a4b69c18a8d7b7d3f351c2ae75485b0c52db8c0cbbaf"
+    },
+    {
+      "path": "benchmarks/r2/cloud-bounds.generated.sql",
+      "bytes": 2235,
+      "sha256": "e4c93673d945c93115c8c95cb4321aa9cbdd7d9a1646ccf94bd059b195f36e3e"
+    },
+    {
+      "path": "benchmarks/r2/cloud-lab.generated.sql",
+      "bytes": 22747,
+      "sha256": "e17374394e06985eaef798d693d15a1a3de1bd507a1b9366ec646c32b040bbd3"
+    },
+    {
+      "path": "benchmarks/r2/cloud-recovery.generated.sql",
+      "bytes": 5779,
+      "sha256": "145e959c3be7e392e469f968b0faca4603c2c92554c2e0329220b1c5fc3e5533"
+    },
+    {
+      "path": "benchmarks/r2/cloud-retained.generated.sql",
+      "bytes": 4467,
+      "sha256": "bd36a0594d711e8bb0cc6e0c3ebf5066ef24860f9fa229f9673b2e2332e1157b"
+    },
+    {
+      "path": "benchmarks/r2/cloud-revisions.generated.sql",
+      "bytes": 4454,
+      "sha256": "0eed5ac20880e9cc26741a405a64eb0d60598b12eab39aeca30226eda2cb7341"
+    },
+    {
+      "path": "benchmarks/r2/harness.sql",
+      "bytes": 8232,
+      "sha256": "b5eb056589bfe2d909f328e02d83cc49367085c38297c620117e608f782e4206"
+    },
+    {
+      "path": "benchmarks/r2/recovery-process.ts",
+      "bytes": 2493,
+      "sha256": "1323be03efced92c828a424c3b85799169e37ff78e11905fc5c53e3ed414695b"
+    },
+    {
+      "path": "benchmarks/r2/recovery.sql",
+      "bytes": 4154,
+      "sha256": "fe683cf7803e8b2fce1ab724d53b859ceb03957861ec641ffdba81167082bd8d"
+    },
+    {
+      "path": "scripts/benchmark-r2-local.ts",
+      "bytes": 6361,
+      "sha256": "ae1ec78e5092337680f6f95ffaecc3932df768c5c1d206c1c9521c5b3c6cc2f8"
+    },
+    {
+      "path": "scripts/prepare-r2-lab.ts",
+      "bytes": 3939,
+      "sha256": "7b3165f484c16b650366e29fd981e0c65333b15cf7eeea6b2f4f7feea9ec1c0f"
+    },
+    {
+      "path": "supabase/migrations/20261022121225_automation_projection_batching.sql",
+      "bytes": 4179,
+      "sha256": "3400b1aa0d5bbb3c9ed8e6b0be29c3c8ed111c0251d00023bf176335ce6fb0d5"
+    },
+    {
+      "path": "supabase/rollback/automation_projection_batching.sql",
+      "bytes": 3221,
+      "sha256": "913073c095e04c6fce2b035f113a25c3d30a135bd5eb33eee76fe2e13e82bc77"
+    },
+    {
+      "path": "tests/fixtures/r2-database.ts",
+      "bytes": 1517,
+      "sha256": "24fc85116bf8c056b8559b6be1787bd6c0f89846d370a17653f37dfae3c82f1d"
+    },
+    {
+      "path": "tests/listing-media.test.ts",
+      "bytes": 2681,
+      "sha256": "d52dbd34a83b7ed7bc31afe448ad376523bae67091735021c2a56f7b305161be"
+    },
+    {
+      "path": "tests/r2-database.test.ts",
+      "bytes": 6853,
+      "sha256": "14436791faacab4736f416e513b396b592d59b025f962f459ee587452ca17b1a"
+    },
+    {
+      "path": "tests/r2-process-recovery.test.ts",
+      "bytes": 2341,
+      "sha256": "4aa8594b31a30c4390fb40de33aa2084a3396bf7d4ec190b3d3b261483ee0236"
+    },
+    {
+      "path": "tests/r2-recovery.test.ts",
+      "bytes": 7921,
+      "sha256": "14df3831913ca35035d08c8fb997240aeafcec7216a64f8b9c07d065cf26520e"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 437,
+      "sha256": "c98ef18d89c7dd850f758da2b6913ef45e83d7104b420612df5b8e9cb55a7a33"
+    },
+    {
+      "path": "reports/r2-cloud-recovery.json",
+      "bytes": 4180,
+      "sha256": "5e5d76efd2704dc29765f15ce2c8f40e0dab1469cbf59c6195fa6fa3565c377e"
+    },
+    {
+      "path": "reports/r2-cloud-retained-benchmark.json",
+      "bytes": 29064,
+      "sha256": "abca4d27eef637681ba26fba44fbf7570d4c7f6c377761ecb7359bb521eee985"
+    },
+    {
+      "path": "reports/r2-database-benchmark.json",
+      "bytes": 23147,
+      "sha256": "e4beaf01f768c8bf47108c45457dfe9a2de356ef9151f9f905596e527c336658"
+    },
+    {
+      "path": "reports/r2-local-http-benchmark.json",
+      "bytes": 38578,
+      "sha256": "5a339a27a7379ab4a1726b1068a5918be6df5fe913f3c04ec5a8f79adae5b4c7"
+    },
+    {
+      "path": "reports/r2-persisted-benchmark-checks.json",
+      "bytes": 3886,
+      "sha256": "65e4f1ab121aae7bcaaf1bec2207bb30126ed96debdefdb33c2ede3b1be49a57"
+    },
+    {
+      "path": "reports/r2-project-verification.json",
+      "bytes": 20333,
+      "sha256": "62f64694d720d389a85124f9dad50f25621abe7d731f837f66c87668ad8f3d4a"
+    },
+    {
+      "path": "reports/r2-synchronization-benchmark.json",
+      "bytes": 2680,
+      "sha256": "1ce785f533a964b6811d20868a0d851eeb30221b5797aea85f85ca2d125e46f1"
+    },
+    {
+      "path": "SELLERPIECE_R2_DISTRIBUTED_ARCHITECTURE.md",
+      "bytes": 21866,
+      "sha256": "69fe88fe8bc4469ecea12e00c18740ecaf5fe9fe69fffd64aedd82cd83ab8839"
+    },
+    {
+      "path": "TEST_RESULTS.md",
+      "bytes": 40360,
+      "sha256": "f05692429d8eb4dc301ab0ba1fb2b5ca6d7078874694a0398c9fb19a13ccf40d"
+    },
+    {
+      "path": "tasks/plan.md",
+      "bytes": 20345,
+      "sha256": "3513c548584b7ca7a1a4649b627dae78766937b2475c3091a34fe9a1fb256f66"
+    },
+    {
+      "path": "tasks/todo.md",
+      "bytes": 6513,
+      "sha256": "477f7d6667b94f0846906c1449a94b6e501cba4affefdb33e29a757024c4e461"
+    }
+  ],
+  "ignoredRawEvidence": [
+    {
+      "path": ".testdata/r2-final-unit.json",
+      "bytes": 114500,
+      "sha256": "c29634564e850f8b772bb00dc3990cab570c6a0f9ac294a3ae531ae3763d55b5"
+    },
+    {
+      "path": ".testdata/r2-final-browser.json",
+      "bytes": 64267,
+      "sha256": "3b1583648168e1e360435bab8ae8711d9e62ec797e9c9f722698bb96f2e1c64f"
+    },
+    {
+      "path": ".testdata/r2-audit.json",
+      "bytes": 387,
+      "sha256": "bf2cae10d360e894ab2a3fcb6c9157a21a078369f9d182efdb54397af6362b13"
+    },
+    {
+      "path": ".testdata/r2-built-smoke.json",
+      "bytes": 388,
+      "sha256": "157760c23fc12b715c7f01ac6b7d0d1b784a51af87a9b640fc6f42651ae19455"
+    },
+    {
+      "path": ".testdata/r2-final-build.log",
+      "bytes": 4670,
+      "sha256": "70014ae4c28e1be3e745c0ebb4ab7933cdb3120a84bb36862acc8e652212da0d"
+    },
+    {
+      "path": ".testdata/r2-final-lint.log",
+      "bytes": 42,
+      "sha256": "12e2eb84ca18b3fca28e03d14cc35813a684c7faccf33d4439a6954294e966b8"
+    }
+  ],
+  "artifactHashNormalization": "Repository text artifacts use UTF-8 with CRLF normalized to LF so hashes survive Git line-ending conversion; ignored raw evidence uses exact file bytes."
+}
