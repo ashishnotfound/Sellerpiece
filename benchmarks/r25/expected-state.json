@@ -1,0 +1,727 @@
+{
+  "revision": 1,
+  "repricer": {
+    "currency": "INR",
+    "enabled": true,
+    "mode": "Recommendations",
+    "emergencyStop": false,
+    "maxDailyChanges": 1000,
+    "maxBidChangeBps": 1000,
+    "maxBudgetChangeBps": 1000,
+    "maxDailyBudget": 100000,
+    "spendLimit": 100000
+  },
+  "ppc": {
+    "currency": "INR",
+    "enabled": false,
+    "mode": "Read only",
+    "emergencyStop": false,
+    "maxDailyChanges": 20,
+    "maxBidChangeBps": 1000,
+    "maxBudgetChangeBps": 1000,
+    "maxDailyBudget": 100000,
+    "spendLimit": 100000
+  },
+  "protections": [
+    {
+      "kind": "SKU",
+      "value": "AUDIT-0"
+    }
+  ],
+  "rules": [
+    {
+      "id": "audit-rule",
+      "name": "Audit deterministic rule",
+      "enabled": true,
+      "priority": 10,
+      "currency": "INR",
+      "scope": {
+        "kind": "All",
+        "value": ""
+      },
+      "strategy": "Match lowest",
+      "minPrice": 5000,
+      "maxPrice": 15000,
+      "minProfit": 500,
+      "marginBps": 1000,
+      "adjustment": 100,
+      "maxMoveBps": 5000,
+      "cooldownMinutes": 30,
+      "dailyLimit": 5,
+      "staleMinutes": 60,
+      "lookbackDays": 14,
+      "lowVelocity": 1,
+      "highVelocity": 10,
+      "fulfillment": "Any",
+      "increaseWithoutCompetition": false,
+      "startHour": 0,
+      "endHour": 24,
+      "deadbandBps": 0,
+      "liquidationDate": "2026-11-01",
+      "targetStock": 0
+    }
+  ],
+  "assignments": [
+    {
+      "productId": "audit-0",
+      "ruleIds": [
+        "audit-rule"
+      ],
+      "enabled": true,
+      "enrolled": true,
+      "protected": false,
+      "initialPrice": 10000,
+      "baselineVelocity": 1
+    },
+    {
+      "productId": "audit-1",
+      "ruleIds": [
+        "audit-rule"
+      ],
+      "enabled": true,
+      "enrolled": true,
+      "protected": false,
+      "initialPrice": 10000,
+      "baselineVelocity": 1
+    }
+  ],
+  "models": [
+    {
+      "productId": "audit-0",
+      "currency": "INR",
+      "feeBps": 1000,
+      "taxBps": 0,
+      "fixedFee": 0,
+      "shipping": 0,
+      "packaging": 0,
+      "returns": 0,
+      "advertising": 0,
+      "confirmedAt": "2026-10-13T10:00:00.000Z",
+      "source": "Simulation",
+      "financial": {
+        "version": 1,
+        "revision": 1,
+        "feeVersion": "synthetic-flat-v1",
+        "source": "Simulation",
+        "reference": "Explicit synthetic fixture; not Amazon fee rates",
+        "identity": {
+          "tenantId": "fixture-seller",
+          "sellerId": "simulation-own",
+          "accountRevision": "simulation-1",
+          "productId": "audit-0",
+          "sku": "AUDIT-0",
+          "asin": "B000000000",
+          "marketplaceId": "A21TJRUUN4KGV",
+          "currency": "INR",
+          "fulfillment": "FBA",
+          "inputRevision": 1
+        },
+        "effectiveDate": "2026-10-13",
+        "verifiedAt": "2026-10-13T10:00:00.000Z",
+        "validUntil": "2027-10-13T10:00:00.000Z",
+        "maxAgeDays": 365,
+        "required": [
+          "cogs",
+          "packaging",
+          "referral",
+          "fixed",
+          "fulfillment",
+          "shipping",
+          "tax",
+          "returns",
+          "advertising",
+          "discount",
+          "customerShipping"
+        ],
+        "components": [
+          {
+            "id": "cogs",
+            "state": "Known",
+            "amount": 3000,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "packaging",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "referral",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "fixed",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "fulfillment",
+            "state": "Not applicable",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "shipping",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "tax",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "returns",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "advertising",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "discount",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "customerShipping",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          }
+        ],
+        "tax": {
+          "treatment": "None",
+          "rateBps": 0,
+          "inputCredit": 0
+        },
+        "fees": [
+          {
+            "id": "synthetic-variable",
+            "component": "referral",
+            "basis": "Item",
+            "bands": [
+              {
+                "from": 0,
+                "rateBps": 1000,
+                "fixed": 0,
+                "rounding": "Ceil"
+              }
+            ]
+          },
+          {
+            "id": "synthetic-fixed",
+            "component": "fixed",
+            "basis": "Item",
+            "bands": [
+              {
+                "from": 0,
+                "rateBps": 0,
+                "fixed": 0,
+                "rounding": "Ceil"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "productId": "audit-1",
+      "currency": "INR",
+      "feeBps": 1000,
+      "taxBps": 0,
+      "fixedFee": 0,
+      "shipping": 0,
+      "packaging": 0,
+      "returns": 0,
+      "advertising": 0,
+      "confirmedAt": "2026-10-13T10:00:00.000Z",
+      "source": "Simulation",
+      "financial": {
+        "version": 1,
+        "revision": 1,
+        "feeVersion": "synthetic-flat-v1",
+        "source": "Simulation",
+        "reference": "Explicit synthetic fixture; not Amazon fee rates",
+        "identity": {
+          "tenantId": "fixture-seller",
+          "sellerId": "simulation-own",
+          "accountRevision": "simulation-1",
+          "productId": "audit-1",
+          "sku": "AUDIT-1",
+          "asin": "B000000001",
+          "marketplaceId": "A21TJRUUN4KGV",
+          "currency": "INR",
+          "fulfillment": "FBA",
+          "inputRevision": 1
+        },
+        "effectiveDate": "2026-10-13",
+        "verifiedAt": "2026-10-13T10:00:00.000Z",
+        "validUntil": "2027-10-13T10:00:00.000Z",
+        "maxAgeDays": 365,
+        "required": [
+          "cogs",
+          "packaging",
+          "referral",
+          "fixed",
+          "fulfillment",
+          "shipping",
+          "tax",
+          "returns",
+          "advertising",
+          "discount",
+          "customerShipping"
+        ],
+        "components": [
+          {
+            "id": "cogs",
+            "state": "Known",
+            "amount": 3000,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "packaging",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "referral",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "fixed",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "fulfillment",
+            "state": "Not applicable",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "shipping",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "tax",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "returns",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "advertising",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "discount",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "customerShipping",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          }
+        ],
+        "tax": {
+          "treatment": "None",
+          "rateBps": 0,
+          "inputCredit": 0
+        },
+        "fees": [
+          {
+            "id": "synthetic-variable",
+            "component": "referral",
+            "basis": "Item",
+            "bands": [
+              {
+                "from": 0,
+                "rateBps": 1000,
+                "fixed": 0,
+                "rounding": "Ceil"
+              }
+            ]
+          },
+          {
+            "id": "synthetic-fixed",
+            "component": "fixed",
+            "basis": "Item",
+            "bands": [
+              {
+                "from": 0,
+                "rateBps": 0,
+                "fixed": 0,
+                "rounding": "Ceil"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-audit-0",
+      "productId": "audit-0",
+      "observedAt": "2026-10-13T10:00:00.000Z",
+      "source": "Simulation",
+      "ownPrice": 10000,
+      "ownLanded": 10000,
+      "ownFulfillment": "FBA",
+      "ownFeatured": false,
+      "offers": [
+        {
+          "sellerId": "other",
+          "price": 9000,
+          "shipping": 0,
+          "fulfillment": "FBA",
+          "featured": true,
+          "condition": "New",
+          "eligible": true
+        }
+      ],
+      "binding": {
+        "tenantId": "fixture-seller",
+        "sellerId": "simulation-own",
+        "accountRevision": "simulation-1",
+        "productId": "audit-0",
+        "sku": "AUDIT-0",
+        "asin": "B000000000",
+        "marketplaceId": "A21TJRUUN4KGV",
+        "currency": "INR",
+        "fulfillment": "FBA",
+        "inputRevision": 1
+      },
+      "quality": {
+        "coverage": "Complete",
+        "eligibility": "Eligible",
+        "confidence": "Simulation",
+        "recoveryEvidence": {
+          "verifiedAt": "2026-10-13T10:00:00.000Z",
+          "reference": "Explicit complete synthetic market fixture",
+          "noCompetition": false
+        }
+      }
+    },
+    {
+      "id": "obs-audit-1",
+      "productId": "audit-1",
+      "observedAt": "2026-10-13T10:00:00.000Z",
+      "source": "Simulation",
+      "ownPrice": 10000,
+      "ownLanded": 10000,
+      "ownFulfillment": "FBA",
+      "ownFeatured": false,
+      "offers": [
+        {
+          "sellerId": "other",
+          "price": 9000,
+          "shipping": 0,
+          "fulfillment": "FBA",
+          "featured": true,
+          "condition": "New",
+          "eligible": true
+        }
+      ],
+      "binding": {
+        "tenantId": "fixture-seller",
+        "sellerId": "simulation-own",
+        "accountRevision": "simulation-1",
+        "productId": "audit-1",
+        "sku": "AUDIT-1",
+        "asin": "B000000001",
+        "marketplaceId": "A21TJRUUN4KGV",
+        "currency": "INR",
+        "fulfillment": "FBA",
+        "inputRevision": 1
+      },
+      "quality": {
+        "coverage": "Complete",
+        "eligibility": "Eligible",
+        "confidence": "Simulation",
+        "recoveryEvidence": {
+          "verifiedAt": "2026-10-13T10:00:00.000Z",
+          "reference": "Explicit complete synthetic market fixture",
+          "noCompetition": false
+        }
+      }
+    }
+  ],
+  "campaigns": [],
+  "adGroups": [],
+  "targets": [],
+  "searchTerms": [],
+  "ppcRules": [],
+  "proposals": [],
+  "executions": [
+    {
+      "id": "retained-price",
+      "module": "repricer",
+      "entityId": "audit-0",
+      "actor": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "createdAt": "2026-10-23T00:00:00Z",
+      "action": "price",
+      "status": "Applied (simulation)",
+      "before": 10000,
+      "after": 9900,
+      "reason": "Synthetic retained history"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "approval-retained",
+      "proposalId": "legacy",
+      "actor": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "createdAt": "2026-10-23T00:00:00Z",
+      "before": 100,
+      "after": 101,
+      "revision": 1
+    }
+  ],
+  "modelHistory": [
+    {
+      "productId": "audit-0",
+      "currency": "INR",
+      "feeBps": 1000,
+      "taxBps": 0,
+      "fixedFee": 0,
+      "shipping": 0,
+      "packaging": 0,
+      "returns": 0,
+      "advertising": 0,
+      "confirmedAt": "2026-10-13T10:00:00.000Z",
+      "source": "Simulation",
+      "financial": {
+        "version": 1,
+        "revision": 1,
+        "feeVersion": "synthetic-flat-v1",
+        "source": "Simulation",
+        "reference": "Explicit synthetic fixture; not Amazon fee rates",
+        "identity": {
+          "tenantId": "fixture-seller",
+          "sellerId": "simulation-own",
+          "accountRevision": "simulation-1",
+          "productId": "audit-0",
+          "sku": "AUDIT-0",
+          "asin": "B000000000",
+          "marketplaceId": "A21TJRUUN4KGV",
+          "currency": "INR",
+          "fulfillment": "FBA",
+          "inputRevision": 1
+        },
+        "effectiveDate": "2026-10-13",
+        "verifiedAt": "2026-10-13T10:00:00.000Z",
+        "validUntil": "2027-10-13T10:00:00.000Z",
+        "maxAgeDays": 365,
+        "required": [
+          "cogs",
+          "packaging",
+          "referral",
+          "fixed",
+          "fulfillment",
+          "shipping",
+          "tax",
+          "returns",
+          "advertising",
+          "discount",
+          "customerShipping"
+        ],
+        "components": [
+          {
+            "id": "cogs",
+            "state": "Known",
+            "amount": 3000,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "packaging",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "referral",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "fixed",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "fulfillment",
+            "state": "Not applicable",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "shipping",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "tax",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "returns",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "advertising",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "discount",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          },
+          {
+            "id": "customerShipping",
+            "state": "Known",
+            "amount": 0,
+            "effectiveDate": "2026-10-13",
+            "verifiedAt": "2026-10-13T10:00:00.000Z",
+            "reference": "Synthetic fixture input"
+          }
+        ],
+        "tax": {
+          "treatment": "None",
+          "rateBps": 0,
+          "inputCredit": 0
+        },
+        "fees": [
+          {
+            "id": "synthetic-variable",
+            "component": "referral",
+            "basis": "Item",
+            "bands": [
+              {
+                "from": 0,
+                "rateBps": 1000,
+                "fixed": 0,
+                "rounding": "Ceil"
+              }
+            ]
+          },
+          {
+            "id": "synthetic-fixed",
+            "component": "fixed",
+            "basis": "Item",
+            "bands": [
+              {
+                "from": 0,
+                "rateBps": 0,
+                "fixed": 0,
+                "rounding": "Ceil"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

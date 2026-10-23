@@ -1,0 +1,142 @@
+{
+  "at": "2026-10-23T08:55:52.352Z",
+  "passed": true,
+  "scope": "Synthetic isolated cloud pre-migration table rows restored into embedded PostgreSQL; not a production backup",
+  "backup": {
+    "localPath": ".testdata/r25-cloud-pre-migration.json",
+    "bytes": 39100,
+    "sha256": "2c21e3ee285ff7b8e7991426ab8d0b7d2f56e9c3d6fa71795cc5214560fda3b9"
+  },
+  "schemaSource": "benchmarks/r25/setup.generated.sql",
+  "tableCounts": [
+    {
+      "table": "users",
+      "rows": 2
+    },
+    {
+      "table": "orders",
+      "rows": 1
+    },
+    {
+      "table": "tenants",
+      "rows": 2
+    },
+    {
+      "table": "expenses",
+      "rows": 0
+    },
+    {
+      "table": "products",
+      "rows": 2
+    },
+    {
+      "table": "ad_groups",
+      "rows": 0
+    },
+    {
+      "table": "campaigns",
+      "rows": 0
+    },
+    {
+      "table": "sync_jobs",
+      "rows": 0
+    },
+    {
+      "table": "ad_targets",
+      "rows": 0
+    },
+    {
+      "table": "audit_logs",
+      "rows": 1
+    },
+    {
+      "table": "ad_keywords",
+      "rows": 0
+    },
+    {
+      "table": "memberships",
+      "rows": 2
+    },
+    {
+      "table": "preferences",
+      "rows": 0
+    },
+    {
+      "table": "raw_imports",
+      "rows": 0
+    },
+    {
+      "table": "cost_history",
+      "rows": 0
+    },
+    {
+      "table": "price_history",
+      "rows": 1
+    },
+    {
+      "table": "purchase_orders",
+      "rows": 0
+    },
+    {
+      "table": "reconciliations",
+      "rows": 0
+    },
+    {
+      "table": "repricing_rules",
+      "rows": 1
+    },
+    {
+      "table": "automation_state",
+      "rows": 1
+    },
+    {
+      "table": "dismissed_alerts",
+      "rows": 0
+    },
+    {
+      "table": "financial_events",
+      "rows": 0
+    },
+    {
+      "table": "repricing_events",
+      "rows": 1
+    },
+    {
+      "table": "seller_approvals",
+      "rows": 1
+    },
+    {
+      "table": "managed_campaigns",
+      "rows": 0
+    },
+    {
+      "table": "inventory_snapshots",
+      "rows": 0
+    },
+    {
+      "table": "advertising_accounts",
+      "rows": 0
+    },
+    {
+      "table": "ppc_automation_rules",
+      "rows": 0
+    },
+    {
+      "table": "repricing_assignments",
+      "rows": 2
+    },
+    {
+      "table": "competitor_observations",
+      "rows": 2
+    },
+    {
+      "table": "search_term_performance",
+      "rows": 0
+    },
+    {
+      "table": "automation_execution_logs",
+      "rows": 1
+    }
+  ],
+  "totalRows": 20
+}

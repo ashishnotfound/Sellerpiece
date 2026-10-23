@@ -75,3 +75,11 @@ Phase 2 safely testable offline capabilities are implemented and verified; this 
 - [x] Keep justified reversible improvements; document routing, costs, migration/rollback, full regressions and commits.
 
 R2 development verification delivered; production migration/cutover, deployed distributed transport and infrastructure disaster acceptance remain separately unperformed. See the architecture report for evidence and limits.
+
+## R2.5 qualification and R3 implementation
+
+- [x] R2.5: all-migration compatibility, restorable synthetic backup, role/CAS/history/rollback qualification and actual isolated cloud concurrency; deployment-readiness report.
+- [ ] R3 foundation: transactional activation/archive, normalized authority, bounded record CAS and immutable cursor histories; security and migration recovery tests.
+- [ ] R3 application slice: bounded repository/API/individual inspection and bulk updates, clear conflicts and histories, no legacy dual writer.
+- [ ] R3 recommendations: bounded per-SKU context and financially equivalent differential tests; durable deduplication/leases/retry/checkpoint/stop preparation.
+- [ ] R3 evidence: comparable calculation/local/cloud/HTTP benchmarks, full regressions/build/lint/audit/smoke and review, final reports and commits.

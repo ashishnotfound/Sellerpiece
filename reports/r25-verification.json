@@ -1,0 +1,77 @@
+{
+  "at": "2026-10-23T09:03:12.176Z",
+  "scope": "Isolated R2 deployment qualification; production unchanged",
+  "unit": {
+    "passed": 332,
+    "failed": 0,
+    "files": 49,
+    "command": "npm test -- --maxWorkers=1 --reporter=json --outputFile=.testdata/r25-unit.json"
+  },
+  "build": "npm run build passed, includes TypeScript",
+  "lint": "npm run lint passed",
+  "review": "Built-in fresh-context review; four evidence gaps corrected and follow-up found no concrete remaining issues within isolated scope",
+  "deployment": "Blocked pending separate authorization and verified current production backup/version preflight",
+  "artifactHashNormalization": "UTF-8 LF",
+  "artifacts": [
+    {
+      "path": "tests/r25-qualification.test.ts",
+      "bytes": 6753,
+      "sha256": "8c6055fca91bd0e4188e00cb44bed0b7c4a4769d8da88f217fe8182c6ecd91a8"
+    },
+    {
+      "path": "tests/fixtures/r25-database.ts",
+      "bytes": 1259,
+      "sha256": "99e6e3985c33b193fd5f0211bf05490dce8288b6a69585af199c02161fc0080b"
+    },
+    {
+      "path": "scripts/prepare-r25-stage.ts",
+      "bytes": 3434,
+      "sha256": "d92335b80fecff9fbe9b4dac4ee1b38a21000860b173976693d6eff04c7938e9"
+    },
+    {
+      "path": "scripts/verify-r25-backup.ts",
+      "bytes": 3477,
+      "sha256": "03c5a45753ade04ca2401d65c5e78614d9adc2b0b82d14aafce57a51e7e2c9b4"
+    },
+    {
+      "path": "reports/r25-cloud-qualification.json",
+      "bytes": 3672,
+      "sha256": "c72e3fe694c95100eb8b28e36d6c58b2a73725141d4dd176dca5f08464d1456e"
+    },
+    {
+      "path": "reports/r25-backup-restore.json",
+      "bytes": 2436,
+      "sha256": "e2f477b651c4fe97a82dae42f6380ffbe1120c5d28b4b9f3b826f1547b604cd4"
+    },
+    {
+      "path": "SELLERPIECE_R2_5_DEPLOYMENT_READINESS.md",
+      "bytes": 9437,
+      "sha256": "d61e422db89461defb060726ef40d199597c10656395a02846145794dad93e49"
+    },
+    {
+      "path": "benchmarks/r25/expected-state.json",
+      "bytes": 20071,
+      "sha256": "6671585a1b679e771f2587ea7589070ab6e91b028cc6446d46cf19649a2a0f84"
+    },
+    {
+      "path": "benchmarks/r25/optimized.generated.sql",
+      "bytes": 4335,
+      "sha256": "91cc3dae96f19f85d78bb6cabfff914a0a5cdc3a409f40d6da61cb1d1b81ba64"
+    },
+    {
+      "path": "benchmarks/r25/qualification.sql",
+      "bytes": 3346,
+      "sha256": "68665baad8d38cb5f3c978c7d6e61e8c49828fd578619f148ead06230da0ee33"
+    },
+    {
+      "path": "benchmarks/r25/rollback.generated.sql",
+      "bytes": 3377,
+      "sha256": "98056b49edf652279a3e57271e6cb409670c3aa9ee773ecf3d979286d504866d"
+    },
+    {
+      "path": "benchmarks/r25/setup.generated.sql",
+      "bytes": 34381,
+      "sha256": "7ebdf1cd59814ee77c83f5526ca438dd736d203316510f331c1f01ed926af927"
+    }
+  ]
+}

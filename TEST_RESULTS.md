@@ -1,5 +1,13 @@
 # Test results — updated 23 October 2026
 
+## SellerPiece R2.5 qualification — 23 October 2026
+
+- **332 automated checks / 49 files pass**, 78.41 s, including full 24-migration compatibility, a pre-migration physical backup restored into a separate instance, every-public-table snapshots and populated R1 models/protections/products/orders/observations/approvals/price/execution histories. TypeScript, production build and lint pass.
+- Actual development PostgreSQL v2 qualification: one of two competing CAS saves commits, stale writer rejects; malformed writes roll back atomically, two populated seller tenants remain isolated, client privileged calls reject, 5,000 assignments persist. Function rollback leaves all 32 tables identical; old-save recovery and R2 reapplication/save succeed. Final revision 6 / six audits inspected; other 29 tables and non-assignment canonical fields unchanged.
+- Cloud pre-migration synthetic backup: 32 tables / 20 rows restored exactly against independent inventory; deliberately missing table rejects. This is an isolated laboratory backup, not a production backup. Three directly relevant migrations are schema-remapped in cloud; full 24-migration compatibility is local. Managed Auth and exact production PostgreSQL-build parity are not claimed.
+- No application source, core function, production record or marketplace gate changed. Prior 54-browser pass remains the R2 baseline; final browser/regression acceptance will run after R3 changes. Earlier intermittent image timeout remains unconfirmed; no timeout change.
+- See [R2.5 deployment readiness](SELLERPIECE_R2_5_DEPLOYMENT_READINESS.md), reports/r25-cloud-qualification.json and reports/r25-backup-restore.json. Isolated qualification passes; production rollout remains blocked on separate authorization, current verified production backup and version/policy preflight.
+
 ## SellerPiece R2 verification — 23 October 2026
 
 - Final isolated automated suite: **331 checks / 48 files passed**, 79.77 s, zero failures/skips. Includes 38 existing migration/RLS checks, six R2 database contract checks, eight recovery checks and persisted recovery across three child processes. Existing financial, listing/bulk, image/storage, repricer/PPC, inventory, reporting and authentication assertions remain intact.
