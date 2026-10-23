@@ -1,0 +1,152 @@
+{
+  "at": "2026-10-23T13:09:06.180Z",
+  "projects": [
+    {
+      "id": "owrztiubkhgfnsyiczzi",
+      "ref": "owrztiubkhgfnsyiczzi",
+      "organization_id": "mtfbolnxgpzcckgsfucs",
+      "organization_slug": "mtfbolnxgpzcckgsfucs",
+      "name": "reyo-image-host",
+      "region": "ap-south-1",
+      "status": "ACTIVE_HEALTHY",
+      "database": {
+        "host": "db.owrztiubkhgfnsyiczzi.supabase.co",
+        "version": "17.6.1.166",
+        "postgres_engine": "17",
+        "release_channel": "ga"
+      },
+      "created_at": "2026-09-02T12:59:20.076534Z"
+    },
+    {
+      "id": "cciccdynztlmujiudkcu",
+      "ref": "cciccdynztlmujiudkcu",
+      "organization_id": "qqtqilrwtopzovnsgock",
+      "organization_slug": "qqtqilrwtopzovnsgock",
+      "name": "sellerlayer@gmail.com's Project",
+      "region": "ap-south-1",
+      "status": "ACTIVE_HEALTHY",
+      "database": {
+        "host": "db.cciccdynztlmujiudkcu.supabase.co",
+        "version": "17.11.0.003",
+        "postgres_engine": "17",
+        "release_channel": "ga"
+      },
+      "created_at": "2026-10-22T10:48:18.865382Z"
+    },
+    {
+      "id": "cmveqcqjfhwlpcgwqhks",
+      "name": "sellerlayer@gmail.com's Project2",
+      "organization_id": "qqtqilrwtopzovnsgock",
+      "region": "ap-south-1",
+      "status": "ACTIVE_HEALTHY",
+      "database": {
+        "version": "17.11.0.003"
+      }
+    }
+  ],
+  "coreMigrationCount": 24,
+  "coreMigrations": [
+    {
+      "version": "20261013082405",
+      "name": "ledgerboard_initial"
+    },
+    {
+      "version": "20261013093530",
+      "name": "cashflow_settlements"
+    },
+    {
+      "version": "20261013094409",
+      "name": "saved_reports"
+    },
+    {
+      "version": "20261013102307",
+      "name": "repricer_ppc_automation"
+    },
+    {
+      "version": "20261014073241",
+      "name": "repricer_profile_projection"
+    },
+    {
+      "version": "20261014095426",
+      "name": "saas_accounts_onboarding"
+    },
+    {
+      "version": "20261014130436",
+      "name": "retire_sellerplus_backend"
+    },
+    {
+      "version": "20261014135833",
+      "name": "saas_data_access"
+    },
+    {
+      "version": "20261014140942",
+      "name": "account_retirement_integrity"
+    },
+    {
+      "version": "20261014141331",
+      "name": "saas_access_indexes"
+    },
+    {
+      "version": "20261014142414",
+      "name": "seller_import_boundaries"
+    },
+    {
+      "version": "20261014143650",
+      "name": "manual_order_estimates"
+    },
+    {
+      "version": "20261014144235",
+      "name": "financial_window_reconciliation"
+    },
+    {
+      "version": "20261014151320",
+      "name": "public_verified_signup"
+    },
+    {
+      "version": "20261015072721",
+      "name": "listing_draft_infrastructure"
+    },
+    {
+      "version": "20261015075102",
+      "name": "listing_submission_revision_guard"
+    },
+    {
+      "version": "20261015083503",
+      "name": "bulk_listing_jobs"
+    },
+    {
+      "version": "20261015085812",
+      "name": "bulk_job_actor_history"
+    },
+    {
+      "version": "20261015124032",
+      "name": "platform_operations_foundation"
+    },
+    {
+      "version": "20261015124706",
+      "name": "catalog_sync_watermarks"
+    },
+    {
+      "version": "20261015125158",
+      "name": "platform_admin_control_center"
+    },
+    {
+      "version": "20261015133935",
+      "name": "ai_research_engine"
+    },
+    {
+      "version": "20261021120242",
+      "name": "mass_listing_intake"
+    },
+    {
+      "version": "20261021145754",
+      "name": "listing_media_lifecycle"
+    }
+  ],
+  "roles": {
+    "owrztiubkhgfnsyiczzi": "Authoritative application; no changes performed",
+    "cciccdynztlmujiudkcu": "Isolated synthetic R2/R2.5 qualification",
+    "cmveqcqjfhwlpcgwqhks": "Isolated synthetic R2/R3 qualification"
+  },
+  "productionRoutingChanged": false
+}

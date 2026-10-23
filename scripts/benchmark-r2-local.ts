@@ -9,6 +9,7 @@ import {
 } from "../tests/fixtures/r2-database";
 import { repricerAuditFixture } from "../tests/fixtures/repricer-audit";
 const results: unknown[] = [];
+const reportPath = process.argv[2] ?? "reports/r2-local-http-benchmark.json";
 const tables = [
   "automation_state",
   "audit_logs",
@@ -165,7 +166,7 @@ for (const count of [100, 500, 1000, 5000]) {
       }),
     );
     await writeFile(
-      "reports/r2-local-http-benchmark.json",
+      reportPath,
       JSON.stringify(
         {
           at: new Date().toISOString(),

@@ -1,5 +1,21 @@
 # Test results — updated 23 October 2026
 
+
+## R2.5 and dormant R3 storage/edit increment — 23 October 2026
+
+R2.5's exact function migration is qualified within isolated staging/local compatibility scope; production deployment is blocked pending separate authorization, current verified backup and exact-version preflight. Core remains on its original 24 migrations. **R3 is incomplete and remains disabled**: normalized initial loading, recommendation/approval/PPC integration, UI cursor/patch behavior, durable repricer jobs and complete application/cloud performance qualification are unfinished. These are remaining engineering work, not external blockers.
+
+- Full automated suite: **366 passed in 52 files**. Latest focused database/repository/HTTP validation: **34 passed** after final envelope/grant assertions. No existing assertions, screenshots or timeouts were weakened.
+- **54 browser tests passed**, zero unexpected/flaky/skipped, including image/bulk workflows, R1 financial provenance, repricer/PPC, reports, Auth screens, desktop/mobile and accessibility. Existing recoverable invalid-financial-record error is expected.
+- TypeScript, production build, lint and built-app smoke passed. Smoke used fresh built assets and an isolated helper without background workers; zero browser errors. Full dependency audit: **0 known vulnerabilities**. Existing bundle-size advisories remain.
+- Native PostgreSQL observed real lock waits and tested current-state rollback, backup restore, financial identity rejection and a terminated uncommitted connection. Every public-table snapshot remained unchanged after termination; a fresh-process retry persisted one effect/receipt. This is connection/transaction failure recovery, not host power-loss durability or a completed worker-checkpoint test. Its loopback server was stopped.
+- Actual Dev B isolated R3 SQL checked persisted assignment/version/receipt, immutable histories/receipts, stale/conflicting retries and populated two-tenant RLS. Managed Auth/session parity remains unverified for R3; core was not migrated.
+- Image tests passed unchanged; earlier intermittent timeout still has **no confirmed cause**. No timeout increase or permanent image fix is claimed. No new real SMTP, Amazon or paid AI test was performed.
+- Controlled local repository HTTP benchmarks cover 100/500/1,000/5,000 listings and clean/retained histories. They do not measure complete application requests or recommendation throughput. Comparable cloud SQL timing varies by workload; all results and non-controlled initial observations are retained.
+
+Reports: SELLERPIECE_R2_5_DEPLOYMENT_READINESS.md, SELLERPIECE_REPRICER_R3.md and reports/r3-verification.json. The final verified increment commit is supplied in the handoff/Git history; this does not declare R3 complete.
+
+
 ## SellerPiece R2.5 qualification — 23 October 2026
 
 - **332 automated checks / 49 files pass**, 78.41 s, including full 24-migration compatibility, a pre-migration physical backup restored into a separate instance, every-public-table snapshots and populated R1 models/protections/products/orders/observations/approvals/price/execution histories. TypeScript, production build and lint pass.

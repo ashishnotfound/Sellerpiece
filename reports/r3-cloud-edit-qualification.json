@@ -1,0 +1,202 @@
+{
+  "at": "2026-10-23T12:48:12.117Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "schema": "sellerpiece_r3_stage_v2",
+  "scope": "Actual development PostgreSQL, schema-remapped migrations and synthetic data only; not managed Auth/session parity or production",
+  "productionChanged": false,
+  "persisted": {
+    "replay": {
+      "config": null,
+      "changes": [
+        {
+          "id": "audit-0",
+          "data": {
+            "enabled": true,
+            "ruleIds": [
+              "audit-rule"
+            ],
+            "enrolled": true,
+            "maxPrice": 30000,
+            "minPrice": 11000,
+            "productId": "audit-0",
+            "protected": false,
+            "initialPrice": 10000,
+            "baselineVelocity": 1
+          },
+          "kind": "assignments",
+          "version": 2
+        }
+      ],
+      "version": 3,
+      "generation": 2,
+      "changedRows": 1,
+      "configVersion": 1,
+      "listingVersions": {
+        "audit-0": 2
+      }
+    },
+    "context": {
+      "config": {
+        "ppc": {
+          "mode": "Read only",
+          "enabled": false,
+          "currency": "INR",
+          "spendLimit": 100000,
+          "emergencyStop": false,
+          "maxDailyBudget": 100000,
+          "maxBidChangeBps": 1000,
+          "maxDailyChanges": 20,
+          "maxBudgetChangeBps": 1000
+        },
+        "repricer": {
+          "mode": "Recommendations",
+          "enabled": true,
+          "currency": "INR",
+          "spendLimit": 100000,
+          "emergencyStop": false,
+          "maxDailyBudget": 100000,
+          "maxBidChangeBps": 1000,
+          "maxDailyChanges": 1000,
+          "maxBudgetChangeBps": 1000
+        },
+        "protections": [
+          {
+            "kind": "SKU",
+            "value": "AUDIT-0"
+          }
+        ]
+      },
+      "orders": [
+        {
+          "units": 1,
+          "productId": "audit-0"
+        }
+      ],
+      "records": [
+        {
+          "id": "audit-rule",
+          "data": {
+            "id": "audit-rule",
+            "name": "Audit deterministic rule",
+            "scope": {
+              "kind": "All",
+              "value": ""
+            },
+            "enabled": true,
+            "endHour": 24,
+            "currency": "INR",
+            "maxPrice": 15000,
+            "minPrice": 5000,
+            "priority": 10,
+            "strategy": "Match lowest",
+            "marginBps": 1000,
+            "minProfit": 500,
+            "startHour": 0,
+            "adjustment": 100,
+            "dailyLimit": 5,
+            "maxMoveBps": 5000,
+            "deadbandBps": 0,
+            "fulfillment": "Any",
+            "lowVelocity": 1,
+            "targetStock": 0,
+            "highVelocity": 10,
+            "lookbackDays": 14,
+            "staleMinutes": 60,
+            "cooldownMinutes": 30,
+            "liquidationDate": "2026-11-01",
+            "increaseWithoutCompetition": false
+          },
+          "kind": "rules",
+          "version": 1
+        },
+        {
+          "id": "audit-0",
+          "data": {
+            "enabled": true,
+            "ruleIds": [
+              "audit-rule"
+            ],
+            "enrolled": true,
+            "maxPrice": 30000,
+            "minPrice": 11000,
+            "productId": "audit-0",
+            "protected": false,
+            "initialPrice": 10000,
+            "baselineVelocity": 1
+          },
+          "kind": "assignments",
+          "version": 2
+        }
+      ],
+      "products": [
+        {
+          "id": "audit-0",
+          "sku": "AUDIT-0",
+          "asin": "B000000000",
+          "cost": 3000,
+          "name": "Audit synthetic 0",
+          "tags": [
+            "Bestseller",
+            "Kitchen"
+          ],
+          "color": "#a6b5a0",
+          "group": "Water bottles",
+          "price": 10000,
+          "stock": 100,
+          "inbound": 100,
+          "category": "Kitchen & Dining",
+          "currency": "INR",
+          "leadDays": 21,
+          "safetyDays": 14,
+          "marketplace": "IN"
+        }
+      ],
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "generation": 2,
+      "preferences": {
+        "timezone": "Asia/Calcutta",
+        "businessName": "Seller workspace",
+        "lowStockDays": 30
+      },
+      "configVersion": 1,
+      "listingVersions": [
+        {
+          "version": 2,
+          "productId": "audit-0"
+        }
+      ]
+    },
+    "receipts": 1,
+    "generation": 2,
+    "persistedMin": 11000,
+    "configVersion": 1,
+    "listingVersion": 2
+  },
+  "security": [
+    [
+      {
+        "tenant_id": "11111111-1111-4111-8111-111111111111",
+        "records": 10
+      }
+    ],
+    [
+      {
+        "tenant_id": "22222222-2222-4222-8222-222222222222",
+        "records": 1
+      }
+    ]
+  ],
+  "verifiedRejections": [
+    "stale listing version",
+    "changed intent UUID replay",
+    "financial record reclassification",
+    "receipt deletion",
+    "foreign workspace context"
+  ],
+  "limitations": [
+    "No overlapping cloud transactions established",
+    "Not application HTTP or browser integration",
+    "No job worker qualification",
+    "No production credentials or financial data copied"
+  ]
+}

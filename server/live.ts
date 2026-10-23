@@ -29,6 +29,7 @@ import { executeAutomation } from "./automation-engine";
 import { listingBinding } from "../src/domain/repricer-integrity";
 import { importSchema } from "./import-validation";
 import { analytics } from "../src/domain/finance";
+import { saveListingEdit, type Rpc } from "./automation-v3-repository";
 export const liveRouter = express.Router();
 liveRouter.use((req, res, next) => {
   if (process.env.APP_MODE !== "live")
@@ -252,6 +253,27 @@ liveRouter.patch("/products/:id", async (req, res) => {
   });
   if (result.error) throw result.error;
   res.json(await loadLiveWorkspace(id));
+});
+liveRouter.post("/automation/v3/actions", async (req, res) => {
+  if (process.env.SELLERPIECE_R3_ENABLED !== "true")
+    return res
+      .status(404)
+      .json({ error: "Incremental automation is not enabled" });
+  const id = identity(res),
+    server = serviceClient();
+  const rpc: Rpc = async <T>(name: string, args: Record<string, unknown>) => {
+    const result = await server.rpc(name, args);
+    if (result.error)
+      throw Object.assign(new Error(result.error.message), {
+        status: /changed|unavailable|capacity|intent/i.test(
+          result.error.message,
+        )
+          ? 409
+          : 500,
+      });
+    return result.data as T;
+  };
+  res.json(await saveListingEdit(rpc, id.tenantId, id.userId, req.body));
 });
 liveRouter.post("/automation/actions", async (req, res) => {
   const id = identity(res),

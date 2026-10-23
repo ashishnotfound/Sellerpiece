@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-23T09:58:14.510Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "scope": "Private synthetic sellerpiece_r3_stage only; managed Auth/session parity is not claimed",
+  "productionChanged": false,
+  "activationSucceeded": true,
+  "persisted": {
+    "timing": {
+      "input-updated": "2026-10-23T09:37:07.035595+00:00",
+      "before-input-commit": "2026-10-23T09:37:11.043631+00:00",
+      "activation-completed": "2026-10-23T09:37:13.406687+00:00",
+      "activation-requested": "2026-10-23T09:37:13.368412+00:00"
+    },
+    "versions": [
+      {
+        "product": "audit-0",
+        "version": 1
+      }
+    ],
+    "final_price": "10001"
+  },
+  "cloudOverlapObserved": false,
+  "concurrencyConclusion": "MCP dispatch was effectively sequential; this run does not certify overlapping database transactions. Native PostgreSQL qualification records actual backend lock waits.",
+  "permissions": {
+    "before": [
+      {
+        "truncate_archive": false,
+        "truncate_records": false
+      }
+    ],
+    "after": [
+      {
+        "truncate_archive": false,
+        "truncate_records": false
+      }
+    ]
+  },
+  "patch": "revoke truncate,references,trigger on sellerpiece_r3_stage.automation_v3_control,sellerpiece_r3_stage.automation_v3_archive,sellerpiece_r3_stage.automation_v3_records,sellerpiece_r3_stage.automation_v3_listings,sellerpiece_r3_stage.automation_v3_receipts from service_role;\nrevoke update on sequence sellerpiece_r3_stage.automation_v3_records_sequence_seq from service_role;\nselect has_table_privilege('service_role','sellerpiece_r3_stage.automation_v3_archive','truncate') as truncate_archive,has_table_privilege('service_role','sellerpiece_r3_stage.automation_v3_records','truncate') as truncate_records;",
+  "sourceStatus": "Foundation stage installed before latest financial trigger addition; final acceptance must install updated SQL in a fresh development schema and rerun all relevant checks."
+}

@@ -1,0 +1,459 @@
+{
+  "at": "2026-10-23T13:12:23.035Z",
+  "status": "Verified dormant storage/edit increment; R3 incomplete",
+  "r25": "Qualified within isolated scope; production blocked pending authorization, current verified backup and version preflight",
+  "productionChanged": false,
+  "coreMigrations": 24,
+  "featureEnabled": false,
+  "unit": {
+    "passed": 366,
+    "failed": 0,
+    "files": 52,
+    "command": "npm test -- --maxWorkers=1 --reporter=json --outputFile=.testdata/r3-qualification-unit.json"
+  },
+  "latestFocused": {
+    "passed": 34,
+    "failed": 0,
+    "files": 3,
+    "scope": "Database/repository/HTTP after final envelope and grant assertions"
+  },
+  "browser": {
+    "startTime": "2026-10-23T12:54:12.388Z",
+    "duration": 310479.42799999996,
+    "expected": 54,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "build": "passed; includes TypeScript",
+  "finalTypeScript": "passed",
+  "lint": "passed",
+  "dependencyAudit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "builtSmoke": {
+    "pageStatus": 200,
+    "api": {
+      "status": "ok",
+      "mode": "live"
+    },
+    "csp": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests;connect-src 'self' https://owrztiubkhgfnsyiczzi.supabase.co",
+    "errors": []
+  },
+  "sourceScopes": {
+    "native": "reports/r3-native-qualification.json",
+    "cloud": "reports/r3-cloud-edit-qualification.json",
+    "identities": "reports/r3-project-verification.json"
+  },
+  "localRepositoryComparisons": [
+    {
+      "count": 100,
+      "retained": false,
+      "phase": "unchanged",
+      "r2MedianMs": 34.46499999999969,
+      "r3MedianMs": 6.8134000000000015,
+      "r2ResponseBytes": 382532,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 100,
+      "retained": false,
+      "phase": "changed",
+      "r2MedianMs": 41.85789999999997,
+      "r3MedianMs": 4.845900000000256,
+      "r2ResponseBytes": 384409,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 100,
+      "retained": true,
+      "phase": "unchanged",
+      "r2MedianMs": 63.89269999999851,
+      "r3MedianMs": 7.442900000000009,
+      "r2ResponseBytes": 903679,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 100,
+      "retained": true,
+      "phase": "changed",
+      "r2MedianMs": 63.727600000000166,
+      "r3MedianMs": 5.768800000001647,
+      "r2ResponseBytes": 905556,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 500,
+      "retained": false,
+      "phase": "unchanged",
+      "r2MedianMs": 130.29949999999917,
+      "r3MedianMs": 7.079700000002049,
+      "r2ResponseBytes": 1909332,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 500,
+      "retained": false,
+      "phase": "changed",
+      "r2MedianMs": 132.57070000000022,
+      "r3MedianMs": 5.959900000001653,
+      "r2ResponseBytes": 1911209,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 500,
+      "retained": true,
+      "phase": "unchanged",
+      "r2MedianMs": 387.992000000002,
+      "r3MedianMs": 5.751499999998487,
+      "r2ResponseBytes": 4522479,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 500,
+      "retained": true,
+      "phase": "changed",
+      "r2MedianMs": 334.8904000000002,
+      "r3MedianMs": 6.947800000001735,
+      "r2ResponseBytes": 4524356,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 1000,
+      "retained": false,
+      "phase": "unchanged",
+      "r2MedianMs": 263.0501000000004,
+      "r3MedianMs": 7.865499999999884,
+      "r2ResponseBytes": 3817832,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 1000,
+      "retained": false,
+      "phase": "changed",
+      "r2MedianMs": 267.64400000000023,
+      "r3MedianMs": 5.712500000001455,
+      "r2ResponseBytes": 3819709,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 1000,
+      "retained": true,
+      "phase": "unchanged",
+      "r2MedianMs": 640.8683000000019,
+      "r3MedianMs": 5.808100000002014,
+      "r2ResponseBytes": 9045979,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 1000,
+      "retained": true,
+      "phase": "changed",
+      "r2MedianMs": 604.7713999999978,
+      "r3MedianMs": 5.056000000004133,
+      "r2ResponseBytes": 9047856,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 5000,
+      "retained": false,
+      "phase": "unchanged",
+      "r2MedianMs": 1389.6180000000022,
+      "r3MedianMs": 6.717400000008638,
+      "r2ResponseBytes": 19117832,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 5000,
+      "retained": false,
+      "phase": "changed",
+      "r2MedianMs": 1338.0237999999954,
+      "r3MedianMs": 6.030600000012782,
+      "r2ResponseBytes": 19119709,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 5000,
+      "retained": true,
+      "phase": "unchanged",
+      "r2MedianMs": 3880.370200000005,
+      "r3MedianMs": 6.491099999984726,
+      "r2ResponseBytes": 45333979,
+      "r3ResponseBytes": 121,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    },
+    {
+      "count": 5000,
+      "retained": true,
+      "phase": "changed",
+      "r2MedianMs": 3571.4332999999897,
+      "r3MedianMs": 6.07139999998617,
+      "r2ResponseBytes": 45335856,
+      "r3ResponseBytes": 351,
+      "r2DatabaseRoundTrips": 3,
+      "r3DatabaseRoundTrips": 3
+    }
+  ],
+  "cloudR2SqlComparisons": [
+    {
+      "count": 100,
+      "retained": false,
+      "baselineUnchangedMs": 13.675,
+      "optimizedUnchangedMs": 7.82,
+      "baselineChangedMs": 13.744,
+      "optimizedChangedMs": 7.174
+    },
+    {
+      "count": 100,
+      "retained": true,
+      "baselineUnchangedMs": 37.862,
+      "optimizedUnchangedMs": 15.74,
+      "baselineChangedMs": 38.885,
+      "optimizedChangedMs": 16.803
+    },
+    {
+      "count": 500,
+      "retained": false,
+      "baselineUnchangedMs": 67.381,
+      "optimizedUnchangedMs": 34.675,
+      "baselineChangedMs": 70.923,
+      "optimizedChangedMs": 34.905
+    },
+    {
+      "count": 500,
+      "retained": true,
+      "baselineUnchangedMs": 220.282,
+      "optimizedUnchangedMs": 77.641,
+      "baselineChangedMs": 206.001,
+      "optimizedChangedMs": 78.661
+    },
+    {
+      "count": 1000,
+      "retained": false,
+      "baselineUnchangedMs": 143.183,
+      "optimizedUnchangedMs": 71.302,
+      "baselineChangedMs": 147.896,
+      "optimizedChangedMs": 65.864
+    },
+    {
+      "count": 1000,
+      "retained": true,
+      "baselineUnchangedMs": 432.812,
+      "optimizedUnchangedMs": 227.431,
+      "baselineChangedMs": 372.459,
+      "optimizedChangedMs": 188.502
+    },
+    {
+      "count": 5000,
+      "retained": false,
+      "baselineUnchangedMs": 1547.498,
+      "optimizedUnchangedMs": 698.3,
+      "baselineChangedMs": 1484.433,
+      "optimizedChangedMs": 684.672
+    },
+    {
+      "count": 5000,
+      "retained": true,
+      "baselineUnchangedMs": 3858.59,
+      "optimizedUnchangedMs": 2547.379,
+      "baselineChangedMs": 3701.848,
+      "optimizedChangedMs": 1891.705
+    }
+  ],
+  "limitations": [
+    "R3 application/UI/recommendation/PPC/worker integration unfinished",
+    "No full-application HTTP or R3 cloud throughput comparison",
+    "No seven-strategy optimized-context differential acceptance",
+    "Managed Auth/session parity not established for R3",
+    "Historical image timeout cause remains unconfirmed; no timeout increased",
+    "No production deployment/activation, marketplace writes, publishing or paid AI",
+    "Inactive-tenant input-trigger advisory-lock overhead has not been benchmarked"
+  ],
+  "artifactHashNormalization": "UTF-8 LF",
+  "artifacts": [
+    {
+      "path": ".env.example",
+      "bytes": 1564,
+      "sha256": "f79a03d0599ecee43acdd813da00b8cd97dc142bb0c545bc6784744ce60b9708"
+    },
+    {
+      "path": "server/live.ts",
+      "bytes": 23145,
+      "sha256": "ba248880b0caff68866f003df958697367dbf9b4821d9af626ab1571715ddf3d"
+    },
+    {
+      "path": "server/automation-v3-repository.ts",
+      "bytes": 6398,
+      "sha256": "df6f04051383a8d8e06de71583b6606589a2496f9430f399f852286e7307dd2c"
+    },
+    {
+      "path": "supabase/migrations/20261023090829_automation_v3_incremental.sql",
+      "bytes": 28773,
+      "sha256": "a5146ec52da585769d762c7aa41ed824a46a9f2f46afdb7af17d03bb1d9f0b93"
+    },
+    {
+      "path": "supabase/migrations/20261023123534_automation_v3_repository.sql",
+      "bytes": 4488,
+      "sha256": "5c399110865ec6a9493c7984a939d7e3dae2e379026b70f337ac73d5269bcd33"
+    },
+    {
+      "path": "tests/automation-v3-database.test.ts",
+      "bytes": 30957,
+      "sha256": "14f8f1afba1efce89f3a4d9c18498bb1712e62266f5a44c41068c5b788f254f4"
+    },
+    {
+      "path": "tests/automation-v3-repository.test.ts",
+      "bytes": 3985,
+      "sha256": "fbbcc0bb7fe3890f66b7fc2285a916992b3f28de24c79f0cb7e9784db468db06"
+    },
+    {
+      "path": "tests/automation-v3-http.test.ts",
+      "bytes": 3389,
+      "sha256": "12981f5d48afc4e8ab317e916fe5debf01390f00ac6703e87c69c054525642f0"
+    },
+    {
+      "path": "scripts/benchmark-r3-edits.ts",
+      "bytes": 11513,
+      "sha256": "35d02b1f6b8adb97f8c625d47bd612df8f18e724a7e3cc58dd4716f2a58e7a07"
+    },
+    {
+      "path": "scripts/benchmark-r2-local.ts",
+      "bytes": 6411,
+      "sha256": "f9b546a67d4c21299c8719d4b4e7dcebf9d796ca416f1c3bebfb7a996ef7bb84"
+    },
+    {
+      "path": "scripts/verify-r3-native.ts",
+      "bytes": 15707,
+      "sha256": "7e951851536fd9b95709b231a8c3541e89826ecc28e7715e4a32c1329492f7c4"
+    },
+    {
+      "path": "scripts/prepare-r3-stage.ts",
+      "bytes": 1969,
+      "sha256": "67778f0ba611af9323d893d12ec5e54bb8ff946d89ae7d986accb63a608e9149"
+    },
+    {
+      "path": "SELLERPIECE_REPRICER_R3.md",
+      "bytes": 19849,
+      "sha256": "1a1c9e5741b239c08deb988e751d9384c0519e2326e44107d715590fae6eaece"
+    },
+    {
+      "path": "SELLERPIECE_R2_5_DEPLOYMENT_READINESS.md",
+      "bytes": 11144,
+      "sha256": "d53dbb584061c5bca982325e5c62e7d97e7a5adcf54aa3e0320461287283e0c6"
+    },
+    {
+      "path": "TEST_RESULTS.md",
+      "bytes": 44957,
+      "sha256": "e218222009b75253131608eb4b85ae85a61d706d6883cb2cb4408c99b814cf7f"
+    },
+    {
+      "path": "reports/r25-backup-restore.json",
+      "bytes": 2436,
+      "sha256": "e2f477b651c4fe97a82dae42f6380ffbe1120c5d28b4b9f3b826f1547b604cd4"
+    },
+    {
+      "path": "reports/r25-cloud-qualification.json",
+      "bytes": 3925,
+      "sha256": "36e72f29529297b6d48aebdbaa0aa861a0d65ebb9f1d6aaa6186050c73d15774"
+    },
+    {
+      "path": "reports/r25-cloud-reproduction.json",
+      "bytes": 21563,
+      "sha256": "ab54c582aab3feaa53a7431dc165ae88eefd7be8d8e1579784eec3e7aff73bcc"
+    },
+    {
+      "path": "reports/r25-r2-reproduction-initial.json",
+      "bytes": 38849,
+      "sha256": "3fb71dc6f942df662efe940265dd7edc3dd3c393369a51afb8f9f2e4eb87e5ea"
+    },
+    {
+      "path": "reports/r25-r2-reproduction.json",
+      "bytes": 38817,
+      "sha256": "7db7466a984a0ab506e4c5ddf9aa5bf28262db2e719007afcc3130f344e4186b"
+    },
+    {
+      "path": "reports/r25-verification.json",
+      "bytes": 2761,
+      "sha256": "c1c9712eb39369f74d56cc655ca7b0862555f83cce04299319afe4e9a5d898a6"
+    },
+    {
+      "path": "reports/r3-cloud-edit-qualification.json",
+      "bytes": 5167,
+      "sha256": "c3a42ade61e41ad035efc9b48c2249b17120c5aa676bc9355804813b39a5d977"
+    },
+    {
+      "path": "reports/r3-cloud-foundation.json",
+      "bytes": 1944,
+      "sha256": "e51fd5831a1b8575c180da0a2294ca6d8cc7d9f86f2607dc4ab34877887890bd"
+    },
+    {
+      "path": "reports/r3-edit-benchmark-initial.json",
+      "bytes": 81137,
+      "sha256": "7821715f0b556b4ce648a0cc6639e318a04c86199603def5ebaa437bcf0c7cee"
+    },
+    {
+      "path": "reports/r3-edit-benchmark.json",
+      "bytes": 81121,
+      "sha256": "6b33f163bc8d8f1450b1ab16470a887a6241322a6706763afa4d67ec26e1f275"
+    },
+    {
+      "path": "reports/r3-native-qualification.json",
+      "bytes": 1813,
+      "sha256": "9efc6901274227a3ee1ad830ae0aed74d11846ca16ed0b71cb0193b9cc9baee5"
+    },
+    {
+      "path": "reports/r3-project-verification.json",
+      "bytes": 3823,
+      "sha256": "1a6bc1995ea34e8ed6d1d1694927fa09aafd29f4958e5d628f2333de7bc4a233"
+    },
+    {
+      "path": "benchmarks/r3/cloud-activation-race.sql",
+      "bytes": 1059,
+      "sha256": "bf6185aa6f08a5da95377d11309c81c7a568a5eebb2b8b9ec3156387dac243c4"
+    },
+    {
+      "path": "benchmarks/r3/cloud-edit-qualification.sql",
+      "bytes": 4080,
+      "sha256": "d9957e0683e65c2810cac580fc6a1524ab0796aac8cbfa15f88c3d15efdf4f97"
+    },
+    {
+      "path": "benchmarks/r3/stage.generated.sql",
+      "bytes": 76577,
+      "sha256": "c1a04128dc83f6ed2788d8dae8a3c3530e92368659f01e959d1c2a833e470599"
+    }
+  ]
+}

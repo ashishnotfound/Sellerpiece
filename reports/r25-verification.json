@@ -35,8 +35,8 @@
     },
     {
       "path": "reports/r25-cloud-qualification.json",
-      "bytes": 3672,
-      "sha256": "c72e3fe694c95100eb8b28e36d6c58b2a73725141d4dd176dca5f08464d1456e"
+      "bytes": 3925,
+      "sha256": "36e72f29529297b6d48aebdbaa0aa861a0d65ebb9f1d6aaa6186050c73d15774"
     },
     {
       "path": "reports/r25-backup-restore.json",
@@ -45,8 +45,8 @@
     },
     {
       "path": "SELLERPIECE_R2_5_DEPLOYMENT_READINESS.md",
-      "bytes": 9437,
-      "sha256": "d61e422db89461defb060726ef40d199597c10656395a02846145794dad93e49"
+      "bytes": 11144,
+      "sha256": "d53dbb584061c5bca982325e5c62e7d97e7a5adcf54aa3e0320461287283e0c6"
     },
     {
       "path": "benchmarks/r25/expected-state.json",
@@ -73,5 +73,6 @@
       "bytes": 34381,
       "sha256": "7ebdf1cd59814ee77c83f5526ca438dd736d203316510f331c1f01ed926af927"
     }
-  ]
+  ],
+  "followUp": "reports/r3-verification.json"
 }

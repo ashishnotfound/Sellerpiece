@@ -112,5 +112,6 @@
     "Synthetic Auth FK; managed Auth not cloned",
     "No production backup verified; mandatory before authorized cutover",
     "v1 qualification schema retained; final evidence uses populated v2 schema"
-  ]
+  ],
+  "concurrencyQualification": "Simultaneous MCP request dispatch and persisted CAS outcome only; overlapping cloud SQL transactions not established. Actual native PostgreSQL lock overlap is recorded separately in reports/r3-native-qualification.json."
 }

@@ -1,0 +1,63 @@
+{
+  "at": "2026-10-23T13:03:44.008Z",
+  "scope": "Actual native loopback PostgreSQL with synthetic Auth schema; not production or cloud concurrency",
+  "passed": true,
+  "server": {
+    "directory": "E:/sellerboard/.testdata/r3-postgres-data",
+    "port": "55439",
+    "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit"
+  },
+  "database": "sellerpiece_r3_1792760598230",
+  "restoredDatabase": "sellerpiece_r3_1792760598230_restore",
+  "migrations": 24,
+  "backup": {
+    "path": "E:\\sellerboard\\.testdata\\r25-native-pre-migration-1792760604688.dump",
+    "bytes": 356859,
+    "sha256": "14099836d926ed118a4d4d849248488e8dc5a456506b68398ae08a4a4950adce",
+    "restoredAllPublicTables": true
+  },
+  "r25": {
+    "lockObserved": [
+      {
+        "pid": 4020,
+        "wait": "Lock",
+        "event": "transactionid"
+      }
+    ],
+    "winner": 0,
+    "staleWriter": 3,
+    "persistedRevisionAfterRace": 2,
+    "rollbackAllTablesUnchanged": true,
+    "subsequentLegacyAndOptimizedSaves": true
+  },
+  "r3": {
+    "activationLock": [
+      {
+        "pid": 12444,
+        "wait": "Lock",
+        "event": "advisory"
+      }
+    ],
+    "externalInputInvalidated": true,
+    "concurrentMutationLock": [
+      {
+        "pid": 12592,
+        "wait": "Lock",
+        "event": "transactionid"
+      }
+    ],
+    "independentListingVersions": {
+      "audit-0": 6,
+      "audit-1": 5
+    },
+    "idempotentReplay": true,
+    "unrelatedModelTuplesUnchanged": true,
+    "currentDataMaterializedOnRollback": true,
+    "boundedEditContextVerified": true,
+    "financialRecordReclassificationRejected": true,
+    "interruptedTransactionSnapshotUnchanged": true,
+    "interruptedWriterPid": 1188,
+    "restartedClientRetryPersistedOneReceipt": true,
+    "afterCrashRecoveryVersion": 7
+  }
+}

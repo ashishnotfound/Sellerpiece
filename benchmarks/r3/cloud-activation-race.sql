@@ -1,0 +1,5 @@
+-- Run these two transactions concurrently in isolated development stage only.
+-- Setup marker table separately; verify timestamps independently afterward.
+begin;update sellerpiece_r3_stage.products set data=data||'{"price":10001}'::jsonb where tenant_id='11111111-1111-4111-8111-111111111111' and id='audit-0';insert into sellerpiece_r3_stage.r3_evidence_marker values('input-updated',clock_timestamp());select pg_sleep(4);insert into sellerpiece_r3_stage.r3_evidence_marker values('before-input-commit',clock_timestamp());commit;
+
+select pg_sleep(1);begin;insert into sellerpiece_r3_stage.r3_evidence_marker values('activation-requested',clock_timestamp());select sellerpiece_r3_stage.activate_automation_v3('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',1,(select encode(sha256(convert_to(data::text,'UTF8')),'hex') from sellerpiece_r3_stage.automation_state where tenant_id='11111111-1111-4111-8111-111111111111'));insert into sellerpiece_r3_stage.r3_evidence_marker values('activation-completed',clock_timestamp());commit;
