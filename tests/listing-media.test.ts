@@ -41,3 +41,31 @@ it("retains bytes idempotently under a verified content hash and rejects travers
     await rm(root, { recursive: true, force: true });
   }
 });
+it("validates a bounded concurrent batch of distinct in-memory PNG and JPEG fixtures", async () => {
+  const inputs = await Promise.all(
+    Array.from({ length: 6 }, (_, i) => {
+      const image = sharp({
+        create: {
+          width: 1000 + i,
+          height: 1000,
+          channels: 3,
+          background: { r: 10 + i, g: 40, b: 90 },
+        },
+      });
+      return i % 2 ? image.jpeg().toBuffer() : image.png().toBuffer();
+    }),
+  );
+  const results = await Promise.all(inputs.map(inspectImage));
+  expect(results.map((r) => r.width)).toEqual([
+    1000, 1001, 1002, 1003, 1004, 1005,
+  ]);
+  expect(new Set(results.map((r) => r.id)).size).toBe(6);
+  expect(results.map((r) => r.type)).toEqual([
+    "image/png",
+    "image/jpeg",
+    "image/png",
+    "image/jpeg",
+    "image/png",
+    "image/jpeg",
+  ]);
+});
