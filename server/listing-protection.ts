@@ -8,6 +8,13 @@ import {
   protectedListingSnapshot,
 } from "./listing-domain";
 import { listingError } from "./listing-repository";
+import { loadAutomationAuthority } from "./automation-authority";
+async function protectionState(id: Identity) {
+  return {
+    data: { data: (await loadAutomationAuthority(id)).state },
+    error: null,
+  };
+}
 export async function checkListingProtection(
   id: Identity | undefined,
   d: ListingDraft,
@@ -15,11 +22,7 @@ export async function checkListingProtection(
   if (!id) return;
   const asins = listingAsins(d);
   const [rules, products, asinProducts] = await Promise.all([
-    id.client
-      .from("automation_state")
-      .select("data")
-      .eq("tenant_id", id.tenantId)
-      .maybeSingle(),
+    protectionState(id),
     id.client
       .from("products")
       .select("data")
@@ -95,11 +98,7 @@ export async function bulkProtectionCheck(
   drafts: ListingDraft[],
 ) {
   if (!id) return (_d: ListingDraft) => {};
-  const rules = await id.client
-    .from("automation_state")
-    .select("data")
-    .eq("tenant_id", id.tenantId)
-    .maybeSingle();
+  const rules = await protectionState(id);
   if (rules.error)
     throw listingError("Protection state could not be verified", 503);
   const products: Product[] = [];

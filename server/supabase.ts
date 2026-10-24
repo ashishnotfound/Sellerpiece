@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Request, Response } from "express";
 import { sessionAccessToken } from "./sessions";
 import { authenticatedActivity } from "./platform-observability";
+import { loadAutomationAuthority } from "./automation-authority";
 import type {
   Workspace,
   Product,
@@ -201,14 +202,9 @@ export async function loadLiveWorkspace(
     read<CashEntry>("cash_entries"),
     read<Settlement>("settlements"),
     read<SavedReport>("saved_reports"),
-    client
-      .from("automation_state")
-      .select("data")
-      .eq("tenant_id", tenantId)
-      .maybeSingle(),
+    loadAutomationAuthority(identity),
   ]);
   if (prefs.error) throw prefs.error;
-  if (automation.error) throw automation.error;
   const imports = await readRows<{ data: { unmapped?: unknown[] } }>(
     client,
     "raw_imports",
@@ -261,7 +257,8 @@ export async function loadLiveWorkspace(
     cashEntries,
     settlements,
     savedReports,
-    automation: automation.data?.data,
+    automation: automation.state,
+    automationV3: automation.versions,
     costPeriods: costs.map((c) => ({
       productId: c.product_id,
       date: c.effective_date,

@@ -30,6 +30,27 @@ import { listingBinding } from "../src/domain/repricer-integrity";
 import { importSchema } from "./import-validation";
 import { analytics } from "../src/domain/finance";
 import { saveListingEdit, type Rpc } from "./automation-v3-repository";
+import { normalizedActive } from "./automation-authority";
+import { reprice } from "../src/domain/repricer";
+import {
+  saveNormalizedAction,
+  normalizedActionRequest,
+  type DecisionContext,
+} from "./automation-v3-actions";
+function automationRpc(): Rpc {
+  return async <T>(name: string, args: Record<string, unknown>) => {
+    const result = await serviceClient().rpc(name, args);
+    if (result.error)
+      throw Object.assign(new Error(result.error.message), {
+        status: /access denied/i.test(result.error.message)
+          ? 403
+          : /changed|unavailable|capacity|intent/i.test(result.error.message)
+            ? 409
+            : 500,
+      });
+    return result.data as T;
+  };
+}
 export const liveRouter = express.Router();
 liveRouter.use((req, res, next) => {
   if (process.env.APP_MODE !== "live")
@@ -220,15 +241,13 @@ liveRouter.post("/report-exports", async (req, res) => {
   const { kind, filter } = reportSchema
     .pick({ kind: true, filter: true })
     .parse(req.body);
-  const result = await serviceClient()
-    .from("report_exports")
-    .insert({
-      tenant_id: id.tenantId,
-      actor_id: id.userId,
-      kind,
-      status: "requested",
-      filter,
-    });
+  const result = await serviceClient().from("report_exports").insert({
+    tenant_id: id.tenantId,
+    actor_id: id.userId,
+    kind,
+    status: "requested",
+    filter,
+  });
   if (result.error) throw result.error;
   res.status(201).json({ recorded: true });
 });
@@ -254,6 +273,72 @@ liveRouter.patch("/products/:id", async (req, res) => {
   if (result.error) throw result.error;
   res.json(await loadLiveWorkspace(id));
 });
+liveRouter.get("/automation/v3/listings/:id", async (req, res) => {
+  if (process.env.SELLERPIECE_R3_ENABLED !== "true")
+    return res
+      .status(404)
+      .json({ error: "Incremental automation is not enabled" });
+  const id = identity(res),
+    productId = z.string().min(1).max(200).parse(req.params.id);
+  const context = await automationRpc()<DecisionContext>(
+    "automation_v3_decision_context",
+    {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_products: [productId],
+      p_now: new Date().toISOString(),
+    },
+  );
+  res
+    .set("Cache-Control", "no-store")
+    .json({
+      generation: context.generation,
+      product: context.workspace.products[0],
+      decision: reprice(
+        context.workspace,
+        context.workspace.products[0],
+        new Date().toISOString(),
+      ),
+    });
+});
+liveRouter.get("/automation/v3/history", async (req, res) => {
+  if (process.env.SELLERPIECE_R3_ENABLED !== "true")
+    return res
+      .status(404)
+      .json({ error: "Incremental automation is not enabled" });
+  const query = z
+    .object({
+      kind: z.enum([
+        "executions",
+        "proposals",
+        "observations",
+        "modelHistory",
+        "approvals",
+      ]),
+      entity: z.string().min(1).max(200).optional(),
+      before: z
+        .string()
+        .regex(/^[1-9]\d{0,18}$/)
+        .optional(),
+      limit: z.coerce.number().int().min(1).max(100).default(50),
+    })
+    .strict()
+    .parse(req.query);
+  const id = identity(res);
+  const result = await serviceClient().rpc("automation_v3_page", {
+    p_tenant: id.tenantId,
+    p_actor: id.userId,
+    p_kind: query.kind,
+    p_entity: query.entity ?? null,
+    p_before: query.before ?? null,
+    p_limit: query.limit,
+  });
+  if (result.error)
+    throw Object.assign(new Error("History could not be loaded"), {
+      status: 503,
+    });
+  res.set("Cache-Control", "no-store").json(result.data);
+});
 liveRouter.post("/automation/v3/actions", async (req, res) => {
   if (process.env.SELLERPIECE_R3_ENABLED !== "true")
     return res
@@ -273,11 +358,92 @@ liveRouter.post("/automation/v3/actions", async (req, res) => {
       });
     return result.data as T;
   };
-  res.json(await saveListingEdit(rpc, id.tenantId, id.userId, req.body));
+  res.json(
+    await (
+      Object.hasOwn(req.body ?? {}, "generation")
+        ? saveNormalizedAction
+        : saveListingEdit
+    )(rpc, id.tenantId, id.userId, req.body),
+  );
+});
+liveRouter.post("/automation/v3/offers", async (req, res) => {
+  if (process.env.SELLERPIECE_R3_ENABLED !== "true")
+    return res
+      .status(404)
+      .json({ error: "Incremental automation is not enabled" });
+  const id = identity(res),
+    input = normalizedActionRequest.parse(req.body);
+  if (
+    input.action.type !== "run" ||
+    input.action.module !== "repricer" ||
+    input.listingVersions.length !== 1 ||
+    input.action.productIds?.length !== 1 ||
+    input.action.productIds[0] !== input.listingVersions[0].productId
+  )
+    return res
+      .status(400)
+      .json({ error: "Select exactly one listing for offers" });
+  const rpc = automationRpc(),
+    { eventId, ...intent } = input;
+  const replay = await rpc("automation_v3_replay", {
+    p_tenant: id.tenantId,
+    p_actor: id.userId,
+    p_event: eventId,
+    p_intent: { ...intent, operation: "observation" },
+  });
+  if (replay) return res.json(replay);
+  const context = await rpc<DecisionContext>("automation_v3_decision_context", {
+    p_tenant: id.tenantId,
+    p_actor: id.userId,
+    p_products: [input.listingVersions[0].productId],
+    p_now: new Date().toISOString(),
+  });
+  if (
+    context.generation !== input.generation ||
+    context.configVersion !== input.configVersion ||
+    context.listingVersions[0]?.version !== input.listingVersions[0].version
+  )
+    return res
+      .status(409)
+      .json({ error: "Listing changed; refresh before reading offers" });
+  const w = context.workspace,
+    product = w.products[0];
+  const { client, credential } = await clientFor(id.tenantId, "sp");
+  if (
+    credential.marketplace !== product.marketplace ||
+    w.repricerAccount?.sellerId !== credential.seller_id ||
+    w.repricerAccount?.revision !== credential.updated_at
+  )
+    return res
+      .status(409)
+      .json({
+        error: "Seller authorization changed; reload before refreshing offers",
+      });
+  const observation = await readCompetitorOffers(
+    client,
+    product,
+    credential.seller_id!,
+    new Date().toISOString(),
+    listingBinding(w, product, "FBA"),
+  );
+  res.json(
+    await saveNormalizedAction(
+      rpc,
+      id.tenantId,
+      id.userId,
+      input,
+      new Date().toISOString(),
+      observation,
+    ),
+  );
 });
 liveRouter.post("/automation/actions", async (req, res) => {
   const id = identity(res),
     action = automationActionSchema.parse(req.body);
+  if (await normalizedActive(id))
+    return res
+      .status(409)
+      .json({ error: "Use the normalized action route for this workspace" });
   const workspace = await loadLiveWorkspace(id),
     expected = workspace.automation?.revision ?? 0;
   executeAutomation(workspace, action, id.userId);
@@ -300,6 +466,10 @@ liveRouter.post("/automation/offers", async (req, res) => {
       .object({ productId: z.string().min(1).max(200) })
       .strict()
       .parse(req.body);
+  if (await normalizedActive(id))
+    return res.status(409).json({
+      error: "Normalized offer ingestion is required for this workspace",
+    });
   const w = await loadLiveWorkspace(id),
     product = w.products.find((p) => p.id === productId);
   if (!product) return res.status(404).json({ error: "Product unavailable" });
@@ -313,11 +483,9 @@ liveRouter.post("/automation/offers", async (req, res) => {
     w.repricerAccount?.sellerId !== credential.seller_id ||
     w.repricerAccount?.revision !== credential.updated_at
   )
-    return res
-      .status(409)
-      .json({
-        error: "Seller authorization changed; reload before refreshing offers",
-      });
+    return res.status(409).json({
+      error: "Seller authorization changed; reload before refreshing offers",
+    });
   const observation = await readCompetitorOffers(
     client,
     product,

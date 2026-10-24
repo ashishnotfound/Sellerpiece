@@ -19,6 +19,14 @@ vi.mock("../server/supabase", async () => {
   };
 });
 import { liveRouter } from "../server/live";
+import { r3Application } from "./fixtures/r3-application";
+let persisted: Awaited<ReturnType<typeof r3Application>>;
+beforeAll(async () => {
+  persisted = await r3Application();
+}, 30000);
+afterAll(async () => {
+  await persisted?.db.close();
+});
 let server: Server, url: string;
 const original = {
   APP_MODE: process.env.APP_MODE,
@@ -95,4 +103,73 @@ it("denies viewer writes and cross-origin requests before privileged RPCs", asyn
   state.role = "owner";
   expect((await send(body, "https://unrelated.example")).status).toBe(403);
   expect(state.rpc).not.toHaveBeenCalled();
+});
+it("validates cursor history and derives read identity for viewers", async () => {
+  process.env.SELLERPIECE_R3_ENABLED = "true";
+  state.role = "viewer";
+  state.rpc.mockClear();
+  state.rpc.mockResolvedValue({
+    data: { items: [], nextCursor: null, configVersion: 1 },
+    error: null,
+  });
+  const result = await fetch(
+    url +
+      "/api/live/automation/v3/history?kind=executions&entity=audit-0&limit=25",
+  );
+  expect(result.status).toBe(200);
+  expect(state.rpc).toHaveBeenLastCalledWith(
+    "automation_v3_page",
+    expect.objectContaining({
+      p_tenant: "11111111-1111-4111-8111-111111111111",
+      p_actor: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      p_entity: "audit-0",
+      p_limit: 25,
+    }),
+  );
+  state.rpc.mockClear();
+  expect(
+    (
+      await fetch(
+        url + "/api/live/automation/v3/history?kind=executions&limit=101",
+      )
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await fetch(
+        url + "/api/live/automation/v3/history?kind=executions&before=-1",
+      )
+    ).status,
+  ).toBe(400);
+  expect(state.rpc).not.toHaveBeenCalled();
+  state.role = "owner";
+});
+it("persists a critical action through the actual live router and replays its original receipt", async () => {
+  process.env.SELLERPIECE_R3_ENABLED = "true";
+  state.role = "owner";
+  state.rpc.mockImplementation(
+    async (name: string, args: Record<string, unknown>) => ({
+      data: await persisted.rpc(name, args),
+      error: null,
+    }),
+  );
+  const w = await persisted.workspace(),
+    v = w.automationV3;
+  const input = {
+    eventId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    generation: v.generation,
+    configVersion: v.configVersion,
+    listingVersions: [],
+    action: { type: "stop" },
+  };
+  const first = await send(input);
+  expect(first.status).toBe(200);
+  const receipt = await first.json();
+  expect((await persisted.workspace()).automation.repricer.emergencyStop).toBe(
+    true,
+  );
+  expect(await (await send(input)).json()).toEqual(receipt);
+  expect(
+    (await persisted.db.query("select * from automation_v3_receipts")).rows,
+  ).toHaveLength(1);
 });
