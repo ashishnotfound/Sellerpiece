@@ -93,6 +93,7 @@ export type PurchaseOrder = {
   status: "Draft" | "Ordered" | "Received";
 };
 export type Workspace = {
+  automationV3?: import("./automation-v3").AutomationVersions;
   repricerAccount?: { sellerId: string; marketplace: string; revision: string };
   loadedPeriod?: { start: string; end: string };
   automation?: import("./automation-types").AutomationState;
