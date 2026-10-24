@@ -495,7 +495,14 @@ export function executeAutomation(
   } else if (action.type === "financialModel") {
     const p = product(action.productId),
       old = s.models.find((m) => m.productId === p.id);
-    if ((old?.financial?.revision ?? 0) !== action.expectedRevision)
+    const reviewedRevision = Math.max(
+      old?.reviewedRevision ?? 0,
+      old?.financial?.revision ?? 0,
+      ...(s.modelHistory ?? [])
+        .filter((m) => m.productId === p.id)
+        .map((m) => m.financial?.revision ?? m.reviewedRevision ?? 0),
+    );
+    if (reviewedRevision !== action.expectedRevision)
       fail("Financial model changed; reload and review again");
     const f = action.financial;
     if (
@@ -535,6 +542,7 @@ export function executeAutomation(
       confirmedAt: "",
       source: "Seller estimate" as const,
       financial: structuredClone(f),
+      reviewedRevision: f.revision,
     };
     s.models = [...s.models.filter((m) => m.productId !== p.id), model];
   } else if (action.type === "model") {
@@ -548,7 +556,18 @@ export function executeAutomation(
     if (previous) (s.modelHistory ??= []).push(structuredClone(previous));
     s.models = [
       ...s.models.filter((m) => m.productId !== p.id),
-      { ...action.model, confirmedAt: now, source: "Seller estimate" },
+      {
+        ...action.model,
+        confirmedAt: now,
+        source: "Seller estimate",
+        reviewedRevision: Math.max(
+          previous?.reviewedRevision ?? 0,
+          previous?.financial?.revision ?? 0,
+          ...(s.modelHistory ?? [])
+            .filter((m) => m.productId === p.id)
+            .map((m) => m.financial?.revision ?? m.reviewedRevision ?? 0),
+        ),
+      },
     ];
   } else if (action.type === "seedSimulation") {
     if (workspace.mode !== "fixture")

@@ -201,6 +201,40 @@ it.each([undefined, false])(
     expect(reprice(w, p, now).rejection).toBeUndefined();
   },
 );
+it("keeps financial revisions monotonic after a legacy PPC cost review", () => {
+  const { w, s, m } = repricerAuditFixture();
+  const financial = structuredClone(m.financial!);
+  financial.source = "Seller reviewed";
+  const {
+    financial: _financial,
+    confirmedAt: _confirmedAt,
+    source: _source,
+    ...legacy
+  } = m;
+  void _financial;
+  void _confirmedAt;
+  void _source;
+  executeAutomation(w, { type: "model", model: legacy }, "reviewer", now);
+  financial.revision++;
+  executeAutomation(
+    w,
+    {
+      type: "financialModel",
+      productId: m.productId,
+      expectedRevision: financial.revision - 1,
+      financial,
+      confirm: true,
+    },
+    "reviewer",
+    now,
+  );
+  expect(s.models[0].financial!.revision).toBe(financial.revision);
+  expect(
+    s.modelHistory!.some(
+      (row) => row.financial?.revision === financial.revision - 1,
+    ),
+  ).toBe(true);
+});
 it("still refuses real price application with otherwise valid live-shaped reviewed inputs", () => {
   for (const mode of ["Manual approval", "Automatic", "Dry run"] as const) {
     const { w, p, m, o, s } = repricerAuditFixture();

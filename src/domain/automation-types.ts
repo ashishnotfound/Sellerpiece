@@ -6,6 +6,7 @@ export type Scope = {
   value: string;
 };
 export type CostModel = {
+  reviewedRevision?: number;
   financial?: import("./repricer-financial").FinancialModel;
   productId: string;
   currency: Currency;
