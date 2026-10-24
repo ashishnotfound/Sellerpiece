@@ -1,5 +1,8 @@
 # SellerPiece Repricer R3 — verified storage and listing-edit increment
 
+> **24 October continuation:** Local R3.1/R3.2 application integration has since been implemented and tested. Read [the integration report](SELLERPIECE_R3_1_R3_2.md), `reports/r31-verification.json` and the handoff for current acceptance limits. The foundation report below and October 23 evidence remain historical. Default-off/provider gates remain; R3.3 and production qualification are incomplete.
+
+
 23 October 2026. **R3 is incomplete and must not be activated for production.** This report distinguishes implemented behavior from the target contract below. No core production migration, tenant activation, deployment, Amazon write, publishing or paid AI call occurred.
 
 ## Implemented functionality

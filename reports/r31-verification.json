@@ -1,0 +1,318 @@
+{
+  "recordedAt": "2026-10-24T14:28:04.115Z",
+  "task": "R3.1/R3.2 local development integration",
+  "branch": "codex/repricer-refinement",
+  "base": "53859cc",
+  "sourceHead": "a00ac825425f9566ce683109067217eec9291add",
+  "implementationCommits": [
+    "a00ac825425f9566ce683109067217eec9291add fix(deps): update body parser and URI validation security patches",
+    "725f3534bdb31851f3b1316451c100378b04ecb8 feat(repricer): integrate compact saves, cursor histories and conflict recovery in UI",
+    "cde9fccfe33f470c180b9d28bf12ac83068032ac feat(repricer): route authorized workspaces through normalized hydration and APIs",
+    "3bb513ce8f40ae2c1183d0b5b4b21eb5c414d1f5 feat(repricer): persist normalized critical actions with scoped safety evidence",
+    "489b0c913c967c57b1424ba0207d6f9efcdd20f3 fix(repricer): preserve financial revision continuity across PPC reviews"
+  ],
+  "acceptance": {
+    "overall": "partial",
+    "implementedAndLocallyVerified": [
+      "Normalized authority-aware hydration, legacy compatibility and fail-closed active/default-off behavior",
+      "Targeted listing writes and compact contiguous-generation client merge",
+      "Cursor histories, selected listing inspection, loading/empty/retry states",
+      "Conflict recovery and ambiguous-response stable-intent replay",
+      "Monotonic financial models/history; observations; recommendations; approvals/rejections; protection/bounds/stop/history",
+      "Seven actionable R1 strategy differential comparisons; PPC metrics/global spend compatibility",
+      "Populated tenant isolation/direct grants; CAS/replay/interruption/current-state and schema rollback"
+    ],
+    "unverified": [
+      "Managed Supabase Auth and PostgREST end-to-end normalized application qualification",
+      "Exact production PostgreSQL/build compatibility",
+      "Normalized full-createApp/cloud performance and capacity",
+      "Installed inactive-tenant input-trigger overhead",
+      "Power-loss durability; durable browser outbox across reloads; R3.3 worker recovery"
+    ],
+    "remainingBeforeR33": [
+      "Qualify managed-session/application integration and measured deployment-platform behavior in an explicitly authorized synthetic environment",
+      "Measure full application and inactive-trigger overhead; assess 21 MB hydration and scoped-context capacity limits",
+      "Review retained conservative proposal invalidation and bounded-selection UX",
+      "Separately specify R3.3 durable jobs/leases/fencing/retries/checkpoints/dead letters/cancellation; no worker implemented here"
+    ]
+  },
+  "baseline": {
+    "scope": "Fresh pre-edit automated baseline at 53859cc; browser 54 was historical, not rerun as a baseline",
+    "tests": 366,
+    "failed": 0,
+    "files": 52,
+    "success": true,
+    "command": "npm test -- --maxWorkers=1",
+    "vitestSuiteCount": 73
+  },
+  "automated": {
+    "command": "npm test -- --maxWorkers=1 --reporter=default --reporter=json --outputFile=.testdata/r31-unit-final.json",
+    "passed": 403,
+    "failed": 0,
+    "skipped": 0,
+    "files": 59,
+    "durationSeconds": 100.72,
+    "evidence": "reports/r31-unit-results.json"
+  },
+  "browser": {
+    "command": "npx playwright test --workers=1 --reporter=line,json",
+    "startTime": "2026-10-24T14:17:23.809Z",
+    "duration": 322150.16699999996,
+    "expected": 57,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "evidence": "reports/r31-browser-final.json",
+    "scope": "Real UI and repositories/PGlite synthetic identity; existing fixture server runs only synthetic test workers",
+    "existingAssertions": "Screenshot tolerances and timeouts unchanged; R1 revision assertion strengthened to monotonic value plus prior history"
+  },
+  "checks": {
+    "typeScript": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0
+    },
+    "build": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "warning": "Existing chunks above 500 kB"
+    },
+    "audit": {
+      "command": "npm audit --json",
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "evidence": "reports/r31-audit.json"
+    },
+    "builtSmoke": {
+      "recordedAt": "2026-10-24T14:15:31.087Z",
+      "scope": "Built Vite assets + createApp fixture middleware; no background worker or cloud/provider call",
+      "routes": [
+        "Dashboard",
+        "Repricer",
+        "PPC Manager",
+        "PPC Automation",
+        "Cashflow",
+        "Reports"
+      ],
+      "health": {
+        "status": "ok",
+        "mode": "fixture"
+      },
+      "browserErrors": [],
+      "limits": [
+        "Does not qualify normalized managed Auth/PostgREST or cloud performance"
+      ],
+      "passed": true,
+      "command": "npx tsx scripts/smoke-r31-built.ts",
+      "evidence": "reports/r31-built-smoke.json"
+    }
+  },
+  "native": {
+    "status": "passed",
+    "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+    "clusterStopped": true,
+    "migrationCount": 28,
+    "competingDecisionCommit": {
+      "committed": 1,
+      "staleRejected": 1,
+      "observedTransaction": true
+    },
+    "independentListingCommits": 2,
+    "connectionTermination": {
+      "snapshotsEqual": true,
+      "freshProcessRetryReceipts": 1,
+      "powerLossTest": false
+    },
+    "currentStateAndSchemaRollback": true,
+    "evidence": "reports/r31-native-qualification.json",
+    "command": "npx tsx scripts/verify-r31-native.ts"
+  },
+  "performance": {
+    "command": "npx tsx scripts/benchmark-r31-application.ts",
+    "evidence": "reports/r31-application-benchmark.json",
+    "scope": "Isolated Express action HTTP + real normalized repositories + embedded PostgreSQL (PGlite); synthetic identity. Excludes managed Auth, PostgREST, cloud network and full createApp middleware. One sequential sample per operation/size; exploratory observations, not capacity or comparative speedup. RSS is sampled, not peak. RPC calls are external repository calls, not internal SQL query counts.",
+    "method": "Sequential and alone; sizes 100/500/1000/5000, clean and five retained decision records/listing; single observation each. Hydration is direct snapshot + fixture assembly; JSON size computed afterward. Action time includes isolated Express HTTP plus response read. Not normalized complete createApp middleware or managed Auth/PostgREST.",
+    "largeCatalogSamples": [
+      {
+        "count": 5000,
+        "retained": false,
+        "retainedRows": 0,
+        "hydrationMs": 2348.829000000005,
+        "hydrationBytes": 21133344,
+        "samples": [
+          {
+            "type": "listingBounds",
+            "ms": 34.27640000000247,
+            "requestBytes": 213,
+            "responseBytes": 350,
+            "rpcCalls": 3,
+            "rpcResponseBytes": 2123,
+            "changedRows": 1,
+            "cpuMicros": {
+              "user": 78000,
+              "system": 0
+            },
+            "sampledRss": 990011392
+          },
+          {
+            "type": "run",
+            "ms": 24.762699999999313,
+            "requestBytes": 208,
+            "responseBytes": 2245,
+            "rpcCalls": 3,
+            "rpcResponseBytes": 12827,
+            "changedRows": 2,
+            "cpuMicros": {
+              "user": 32000,
+              "system": 0
+            },
+            "sampledRss": 991563776
+          }
+        ]
+      },
+      {
+        "count": 5000,
+        "retained": true,
+        "retainedRows": 25000,
+        "hydrationMs": 2005.3721000000005,
+        "hydrationBytes": 21146665,
+        "samples": [
+          {
+            "type": "listingBounds",
+            "ms": 27.998700000003737,
+            "requestBytes": 213,
+            "responseBytes": 350,
+            "rpcCalls": 3,
+            "rpcResponseBytes": 2156,
+            "changedRows": 1,
+            "cpuMicros": {
+              "user": 78000,
+              "system": 0
+            },
+            "sampledRss": 1057677312
+          },
+          {
+            "type": "run",
+            "ms": 56.20829999999842,
+            "requestBytes": 208,
+            "responseBytes": 2245,
+            "rpcCalls": 3,
+            "rpcResponseBytes": 19526,
+            "changedRows": 2,
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 1056563200
+          }
+        ]
+      }
+    ],
+    "limits": [
+      "RPC counts are repository round trips, not internal SQL statements",
+      "changedRows excludes header/version/receipt/audit write amplification",
+      "RSS sampled, not peak",
+      "No baseline-comparative speedup, cloud capacity or repricing throughput claim"
+    ]
+  },
+  "review": {
+    "independentModel": "gpt-6-astra",
+    "findings": "PPC evidence/invalidation, duplicate selection counting and period races fixed with regressions; final read-only follow-up no substantive remaining finding in reviewed fixes",
+    "evidence": "reports/r31-review-regressions.json"
+  },
+  "failuresRetained": [
+    "reports/r31-browser-initial.json",
+    "reports/r31-application-benchmark-initial.json",
+    "reports/r31-native-initial.json",
+    "reports/r31-review-regressions.json"
+  ],
+  "priorCheckpoints": {
+    "files": [
+      "reports/r31-native-checkpoint.json",
+      "reports/r31-application-benchmark-checkpoint.json"
+    ],
+    "scope": "Successful earlier observations before review-added campaign metrics/invalidation; final native and benchmark files rerun after that SQL change"
+  },
+  "boundaries": {
+    "r3DefaultOff": true,
+    "productionMigration": false,
+    "productionActivation": false,
+    "productionDeployment": false,
+    "remoteMutation": false,
+    "amazonProviderCall": false,
+    "amazonPriceWrite": false,
+    "autonomousPriceWorker": false,
+    "ppcSpendOperation": false,
+    "paidApplicationAiCall": false,
+    "unrelatedUntrackedPreserved": [
+      ".agents/",
+      "skills-lock.json"
+    ]
+  },
+  "pendingMigration": "supabase/migrations/20261024075758_automation_v3_application.sql",
+  "rollback": "supabase/rollback/automation_v3_application.sql",
+  "sourceSha256": {
+    "package-lock.json": "fa84f47827e25b9446c1a10ed99467707a69585e13083e9958c7d5dc6d518c2b",
+    "scripts/benchmark-r31-application.ts": "2af7082dab37d0e0fc14ebe1a35aa3f7d6872391d5bf0bc9393c00d172b48f19",
+    "scripts/smoke-r31-built.ts": "fcf3d49d4ef1bdfff82ce78b5c1c728e10c6def6ef635679c6bebf3d8d45c54b",
+    "scripts/verify-r31-native.ts": "2a1064fbb87d4b8e0e86445bb66693c03e2a03bf94ceff1d5910b3049eaaa838",
+    "server/automation-authority.ts": "33234b1eadced2f0db3a58c6717e54ab2bb6adb1b0bbb7573ce2bbf78dde6593",
+    "server/automation-engine.ts": "d5ecc879b356f1d7aef315957823add42c271e5fb75810cd13b7c347bb3eec1f",
+    "server/automation-v3-actions.ts": "925488e0716bb66317ee7b9e787a21081e9dce7440fd906ab8fdc8c48ea2f336",
+    "server/listing-protection.ts": "7900fe63931d75e49fc6b318133dfd7cc44c41b312fd7dbd901c48e778a77754",
+    "server/live.ts": "2e818677563185a03ddfc7296d653c77152b30e222132baccf56b255f2823806",
+    "server/supabase.ts": "2ebe0f8525c39ebf119e52abcc893fbd2bf3c27717c01a409ae88654fa8e19ea",
+    "src/api.ts": "389074bb92a09d11eaf25c5aec8c900e45d4c9754f930544b142444b3b5e7d85",
+    "src/components/AutomationHistory.tsx": "1dd2e0474cfcade3d2b13a1d356c489e55787e980ae11a0c291d0ba2626f74e1",
+    "src/components/NormalizedListingInspection.tsx": "37e56340fd5a9e0bf445eb9839042ce261544cbed124dc6c4ac7cdaa3e75a7f6",
+    "src/components/ObservationHistory.tsx": "3e4d41562286701fb6601a22fab94ad96850dd39c8aac9965aff8429e7b99913",
+    "src/components/RepricerFinancialReview.tsx": "482d3009859719c08b420c8480f216914e739ac9c0972f93dec83422899351d1",
+    "src/components/RepricerProducts.tsx": "55b5c332c96102669e6f8f29cf1729eaf6872a11d15e68f331d47c7026600060",
+    "src/components/Shared.tsx": "4af77dc1ebc1aec86b638a6eab8ee039691eae96ec59d79e82cdca767a44c9d3",
+    "src/context.tsx": "76a54e26081e336064f77f4fafd71b71b6bc0f7af75fd29133ad01ef2f68dd2b",
+    "src/domain/automation-types.ts": "5c1301ac3c0508830a55c3a7a44647b2e7aaef5509a59374ae5694419c23ec4b",
+    "src/domain/automation-v3.ts": "50d6787aef2047a4619d95bf1f2c719d41b2080425df080d2a8eb1d1331690e8",
+    "src/domain/types.ts": "996a9e3d8ef981bc4fbfa629caa4d5121a554ddce32b618566fd093fbd28d0aa",
+    "src/pages/AutomationWorkspace.tsx": "f99f9c9979ba9bc1e632ba65bfaa472a559916ec7ae305db70c8280ca8c20bf4",
+    "src/useAutomationHistory.ts": "a3caaea3cba5ff56e1975bdcb138fc287e502d7307df12f3be581d615dd46ed7",
+    "supabase/migrations/20261024075758_automation_v3_application.sql": "b32b22702a3e536a0d208dc3ec12a446d1b69571d86e96da5729a5ff8056f9e5",
+    "supabase/rollback/automation_v3_application.sql": "5fd4d780852e0f4f9502f41021abfc2a0e8c1e533185f524392c8bb6a95e09d5",
+    "tests/automation-authority.test.ts": "a2df8d42992acc4dd2e5f7decf71fab2e6d0cb0e0d5a2d10c9856df2fba3290c",
+    "tests/automation-v3-actions.test.ts": "abd8431135267ffeae8aaa099aee431d587ca56c20342023fd50b412885c3247",
+    "tests/automation-v3-application.test.ts": "e5a827cb4e1aa3ee16ea7bc3beeae03dfd37ed3e4e98501d9ec0a1f05fe7aacc",
+    "tests/automation-v3-client.test.ts": "a194bda9a226d9d8aa200ec5bb657e6d8077551ee200083af5d936e7643c0079",
+    "tests/automation-v3-http.test.ts": "89f15005270ef873e63b9e50fe8362f8e8b2485f8f9de2f72a5a0364183126ab",
+    "tests/automation-v3-hydration.test.ts": "45f00e7828a449b1909ee71f42fd89f71c4d97f72743783f6b9cbafd9c00daca",
+    "tests/automation-v3-safety.test.ts": "b0a3af0ebf2d555fcb71ef75096355dbbc238a09ed203ebdc8714965ba287d1f",
+    "tests/automation-v3-transport.test.ts": "fcb98fa1d879a9522c281eb06ba1748fff4218466a382e85059d2262b12b0e97",
+    "tests/e2e/automation-v3.spec.ts": "c17cb7969cc68691445b7a560b1063b2453c237b2447d98ddcc95e035d5efd06",
+    "tests/e2e/repricer-r1.spec.ts": "0d93c3a9364acaf5c6a4f3b6bbec3e3124d6af62dd0c594d4cd382ab69f091b3",
+    "tests/fixtures/r3-application.ts": "73f5a35a4232988c2d546f9cef9142193f68c023a3d6376588d7e6eb035d6e82",
+    "tests/repricer-r1.test.ts": "9b2e4cb65bdf5af61fe18878d7d075f646464e166929dfabbaa7f68ba66c6b85"
+  },
+  "artifactSha256": {
+    "reports/r31-application-benchmark-checkpoint.json": "c2eb82fd6a5878c71affaa2eedfc66d41e641296eb37f76c34844e82141c7fcc",
+    "reports/r31-application-benchmark-initial.json": "4653b8d221a936f7e6a984521676e7f9954a3920a0d2bb4e4d8490a66c013977",
+    "reports/r31-application-benchmark.json": "33fd3b21be12d54773f9d82c5a2051d3c567c3f0b7b8b1f06172387ca08404f7",
+    "reports/r31-audit.json": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32",
+    "reports/r31-baseline.json": "2a1f48730a4885b51126c50a168cfb0d0616f742cafc24c129422a0cf27ee169",
+    "reports/r31-browser-final.json": "176ebf70c7bf5ab8fc621099e1386dc9820484fb2e1d34d6096fb82f22bf4899",
+    "reports/r31-browser-initial.json": "d8c3dadfb5394d26faf0262935d08756a705a73338740d94a678724cebc73467",
+    "reports/r31-built-smoke.json": "8d4a1572f5a532af963dc28f5c648f72468dd2aad1160299a214f91f8aed7fba",
+    "reports/r31-native-checkpoint.json": "cafe363685de261c69f67322839e3e7da8e236ca4f4903905ef22fb1e329c444",
+    "reports/r31-native-initial.json": "85152a2b4bd5bb20356f69daa8ff2a57fe31ef45d75257cba95baf624c9d6801",
+    "reports/r31-native-qualification.json": "7de927e0efb441777c5db6aec35bef9045b9224b47bd96f50a9d0cb521415901",
+    "reports/r31-review-regressions.json": "f717458c21cd7795887f177dda8626f62728d88c3c95cf2980ceaee248c37778",
+    "reports/r31-unit-results.json": "354f4561a12f2fe8bba3e9770703c63b6543493a23b45ec402cfe165e1eeae1f"
+  },
+  "hashMethod": "SHA-256 of UTF-8 text with CRLF normalized to LF, matching portable Git checkouts. Evidence commit follows sourceHead and adds reports/scripts/docs only; consult Git history for its hash."
+}

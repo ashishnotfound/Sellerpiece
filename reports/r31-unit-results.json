@@ -1,0 +1,2037 @@
+{
+  "recordedAt": "2026-10-24T14:19:47.230Z",
+  "command": "npm test -- --maxWorkers=1",
+  "numPassedTests": 403,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numPassedTestSuites": 80,
+  "success": true,
+  "files": [
+    {
+      "file": "tests/ai-engine.test.ts",
+      "status": "passed",
+      "durationMs": 78.477294921875,
+      "assertions": [
+        {
+          "name": "discards private draft-assistance results while retaining usage and refusing automatic replay",
+          "status": "passed"
+        },
+        {
+          "name": "routes vision exclusively to the verified compatible model and respects provider priority",
+          "status": "passed"
+        },
+        {
+          "name": "routes bounded listing_copy tasks through the same quotas and structured validation",
+          "status": "passed"
+        },
+        {
+          "name": "routes bounded analysis tasks through the same quotas and structured validation",
+          "status": "passed"
+        },
+        {
+          "name": "routes bounded assistant tasks through the same quotas and structured validation",
+          "status": "passed"
+        },
+        {
+          "name": "reuses completed idempotent results without another model or inference call",
+          "status": "passed"
+        },
+        {
+          "name": "does not fall back or resend after an uncertain transport outcome",
+          "status": "passed"
+        },
+        {
+          "name": "falls back only after definitive rejection to a task-compatible configured model",
+          "status": "passed"
+        },
+        {
+          "name": "fails closed before network calls when quotas deny reservation or prices are unknown",
+          "status": "passed"
+        },
+        {
+          "name": "rejects fabricated metrics, unsupported evidence and duplicate or irrelevant phrases",
+          "status": "passed"
+        },
+        {
+          "name": "validates structured output without retries after malformed JSON",
+          "status": "passed"
+        },
+        {
+          "name": "validates real image-result structures and a minimal unambiguous diagnostic protocol",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/ai-provider.test.ts",
+      "status": "passed",
+      "durationMs": 52.74951171875,
+      "assertions": [
+        {
+          "name": "sends exact configured model to fixed endpoint and validates real usage",
+          "status": "passed"
+        },
+        {
+          "name": "rejects missing model IDs without silently substituting another model",
+          "status": "passed"
+        },
+        {
+          "name": "classifies HTTP 401 and redacts provider messages",
+          "status": "passed"
+        },
+        {
+          "name": "classifies HTTP 404 and redacts provider messages",
+          "status": "passed"
+        },
+        {
+          "name": "classifies HTTP 429 and redacts provider messages",
+          "status": "passed"
+        },
+        {
+          "name": "classifies HTTP 500 and redacts provider messages",
+          "status": "passed"
+        },
+        {
+          "name": "treats timeouts and malformed successful responses as uncertain without retrying",
+          "status": "passed"
+        },
+        {
+          "name": "does not fabricate token counts and limits error disclosure",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/amazon-automation.test.ts",
+      "status": "passed",
+      "durationMs": 84.5400390625,
+      "assertions": [
+        {
+          "name": "submits only a non-persistent listing preview and rejects protected listings before network access",
+          "status": "passed"
+        },
+        {
+          "name": "uses the requested SKU's MyOffer ownership rather than a sibling seller offer",
+          "status": "passed"
+        },
+        {
+          "name": "validates authorized offer data, excludes own offer, and preserves missing Featured Offer signals",
+          "status": "passed"
+        },
+        {
+          "name": "rejects currency mismatch, missing own price and real HTTP failures",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/amazon-schemas.test.ts",
+      "status": "passed",
+      "durationMs": 41.322998046875,
+      "assertions": [
+        {
+          "name": "rejects invalid Amazon quantities instead of accepting typed casts",
+          "status": "passed"
+        },
+        {
+          "name": "normalizes numeric campaign IDs and rejects invalid report rows",
+          "status": "passed"
+        },
+        {
+          "name": "bounds downloads while consuming the stream",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/amazon.test.ts",
+      "status": "passed",
+      "durationMs": 41.438720703125,
+      "assertions": [
+        {
+          "name": "credential encryption encrypts refresh tokens with authenticated encryption",
+          "status": "passed"
+        },
+        {
+          "name": "credential encryption rejects tampering and invalid keys",
+          "status": "passed"
+        },
+        {
+          "name": "credential encryption stores one-way OAuth state hashes",
+          "status": "passed"
+        },
+        {
+          "name": "Amazon request recovery retries throttles and retains request parameters",
+          "status": "passed"
+        },
+        {
+          "name": "Amazon request recovery does not retry missing permissions",
+          "status": "passed"
+        },
+        {
+          "name": "Amazon request recovery bounds retries on unavailable APIs",
+          "status": "passed"
+        },
+        {
+          "name": "Amazon request recovery rejects non-API paths to prevent secret forwarding",
+          "status": "passed"
+        },
+        {
+          "name": "financial normalization does not double count advertising invoice fees or assume tax recoverability",
+          "status": "passed"
+        },
+        {
+          "name": "financial normalization flags item/transaction discrepancies for review instead of adding an aggregate twice",
+          "status": "passed"
+        },
+        {
+          "name": "financial normalization converts decimal strings without floating-point drift",
+          "status": "passed"
+        },
+        {
+          "name": "financial normalization uses leaf charges without adding parent totals twice",
+          "status": "passed"
+        },
+        {
+          "name": "financial normalization keeps unmapped tax/transfer components out of profit pending review",
+          "status": "passed"
+        },
+        {
+          "name": "financial normalization classifies principal refunds and fee credits with the correct sign",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/api.test.ts",
+      "status": "passed",
+      "durationMs": 4302.64794921875,
+      "assertions": [
+        {
+          "name": "fixture API boundaries persists paused enrollment independently and rejects contradictory enrollment flags",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries persists and clears validated product overrides without changing financial records",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries enforces automation configuration boundaries and persists explicit listing protection",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries saves exact report filters and rejects invalid metric and date definitions",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries reconciles a settlement once and prevents editing linked receipts",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries validates cash inputs and persists edits without touching financial events",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries rejects unauthenticated live data access and cross-site login",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries loads only clearly labeled fixture data",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries rejects foreign origins before data access",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries rejects invalid amounts and unknown edit fields",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries persists valid product edits across store instances",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries rejects mismatched marketplace currencies",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries creates and removes a custom expense",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries receives purchase orders idempotently",
+          "status": "passed"
+        },
+        {
+          "name": "fixture API boundaries does not expose fixture routes in live mode",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/auth-emails.test.ts",
+      "status": "passed",
+      "durationMs": 31.093505859375,
+      "assertions": [
+        {
+          "name": "SellerLayer authentication emails ships five editable emails with compatible layouts, security copy and fallback links",
+          "status": "passed"
+        },
+        {
+          "name": "SellerLayer authentication emails allows only public HTTPS logo URLs and escapes HTML attributes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-authority.test.ts",
+      "status": "passed",
+      "durationMs": 7.296630859375,
+      "assertions": [
+        {
+          "name": "supports absent schema only while disabled and fails closed on unavailable authority",
+          "status": "passed"
+        },
+        {
+          "name": "rechecks authority after a legacy read so concurrent activation cannot return the archive",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-actions.test.ts",
+      "status": "passed",
+      "durationMs": 258.65380859375,
+      "assertions": [
+        {
+          "name": "preserves the full R1 Maximize profit decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the full R1 Maximize sales decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the full R1 Liquidation decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the full R1 Match lowest decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the full R1 Undercut lowest decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the full R1 Featured offer decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the full R1 Sales velocity decision with selected normalized inputs",
+          "status": "passed"
+        },
+        {
+          "name": "requires exact selected versions and generation and rejects simulation seeding",
+          "status": "passed"
+        },
+        {
+          "name": "preserves PPC recommendations and aggregate context while omitting unrelated products",
+          "status": "passed"
+        },
+        {
+          "name": "revalidates protected at approval without applying a live price",
+          "status": "passed"
+        },
+        {
+          "name": "revalidates stale at approval without applying a live price",
+          "status": "passed"
+        },
+        {
+          "name": "revalidates stop at approval without applying a live price",
+          "status": "passed"
+        },
+        {
+          "name": "revalidates cost at approval without applying a live price",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-application.test.ts",
+      "status": "passed",
+      "durationMs": 83.68701171875,
+      "assertions": [
+        {
+          "name": "hydrates authoritative current state with versions without downloading retained histories",
+          "status": "passed"
+        },
+        {
+          "name": "reads exact selected financial and safety context while excluding unrelated models",
+          "status": "passed"
+        },
+        {
+          "name": "persists selected recommendations and retries once without rewriting another SKU or canonical state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-client.test.ts",
+      "status": "passed",
+      "durationMs": 22.124267578125,
+      "assertions": [
+        {
+          "name": "merges one listing receipt without discarding other listings or accepting an older replay",
+          "status": "passed"
+        },
+        {
+          "name": "refuses a receipt with an unseen intervening generation instead of silently losing another change",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-database.test.ts",
+      "status": "passed",
+      "durationMs": 344.013916015625,
+      "assertions": [
+        {
+          "name": "atomically activates exact normalized state, archives legacy JSON and fences legacy writes",
+          "status": "passed"
+        },
+        {
+          "name": "updates only the affected listing, uses per-listing CAS and replays an identical intent once",
+          "status": "passed"
+        },
+        {
+          "name": "rejects immutable conflicts and partial stale batches without persisting their earlier changes",
+          "status": "passed"
+        },
+        {
+          "name": "rejects unknown deletion kinds and unversioned model history append",
+          "status": "passed"
+        },
+        {
+          "name": "does not permit deletion and recreation of an immutable decision identity",
+          "status": "passed"
+        },
+        {
+          "name": "binds a repricer record to its canonical target rather than a conflicting extra identity",
+          "status": "passed"
+        },
+        {
+          "name": "bounds version-key bytes as well as record count",
+          "status": "passed"
+        },
+        {
+          "name": "fences direct canonical deletion while normalized state is authoritative",
+          "status": "passed"
+        },
+        {
+          "name": "rejects activation with conflicting financial snapshots at the same product and revision",
+          "status": "passed"
+        },
+        {
+          "name": "fences moving a canonical row out of an activated tenant",
+          "status": "passed"
+        },
+        {
+          "name": "keeps archives and immutable history safe against direct service-role rewrites",
+          "status": "passed"
+        },
+        {
+          "name": "invalidates per-SKU inputs when authoritative products/costs/orders change and configuration on preference changes",
+          "status": "passed"
+        },
+        {
+          "name": "returns bounded immutable history pages using stable cursors and denies foreign tenant access",
+          "status": "passed"
+        },
+        {
+          "name": "allows authorized direct product edits to maintain counters while denying client counter mutation",
+          "status": "passed"
+        },
+        {
+          "name": "resolves new approval identity and requires its parent proposal and listing version",
+          "status": "passed"
+        },
+        {
+          "name": "preserves monotonic listing identity versions across deletion and recreation",
+          "status": "passed"
+        },
+        {
+          "name": "rejects conflicting normalized financial revisions on every append",
+          "status": "passed"
+        },
+        {
+          "name": "does not grant the service role a truncate bypass around immutable records",
+          "status": "passed"
+        },
+        {
+          "name": "does not silently choose between conflicting canonical and projected immutable histories on activation",
+          "status": "passed"
+        },
+        {
+          "name": "retains financial revisions even if a service caller tries to rewrite a model directly",
+          "status": "passed"
+        },
+        {
+          "name": "rejects financial record reclassification and identity changes",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the prior reviewed model before accepting its next financial revision",
+          "status": "passed"
+        },
+        {
+          "name": "reads only selected listing enrollment inputs and rejects unauthorized context access",
+          "status": "passed"
+        },
+        {
+          "name": "preserves the legacy UTC upper window for enrollment across seller midnight",
+          "status": "passed"
+        },
+        {
+          "name": "persists bounded enrollment edits and replays receipts after subsequent edits without duplicate effects",
+          "status": "passed"
+        },
+        {
+          "name": "allows tenant retirement to cascade through immutable archives without orphaning records",
+          "status": "passed"
+        },
+        {
+          "name": "materializes current normalized data on rollback instead of reviving an obsolete archive",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-http.test.ts",
+      "status": "passed",
+      "durationMs": 167.607421875,
+      "assertions": [
+        {
+          "name": "keeps the route disabled by default without making privileged requests",
+          "status": "passed"
+        },
+        {
+          "name": "uses authenticated workspace identity and the original receipt on retry",
+          "status": "passed"
+        },
+        {
+          "name": "denies viewer writes and cross-origin requests before privileged RPCs",
+          "status": "passed"
+        },
+        {
+          "name": "validates cursor history and derives read identity for viewers",
+          "status": "passed"
+        },
+        {
+          "name": "persists a critical action through the actual live router and replays its original receipt",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-hydration.test.ts",
+      "status": "passed",
+      "durationMs": 98.341796875,
+      "assertions": [
+        {
+          "name": "hydrates the actual application loader from normalized records, preserving metadata and excluding credentials",
+          "status": "passed"
+        },
+        {
+          "name": "fails closed on a disabled active tenant and uses current materialized legacy state after explicit rollback",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-repository.test.ts",
+      "status": "passed",
+      "durationMs": 40.10498046875,
+      "assertions": [
+        {
+          "name": "keeps R1 assignment behavior while emitting only affected assignments",
+          "status": "passed"
+        },
+        {
+          "name": "keeps R1 pauseListings behavior while emitting only affected assignments",
+          "status": "passed"
+        },
+        {
+          "name": "keeps R1 listingBounds behavior while emitting only affected assignments",
+          "status": "passed"
+        },
+        {
+          "name": "rejects unsupported operations, duplicate selections and forged versions",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-safety.test.ts",
+      "status": "passed",
+      "durationMs": 416.510009765625,
+      "assertions": [
+        {
+          "name": "persists monotonic financial review/history and invalidates the separate PPC estimate",
+          "status": "passed"
+        },
+        {
+          "name": "records actionable recommendation and revalidates changed inputs before approval",
+          "status": "passed"
+        },
+        {
+          "name": "hydrates an old legacy model's prior financial revision without rewriting its historical body",
+          "status": "passed"
+        },
+        {
+          "name": "persists provider-shaped observations with immutable retry receipts without invoking a provider",
+          "status": "passed"
+        },
+        {
+          "name": "loads real PPC budget evidence and global campaign spending in the scoped SQL context",
+          "status": "passed"
+        },
+        {
+          "name": "persists rejection and stop without requiring catalog history, and prevents assigned-profile deletion",
+          "status": "passed"
+        },
+        {
+          "name": "pins generation between context and commit and rolls back an interrupted transaction",
+          "status": "passed"
+        },
+        {
+          "name": "denies public/client RPCs and direct foreign tenant reads through actual database roles",
+          "status": "passed"
+        },
+        {
+          "name": "does not exempt actual price events from listing CAS even when a SKU is named all",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back current normalized configuration and decisions without resurrecting the archive",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation-v3-transport.test.ts",
+      "status": "passed",
+      "durationMs": 54.070068359375,
+      "assertions": [
+        {
+          "name": "bounds distinct PPC listings rather than campaign count",
+          "status": "passed"
+        },
+        {
+          "name": "reuses the original intent after two lost responses even when local versions have refreshed",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/automation.test.ts",
+      "status": "passed",
+      "durationMs": 170.9892578125,
+      "assertions": [
+        {
+          "name": "automation execution safety rejects unsupported negative/product targeting and creates valid negatives paused",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety bulk pauses simulation campaigns without touching financial records",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety requires explicit enablement and keeps dry runs separate from real prices and finances",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety binds approvals to current proposals and applies a simulation exactly once",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety invalidates pending approvals on protection or emergency-stop changes",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety rejects unknown settings and unbounded prices at the API boundary",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety enforces campaign budget caps and creates campaigns paused",
+          "status": "passed"
+        },
+        {
+          "name": "automation execution safety never substitutes fixture data or simulated mutations in live mode",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/bulk-api.test.ts",
+      "status": "passed",
+      "durationMs": 647.557861328125,
+      "assertions": [
+        {
+          "name": "recovers authorization-waiting drafts while refusing uncertain submissions",
+          "status": "passed"
+        },
+        {
+          "name": "persists an import with source checksum and paginates 1000 rows",
+          "status": "passed"
+        },
+        {
+          "name": "maps, edits, restores, validates, reloads and exports without authorization",
+          "status": "passed"
+        },
+        {
+          "name": "denies unsafe source origins, malformed uploads and oversized uploads",
+          "status": "passed"
+        },
+        {
+          "name": "uses compare-and-swap leases, survives restarts and never resends expired external work",
+          "status": "passed"
+        },
+        {
+          "name": "persists failure after the last expired validation lease and cannot run cancelled work",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/bulk-domain.test.ts",
+      "status": "passed",
+      "durationMs": 19.60302734375,
+      "assertions": [
+        {
+          "name": "maps only confirmed destinations from actual schemas; reports column errors",
+          "status": "passed"
+        },
+        {
+          "name": "blocks duplicate SKUs, missing information and stale or wrong marketplace schemas",
+          "status": "passed"
+        },
+        {
+          "name": "validates parent/child themes and rejects orphan and mismatched families",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/bulk-feed.test.ts",
+      "status": "passed",
+      "durationMs": 36.668701171875,
+      "assertions": [
+        {
+          "name": "commits durable intent before createFeed and never retries uncertain POST",
+          "status": "passed"
+        },
+        {
+          "name": "rejects untrusted document download/upload hosts",
+          "status": "passed"
+        },
+        {
+          "name": "maps partial processing failures to original rows and refuses incomplete reports",
+          "status": "passed"
+        },
+        {
+          "name": "tracks pending feed status without claiming processed or live listings",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/bulk-import.test.ts",
+      "status": "passed",
+      "durationMs": 263.966796875,
+      "assertions": [
+        {
+          "name": "retains original spreadsheet row numbers across blank rows",
+          "status": "passed"
+        },
+        {
+          "name": "imports quoted CSV and preserves untrusted formulas as inert strings",
+          "status": "passed"
+        },
+        {
+          "name": "imports 1000 XLSX rows and refuses spreadsheet formulas",
+          "status": "passed"
+        },
+        {
+          "name": "refuses empty, malformed and unsafe-header files",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/bulk-security.test.ts",
+      "status": "passed",
+      "durationMs": 38.46533203125,
+      "assertions": [
+        {
+          "name": "round-trips SellerPiece draft exports without importing a forged schema ID",
+          "status": "passed"
+        },
+        {
+          "name": "does not fabricate attributes when schema or mappings are missing",
+          "status": "passed"
+        },
+        {
+          "name": "preserves malformed-source diagnostics through edits and history checkpoints",
+          "status": "passed"
+        },
+        {
+          "name": "rejects unknown schema paths and malformed JSON with row and column diagnostics",
+          "status": "passed"
+        },
+        {
+          "name": "rejects orphan children, duplicate parents and mixed-marketplace families",
+          "status": "passed"
+        },
+        {
+          "name": "rejects repeated child dimensions and unsupported variation themes",
+          "status": "passed"
+        },
+        {
+          "name": "rejects report identity changes and maps an optional-code error to the original row",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/cashflow.test.ts",
+      "status": "passed",
+      "durationMs": 117.05908203125,
+      "assertions": [
+        {
+          "name": "cash and settlement ledger uses pre-period opening cash, isolates currencies and separates pending cash",
+          "status": "passed"
+        },
+        {
+          "name": "cash and settlement ledger posts observed receipt once, records discrepancy and refuses changed replay",
+          "status": "passed"
+        },
+        {
+          "name": "cash and settlement ledger does not alter profit events or expenses when receiving cash",
+          "status": "passed"
+        },
+        {
+          "name": "cash and settlement ledger supports negative Amazon disbursements without treating them as inflows",
+          "status": "passed"
+        },
+        {
+          "name": "cash and settlement ledger fails closed on fractional and unsafe cumulative money",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/catalog-query.test.ts",
+      "status": "passed",
+      "durationMs": 3.052978515625,
+      "assertions": [
+        {
+          "name": "uses documented pageToken and a 24-hour overlapping incremental listing window",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/costs.test.ts",
+      "status": "passed",
+      "durationMs": 27.3701171875,
+      "assertions": [
+        {
+          "name": "applies cost periods to historical orders and preserves return credit signs",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/database.test.ts",
+      "status": "passed",
+      "durationMs": 528.8544921875,
+      "assertions": [
+        {
+          "name": "Postgres tenant isolation atomically accepts mass rows once, retains edited drafts on replay and denies cross-tenant media",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation separates platform ownership from seller roles and protects all private admin records",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation keeps provider ciphertext server-only and audits credential changes without the secret",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation derives distinct visitors and logins from real event records without historical inventions",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation retains bulk history without preventing workspace membership removal",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation isolates bulk jobs, original files, templates and submission claims; denies forged actors and stale writes",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation reserves overlapping bulk SKUs atomically and denies invalid leases and browser execution",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation keeps the privileged listing permission helper service-only",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation persists listing revisions atomically and rejects cross-tenant access, direct client writes and stale versions",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation does not reuse listing submission IDs for another revision and records uncertain outcomes without resubmitting",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation opens registration without approval while requiring verified email for direct RLS access",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation reconciles actual records outside the window without exposing another seller's history",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation provisions once and ignores client metadata for permissions",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation blocks pending and suspended users even with valid workspace memberships",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation revokes RLS access when the managed session has been removed",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation checks actor membership for onboarding and atomic imports",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation persists enrollment separately from profile assignment in tenant-scoped state and projections",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation locks automation revisions, isolates rules and denies client or foreign approvals",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation isolates saved reports and rejects viewer or foreign writes",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation removes deleted profile projections transactionally without deleting price history or another seller's profiles",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation isolates cash records and blocks direct client writes",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation receives settlements in one transaction, rejects changed retries and protects cash history",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation commits product costs and audit records atomically and rolls back invalid costs",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation consumes OAuth state once and rejects expired state",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation denies client invocation of credential RPCs",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation blocks viewer mutations",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation receives purchase orders atomically and only once",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation restricts reads to own tenant",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation prevents cross-tenant insert",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation prevents moving a row to another tenant",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation cannot grant itself membership in another tenant",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation isolates 20 seller accounts by indexed tenant keys",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation blocks anonymous financial data access",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation enforces tenant-scoped event uniqueness and integral amounts",
+          "status": "passed"
+        },
+        {
+          "name": "Postgres tenant isolation keeps encrypted credentials outside the data API",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3A durable AI budgets and research isolation denies spending by default and atomically reserves only approved bounded work",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3A durable AI budgets and research isolation preserves uncertain charges and denies cross-tenant operations and direct writes",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3A durable AI budgets and research isolation recovers expired unsent reservations and honors budget revocation immediately before send",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/dispatch.test.ts",
+      "status": "passed",
+      "durationMs": 159.326171875,
+      "assertions": [
+        {
+          "name": "rejects anonymous, wrong and browser-origin dispatches",
+          "status": "passed"
+        },
+        {
+          "name": "exits an empty queue and persists bounded checkpoints across dispatches",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/expense-allocation.test.ts",
+      "status": "passed",
+      "durationMs": 4.0830078125,
+      "assertions": [
+        {
+          "name": "amortizes integer costs without losing minor units and allocates to a product",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/finance.test.ts",
+      "status": "passed",
+      "durationMs": 33.334716796875,
+      "assertions": [
+        {
+          "name": "financial ledger replaces product estimates with unallocated actual order totals without double counting",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger subtracts discounts, refunds and each cost exactly once",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger deduplicates replayed event identifiers",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger rejects conflicting duplicate records",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger replaces estimated components with actual records",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger keeps multiple actual fees in the same component",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger reverses COGS only when an explicit sellable-return credit exists",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger isolates tenants and currencies",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger returns null ratios without denominators",
+          "status": "passed"
+        },
+        {
+          "name": "financial ledger rejects fractional minor units and unsafe integers",
+          "status": "passed"
+        },
+        {
+          "name": "operating calculations replaces estimates before period filtering so actuals cannot be counted again in another period",
+          "status": "passed"
+        },
+        {
+          "name": "operating calculations forecasts a reorder from available and inbound stock",
+          "status": "passed"
+        },
+        {
+          "name": "operating calculations does not invent velocity for products without sales",
+          "status": "passed"
+        },
+        {
+          "name": "operating calculations compares equal inclusive calendar periods across month boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "operating calculations escapes CSV and prevents spreadsheet formula injection",
+          "status": "passed"
+        },
+        {
+          "name": "operating calculations expands monthly expenses without drifting at month end",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/history.test.ts",
+      "status": "passed",
+      "durationMs": 181.040283203125,
+      "assertions": [
+        {
+          "name": "does not silently truncate historical chart data after two years",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/import-validation.test.ts",
+      "status": "passed",
+      "durationMs": 30.18603515625,
+      "assertions": [
+        {
+          "name": "tenant safe record imports accepts existing product contracts and rejects tenant or source injection",
+          "status": "passed"
+        },
+        {
+          "name": "tenant safe record imports rejects duplicate keys, nonintegral money and mismatched currency",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/listing-api.test.ts",
+      "status": "passed",
+      "durationMs": 139.69677734375,
+      "assertions": [
+        {
+          "name": "persistent listing API never advertises live fixture publishing even if runtime flags are set",
+          "status": "passed"
+        },
+        {
+          "name": "persistent listing API creates an empty-statistics draft and retrieves it through paginated search",
+          "status": "passed"
+        },
+        {
+          "name": "persistent listing API rejects duplicate SKUs and stale writes while preserving revisions",
+          "status": "passed"
+        },
+        {
+          "name": "persistent listing API duplicates into a new SKU choice and never claims disconnected validation is ready",
+          "status": "passed"
+        },
+        {
+          "name": "persistent listing API rejects unsafe attributes, secret-like image URLs and cross-site mutation",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/listing-media.test.ts",
+      "status": "passed",
+      "durationMs": 539.540771484375,
+      "assertions": [
+        {
+          "name": "decodes real JPEG and PNG content and rejects unsupported, truncated and oversized images",
+          "status": "passed"
+        },
+        {
+          "name": "retains bytes idempotently under a verified content hash and rejects traversal/checksum substitutions",
+          "status": "passed"
+        },
+        {
+          "name": "validates a bounded concurrent batch of distinct in-memory PNG and JPEG fixtures",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/listing-provider.test.ts",
+      "status": "passed",
+      "durationMs": 39.5048828125,
+      "assertions": [
+        {
+          "name": "Amazon listing adapter contracts (synthetic responses) downloads only a trusted AWS schema and verifies the actual checksum",
+          "status": "passed"
+        },
+        {
+          "name": "Amazon listing adapter contracts (synthetic responses) uses nonpersistent preview mode and safely encodes the seller/SKU",
+          "status": "passed"
+        },
+        {
+          "name": "Amazon listing adapter contracts (synthetic responses) does not blindly retry a persistent write after an ambiguous provider error",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/listings.test.ts",
+      "status": "passed",
+      "durationMs": 44.53564453125,
+      "assertions": [
+        {
+          "name": "listing validation and protection checks ASIN protection against the submitted attributes as well as draft metadata",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection keeps variation publishing blocked until family semantics are implemented",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection rejects a mismatch between an offer ASIN and the actual payload attributes",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection reuses canonical per-product protected enrollment flags",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection keeps incomplete disconnected drafts editable without claiming Amazon readiness",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection evaluates real conditional requirements without coercing or inventing attributes",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection counts UTF-8 bytes, rejects the wrong marketplace and stale definitions",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection validates selector combinations rather than unrelated values",
+          "status": "passed"
+        },
+        {
+          "name": "listing validation and protection enforces SKU, parent family, ASIN and whole-catalog protections",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/local-bulk.test.ts",
+      "status": "passed",
+      "durationMs": 216.974609375,
+      "assertions": [
+        {
+          "name": "parses 1000 local workbook rows with the same safe scalar contracts",
+          "status": "passed"
+        },
+        {
+          "name": "keeps local identities separate and handles unavailable IndexedDB",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/mass-api.test.ts",
+      "status": "passed",
+      "durationMs": 503.39501953125,
+      "assertions": [
+        {
+          "name": "enforces the server image allowance before uploading storage bytes",
+          "status": "passed"
+        },
+        {
+          "name": "reports a blank item name per product and still accepts the valid product",
+          "status": "passed"
+        },
+        {
+          "name": "accepts chunked image-backed drafts, survives restart/replay and does not duplicate rows",
+          "status": "passed"
+        },
+        {
+          "name": "retains successful drafts and useful errors for invalid and duplicate products",
+          "status": "passed"
+        },
+        {
+          "name": "rejects changed idempotency snapshots, invalid images, premature processing and anonymous live access",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/mass-editor.test.ts",
+      "status": "passed",
+      "durationMs": 19.631103515625,
+      "assertions": [
+        {
+          "name": "assigns a definition selected before the first product and clears stale inherited definitions when the type changes",
+          "status": "passed"
+        },
+        {
+          "name": "creates complete variation relationships that survive shared updates",
+          "status": "passed"
+        },
+        {
+          "name": "updates inherited values while preserving explicit overrides, including empty overrides",
+          "status": "passed"
+        },
+        {
+          "name": "keeps row identity and image association across duplicate, reorder and deletion",
+          "status": "passed"
+        },
+        {
+          "name": "bounds batch size and exports clean local metadata, without cloud acceptance identity",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/periods.test.ts",
+      "status": "passed",
+      "durationMs": 256.256591796875,
+      "assertions": [
+        {
+          "name": "uses Monday weeks including year boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "preserves financial totals across daily, weekly, monthly and yearly buckets",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/pkce.test.ts",
+      "status": "passed",
+      "durationMs": 183.40283203125,
+      "assertions": [
+        {
+          "name": "default mail PKCE protocol rejects login for an unverified account without creating a session",
+          "status": "passed"
+        },
+        {
+          "name": "default mail PKCE protocol requests signup verification and rate-limits normalized email addresses",
+          "status": "passed"
+        },
+        {
+          "name": "default mail PKCE protocol rejects malformed resend requests before calling the provider",
+          "status": "passed"
+        },
+        {
+          "name": "default mail PKCE protocol consumes confirmation once, redirects to onboarding, and rejects reused/expired links",
+          "status": "passed"
+        },
+        {
+          "name": "default mail PKCE protocol binds recovery to the initiating browser and uses a sealed recovery session",
+          "status": "passed"
+        },
+        {
+          "name": "default mail PKCE protocol exchanges a signup code as an account session without recovery privileges",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/platform-admin.test.ts",
+      "status": "passed",
+      "durationMs": 199.782958984375,
+      "assertions": [
+        {
+          "name": "denies seller and anonymous identities and gates every privileged route behind MFA",
+          "status": "passed"
+        },
+        {
+          "name": "requires MFA and exact confirmation for AI budgets and inference tests",
+          "status": "passed"
+        },
+        {
+          "name": "validates report windows and passes bounded pagination and timezone to the database",
+          "status": "passed"
+        },
+        {
+          "name": "encrypts provider credentials and excludes their plaintext from responses",
+          "status": "passed"
+        },
+        {
+          "name": "produces valid CSV, XLSX and PDF operational exports and records audit metadata",
+          "status": "passed"
+        },
+        {
+          "name": "keeps visitor collection disabled and rejects cross-site writes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/ppc.test.ts",
+      "status": "passed",
+      "durationMs": 54.488037109375,
+      "assertions": [
+        {
+          "name": "recommends bounded budget changes using utilization and profit evidence",
+          "status": "passed"
+        },
+        {
+          "name": "keeps contribution explicitly estimated and detects aggregate amount overflow",
+          "status": "passed"
+        },
+        {
+          "name": "calculates CTR, CPC, conversion and zero denominators without attributing extra revenue",
+          "status": "passed"
+        },
+        {
+          "name": "raises profitable bids within caps and lowers spend without orders",
+          "status": "passed"
+        },
+        {
+          "name": "rejects insufficient, stale, disabled or stopped optimization",
+          "status": "passed"
+        },
+        {
+          "name": "suggests negatives from spend/no orders without activating or spending",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/precision.test.ts",
+      "status": "passed",
+      "durationMs": 2.3994140625,
+      "assertions": [
+        {
+          "name": "does not lose a minor unit in a large intermediate expression",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/r2-database.test.ts",
+      "status": "passed",
+      "durationMs": 115.17041015625,
+      "assertions": [
+        {
+          "name": "does not rewrite unchanged editable tuples, retains canonical history and changes only the modified row",
+          "status": "passed"
+        },
+        {
+          "name": "preserves first historical values, duplicate-ID behavior and profile removal",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back malformed saves and rejects missing revisions and stale replay",
+          "status": "passed"
+        },
+        {
+          "name": "denies authenticated writes, foreign workspaces and reads outside membership",
+          "status": "passed"
+        },
+        {
+          "name": "retains derived projections with mixed duplicate IDs and repairs orphan profiles",
+          "status": "passed"
+        },
+        {
+          "name": "restores the previous function without losing canonical or historical records",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/r2-process-recovery.test.ts",
+      "status": "passed",
+      "durationMs": 11982.96044921875,
+      "assertions": [
+        {
+          "name": "recovers persisted checkpoints after process loss before send and after receiver commit",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/r2-recovery.test.ts",
+      "status": "passed",
+      "durationMs": 117.077880859375,
+      "assertions": [
+        {
+          "name": "rejects a source event that would exceed the singleton receiver envelope",
+          "status": "passed"
+        },
+        {
+          "name": "limits expired-lease cleanup as well as newly claimed work",
+          "status": "passed"
+        },
+        {
+          "name": "rejects a null claim limit rather than making the queue unbounded",
+          "status": "passed"
+        },
+        {
+          "name": "deduplicates acknowledged-lost delivery and rejects conflicting payload or foreign tenant",
+          "status": "passed"
+        },
+        {
+          "name": "bounds batches and rejects duplicate IDs atomically",
+          "status": "passed"
+        },
+        {
+          "name": "keeps a monotonic persisted reconciliation checkpoint under stale and conflicting delivery",
+          "status": "passed"
+        },
+        {
+          "name": "accepts equivalent revisions with different event IDs in one replay batch",
+          "status": "passed"
+        },
+        {
+          "name": "persists work before delivery, fences expired leases, retries and dead-letters after five attempts",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/r25-qualification.test.ts",
+      "status": "passed",
+      "durationMs": 10421.569091796875,
+      "assertions": [
+        {
+          "name": "qualifies the exact R2 migration against every deployed migration and restores a pre-migration backup",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/recovery-bytes.test.ts",
+      "status": "passed",
+      "durationMs": 46.82373046875,
+      "assertions": [
+        {
+          "name": "decodes a full-size portable image without changing its bytes",
+          "status": "passed"
+        },
+        {
+          "name": "rejects corrupt recovery encoding rather than storing different bytes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/report-files.test.ts",
+      "status": "passed",
+      "durationMs": 188.511962890625,
+      "assertions": [
+        {
+          "name": "writes a valid Excel workbook with literal text, numeric money and context",
+          "status": "passed"
+        },
+        {
+          "name": "generates a real PDF with context and rejects unsupported text or excessive rows",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/reports.test.ts",
+      "status": "passed",
+      "durationMs": 379.95947265625,
+      "assertions": [
+        {
+          "name": "report source data uses active filters and respects percentage units and missing ratios",
+          "status": "passed"
+        },
+        {
+          "name": "report source data supports every report kind without mixing currencies or pretending settled estimates are cash",
+          "status": "passed"
+        },
+        {
+          "name": "report source data rejects unknown metrics rather than silently omitting financial values",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/repricer-audit.test.ts",
+      "status": "passed",
+      "durationMs": 218.656982421875,
+      "assertions": [
+        {
+          "name": "holds at the configured floor and compares shipping-inclusive competitor prices",
+          "status": "passed"
+        },
+        {
+          "name": "pauses missing Featured Offer, pending/suppressed, stale/future observations and missing/stale costs",
+          "status": "passed"
+        },
+        {
+          "name": "filters fulfillment, holds conflicting boundaries and rejects wrong-currency rules",
+          "status": "passed"
+        },
+        {
+          "name": "invalidates pending approval on rule updates, seller price edits, pause, protection, emergency stop and expiry",
+          "status": "passed"
+        },
+        {
+          "name": "never applies or authorizes a live price in any existing execution mode",
+          "status": "passed"
+        },
+        {
+          "name": "keeps floors safe across minor-unit boundaries under the configured linear cost model",
+          "status": "passed"
+        },
+        {
+          "name": "R1 regression: fresh settings do not verify very old COGS",
+          "status": "passed"
+        },
+        {
+          "name": "R1 regression: a changed ASIN rejects the old observation identity",
+          "status": "passed"
+        },
+        {
+          "name": "AUDIT R3: repeated runs create duplicate recommendation intents rather than deduplicating events",
+          "status": "passed"
+        },
+        {
+          "name": "R1 regression: recovery requires independent evidence, and core recovery also requires velocity",
+          "status": "passed"
+        },
+        {
+          "name": "R1 regression: a wrong marketplace echo is rejected before observations are stored",
+          "status": "passed"
+        },
+        {
+          "name": "AUDIT R6: full-catalog engine runs have no 500-product cap when selection is omitted",
+          "status": "passed"
+        },
+        {
+          "name": "fails closed on 500 and malformed Amazon responses using isolated transport mocks",
+          "status": "passed"
+        },
+        {
+          "name": "AUDIT R7: a synthetic fee-tier change is not selected by the flat fee model",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/repricer-financial-r1.test.ts",
+      "status": "passed",
+      "durationMs": 23.2451171875,
+      "assertions": [
+        {
+          "name": "distinguishes verified zero, unknown zero and legacy incompleteness",
+          "status": "passed"
+        },
+        {
+          "name": "holds old COGS despite freshly verified top-level settings, future dates and ambiguous tax",
+          "status": "passed"
+        },
+        {
+          "name": "evaluates tier boundaries and never uses a preceding band beyond its range",
+          "status": "passed"
+        },
+        {
+          "name": "handles minimum/maximum fees, fixed fees and all rounding modes exactly",
+          "status": "passed"
+        },
+        {
+          "name": "accounts explicitly for discounts, shipping revenue/expense and inclusive tax",
+          "status": "passed"
+        },
+        {
+          "name": "treats exclusive collected tax as pass-through and holds unsupported input credits",
+          "status": "passed"
+        },
+        {
+          "name": "searches only nonnegative revenue segments with discounts and mixed fee bases",
+          "status": "passed"
+        },
+        {
+          "name": "independently checks returned floors and candidate profit over synthetic tiers, caps and rounding",
+          "status": "passed"
+        },
+        {
+          "name": "rejects duplicate/overlapping/gapped fees, double-counted components and unsatisfiable constraints",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/repricer-r1.test.ts",
+      "status": "passed",
+      "durationMs": 201.431884765625,
+      "assertions": [
+        {
+          "name": "holds incompatible sku identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible asin identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible marketplace identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible currency identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible seller identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible accountRevision identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible tenant identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible fulfillment identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds incompatible revision identity before a recommendation",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe unknown-zero inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe missing-shipping inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe old-cogs inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe legacy inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe ineligible inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe unknown-eligibility inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe future inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe stale inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe partial-empty inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "holds unsafe filtered inputs with structured explanations",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Match lowest with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Undercut lowest with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Featured offer with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Sales velocity with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Maximize profit with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Maximize sales with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "preserves Liquidation with valid reviewed inputs",
+          "status": "passed"
+        },
+        {
+          "name": "rechecks current costs, eligibility and identity at approval even without a workspace revision change",
+          "status": "passed"
+        },
+        {
+          "name": "retains historical cost versions and requires current model revision, reviewed source and exact tenant binding",
+          "status": "passed"
+        },
+        {
+          "name": "uses seller-calendar effective costs across India midnight",
+          "status": "passed"
+        },
+        {
+          "name": "revalidates a final target across an unsafe fee discontinuity above a safe floor",
+          "status": "passed"
+        },
+        {
+          "name": "holds contradictory customer-paid shipping instead of financing a loss with nonexistent revenue",
+          "status": "passed"
+        },
+        {
+          "name": "selects observations by their actual instant, including ISO timezone offsets",
+          "status": "passed"
+        },
+        {
+          "name": "does not treat competitor eligibility undefined as eligibility to target the Featured Offer",
+          "status": "passed"
+        },
+        {
+          "name": "does not treat competitor eligibility false as eligibility to target the Featured Offer",
+          "status": "passed"
+        },
+        {
+          "name": "keeps financial revisions monotonic after a legacy PPC cost review",
+          "status": "passed"
+        },
+        {
+          "name": "still refuses real price application with otherwise valid live-shaped reviewed inputs",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/repricer-refinement.test.ts",
+      "status": "passed",
+      "durationMs": 312.44677734375,
+      "assertions": [
+        {
+          "name": "explicit listing enrollment names the actual conflicting boundaries rather than guessing that profit caused the conflict",
+          "status": "passed"
+        },
+        {
+          "name": "explicit listing enrollment assigns exactly three distinct SKUs without enrolling or changing any catalog price",
+          "status": "passed"
+        },
+        {
+          "name": "explicit listing enrollment enrolls paused, resumes explicitly, then excludes a removed listing while keeping protection and overrides",
+          "status": "passed"
+        },
+        {
+          "name": "explicit listing enrollment saves profile and product boundaries atomically without enrollment, and rejects other currencies",
+          "status": "passed"
+        },
+        {
+          "name": "explicit listing enrollment rechecks enrollment at approval time",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies pauses without reassigning profiles, clearing overrides or protections, and keeps paused profiles discoverable",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies requires representative 24-hour ownership coverage and does not turn unknown gaps into losses",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies keeps protected listings, emergency stops, schedules and stale costs ahead of all core strategies",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies uses fixed overrides even when the inherited formula itself is unsolvable",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies applies landed competitive thresholds after shipping and pauses if the initial reference is missing",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies runs independent core strategies on two SKUs in the same batch",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies paces upward tests and recomputes on Buy Box loss instead of oscillating blindly",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies extracts inclusive non-recoverable GST instead of charging the rate again on gross",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies duplicates without enabling or assignments, and refuses deletion of assigned profiles",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies preserves product overrides and protection through reassignment; captures initial price only on enable",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies rejects invalid formulas, impossible product ranges and forged initial prices at the API boundary",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies rechecks stricter product boundaries at approval and retains the profile name in immutable price history",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies solves ROI and margin with candidate percentage fees and keeps markup behind the profit floor",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies inherits formula limits but fixed product overrides cannot bypass profit or provider safety",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies profit strategy steps down on loss and shrinks upward testing as prices climb",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies sales strategy follows the Featured Offer and holds prices within its deadband",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies liquidation uses target stock and deadline pace, reducing only when behind",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies single-seller tests require velocity evidence and never invent competing offers",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies unavailable Buy Box, suppressed and pending listings pause; filtering everything does not become single-seller",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies initial-price envelope and changing costs constrain every strategy",
+          "status": "passed"
+        },
+        {
+          "name": "documented repricer profiles and strategies selects latest timestamp rather than insertion order",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/repricer.test.ts",
+      "status": "passed",
+      "durationMs": 67.2109375,
+      "assertions": [
+        {
+          "name": "profit protected repricing applies cost changes on the seller's calendar date across India midnight",
+          "status": "passed"
+        },
+        {
+          "name": "profit protected repricing keeps the conservative floor safe across fee/tax rounding boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "profit protected repricing computes a conservative safe minor-unit price including percentage rounding",
+          "status": "passed"
+        },
+        {
+          "name": "profit protected repricing selects explicit assignment priority and scope deterministically",
+          "status": "passed"
+        },
+        {
+          "name": "profit protected repricing compares landed offers and enforces floor/max, protection, stale data and movement limits",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/research-api.test.ts",
+      "status": "passed",
+      "durationMs": 213.268310546875,
+      "assertions": [
+        {
+          "name": "persists supplied products, groups and reviewed keywords across repository instances",
+          "status": "passed"
+        },
+        {
+          "name": "requires explicit review and rejects unapproved keyword transfers",
+          "status": "passed"
+        },
+        {
+          "name": "rejects malformed schemas, forged IDs, excess filters, cross-site writes and fixture inference",
+          "status": "passed"
+        },
+        {
+          "name": "exports bounded literal CSV and records research history without images",
+          "status": "passed"
+        },
+        {
+          "name": "applies only approved keywords to explicit bulk rows and preserves existing terms",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/schema-form.test.ts",
+      "status": "passed",
+      "durationMs": 23.8369140625,
+      "assertions": [
+        {
+          "name": "resolves local definitions and conditional/dependent required fields without changing seller values",
+          "status": "passed"
+        },
+        {
+          "name": "leaves ambiguous alternatives and remote/cyclic references explicitly unsupported",
+          "status": "passed"
+        },
+        {
+          "name": "uses definition sections without duplicating fields and retains ungrouped category fields",
+          "status": "passed"
+        },
+        {
+          "name": "combines root and allOf conditions without replacing either requirement",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/sessions.test.ts",
+      "status": "passed",
+      "durationMs": 8.34619140625,
+      "assertions": [
+        {
+          "name": "server cookie sessions sets encrypted HttpOnly, SameSite and Secure cookies without exposing tokens",
+          "status": "passed"
+        },
+        {
+          "name": "server cookie sessions rejects malformed or forged encrypted cookie values",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "passedFiles": 59
+}

@@ -1,0 +1,8 @@
+{
+  "at": "2026-10-24T08:38:00.552Z",
+  "scope": "Native PostgreSQL, fresh synthetic loopback cluster; no managed Auth, cloud or production access",
+  "port": 55441,
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: psql: error: connection to server at \"127.0.0.1\", port 55441 failed: Connection refused (0x0000274D/10061)\r\n\tIs the server running on that host and accepting TCP/IP connections?\r\n\n\n2 !== 0\n",
+  "clusterStopped": false
+}

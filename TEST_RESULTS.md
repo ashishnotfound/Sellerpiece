@@ -1,7 +1,16 @@
-# Test results — updated 23 October 2026
+# Test results — updated 24 October 2026
 
+## R3.1/R3.2 local application integration — 24 October 2026
 
-## R2.5 and dormant R3 storage/edit increment — 23 October 2026
+- Fresh baseline: **366 automated tests / 52 files passed** before edits. Final regression: **403 / 59 files passed**, zero failures/skips (100.72 s). Seven actionable strategy comparisons preserve R1 outputs; SQL-backed tests cover scoped safety evidence, financial revision continuity, changed-input approval rejection, authoritative PPC spend caps, tenant isolation, replay/CAS and rollback.
+- Final browser run: **57 passed**, zero unexpected/flaky/skipped (322.15 s). Includes real normalized UI/repository persistence, compact saves without catalog reload, lost-response replay, stale conflicts, both save/date-range response orderings, cursor histories, listing inspection and scoped accessibility. Existing legacy repricer/PPC, financial, listing/image/bulk, Auth, reports, responsive and screenshot assertions pass unchanged. The expected invalid-financial-record error boundary is still exercised.
+- The first full browser run was **54 pass / 1 fail**: the prior revision-1 expectation conflicted with corrected monotonic review history. The assertion now checks the incremented current revision and preserved prior model. New race regressions were observed failing before fixes; independent review findings and harness corrections are recorded in `reports/r31-review-regressions.json`.
+- TypeScript, lint and production build pass; existing bundle-size advisory remains. Built assets + worker-free `createApp` fixture smoke covered six pages with zero browser errors. Dependency audit: **0 known vulnerabilities** after compatible body-parser/fast-uri security patches.
+- Final native/benchmark evidence, source hashes and acceptance limits are recorded in `reports/r31-verification.json`. Previous successful checkpoints and initial failed native/benchmark trials remain separately retained. Initial large-catalog hydration remains approximately 21 MB; small edit receipts do not establish full-application/cloud capacity.
+- Default-off and provider gates remain. No Core migration, production activation/deployment, remote mutation, Amazon call/write, PPC spend or paid provider call. Controlled identity/PGlite and loopback PostgreSQL tests do not qualify managed Auth/PostgREST, exact production versions, inactive-trigger overhead or cloud performance. R3.3 remains unimplemented. See [integration report](SELLERPIECE_R3_1_R3_2.md).
+- Image regression tests passed without timeout/tolerance changes. The historical intermittent timeout still has an unconfirmed cause; no permanent fix is claimed.
+
+## Historical R2.5 and dormant R3 storage/edit increment — 23 October 2026
 
 R2.5's exact function migration is qualified within isolated staging/local compatibility scope; production deployment is blocked pending separate authorization, current verified backup and exact-version preflight. Core remains on its original 24 migrations. **R3 is incomplete and remains disabled**: normalized initial loading, recommendation/approval/PPC integration, UI cursor/patch behavior, durable repricer jobs and complete application/cloud performance qualification are unfinished. These are remaining engineering work, not external blockers.
 

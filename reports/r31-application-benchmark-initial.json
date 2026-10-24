@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-24T08:32:38.121Z",
+  "status": "Failed initial exploratory run",
+  "completedSizes": [
+    100,
+    500,
+    1000
+  ],
+  "failedSize": 5000,
+  "error": "Node fetch failed: ECONNRESET",
+  "rawTimingResults": "Not preserved: the initial script wrote only at final completion. No numeric results from this attempt are claimed.",
+  "cause": "Unconfirmed. Fresh HTTP connections and incremental evidence writes added for the next run.",
+  "initialOperations": [
+    "pauseListings",
+    "run"
+  ],
+  "limitation": "Pausing before recommendation yields a HOLD. Subsequent workload uses bounded price-limit edits so financial calculation is exercised."
+}

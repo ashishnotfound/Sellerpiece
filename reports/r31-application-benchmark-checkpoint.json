@@ -1,0 +1,302 @@
+{
+  "at": "2026-10-24T08:33:26.872Z",
+  "scope": "Isolated Express action HTTP + real normalized repositories + embedded PostgreSQL (PGlite); synthetic identity. Excludes managed Auth, PostgREST, cloud network and full createApp middleware. One sequential sample per operation/size; exploratory observations, not capacity or comparative speedup. RSS is sampled, not peak. RPC calls are external repository calls, not internal SQL query counts.",
+  "results": [
+    {
+      "count": 100,
+      "retained": false,
+      "retainedRows": 0,
+      "hydrationMs": 40.23479999999972,
+      "hydrationBytes": 422020,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 92.83959999999979,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2123,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 78000,
+            "system": 47000
+          },
+          "sampledRss": 469032960
+        },
+        {
+          "type": "run",
+          "ms": 52.16269999999986,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 12827,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 94000,
+            "system": 0
+          },
+          "sampledRss": 472674304
+        }
+      ]
+    },
+    {
+      "count": 100,
+      "retained": true,
+      "retainedRows": 500,
+      "hydrationMs": 50.784000000000106,
+      "hydrationBytes": 435141,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 11.130999999999858,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2156,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 474447872
+        },
+        {
+          "type": "run",
+          "ms": 15.148799999999937,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 19526,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 476106752
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "retained": false,
+      "retainedRows": 0,
+      "hydrationMs": 189.27729999999974,
+      "hydrationBytes": 2108820,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 32.58759999999984,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2123,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "sampledRss": 620220416
+        },
+        {
+          "type": "run",
+          "ms": 23.327100000000428,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 12827,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 596377600
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "retained": true,
+      "retainedRows": 2500,
+      "hydrationMs": 177.21529999999984,
+      "hydrationBytes": 2122041,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 9.868099999999686,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2156,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 618008576
+        },
+        {
+          "type": "run",
+          "ms": 16.20769999999993,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 19526,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 628715520
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "retained": false,
+      "retainedRows": 0,
+      "hydrationMs": 361.10109999999986,
+      "hydrationBytes": 4217320,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 32.92870000000039,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2123,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 593104896
+        },
+        {
+          "type": "run",
+          "ms": 29.093800000000556,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 12827,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 589803520
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "retained": true,
+      "retainedRows": 5000,
+      "hydrationMs": 353.08469999999943,
+      "hydrationBytes": 4230541,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 9.740799999999581,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2156,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 611295232
+        },
+        {
+          "type": "run",
+          "ms": 21.792999999999665,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 19526,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 619806720
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "retained": false,
+      "retainedRows": 0,
+      "hydrationMs": 2541.1715000000004,
+      "hydrationBytes": 21133320,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 43.178899999998976,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2123,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 985640960
+        },
+        {
+          "type": "run",
+          "ms": 52.09739999999874,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 12827,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1030361088
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "retained": true,
+      "retainedRows": 25000,
+      "hydrationMs": 2897.989300000001,
+      "hydrationBytes": 21146641,
+      "samples": [
+        {
+          "type": "listingBounds",
+          "ms": 28.106100000004517,
+          "requestBytes": 213,
+          "responseBytes": 350,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 2156,
+          "changedRows": 1,
+          "cpuMicros": {
+            "user": 79000,
+            "system": 0
+          },
+          "sampledRss": 1063985152
+        },
+        {
+          "type": "run",
+          "ms": 54.42199999999866,
+          "requestBytes": 208,
+          "responseBytes": 2245,
+          "rpcCalls": 3,
+          "rpcResponseBytes": 19526,
+          "changedRows": 2,
+          "cpuMicros": {
+            "user": 140000,
+            "system": 15000
+          },
+          "sampledRss": 1062723584
+        }
+      ]
+    }
+  ]
+}

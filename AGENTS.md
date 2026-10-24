@@ -32,7 +32,7 @@ AI is optional. Manual/local workflows must remain usable without it. No paid AI
 
 ## Persistence and migration rules
 
-`server/live.ts` and `server/supabase.ts` still use legacy full automation-state persistence. `server/automation-v3-repository.ts` implements only bounded assignment/pause/price-limit edits. `SELLERPIECE_R3_ENABLED` defaults off; do not enable it or activate production tenants as a convenience.
+Unactivated tenants retain legacy full automation-state persistence. R3.1/R3.2 development integration adds authority-aware hydration, compact UI receipts, scoped decision persistence and cursor histories; see [current integration status](SELLERPIECE_R3_1_R3_2.md) and `reports/r31-verification.json`. `server/automation-v3-repository.ts` owns bounded assignment/pause/price-limit edits; `server/automation-v3-actions.ts` owns critical actions. Read the recorded verification limits before treating this as accepted. `SELLERPIECE_R3_ENABLED` defaults off; do not enable it or activate production tenants as a convenience.
 
 For an explicitly activated synthetic tenant, normalized records own state; the archive is not another writer. Preserve per-listing/configuration CAS, stable intent receipts, immutable histories, input invalidation and transactional audit. Do not bypass legacy fences or silently fall back to stale canonical JSON. Rollback must materialize current normalized data, not resurrect the original archive.
 

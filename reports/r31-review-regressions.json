@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-10-24T14:21:36.762Z",
+  "evidenceType": "Recorded development observations; raw runner output is available only for the separately retained initial full browser run",
+  "findings": [
+    {
+      "finding": "PPC context omitted authoritative campaign daily metrics and global same-currency spend",
+      "regression": "SQL-backed positive budget recommendation followed by unrelated campaign daily spend reaching the cap",
+      "resolution": "Context includes selected 90-day metrics and all campaigns current UTC-day spend; campaign input trigger invalidates evaluated generation",
+      "finalSuite": "tests/automation-v3-safety.test.ts"
+    },
+    {
+      "finding": "Client counted campaign entries before deduplicating listing IDs",
+      "regression": "101 campaigns linked to one listing must send one listing version",
+      "resolution": "Deduplicate before the listing limit",
+      "finalSuite": "tests/automation-v3-transport.test.ts"
+    },
+    {
+      "finding": "A period snapshot started during a save could be dropped without replacement",
+      "redObservation": "Expected August period marker absent after releasing a late snapshot",
+      "resolution": "Retry invalidated reads with fresh transport",
+      "finalSuite": "tests/e2e/automation-v3.spec.ts"
+    },
+    {
+      "finding": "Conflict recovery used the save closure original period after a new period load finished",
+      "redObservation": "Expected Period 2026-08-01 was not found after conflict recovery (5000ms assertion)",
+      "resolution": "Latest-period ref and recovery loop, bypass pending pre-mutation reads",
+      "finalSuite": "tests/e2e/automation-v3.spec.ts"
+    }
+  ],
+  "harnessCorrections": [
+    "An initial date-range regression used Apply period instead of the existing Apply range button; corrected before reproducing the intended failure.",
+    "An inverse-order regression initially selected Resume for a listing already resumed by the previous test; corrected to Pause. An overlapping exploratory runner also logged watcher EBUSY; the final full runner is single-worker and sequential.",
+    "First built smoke expected page.goto to return a response for hash-only navigation (undefined !== 200); validate HTTP response when present and always await each built page heading."
+  ],
+  "review": {
+    "model": "gpt-6-astra",
+    "scope": "Read-only independent source review; follow-up reported no remaining substantive findings in reviewed fixes",
+    "reviewerDidNotRunTests": true
+  }
+}

@@ -1,5 +1,17 @@
 # SellerPiece development handoff
 
+## R3.1/R3.2 continuation — 24 October 2026
+
+The documentation-only session below is historical. The subsequent execution assignment implemented local authority-aware hydration, compact UI updates, selected inspection, cursor histories and normalized critical actions, preserving default-off/provider gates. Start with [the integration report](../SELLERPIECE_R3_1_R3_2.md) and `reports/r31-verification.json` for actual results, source hashes, remaining acceptance gaps and current commits. The original October 23 evidence is retained unchanged. Root `.agents/` and `skills-lock.json` remain unrelated untracked work.
+
+Current boundaries: no Core migration/deployment/activation, remote mutation, Amazon call/write, PPC spend or paid AI call. R3.3 has not begun. Native tests use a fresh synthetic loopback cluster and stop it afterward; browser tests use controlled identity. Local tests do not establish managed Auth, full application/cloud performance, production capacity, or inactive-tenant trigger overhead. Read the final verification before claiming the assignment accepted.
+
+Final local verification: **403 automated checks / 59 files**, **57 browser checks**, TypeScript/lint/build, zero-vulnerability audit and six-page worker-free built smoke pass. Native PostgreSQL 17.11 interruption/concurrency/current-state/schema rollback passed and the fresh cluster is stopped. Sequential 5,000-SKU samples: 350-byte limit receipt, 2,245-byte recommendation receipt, three repository RPCs; direct snapshot hydration remains ~21 MB. Overall acceptance is partial for the qualification limits above.
+
+Implementation commits: `489b0c9`, `3bb513c`, `cde9fcc`, `725f353`, `a00ac82`; the following evidence commit records final portable reports and scripts. Check actual Git status/HEAD before continuing. Do not enable R3 or begin R3.3 by implication.
+
+## Historical documentation handoff
+
 Prepared **24 October 2026 (Asia/Calcutta)**. This session is documentation-only. **Do not begin R3.1/R3.2 in the handoff session.** The next session may continue the assignment below; production authorization boundaries remain in force.
 
 ## Verified repository snapshot

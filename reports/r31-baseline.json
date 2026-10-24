@@ -1,0 +1,9 @@
+{
+  "scope": "Fresh pre-edit automated baseline at 53859cc; browser 54 was historical, not rerun as a baseline",
+  "tests": 366,
+  "failed": 0,
+  "files": 52,
+  "success": true,
+  "command": "npm test -- --maxWorkers=1",
+  "vitestSuiteCount": 73
+}
