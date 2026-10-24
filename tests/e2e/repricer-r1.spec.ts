@@ -20,6 +20,7 @@ test("seller reviews legacy costs, saves fee bands, reloads model history and se
   const m = seeded.automation.models.find(
     (m: { productId: string }) => m.productId === p.id,
   );
+  const nextReviewedRevision = m.financial.revision + 1;
   await post({
     type: "protection",
     scope: { kind: "SKU", value: p.sku },
@@ -143,10 +144,22 @@ test("seller reviews legacy costs, saves fee bands, reloads model history and se
     "review-e2e-v1",
   );
   await expect(dialog.getByText(/Saved prior versions:/)).toContainText(
-    "Current revision: 1",
+    `Current revision: ${nextReviewedRevision}`,
   );
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   const stored = await (await request.get("/api/fixture/workspace")).json();
+  expect(
+    stored.automation.models.find(
+      (model: { productId: string }) => model.productId === p.id,
+    ).financial.revision,
+  ).toBe(nextReviewedRevision);
+  expect(
+    stored.automation.modelHistory.some(
+      (model: { productId: string; financial?: { revision: number } }) =>
+        model.productId === p.id &&
+        model.financial?.revision === m.financial.revision,
+    ),
+  ).toBe(true);
   expect(
     stored.automation.models.find(
       (m: { productId: string }) => m.productId === p.id,

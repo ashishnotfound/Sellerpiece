@@ -25,6 +25,9 @@ import { DataTable, Modal, type Column } from "./Shared";
 import { defaultAutomation } from "../domain/automation";
 import { contribution, validateFinancial } from "../domain/repricer-financial";
 import { RepricerDecisionExplanation } from "./RepricerDecisionExplanation";
+import { AutomationHistory } from "./AutomationHistory";
+import { NormalizedListingInspection } from "./NormalizedListingInspection";
+import { ObservationHistory } from "./ObservationHistory";
 const PriceChart = lazy(() => import("./RepricerPriceChart"));
 export function RepricerProducts({
   workspace,
@@ -140,6 +143,12 @@ export function RepricerProducts({
         !!models.get(product.id) &&
         !validateFinancial(models.get(product.id)!.financial, now, end).length;
       const decision = reprice(productWorkspace, product, now);
+      if (workspace.automationV3) {
+        decision.after = product.price;
+        decision.rejection =
+          "Inspect current listing or generate recommendations to validate complete safety evidence";
+        decision.decision = undefined;
+      }
       const active =
         !!executableRule &&
         !protectedProduct &&
@@ -613,11 +622,25 @@ export function RepricerProducts({
             outside this repricer.
           </p>
           <h3>Suggested price</h3>
-          <RepricerDecisionExplanation
-            decision={selectedRow.decision}
-            currency={selectedRow.product.currency}
-            approvalRequired={state.repricer.mode === "Manual approval"}
-          />
+          {workspace.automationV3 && (
+            <AutomationHistory
+              key={"decisions-" + selectedRow.product.id}
+              entity={selectedRow.product.id}
+            />
+          )}
+          {workspace.automationV3 ? (
+            <NormalizedListingInspection
+              key={"inspection-" + selectedRow.product.id}
+              id={selectedRow.product.id}
+              approvalRequired={state.repricer.mode === "Manual approval"}
+            />
+          ) : (
+            <RepricerDecisionExplanation
+              decision={selectedRow.decision}
+              currency={selectedRow.product.currency}
+              approvalRequired={state.repricer.mode === "Manual approval"}
+            />
+          )}
           <p>
             {selectedRow.decision?.rejection ??
               selectedRow.decision?.reason ??
@@ -633,6 +656,7 @@ export function RepricerProducts({
           {selectedRow.bounds ? (
             <>
               <DataTable
+                ariaLabel="Minimum price calculation"
                 rows={
                   selectedRow.bounds.model.financial
                     ? (() => {
@@ -767,6 +791,7 @@ export function RepricerProducts({
               : "No observations available."}
           </p>
           <DataTable
+            ariaLabel="Current competing offers"
             rows={selectedRow.observation?.offers ?? []}
             rowKey={(o) => o.sellerId + o.fulfillment + o.price}
             columns={[
@@ -813,20 +838,30 @@ export function RepricerProducts({
             ]}
           />
           <h3>Pricing and observed ownership history</h3>
-          <Suspense fallback={<p role="status">Loading price history…</p>}>
-            <PriceChart
-              workspace={workspace}
-              productId={selectedRow.product.id}
-              currency={filter.currency}
+          {workspace.automationV3 ? (
+            <ObservationHistory
+              key={selectedRow.product.id}
+              id={selectedRow.product.id}
+              currency={selectedRow.product.currency}
             />
-          </Suspense>
-          <p>
-            24-hour observation coverage:{" "}
-            {((selectedRow.ownership?.coverage ?? 0) * 100).toFixed(1)}%. Share
-            is unavailable below 80% coverage. No BSR, median price, competitive
-            threshold or fulfillment subtype is inferred when the provider does
-            not supply it.
-          </p>
+          ) : (
+            <>
+              <Suspense fallback={<p role="status">Loading price history…</p>}>
+                <PriceChart
+                  workspace={workspace}
+                  productId={selectedRow.product.id}
+                  currency={filter.currency}
+                />
+              </Suspense>
+              <p>
+                24-hour observation coverage:{" "}
+                {((selectedRow.ownership?.coverage ?? 0) * 100).toFixed(1)}%.
+                Share is unavailable below 80% coverage. No BSR, median price,
+                competitive threshold or fulfillment subtype is inferred when
+                the provider does not supply it.
+              </p>
+            </>
+          )}
         </Modal>
       )}
     </>

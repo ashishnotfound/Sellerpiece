@@ -25,6 +25,8 @@ import {
 import { RepricerProductSelector } from "../components/RepricerProductSelector";
 import { RepricerPricingEditor } from "../components/RepricerPricingEditor";
 import { RepricerProducts } from "../components/RepricerProducts";
+import { AutomationHistory } from "../components/AutomationHistory";
+import { useAutomationHistory } from "../useAutomationHistory";
 import { RepricerFinancialReview } from "../components/RepricerFinancialReview";
 import { RepricerDecisionExplanation } from "../components/RepricerDecisionExplanation";
 import {
@@ -75,9 +77,23 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   const products = filteredProducts(workspace, filter),
     ids = new Set(products.map((p) => p.id));
   const now = new Date().toISOString();
-  const action = (body: unknown) => save("automation/actions", body);
+  const action = (body: unknown, proposal?: Proposal) =>
+    save("automation/actions", body, "POST", proposal);
+  const approvalHistory = useAutomationHistory<Proposal>(
+    !!workspace.automationV3 && tab === "Approvals",
+    "proposals",
+  );
+  const visibleProposals =
+    workspace.automationV3 && tab === "Approvals"
+      ? [
+          ...s.proposals,
+          ...approvalHistory.rows.filter(
+            (p) => !s.proposals.some((saved) => saved.id === p.id),
+          ),
+        ]
+      : s.proposals;
   const current = s[module];
-  const proposals = s.proposals.filter(
+  const proposals = visibleProposals.filter(
     (p) =>
       p.module === module &&
       (module === "repricer"
@@ -862,7 +878,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             current.mode !== "Manual approval"
           }
           onClick={() =>
-            action({ type: "approve", proposalIds: [p.id], confirm: true })
+            action({ type: "approve", proposalIds: [p.id], confirm: true }, p)
           }
         >
           Approve & apply simulation
@@ -870,7 +886,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         <button
           className="text-button"
           disabled={busy}
-          onClick={() => action({ type: "reject", proposalId: p.id })}
+          onClick={() => action({ type: "reject", proposalId: p.id }, p)}
         >
           Reject
         </button>
@@ -1202,6 +1218,25 @@ export function AutomationWorkspace({ page }: { page: Page }) {
           </div>
         ) : tab === "Approvals" ? (
           <>
+            {approvalHistory.busy && (
+              <p role="status">Loading recommendations…</p>
+            )}
+            {approvalHistory.error && (
+              <p role="alert">
+                {approvalHistory.error}
+                <button onClick={approvalHistory.retry}>
+                  Retry recommendations
+                </button>
+              </p>
+            )}
+            {approvalHistory.cursor && (
+              <button
+                disabled={approvalHistory.busy}
+                onClick={() => void approvalHistory.more()}
+              >
+                Load older recommendations
+              </button>
+            )}
             <p className="panel-note">
               Approvals are bound to the current configuration revision and
               expire after 15 minutes. Any intervening configuration or
@@ -1267,6 +1302,8 @@ export function AutomationWorkspace({ page }: { page: Page }) {
               ]}
             />
           </>
+        ) : tab === "History" && workspace.automationV3 ? (
+          <AutomationHistory />
         ) : tab === "History" ? (
           <DataTable
             rows={[...logs].reverse()}

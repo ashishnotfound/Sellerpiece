@@ -90,6 +90,7 @@ export function DataTable<T>({
   pageSize = 10,
   defaultSort,
   onRow,
+  ariaLabel = "Scrollable data table",
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -97,6 +98,7 @@ export function DataTable<T>({
   pageSize?: number;
   defaultSort?: string;
   onRow?: (r: T) => void;
+  ariaLabel?: string;
 }) {
   const [sort, setSort] = useState({
     key: defaultSort ?? "",
@@ -123,7 +125,7 @@ export function DataTable<T>({
         className="table-scroll"
         tabIndex={0}
         role="region"
-        aria-label="Scrollable data table"
+        aria-label={ariaLabel}
       >
         <table>
           <thead>

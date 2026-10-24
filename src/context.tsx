@@ -3,15 +3,24 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import type { Filter, Workspace } from "./domain/types";
-import { mutate, loadWorkspace } from "./api";
+import { mutate, loadWorkspace, saveNormalizedEdit } from "./api";
+import { mergeAutomationReceipt } from "./domain/automation-v3";
+import type { Proposal } from "./domain/automation-types";
 const Context = createContext<ReturnType<typeof useWorkspaceState> | null>(
   null,
 );
 function useWorkspaceState(initial: Workspace) {
   const [workspace, setWorkspace] = useState(initial);
+  const workspaceRef = useRef(workspace);
+  workspaceRef.current = workspace;
+  const saving = useRef(false);
+  const changeEpoch = useRef(0);
+  const periodLoading = useRef(false);
+  const refreshRequired = useRef(false);
   const today =
     initial.mode === "fixture"
       ? "2026-10-13"
@@ -25,37 +34,130 @@ function useWorkspaceState(initial: Workspace) {
     marketplace: "all",
     search: "",
   });
+  const filterRef = useRef(filter);
+  filterRef.current = filter;
+  async function refreshLatestPeriod() {
+    // Recovery must not reuse a read started before the mutation, or the save
+    // closure's period if the user selected another range while it was pending.
+    changeEpoch.current++;
+    while (true) {
+      const { start, end } = filterRef.current;
+      const current = await loadWorkspace({ start, end }, { fresh: true });
+      if (start !== filterRef.current.start || end !== filterRef.current.end)
+        continue;
+      workspaceRef.current = current;
+      setWorkspace(current);
+      return;
+    }
+  }
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (initial.mode !== "live") return;
     let current = true;
+    periodLoading.current = true;
     setBusy(true);
-    void loadWorkspace({ start: filter.start, end: filter.end })
-      .then((data) => {
-        if (current) setWorkspace(data);
-      })
+    async function refreshPeriod() {
+      let fresh = false;
+      while (current) {
+        const epoch = changeEpoch.current;
+        const data = await loadWorkspace(
+          { start: filter.start, end: filter.end },
+          { fresh },
+        );
+        if (!current) return;
+        if (epoch !== changeEpoch.current) {
+          fresh = true;
+          continue;
+        }
+        workspaceRef.current = data;
+        setWorkspace(data);
+        return;
+      }
+    }
+    void refreshPeriod()
       .catch((e: Error) => {
         if (current) setNotice(e.message);
       })
       .finally(() => {
-        if (current) setBusy(false);
+        if (current) {
+          periodLoading.current = false;
+          if (!saving.current) setBusy(false);
+        }
       });
     return () => {
       current = false;
     };
   }, [initial.mode, filter.start, filter.end]);
-  async function save(path: string, body?: unknown, method = "POST") {
+  async function save(
+    path: string,
+    body?: unknown,
+    method = "POST",
+    relatedProposal?: Proposal,
+  ) {
+    if (refreshRequired.current) {
+      setNotice(
+        "Changes are saved, but the workspace must be reloaded before another edit.",
+      );
+      return false;
+    }
+    if (saving.current) return false;
+    saving.current = true;
+    changeEpoch.current++;
     setBusy(true);
     try {
+      if (
+        ["automation/actions", "automation/offers"].includes(path) &&
+        workspace.automationV3
+      ) {
+        const receipt = await saveNormalizedEdit(
+          relatedProposal
+            ? {
+                ...workspaceRef.current,
+                automation: {
+                  ...workspaceRef.current.automation!,
+                  proposals: [
+                    ...workspaceRef.current.automation!.proposals.filter(
+                      (p) => p.id !== relatedProposal.id,
+                    ),
+                    relatedProposal,
+                  ],
+                },
+              }
+            : workspaceRef.current,
+          path === "automation/offers"
+            ? {
+                type: "run",
+                module: "repricer",
+                productIds: [(body as { productId: string }).productId],
+              }
+            : body,
+          path === "automation/offers",
+        );
+        try {
+          const next = mergeAutomationReceipt(workspaceRef.current, receipt);
+          workspaceRef.current = next;
+          setWorkspace(next);
+        } catch {
+          try {
+            await refreshLatestPeriod();
+          } catch {
+            refreshRequired.current = true;
+            setNotice(
+              "Changes saved, but the latest workspace could not be loaded. Reload before another edit.",
+            );
+            return true;
+          }
+        }
+        setNotice("Changes saved.");
+        return true;
+      }
       const next = await mutate(path, body, method, workspace.mode);
       setWorkspace(next);
       setNotice("Changes saved.");
       if (workspace.mode === "live") {
         try {
-          setWorkspace(
-            await loadWorkspace({ start: filter.start, end: filter.end }),
-          );
+          await refreshLatestPeriod();
         } catch {
           setNotice(
             "Changes saved, but this period could not be refreshed. Select a shorter period.",
@@ -65,9 +167,20 @@ function useWorkspaceState(initial: Workspace) {
       return true;
     } catch (error) {
       setNotice((error as Error).message);
+      if (workspace.automationV3) {
+        try {
+          await refreshLatestPeriod();
+        } catch {
+          setNotice(
+            "Workspace could not be refreshed. Reload before making further changes.",
+          );
+        }
+      }
       return false;
     } finally {
-      setBusy(false);
+      changeEpoch.current++;
+      saving.current = false;
+      setBusy(periodLoading.current);
     }
   }
   return {

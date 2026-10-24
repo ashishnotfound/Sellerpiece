@@ -1,5 +1,125 @@
 import type { Workspace } from "./domain/types";
 import { analyticsVisitor } from "./privacy-analytics";
+import type { AutomationReceipt } from "./domain/automation-v3";
+const pendingAutomation = new Map<
+  string,
+  { path: string; envelope: unknown }
+>();
+const ambiguousAutomationError = (error: unknown) =>
+  error instanceof TypeError ||
+  error instanceof SyntaxError ||
+  (typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    Number(error.status) >= 500);
+export async function saveNormalizedEdit(
+  workspace: Workspace,
+  action: unknown,
+  offers = false,
+) {
+  const a =
+    action as import("../server/automation-validation").AutomationAction;
+  const simple = ["assignment", "pauseListings", "listingBounds"].includes(
+    a.type,
+  );
+  const s = workspace.automation!;
+  let ids: string[] = [];
+  if (a.type === "listingBounds" || a.type === "financialModel")
+    ids = [a.productId];
+  else if (a.type === "model") ids = [a.model.productId];
+  else if (
+    a.type === "rule" ||
+    a.type === "assignment" ||
+    a.type === "pauseListings"
+  )
+    ids = a.productIds ?? [];
+  else if (a.type === "run" && a.module === "repricer")
+    ids = a.productIds ?? workspace.products.map((p) => p.id);
+  else if (
+    a.type === "approve" ||
+    a.type === "reject" ||
+    a.type === "rollback"
+  ) {
+    const proposals =
+      a.type === "approve"
+        ? a.proposalIds
+        : a.type === "reject"
+          ? [a.proposalId]
+          : [s.executions.find((e) => e.id === a.executionId)?.proposalId];
+    ids = proposals.map((id) => {
+      const p = s.proposals.find((p) => p.id === id);
+      if (!p)
+        throw new Error("Proposal unavailable; refresh before continuing");
+      return p.module === "repricer"
+        ? p.entityId
+        : (s.campaigns.find((c) => c.id === (p.campaignId ?? p.entityId))
+            ?.productId ?? "");
+    });
+  } else if (
+    (a.type === "run" && a.module === "ppc") ||
+    a.type === "manualChange" ||
+    a.type === "bulkChange"
+  )
+    ids = s.campaigns.map((c) => c.productId);
+  else if (a.type === "campaign") ids = [a.campaign.productId];
+  ids = [...new Set(ids)].sort();
+  if (ids.length > 100 || (simple && !ids.length))
+    throw new Error("Select at most 100 listings per operation");
+  const versions = workspace.automationV3!;
+  const proposedEnvelope = {
+    eventId: crypto.randomUUID(),
+    ...(!simple ? { generation: versions.generation } : {}),
+    configVersion: versions.configVersion,
+    listingVersions: ids.map((productId) => {
+      const version = versions.listingVersions[productId];
+      if (version === undefined)
+        throw new Error(
+          "Listing version unavailable; refresh before continuing",
+        );
+      return { productId, version };
+    }),
+    action:
+      a.type === "run" && a.module === "repricer"
+        ? { ...a, productIds: ids }
+        : action,
+  };
+  const pendingKey = JSON.stringify([workspace.tenantId, offers, action]);
+  const endpoint = offers
+    ? "/api/live/automation/v3/offers"
+    : "/api/live/automation/v3/actions";
+  const pending = pendingAutomation.get(pendingKey) ?? {
+    path: endpoint,
+    envelope: proposedEnvelope,
+  };
+  pendingAutomation.set(pendingKey, pending);
+  // Retry only an ambiguous transport failure, with the exact original intent.
+  try {
+    const receipt = await request<AutomationReceipt>(
+      pending.path,
+      pending.envelope,
+      "POST",
+    );
+    pendingAutomation.delete(pendingKey);
+    return receipt;
+  } catch (error) {
+    if (ambiguousAutomationError(error))
+      try {
+        const receipt = await request<AutomationReceipt>(
+          pending.path,
+          pending.envelope,
+          "POST",
+        );
+        pendingAutomation.delete(pendingKey);
+        return receipt;
+      } catch (retryError) {
+        if (!ambiguousAutomationError(retryError))
+          pendingAutomation.delete(pendingKey);
+        throw retryError;
+      }
+    pendingAutomation.delete(pendingKey);
+    throw error;
+  }
+}
 export type AppConfig = {
   mode: "fixture" | "live";
   supabaseUrl: string | null;
@@ -54,6 +174,7 @@ export async function request<T>(
     /^\/api\/auth\/(login|logout|confirm|verify)/.test(path)
   ) {
     sessionGeneration++;
+    pendingAutomation.clear();
     workspaceReads.clear();
     window.dispatchEvent(new Event("sellerpiece-session-changed"));
     if (typeof BroadcastChannel !== "undefined") {
@@ -64,7 +185,10 @@ export async function request<T>(
   }
   return data as T;
 }
-export async function loadWorkspace(period?: { start: string; end: string }) {
+export async function loadWorkspace(
+  period?: { start: string; end: string },
+  options?: { fresh?: boolean },
+) {
   const query =
     period && config.mode === "live" ? `?${new URLSearchParams(period)}` : "";
   const key = JSON.stringify([
@@ -74,7 +198,7 @@ export async function loadWorkspace(period?: { start: string; end: string }) {
     query,
   ]);
   const existing = workspaceReads.get(key);
-  if (existing) return existing;
+  if (existing && !options?.fresh) return existing;
   const pending = request<Workspace>(
     `/api/${config.mode}/workspace${query}`,
   ).finally(() => {

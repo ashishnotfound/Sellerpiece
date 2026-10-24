@@ -12,6 +12,8 @@ import { costAt } from "../domain/repricer";
 import { Modal } from "./Shared";
 import { RepricerFeeEditor } from "./RepricerFeeEditor";
 import { RepricerAmountInput } from "./RepricerAmountInput";
+import { useAutomationHistory } from "../useAutomationHistory";
+import type { CostModel } from "../domain/automation-types";
 
 const names: Record<string, string> = {
   cogs: "Product cost",
@@ -50,6 +52,21 @@ export function RepricerFinancialReview({
   const old = workspace.automation?.models.find(
     (m) => m.productId === product.id,
   );
+  const history = useAutomationHistory<CostModel>(
+    !!workspace.automationV3,
+    "modelHistory",
+    product.id,
+  );
+  const reviewedRevision = Math.max(
+    old?.financial?.revision ?? 0,
+    old?.reviewedRevision ?? 0,
+    workspace.automationV3?.financialRevisions?.[product.id] ?? 0,
+  );
+  const priorModels = workspace.automationV3
+    ? history.rows
+    : (workspace.automation?.modelHistory?.filter(
+        (m) => m.productId === product.id,
+      ) ?? []);
   const observation =
     workspace.automation && latestObservation(workspace.automation, product.id);
   const now = new Date().toISOString(),
@@ -154,7 +171,7 @@ export function RepricerFinancialReview({
                   product,
                   draft.identity.fulfillment,
                 ),
-                revision: (old?.financial?.revision ?? 0) + 1,
+                revision: reviewedRevision + 1,
                 source: "Seller reviewed",
                 verifiedAt: now,
                 components: draft.components.map((c) => ({
@@ -168,7 +185,7 @@ export function RepricerFinancialReview({
               const saved = await onSave({
                 type: "financialModel",
                 productId: product.id,
-                expectedRevision: old?.financial?.revision ?? 0,
+                expectedRevision: reviewedRevision,
                 financial: value,
                 confirm: true,
               });
@@ -510,46 +527,62 @@ export function RepricerFinancialReview({
             </label>
           </details>
           <p>
-            Saved prior versions:{" "}
-            {workspace.automation?.modelHistory?.filter(
-              (m) => m.productId === product.id,
-            ).length ?? 0}
-            . Current revision:{" "}
+            Saved prior versions: {priorModels.length}
+            {history.cursor ? "+" : ""}. Current revision:{" "}
             {old?.financial?.revision ?? "Legacy / unverified"}.
           </p>
           <details>
             <summary>Financial model history (read only)</summary>
-            {workspace.automation?.modelHistory
-              ?.filter((m) => m.productId === product.id)
-              .map((m, i) => (
-                <details key={i}>
-                  <summary>
-                    {m.financial
-                      ? `Revision ${m.financial.revision} · ${m.financial.feeVersion}`
-                      : "Legacy model — unverified"}{" "}
-                    · {m.currency}
-                  </summary>
-                  <p>
-                    Source: {m.financial?.reference ?? m.source}; effective:{" "}
-                    {m.financial?.effectiveDate ?? "Unknown"}; verified:{" "}
-                    {(m.financial?.verifiedAt ?? m.confirmedAt) || "Unknown"}.
-                  </p>
-                  <ul>
-                    {m.financial?.components.map((c) => (
-                      <li key={c.id}>
-                        {c.id}: {c.state}, amount {c.amount ?? "Unknown"} minor
-                        units; effective {c.effectiveDate}
-                      </li>
-                    ))}
-                  </ul>
-                  <p>
-                    Fee schedules:{" "}
-                    {m.financial?.fees
-                      .map((f) => `${f.id} (${f.bands.length} bands)`)
-                      .join(", ") ?? "Legacy flat estimates"}
-                  </p>
-                </details>
-              )) ?? <p>No prior model versions.</p>}
+            {history.busy && <p role="status">Loading model history…</p>}
+            {history.error && (
+              <p role="alert">
+                {history.error}
+                <button type="button" onClick={history.retry}>
+                  Retry model history
+                </button>
+              </p>
+            )}
+            {priorModels.map((m, i) => (
+              <details key={i}>
+                <summary>
+                  {m.financial
+                    ? `Revision ${m.financial.revision} · ${m.financial.feeVersion}`
+                    : "Legacy model — unverified"}{" "}
+                  · {m.currency}
+                </summary>
+                <p>
+                  Source: {m.financial?.reference ?? m.source}; effective:{" "}
+                  {m.financial?.effectiveDate ?? "Unknown"}; verified:{" "}
+                  {(m.financial?.verifiedAt ?? m.confirmedAt) || "Unknown"}.
+                </p>
+                <ul>
+                  {m.financial?.components.map((c) => (
+                    <li key={c.id}>
+                      {c.id}: {c.state}, amount {c.amount ?? "Unknown"} minor
+                      units; effective {c.effectiveDate}
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  Fee schedules:{" "}
+                  {m.financial?.fees
+                    .map((f) => `${f.id} (${f.bands.length} bands)`)
+                    .join(", ") ?? "Legacy flat estimates"}
+                </p>
+              </details>
+            ))}
+            {!history.busy && !history.error && !priorModels.length && (
+              <p>No prior model versions.</p>
+            )}
+            {history.cursor && (
+              <button
+                type="button"
+                disabled={history.busy}
+                onClick={() => void history.more()}
+              >
+                Load older models
+              </button>
+            )}
           </details>
           <label>
             <input
