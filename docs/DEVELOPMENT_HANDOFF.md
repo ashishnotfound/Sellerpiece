@@ -1,0 +1,187 @@
+# SellerPiece development handoff
+
+Prepared **24 October 2026 (Asia/Calcutta)**. This session is documentation-only. **Do not begin R3.1/R3.2 in the handoff session.** The next session may continue the assignment below; production authorization boundaries remain in force.
+
+## Verified repository snapshot
+
+| Item | Inspection result |
+|---|---|
+| Repository | `E:/sellerboard` |
+| Branch | `codex/repricer-refinement` |
+| Verified development HEAD | `9b2779707572f4113200597f1afc0e445c8b572c` — matches the requested baseline |
+| Initial tracked changes | None staged or unstaged |
+| Existing untracked work | `.agents/` and `skills-lock.json`; preserved and excluded from this documentation commit |
+| Instructions | No existing root, ancestor-drive-root or nested repository `AGENTS.md` found in the inspected tree; this handoff adds the root guide |
+| Current phase | R2.5 qualified within isolated scope; R3 storage/edit foundation implemented but dormant; R3 incomplete |
+
+This is the **pre-handoff development snapshot**, not a promise that HEAD will always equal that hash. The handoff commit is its documentation-only successor. Locate this document's commit with `git log -1 --format=%H -- docs/DEVELOPMENT_HANDOFF.md`; verify current `git status --short`, branch and HEAD at the start of the fresh session. The final handoff message supplies the actual documentation commit hash. After this commit, expected tracked changes are clean while the two existing untracked paths remain.
+
+### Completed milestones in Git
+
+| Commit | Verified milestone |
+|---|---|
+| `7056350` / `4d85496` | R1 input/approval integrity, reviewed costs and decision explanations |
+| `a2198b9` | R1 verification and documented performance limits |
+| `8c95729` | R2 batched projections and unchanged-row preservation |
+| `e61d5ca` / `fc4915b` | R2 recovery lab, benchmark evidence and architecture handoff |
+| `77ef2e0` | R2.5 migration, backup restore, rollback and concurrent-save qualification |
+| `9b27797` | Dormant normalized R3 storage, bounded listing edits and verified evidence |
+
+Read [R1](../SELLERPIECE_REPRICER_R1.md), [R2 architecture](../SELLERPIECE_R2_DISTRIBUTED_ARCHITECTURE.md), [R2.5 readiness](../SELLERPIECE_R2_5_DEPLOYMENT_READINESS.md) and [R3 status](../SELLERPIECE_REPRICER_R3.md) rather than rebuilding these milestones. Later target-contract sections describe intended work, not already implemented features.
+
+## Application and database ownership
+
+React/TypeScript/Vite UI calls Express/TypeScript APIs; shared domain modules perform financial/repricer/PPC calculations. Live mode uses Supabase Auth, server sessions, tenant memberships/RLS and server-only privileged operations. Fixture mode uses labeled synthetic local data. Main modules include public website/Auth/account settings; financial dashboard/orders/expenses/cashflow/reports; inventory; repricer/profiles; PPC; single/bulk/local/mass listing tools and media recovery; Research and optional AI; private platform administration. See [architecture](../ARCHITECTURE.md) and [schema](../DATABASE_SCHEMA.md). Historical names in older docs/package identifiers are not a rename assignment.
+
+Last infrastructure verification is **23 October 2026**, recorded in [project evidence](../reports/r3-project-verification.json), not a fresh cloud audit performed by this handoff:
+
+| Role / label | Project ID | Owner organization ID | Recorded region / PostgreSQL |
+|---|---|---|---|
+| Core, `reyo-image-host` | `owrztiubkhgfnsyiczzi` | `mtfbolnxgpzcckgsfucs` | Mumbai / `17.6.1.166` |
+| SellerLayer development A | `cciccdynztlmujiudkcu` | `qqtqilrwtopzovnsgock` | Mumbai / `17.11.0.003` |
+| SellerLayer development B | `cmveqcqjfhwlpcgwqhks` | `qqtqilrwtopzovnsgock` | Mumbai / `17.11.0.003` |
+
+Development labels avoid copying personal account names; project/organization IDs identify the recorded ownership. Reverify access/identity before any remote mutation. Core remains authoritative for application/Auth/business data. The last read showed **24 deployed core migrations**, with neither R2 nor R3 applied. Dev A contains private R2/R2.5 qualification; Dev B contains private R2/R3 experiments, including `sellerpiece_r3_stage_v2`. These labs use synthetic data and are not production routes, replicas or fallback services. Do not copy production financial records/credentials into them.
+
+Production was unchanged by the verified increment and is unchanged by this documentation-only handoff. No new live-state/cloud inspection is claimed. Amazon publishing, live repricing and PPC financial actions must remain disabled; AI remains optional with no paid calls authorized for the next repricer work.
+
+## Implemented versus unfinished
+
+| Area | Actual state |
+|---|---|
+| R2.5 | Exact R2 function migration qualified locally and in isolated staging; production deployment still needs explicit authorization, current verified backup and exact-version preflight |
+| Normalized R3 storage | Implemented, dormant: header/configuration, records, input versions, archive, receipts, RLS/grants, activation/legacy fence and current-state rollback |
+| Bounded listing-edit API | Implemented for `assignment`, `pauseListings`, `listingBounds`; default off; at most 100 distinct selected SKUs with exact versions |
+| History storage API | `automation_v3_page` SQL cursor RPC implemented/tested; no integrated history HTTP/UI flow yet |
+| UI capability/loading/receipt merge | Incomplete; current UI still expects a complete `Workspace` and refreshes live data after saves |
+| Financial/recommendation/approval/PPC repositories | Not integrated into normalized persistence; engine/legacy paths still operate |
+| Durable recommendation jobs | Not implemented; no new repricer worker/checkpoint acceptance |
+| Cloud/full-application performance | Incomplete; current local repository and R2 cloud SQL timings are separate, limited evidence |
+
+## Code map for the next agent
+
+| Concern | Actual path / symbols |
+|---|---|
+| Shared Repricer/PPC UI | [AutomationWorkspace.tsx](../src/pages/AutomationWorkspace.tsx), `AutomationWorkspace`; [RepricerFinancialReview.tsx](../src/components/RepricerFinancialReview.tsx), `RepricerFinancialReview` for reviewed model editing |
+| UI transport/state | [api.ts](../src/api.ts): `request`, `loadWorkspace`, `mutate`; [context.tsx](../src/context.tsx): `useWorkspaceState`/`save`, `WorkspaceProvider`, `useWorkspace` |
+| App/API mounting | [app.ts](../server/app.ts): `createApp`; [live.ts](../server/live.ts): `liveRouter`, `/automation/actions`, `/automation/offers`, `/automation/v3/actions` mounted under `/api/live` |
+| Auth and legacy loading | [supabase.ts](../server/supabase.ts): `authenticate`, `requireWriter`, `serviceClient`, `loadLiveWorkspace`, `readRows`; [sessions.ts](../server/sessions.ts) handles server sessions/same-origin checks |
+| Legacy persistence | `loadLiveWorkspace` reads `automation_state`; `/automation/actions` and `/automation/offers` call `save_automation_state` and reload the workspace |
+| R3 bounded repository | [automation-v3-repository.ts](../server/automation-v3-repository.ts): `listingEditRequest`, `selectedListings`, `executeListingEdit`, `saveListingEdit`, `EditContext`, `MutationReceipt` |
+| Action validation/engine | [automation-validation.ts](../server/automation-validation.ts): `automationActionSchema`; [automation-engine.ts](../server/automation-engine.ts): `executeAutomation`, internal `validate`/`propose`/`apply`, action branches |
+| State/model contracts | [automation-types.ts](../src/domain/automation-types.ts): `AutomationState`, `CostModel`, `Observation`, `Proposal`, `Execution`, `Approval`; [automation.ts](../src/domain/automation.ts): `defaultAutomation` |
+| Financial safety | [repricer-financial.ts](../src/domain/repricer-financial.ts): `financialSchema`, `validateFinancial`, `contribution`, `financialFloor`; [repricer-integrity.ts](../src/domain/repricer-integrity.ts): `listingBinding`, `sameBinding`, `inputIntegrity` |
+| Strategies and input evidence | [repricer.ts](../src/domain/repricer.ts): `reprice`, `costAt`, `isProtected`, `selectRule`, `changeGate`; [repricer-profiles.ts](../src/domain/repricer-profiles.ts): `latestObservation`, `sellerDate`, `velocityAt`, `effectiveBounds` |
+| Observations/provider boundary | [amazon-automation.ts](../server/amazon-automation.ts): `readCompetitorOffers`; offers route in `live.ts`. Existing read adapter is not permission for live calls |
+| Listing protection readers | [listing-protection.ts](../server/listing-protection.ts): `checkListingProtection` and other protection checks still read legacy `automation_state`; include these consumers in any authority-routing audit |
+| PPC | [ppc.ts](../src/domain/ppc.ts): `selectedPpcRule`, `profitAcosLimit`, `ppcGate`, `optimizeBid`, `optimizeBudget`; shared engine and UI above |
+| Listings/bulk/media | [listings.ts](../server/listings.ts), [listing-repository.ts](../server/listing-repository.ts), [listing-media.ts](../server/listing-media.ts), [bulk-repository.ts](../server/bulk-repository.ts), [bulk-worker.ts](../server/bulk-worker.ts) |
+| Optional AI | [ai-engine.ts](../server/ai-engine.ts): `AiEngine`/`PostgresAiStore`; [ai-provider.ts](../server/ai-provider.ts) and [Research.tsx](../src/pages/Research.tsx); existing budget/accounting, no new paid smoke calls |
+
+### Existing R3 contract: reuse it
+
+`saveListingEdit` validates the strict envelope, replays a prior receipt before recomputation, reads `automation_v3_edit_context`, calls the existing R1 edit logic and sends changed selected assignments to `automation_v3_commit`. Client tenant/actor fields are not accepted; the route supplies authenticated identity. The receipt returns changed records, listing versions, generation and configuration version, **not a full Workspace**. Reuse its stable event/intent semantics on retry.
+
+The context currently contains selected products/assignments, profiles and required velocity orders; it is not a full financial recommendation context. Limits fail closed: 100 selected listings, 1,100 profile/assignment records and 10,000 qualifying orders. SQL also bounds payloads/records and cursor pages (maximum 100). Enrollment preserves the existing UTC order-window upper bound plus seller-calendar velocity behavior.
+
+Do not recreate activation/archive/CAS/receipt/history infrastructure. The first migration implements `activate_automation_v3`, `automation_v3_export`, `automation_v3_commit`, `automation_v3_page`, `deactivate_automation_v3` and private authorization, immutable/financial guards, legacy fence and input invalidation. The second adds edit-context/replay and the order index.
+
+### Integration traps to preserve
+
+- `mutate` currently returns `Workspace`; `save` replaces state and then reloads live data. Feeding it a compact receipt directly would break the UI. Normalized initial loading, patch merge and refresh handling are unfinished.
+- Existing recommendations store/check the **global** automation revision; UI and approval branches compare it. Per-listing/configuration proposal provenance is future work. Removing stale checks is not integration.
+- The legacy `model` action archives the previous model then replaces it without `financial`; `financialModel` derives expected revision from the current financial model. R3 forbids conflicting historical revision bodies. Resolve monotonic financial revision continuity deliberately when integrating these actions; do not weaken immutable-history guards.
+- Global daily counts, latest cooldown/increase evidence, relevant orders/costs and protection state must remain exact or fail closed. Never truncate history silently to obtain a decision.
+- Audit **all** legacy `automation_state` readers/writers, including listing protection, before activating application routing. An active normalized tenant cannot safely fall back to its stale canonical archive.
+- Shared-header locking serializes normalized commits. Input invalidation also acquires tenant advisory locks before activation; installing the migration has inactive-tenant overhead not yet benchmarked. The API flag does not remove installed triggers.
+- Reactivation after deactivation currently rejects; rollback retains normalized records/archive and materializes current state into legacy. Do not implement a shortcut that revives stale original JSON.
+
+## Flags and migration boundaries
+
+These are **repository defaults/gates**, not the contents of any private environment file:
+
+| Setting | Verified meaning |
+|---|---|
+| `APP_MODE` | `.env.example` defaults to `fixture`; live mode uses authenticated APIs |
+| `SELLERPIECE_R3_ENABLED` | Defaults false; route requires exact string `true`; no automatic tenant activation or UI integration |
+| `AMAZON_AUTHORIZATION_VERIFIED` | Defaults false; provider authorization gate, not a statement that developer review is approved |
+| `AMAZON_LISTINGS_WRITE_ENABLED` | Defaults false; preserve publishing prohibition even if credentials exist |
+| `DISPATCH_SECRET` | Separate machine-dispatch protection; not permission to start workers or publish |
+
+See [example configuration](../.env.example). Never copy private configuration into this document. Live repricer `apply` rejects actual execution outside allowed dry-run simulation; automatic live control mode is also rejected. Preserve those guards independently of environment flags.
+
+| Artifact | Status / use |
+|---|---|
+| [R2 migration](../supabase/migrations/20261022121225_automation_projection_batching.sql) | Pending core deployment; qualified isolated function optimization |
+| [R2 rollback](../supabase/rollback/automation_projection_batching.sql) | Function rollback only; recheck compatibility with any later ownership/fence changes |
+| [R3 foundation migration](../supabase/migrations/20261023090829_automation_v3_incremental.sql) | Pending core deployment; additive normalized storage/guards/RPCs |
+| [R3 repository migration](../supabase/migrations/20261023123534_automation_v3_repository.sql) | Pending core deployment; context/replay/order index |
+
+No automatic migration/push/deployment is approved. Authorized production work later requires verified external backups and restoration, dependency/version/grant preflight, separate explicit authorization and a validated rollback plan. Source hash checks and synthetic lab backups are not current production backups. See [migration guidance](../DATABASE_MIGRATIONS.md), [deployment guidance](../DEPLOYMENT_GUIDE.md) and the phase-specific readiness reports.
+
+## Verified tests, measurements and limits
+
+Recorded on **23 October**, not rerun during this documentation-only handoff:
+
+- Full suite: **366 tests / 52 files passed**; latest focused R3 database/repository/HTTP suite: **34 passed** after final assertions.
+- Browser: **54 passed**, zero unexpected, flaky or skipped; approximately 310.5 seconds. Includes listing/media/bulk, R1 provenance, repricer/PPC, Auth screens, financial reports, responsive layouts and accessibility.
+- TypeScript, build, lint and isolated built-app smoke passed; full dependency audit reported **0 known vulnerabilities**. Existing bundle-size advisories remain.
+- Native PostgreSQL tests observed real lock waits, independent-table backup restore and current-data rollback. A terminated uncommitted backend left every public-table snapshot unchanged; fresh-process retry committed exactly one receipt/effect. This is connection/transaction failure, not power-loss durability or repricer-worker checkpoint qualification.
+- Actual Dev B SQL verified persisted edits/versions/receipts and populated two-tenant RLS in an isolated schema. Managed Auth/session parity for R3 and overlapping cloud transactions are not established; session/authentication mocks/stubs must not be described as live Auth acceptance.
+- Image tests passed unchanged. Earlier intermittent timeout has **unconfirmed cause**; no timeout increase or permanent fix is claimed. Investigate if it recurs.
+- Local PGlite/HTTP harnesses measured 100/500/1,000/5,000 listings with clean/retained histories, bytes, CPU and sampled memory; they are not complete application HTTP, cloud REST, production capacity or repricing throughput. Initial overlapping observations remain retained separately. Current Dev A R2 SQL repeat at 5,000 showed 54.9% unchanged-save reduction on original-comparable data and 34.0% retained-history reduction; this is not an exact reproduction of the historical 43–51% range.
+
+Canonical evidence: [test results](../TEST_RESULTS.md), [R3 verification manifest](../reports/r3-verification.json), [R2.5 verification](../reports/r25-verification.json), [native qualification](../reports/r3-native-qualification.json), [cloud qualification](../reports/r3-cloud-edit-qualification.json), [cloud timing repeat](../reports/r25-cloud-reproduction.json), [local edit timings](../reports/r3-edit-benchmark.json). Do not rewrite historical manifests merely because new documentation was added.
+
+### Commands and fixtures for future implementation
+
+From repository root:
+
+```text
+npm test -- --maxWorkers=1
+npx vitest run tests/automation-v3-database.test.ts tests/automation-v3-repository.test.ts tests/automation-v3-http.test.ts --maxWorkers=1
+npm run test:e2e
+npx tsc --noEmit
+npm run build
+npm run lint
+npm audit --json
+```
+
+[package.json](../package.json) is authoritative. `db:test` runs only `tests/database.test.ts`; it is not the full database/RLS set. [Playwright config](../playwright.config.ts) uses one worker and starts test API on 3002 and Vite on 5174. [Test server](../scripts/test-server.ts) resets isolated synthetic fixture files; do not point it at real data.
+
+Key fixtures/tests: [R1 audit fixture](../tests/fixtures/repricer-audit.ts), [full prior-migration fixture](../tests/fixtures/r25-database.ts), [R2 fixture](../tests/fixtures/r2-database.ts), [R2.5 qualification](../tests/r25-qualification.test.ts), [R3 database](../tests/automation-v3-database.test.ts), [R3 repository](../tests/automation-v3-repository.test.ts), [R3 HTTP](../tests/automation-v3-http.test.ts), [R1 financial](../tests/repricer-financial-r1.test.ts), [R1 behavior](../tests/repricer-r1.test.ts), [PPC](../tests/ppc.test.ts), [image storage](../tests/listing-media.test.ts). Full-suite regression coverage includes other listing, bulk, Auth and financial tests.
+
+Qualification/benchmark tools: [prepare R2.5 stage](../scripts/prepare-r25-stage.ts), [verify exported backup](../scripts/verify-r25-backup.ts), [prepare R3 stage](../scripts/prepare-r3-stage.ts), [native verification](../scripts/verify-r3-native.ts), [R2 local benchmark](../scripts/benchmark-r2-local.ts), [R3 edit benchmark](../scripts/benchmark-r3-edits.ts). Generated SQL lives in `benchmarks/r25/` and `benchmarks/r3/`. Stage generators write files; they do not authorize applying them. Native verification requires the ignored Windows PostgreSQL runtime/test cluster on loopback port 55439, validates its data directory and mutates synthetic databases. Do not rerun it blindly against other infrastructure.
+
+**Safe startup:** [server/index.ts](../server/index.ts) calls `startBulkWorker` before serving. `npm start`/`npm run server` therefore start work, not just a passive web server. The previous built smoke used an ignored isolated helper mounting `createApp`/synthetic `FixtureStore`, static `dist` and SPA fallback on loopback 3001, excluding the worker entrypoint; [smoke script](../scripts/production-smoke.ts) targets that port. No permanent safe-helper source is committed. Recreate/inspect a safe helper if needed; do not assume ignored scratch or native runtime is portable to a fresh checkout. Prior temporary smoke/PostgreSQL servers were stopped; inspect current processes before starting/stopping anything.
+
+## Next approved assignment: R3.1 + R3.2
+
+This authorization records the user's next assignment, **not work begun in the handoff session**. Continue from this implementation; do not restart R3, redesign the three-project architecture unnecessarily, or recreate completed storage infrastructure.
+
+### R3.1 — UI integration acceptance
+
+1. In an authorized synthetic/staging environment, resolve normalized capability and initial authoritative state safely; leave unactivated/default-off tenants on the existing path. Never serve the archived canonical state as current for an active tenant.
+2. Connect existing bounded listing edits, preserve stable intent/envelope across retry and merge compact receipts without an unnecessary full-workspace rewrite/reload. Keep exact selected listing/config versions, clear stale/conflict/failed-action handling and bounded selections; do not silently split an atomic request into partial batches.
+3. Wire bounded cursor history and individual SKU inspection, with provenance/current-versus-historical prices, loading/error states, keyboard/mobile accessibility and existing design. Do not fetch thousands of unrelated history rows for one listing.
+4. Prove reload/session persistence, own/foreign workspace boundaries, independent SKU edits, stale conflicts and retry behavior through browser → API → persisted records. Keep legacy/PPC/protection consumers consistent with the chosen authority.
+
+### R3.2 — critical repricer repository acceptance
+
+1. Add scoped financial models/history, relevant observations, recommendation generation and approval/rejection/rollback persistence with exact identity, financial and strategy revalidation. Preserve immutable explanations/approvals/audit and current-state recovery; resolve monotonic financial revision continuity.
+2. Preserve current COGS, fee tiers, tax/revenue assumptions, required contribution, currency/marketplace, fresh competitor evidence, protection/enrollment, bounds, cooldowns, daily/movement limits, explicit manual approvals and emergency stop. All seven strategies must remain financially equivalent for equivalent inputs. Document/test deliberate revision semantics separately.
+3. Use bounded/indexed contexts; include exact global counters/latest relevant evidence or fail closed, stable intent receipts, deterministic locks, CAS and atomic result/history/audit persistence. No unsafe multi-database writes or full-state fallback for activated tenants.
+4. Add differential full-versus-scoped strategy/financial regressions, direct RLS/role tests for independent populated tenants, concurrent/stale/duplicate/interrupted-operation recovery with independently inspected records. Preserve existing PPC calculations and prove compatibility; normalized PPC integration is currently absent, not something to assume away.
+5. Measure affected-record costs, query/transfer/write behavior, retained histories and request latency at required sizes, clearly labeling calculation/embedded/cloud/application measurements. Re-run full regressions/build/type/lint/audit/built smoke after implementation, update reports/evidence and commit verified increments.
+
+Durable recommendation jobs and complete cloud/application performance qualification remain unfinished follow-on work; do not create autonomous workers or declare all of R3 complete merely by finishing UI edits. Identify remaining scope explicitly in the next handoff.
+
+### Known limits and authorization gates
+
+No missing credential is currently documented as blocking local R3.1/R3.2 engineering. Incomplete integration/tests are engineering tasks, not external-service blockers. Production activation/deployment/core migrations remain separately blocked by authorization, current recoverable backup/restore and exact-version/managed-Auth compatibility qualification. Development access/ownership must be reverified if remote experiments are needed.
+
+Restrictions: Amazon only; no destructive reset or production-data changes; no unapproved deployment/cutover/core migration; no listing publishing, live price/PPC-spend changes or autonomous marketplace mutation workers; no paid AI calls; preserve optional AI, financial formulas, Auth/RLS, protected listings, approvals, emergency stop and existing evidence/uncommitted work. Keep the two labs isolated. **Stop after completing this handoff; begin the next assignment in a fresh coding session.**
+
+## Handoff verification
+
+Documentation validation checked 81 local Markdown references, 41 named source symbols, eight ancestor milestone commits and 42 existing evidence-manifest hash entries. All passed; the earlier incorrect financial-review component reference was corrected before committing. Staged diff review is restricted to this document and root `AGENTS.md`. No application tests, servers, workers, cloud mutations or migrations were run for this handoff; test numbers above remain the dated recorded baseline, not new executions. Existing implementation/evidence and unrelated untracked work are preserved.
