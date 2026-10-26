@@ -273,6 +273,38 @@ liveRouter.patch("/products/:id", async (req, res) => {
   if (result.error) throw result.error;
   res.json(await loadLiveWorkspace(id));
 });
+liveRouter.get("/automation/v3/details", async (req, res) => {
+  if (process.env.SELLERPIECE_R3_ENABLED !== "true")
+    return res
+      .status(404)
+      .json({ error: "Incremental automation is not enabled" });
+  const raw = z
+    .object({ ids: z.string().max(16000) })
+    .strict()
+    .parse(req.query);
+  let values: unknown;
+  try {
+    values = JSON.parse(raw.ids);
+  } catch {
+    return res.status(400).json({ error: "Invalid listing selection" });
+  }
+  const ids = z
+    .array(z.string().min(1).max(200))
+    .min(1)
+    .max(100)
+    .refine((a) => new Set(a).size === a.length)
+    .parse(values);
+  const id = identity(res);
+  res
+    .set("Cache-Control", "no-store")
+    .json(
+      await automationRpc()("automation_v3_details", {
+        p_tenant: id.tenantId,
+        p_actor: id.userId,
+        p_products: ids,
+      }),
+    );
+});
 liveRouter.get("/automation/v3/listings/:id", async (req, res) => {
   if (process.env.SELLERPIECE_R3_ENABLED !== "true")
     return res
@@ -289,17 +321,15 @@ liveRouter.get("/automation/v3/listings/:id", async (req, res) => {
       p_now: new Date().toISOString(),
     },
   );
-  res
-    .set("Cache-Control", "no-store")
-    .json({
-      generation: context.generation,
-      product: context.workspace.products[0],
-      decision: reprice(
-        context.workspace,
-        context.workspace.products[0],
-        new Date().toISOString(),
-      ),
-    });
+  res.set("Cache-Control", "no-store").json({
+    generation: context.generation,
+    product: context.workspace.products[0],
+    decision: reprice(
+      context.workspace,
+      context.workspace.products[0],
+      new Date().toISOString(),
+    ),
+  });
 });
 liveRouter.get("/automation/v3/history", async (req, res) => {
   if (process.env.SELLERPIECE_R3_ENABLED !== "true")
@@ -414,11 +444,9 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     w.repricerAccount?.sellerId !== credential.seller_id ||
     w.repricerAccount?.revision !== credential.updated_at
   )
-    return res
-      .status(409)
-      .json({
-        error: "Seller authorization changed; reload before refreshing offers",
-      });
+    return res.status(409).json({
+      error: "Seller authorization changed; reload before refreshing offers",
+    });
   const observation = await readCompetitorOffers(
     client,
     product,

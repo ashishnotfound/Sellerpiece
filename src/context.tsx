@@ -20,6 +20,7 @@ function useWorkspaceState(initial: Workspace) {
   const saving = useRef(false);
   const changeEpoch = useRef(0);
   const periodLoading = useRef(false);
+  const firstPeriod = useRef(true);
   const refreshRequired = useRef(false);
   const today =
     initial.mode === "fixture"
@@ -54,6 +55,25 @@ function useWorkspaceState(initial: Workspace) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (initial.mode !== "live") return;
+    if (firstPeriod.current) {
+      firstPeriod.current = false;
+      const span = Math.max(
+        30,
+        Math.ceil(
+          (Date.parse(filter.end) - Date.parse(filter.start)) / 86400000,
+        ) + 1,
+      );
+      const earliest = new Date(Date.parse(filter.start) - span * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      if (
+        initial.automationV3?.details === "lazy" &&
+        initial.loadedPeriod &&
+        initial.loadedPeriod.start <= earliest &&
+        initial.loadedPeriod.end >= filter.end
+      )
+        return;
+    }
     let current = true;
     periodLoading.current = true;
     setBusy(true);

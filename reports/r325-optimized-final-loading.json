@@ -1,0 +1,1755 @@
+{
+  "label": "optimized-final",
+  "scope": "Built real UI + synthetic Express workspace endpoint + migrated PGlite; no managed Auth/PostgREST/full createApp",
+  "method": "One HTTP warmup discarded; initial baseline three HTTP/browser samples, matched baseline/optimized five HTTP/browser samples per size; actual identity body transfer, offline gzip size explicitly separate; CDP task/script durations are cumulative seconds, heap/RSS sampled not peak",
+  "results": [
+    {
+      "count": 100,
+      "retainedRows": 0,
+      "breakdown": [
+        {
+          "field": "automation",
+          "bytes": 389758
+        },
+        {
+          "field": "products",
+          "bytes": 30471
+        },
+        {
+          "field": "automationV3",
+          "bytes": 3838
+        },
+        {
+          "field": "repricerAccount",
+          "bytes": 89
+        },
+        {
+          "field": "preferences",
+          "bytes": 77
+        },
+        {
+          "field": "loadedPeriod",
+          "bytes": 41
+        },
+        {
+          "field": "tenantId",
+          "bytes": 38
+        },
+        {
+          "field": "mode",
+          "bytes": 6
+        },
+        {
+          "field": "updatedAt",
+          "bytes": 4
+        },
+        {
+          "field": "orders",
+          "bytes": 2
+        },
+        {
+          "field": "events",
+          "bytes": 2
+        },
+        {
+          "field": "expenses",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "purchaseOrders",
+          "bytes": 2
+        },
+        {
+          "field": "dismissedAlerts",
+          "bytes": 2
+        },
+        {
+          "field": "costPeriods",
+          "bytes": 2
+        },
+        {
+          "field": "version",
+          "bytes": 1
+        }
+      ],
+      "automationBreakdown": [
+        {
+          "field": "models",
+          "bytes": 292871
+        },
+        {
+          "field": "observations",
+          "bytes": 81661
+        },
+        {
+          "field": "assignments",
+          "bytes": 14091
+        },
+        {
+          "field": "rules",
+          "bytes": 513
+        },
+        {
+          "field": "repricer",
+          "bytes": 196
+        },
+        {
+          "field": "ppc",
+          "bytes": 189
+        },
+        {
+          "field": "targets",
+          "bytes": 2
+        },
+        {
+          "field": "adGroups",
+          "bytes": 2
+        },
+        {
+          "field": "ppcRules",
+          "bytes": 2
+        },
+        {
+          "field": "approvals",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "proposals",
+          "bytes": 2
+        },
+        {
+          "field": "executions",
+          "bytes": 2
+        },
+        {
+          "field": "protections",
+          "bytes": 2
+        },
+        {
+          "field": "searchTerms",
+          "bytes": 2
+        },
+        {
+          "field": "modelHistory",
+          "bytes": 2
+        },
+        {
+          "field": "revision",
+          "bytes": 1
+        }
+      ],
+      "offlineGzipBytes": 9608,
+      "offlineGzipIsNotActualTransfer": true,
+      "http": [
+        {
+          "ms": 45.14090000000033,
+          "uncompressedBytes": 424571,
+          "transferredBodyBytes": 424571,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 67.48069999999916,
+          "uncompressedBytes": 424571,
+          "transferredBodyBytes": 424571,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 42.47410000000036,
+          "uncompressedBytes": 424571,
+          "transferredBodyBytes": 424571,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 39.920500000000175,
+          "uncompressedBytes": 424571,
+          "transferredBodyBytes": 424571,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 58.21929999999975,
+          "uncompressedBytes": 424571,
+          "transferredBodyBytes": 424571,
+          "contentEncoding": "identity"
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 234.33429999999953,
+          "productsUsableMs": 418.15899999999965,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1163
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.053607
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.164465
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.299507
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7399344
+            }
+          ]
+        },
+        {
+          "overviewMs": 203.1871000000001,
+          "productsUsableMs": 412.16809999999987,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1163
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.051526
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.159491
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.28696
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8743280
+            }
+          ]
+        },
+        {
+          "overviewMs": 202.22739999999976,
+          "productsUsableMs": 391.3082999999997,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1163
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.053171
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.160204
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.292228
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7411060
+            }
+          ]
+        },
+        {
+          "overviewMs": 201.64170000000013,
+          "productsUsableMs": 392.3635000000004,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1163
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.054381
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.160756
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.292529
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8759644
+            }
+          ]
+        },
+        {
+          "overviewMs": 209.58740000000034,
+          "productsUsableMs": 415.65810000000056,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1163
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.053414
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.163651
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.293376
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8591324
+            }
+          ]
+        }
+      ],
+      "serverSamples": [
+        {
+          "ms": 46.9421999999995,
+          "serializationMs": 0.6366000000007261,
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 569294848
+        },
+        {
+          "ms": 38.57799999999952,
+          "serializationMs": 0.5958999999993466,
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 571478016
+        },
+        {
+          "ms": 38.53259999999955,
+          "serializationMs": 0.5808999999999287,
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 574783488
+        },
+        {
+          "ms": 37.76999999999953,
+          "serializationMs": 0.5769000000000233,
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 579469312
+        },
+        {
+          "ms": 38.4996000000001,
+          "serializationMs": 0.5155000000004293,
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 509702144
+        },
+        {
+          "ms": 36.16280000000006,
+          "serializationMs": 0.4789999999993597,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 512790528
+        },
+        {
+          "ms": 35.586999999999534,
+          "serializationMs": 0.5841000000000349,
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 516423680
+        },
+        {
+          "ms": 36.18499999999949,
+          "serializationMs": 0.5007999999997992,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 517271552
+        },
+        {
+          "ms": 36.25749999999971,
+          "serializationMs": 0.46379999999953725,
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 518119424
+        },
+        {
+          "ms": 35.33169999999973,
+          "serializationMs": 0.6161000000001877,
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 521068544
+        },
+        {
+          "ms": 36.0002999999997,
+          "serializationMs": 0.4764999999997599,
+          "cpuMicros": {
+            "user": 46000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 521256960
+        },
+        {
+          "ms": 35.76080000000002,
+          "serializationMs": 0.5133000000005268,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 424571,
+          "sampledRss": 521515008
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "retainedRows": 0,
+      "breakdown": [
+        {
+          "field": "products",
+          "bytes": 153671
+        },
+        {
+          "field": "automation",
+          "bytes": 72030
+        },
+        {
+          "field": "automationV3",
+          "bytes": 7010
+        },
+        {
+          "field": "repricerAccount",
+          "bytes": 89
+        },
+        {
+          "field": "preferences",
+          "bytes": 77
+        },
+        {
+          "field": "loadedPeriod",
+          "bytes": 41
+        },
+        {
+          "field": "tenantId",
+          "bytes": 38
+        },
+        {
+          "field": "mode",
+          "bytes": 6
+        },
+        {
+          "field": "updatedAt",
+          "bytes": 4
+        },
+        {
+          "field": "orders",
+          "bytes": 2
+        },
+        {
+          "field": "events",
+          "bytes": 2
+        },
+        {
+          "field": "expenses",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "purchaseOrders",
+          "bytes": 2
+        },
+        {
+          "field": "dismissedAlerts",
+          "bytes": 2
+        },
+        {
+          "field": "costPeriods",
+          "bytes": 2
+        },
+        {
+          "field": "version",
+          "bytes": 1
+        }
+      ],
+      "automationBreakdown": [
+        {
+          "field": "assignments",
+          "bytes": 70891
+        },
+        {
+          "field": "rules",
+          "bytes": 513
+        },
+        {
+          "field": "repricer",
+          "bytes": 196
+        },
+        {
+          "field": "ppc",
+          "bytes": 189
+        },
+        {
+          "field": "models",
+          "bytes": 2
+        },
+        {
+          "field": "targets",
+          "bytes": 2
+        },
+        {
+          "field": "adGroups",
+          "bytes": 2
+        },
+        {
+          "field": "ppcRules",
+          "bytes": 2
+        },
+        {
+          "field": "approvals",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "proposals",
+          "bytes": 2
+        },
+        {
+          "field": "executions",
+          "bytes": 2
+        },
+        {
+          "field": "protections",
+          "bytes": 2
+        },
+        {
+          "field": "searchTerms",
+          "bytes": 2
+        },
+        {
+          "field": "modelHistory",
+          "bytes": 2
+        },
+        {
+          "field": "observations",
+          "bytes": 2
+        },
+        {
+          "field": "revision",
+          "bytes": 1
+        }
+      ],
+      "offlineGzipBytes": 10543,
+      "offlineGzipIsNotActualTransfer": true,
+      "http": [
+        {
+          "ms": 31.94419999999991,
+          "uncompressedBytes": 233215,
+          "transferredBodyBytes": 233215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 29.631900000000314,
+          "uncompressedBytes": 233215,
+          "transferredBodyBytes": 233215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 29.939000000000306,
+          "uncompressedBytes": 233215,
+          "transferredBodyBytes": 233215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 31.947399999999107,
+          "uncompressedBytes": 233215,
+          "transferredBodyBytes": 233215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 30.33810000000085,
+          "uncompressedBytes": 233215,
+          "transferredBodyBytes": 233215,
+          "contentEncoding": "identity"
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 198.47249999999985,
+          "productsUsableMs": 402.09079999999994,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.053484
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.14035
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.278148
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8145680
+            }
+          ]
+        },
+        {
+          "overviewMs": 190.88680000000022,
+          "productsUsableMs": 414.9886999999999,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.053954
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.138818
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.274465
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8502016
+            }
+          ]
+        },
+        {
+          "overviewMs": 189.11069999999927,
+          "productsUsableMs": 403.0532000000003,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.052529
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.137169
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.271091
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8180708
+            }
+          ]
+        },
+        {
+          "overviewMs": 191.04969999999958,
+          "productsUsableMs": 403.21960000000036,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.051573
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.13909
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.272697
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8245292
+            }
+          ]
+        },
+        {
+          "overviewMs": 198.94980000000032,
+          "productsUsableMs": 393.09970000000067,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.054288
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.136765
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.273895
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8480372
+            }
+          ]
+        }
+      ],
+      "serverSamples": [
+        {
+          "ms": 29.865600000000995,
+          "serializationMs": 1.2247999999999593,
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 614637568
+        },
+        {
+          "ms": 27.704600000000937,
+          "serializationMs": 1.2155000000002474,
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 559325184
+        },
+        {
+          "ms": 28.582800000000134,
+          "serializationMs": 1.2132000000001426,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 559788032
+        },
+        {
+          "ms": 27.658800000001065,
+          "serializationMs": 1.2232000000003609,
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 560250880
+        },
+        {
+          "ms": 27.57170000000042,
+          "serializationMs": 1.2760999999991327,
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 560496640
+        },
+        {
+          "ms": 29.956500000000233,
+          "serializationMs": 1.487699999999677,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 561164288
+        },
+        {
+          "ms": 27.731700000000274,
+          "serializationMs": 1.3073999999996886,
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 562745344
+        },
+        {
+          "ms": 29.739300000001094,
+          "serializationMs": 1.3675999999995838,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 563130368
+        },
+        {
+          "ms": 29.684400000000096,
+          "serializationMs": 1.2721000000001368,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 563200000
+        },
+        {
+          "ms": 28.934299999998984,
+          "serializationMs": 1.3626000000003842,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 553885696
+        },
+        {
+          "ms": 28.551900000000387,
+          "serializationMs": 1.3817999999992026,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 555053056
+        },
+        {
+          "ms": 29.71190000000024,
+          "serializationMs": 1.3058000000000902,
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "bytes": 233215,
+          "sampledRss": 555204608
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "retainedRows": 0,
+      "breakdown": [
+        {
+          "field": "products",
+          "bytes": 307671
+        },
+        {
+          "field": "automation",
+          "bytes": 143030
+        },
+        {
+          "field": "automationV3",
+          "bytes": 14010
+        },
+        {
+          "field": "repricerAccount",
+          "bytes": 89
+        },
+        {
+          "field": "preferences",
+          "bytes": 77
+        },
+        {
+          "field": "loadedPeriod",
+          "bytes": 41
+        },
+        {
+          "field": "tenantId",
+          "bytes": 38
+        },
+        {
+          "field": "mode",
+          "bytes": 6
+        },
+        {
+          "field": "updatedAt",
+          "bytes": 4
+        },
+        {
+          "field": "orders",
+          "bytes": 2
+        },
+        {
+          "field": "events",
+          "bytes": 2
+        },
+        {
+          "field": "expenses",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "purchaseOrders",
+          "bytes": 2
+        },
+        {
+          "field": "dismissedAlerts",
+          "bytes": 2
+        },
+        {
+          "field": "costPeriods",
+          "bytes": 2
+        },
+        {
+          "field": "version",
+          "bytes": 1
+        }
+      ],
+      "automationBreakdown": [
+        {
+          "field": "assignments",
+          "bytes": 141891
+        },
+        {
+          "field": "rules",
+          "bytes": 513
+        },
+        {
+          "field": "repricer",
+          "bytes": 196
+        },
+        {
+          "field": "ppc",
+          "bytes": 189
+        },
+        {
+          "field": "models",
+          "bytes": 2
+        },
+        {
+          "field": "targets",
+          "bytes": 2
+        },
+        {
+          "field": "adGroups",
+          "bytes": 2
+        },
+        {
+          "field": "ppcRules",
+          "bytes": 2
+        },
+        {
+          "field": "approvals",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "proposals",
+          "bytes": 2
+        },
+        {
+          "field": "executions",
+          "bytes": 2
+        },
+        {
+          "field": "protections",
+          "bytes": 2
+        },
+        {
+          "field": "searchTerms",
+          "bytes": 2
+        },
+        {
+          "field": "modelHistory",
+          "bytes": 2
+        },
+        {
+          "field": "observations",
+          "bytes": 2
+        },
+        {
+          "field": "revision",
+          "bytes": 1
+        }
+      ],
+      "offlineGzipBytes": 20034,
+      "offlineGzipIsNotActualTransfer": true,
+      "http": [
+        {
+          "ms": 67.63550000000032,
+          "uncompressedBytes": 465215,
+          "transferredBodyBytes": 465215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 55.85359999999855,
+          "uncompressedBytes": 465215,
+          "transferredBodyBytes": 465215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 55.254799999998795,
+          "uncompressedBytes": 465215,
+          "transferredBodyBytes": 465215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 56.821899999999005,
+          "uncompressedBytes": 465215,
+          "transferredBodyBytes": 465215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 64.02670000000217,
+          "uncompressedBytes": 465215,
+          "transferredBodyBytes": 465215,
+          "contentEncoding": "identity"
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 236.685300000001,
+          "productsUsableMs": 438.10499999999956,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.055511
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.17385
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.316026
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9045604
+            }
+          ]
+        },
+        {
+          "overviewMs": 227.33770000000004,
+          "productsUsableMs": 426.3001000000004,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.05302
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.167868
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.302276
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9039984
+            }
+          ]
+        },
+        {
+          "overviewMs": 215.11290000000008,
+          "productsUsableMs": 430.2566000000006,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.055334
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.166014
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.300336
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9006160
+            }
+          ]
+        },
+        {
+          "overviewMs": 220.43409999999858,
+          "productsUsableMs": 422.8135999999977,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.052691
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.164012
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.300914
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 8987560
+            }
+          ]
+        },
+        {
+          "overviewMs": 222.14570000000094,
+          "productsUsableMs": 441.4956999999995,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.051365
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.169043
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.302653
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9015824
+            }
+          ]
+        }
+      ],
+      "serverSamples": [
+        {
+          "ms": 57.71640000000116,
+          "serializationMs": 2.6264999999984866,
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 679321600
+        },
+        {
+          "ms": 53.419300000001385,
+          "serializationMs": 2.485000000000582,
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 680820736
+        },
+        {
+          "ms": 53.281699999999546,
+          "serializationMs": 2.5031999999991967,
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 682807296
+        },
+        {
+          "ms": 53.154600000001665,
+          "serializationMs": 2.398799999999028,
+          "cpuMicros": {
+            "user": 46000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 682811392
+        },
+        {
+          "ms": 52.70350000000326,
+          "serializationMs": 2.547000000002299,
+          "cpuMicros": {
+            "user": 47000,
+            "system": 16000
+          },
+          "bytes": 465215,
+          "sampledRss": 683278336
+        },
+        {
+          "ms": 52.80400000000009,
+          "serializationMs": 2.56079999999929,
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 684621824
+        },
+        {
+          "ms": 61.3705000000009,
+          "serializationMs": 2.396499999998923,
+          "cpuMicros": {
+            "user": 110000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 657367040
+        },
+        {
+          "ms": 62.891499999997905,
+          "serializationMs": 2.8153999999994994,
+          "cpuMicros": {
+            "user": 62000,
+            "system": 15000
+          },
+          "bytes": 465215,
+          "sampledRss": 657383424
+        },
+        {
+          "ms": 55.83590000000186,
+          "serializationMs": 2.5701000000008207,
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 657403904
+        },
+        {
+          "ms": 58.5012999999999,
+          "serializationMs": 2.7154000000009546,
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 657870848
+        },
+        {
+          "ms": 55.76380000000063,
+          "serializationMs": 2.5568999999995867,
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 657887232
+        },
+        {
+          "ms": 56.22509999999966,
+          "serializationMs": 2.5491999999976542,
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "bytes": 465215,
+          "sampledRss": 658018304
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "retainedRows": 0,
+      "breakdown": [
+        {
+          "field": "products",
+          "bytes": 1551671
+        },
+        {
+          "field": "automation",
+          "bytes": 715030
+        },
+        {
+          "field": "automationV3",
+          "bytes": 74010
+        },
+        {
+          "field": "repricerAccount",
+          "bytes": 89
+        },
+        {
+          "field": "preferences",
+          "bytes": 77
+        },
+        {
+          "field": "loadedPeriod",
+          "bytes": 41
+        },
+        {
+          "field": "tenantId",
+          "bytes": 38
+        },
+        {
+          "field": "mode",
+          "bytes": 6
+        },
+        {
+          "field": "updatedAt",
+          "bytes": 4
+        },
+        {
+          "field": "orders",
+          "bytes": 2
+        },
+        {
+          "field": "events",
+          "bytes": 2
+        },
+        {
+          "field": "expenses",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "purchaseOrders",
+          "bytes": 2
+        },
+        {
+          "field": "dismissedAlerts",
+          "bytes": 2
+        },
+        {
+          "field": "costPeriods",
+          "bytes": 2
+        },
+        {
+          "field": "version",
+          "bytes": 1
+        }
+      ],
+      "automationBreakdown": [
+        {
+          "field": "assignments",
+          "bytes": 713891
+        },
+        {
+          "field": "rules",
+          "bytes": 513
+        },
+        {
+          "field": "repricer",
+          "bytes": 196
+        },
+        {
+          "field": "ppc",
+          "bytes": 189
+        },
+        {
+          "field": "models",
+          "bytes": 2
+        },
+        {
+          "field": "targets",
+          "bytes": 2
+        },
+        {
+          "field": "adGroups",
+          "bytes": 2
+        },
+        {
+          "field": "ppcRules",
+          "bytes": 2
+        },
+        {
+          "field": "approvals",
+          "bytes": 2
+        },
+        {
+          "field": "campaigns",
+          "bytes": 2
+        },
+        {
+          "field": "proposals",
+          "bytes": 2
+        },
+        {
+          "field": "executions",
+          "bytes": 2
+        },
+        {
+          "field": "protections",
+          "bytes": 2
+        },
+        {
+          "field": "searchTerms",
+          "bytes": 2
+        },
+        {
+          "field": "modelHistory",
+          "bytes": 2
+        },
+        {
+          "field": "observations",
+          "bytes": 2
+        },
+        {
+          "field": "revision",
+          "bytes": 1
+        }
+      ],
+      "offlineGzipBytes": 90349,
+      "offlineGzipIsNotActualTransfer": true,
+      "http": [
+        {
+          "ms": 308.67899999999645,
+          "uncompressedBytes": 2341215,
+          "transferredBodyBytes": 2341215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 293.920100000003,
+          "uncompressedBytes": 2341215,
+          "transferredBodyBytes": 2341215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 313.1443999999974,
+          "uncompressedBytes": 2341215,
+          "transferredBodyBytes": 2341215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 289.7508999999991,
+          "uncompressedBytes": 2341215,
+          "transferredBodyBytes": 2341215,
+          "contentEncoding": "identity"
+        },
+        {
+          "ms": 296.84790000000066,
+          "uncompressedBytes": 2341215,
+          "transferredBodyBytes": 2341215,
+          "contentEncoding": "identity"
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 504.80139999999665,
+          "productsUsableMs": 679.9291999999987,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.056594
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.467171
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.62825
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 19910904
+            }
+          ]
+        },
+        {
+          "overviewMs": 495.4644000000044,
+          "productsUsableMs": 674.2295000000013,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.054423
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.468294
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.625509
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 20364488
+            }
+          ]
+        },
+        {
+          "overviewMs": 483.4578000000038,
+          "productsUsableMs": 676.9334999999992,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.052811
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.468518
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.625496
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 19892364
+            }
+          ]
+        },
+        {
+          "overviewMs": 491.2042000000001,
+          "productsUsableMs": 673.9330000000045,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.054967
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.465101
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.62457
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 20215340
+            }
+          ]
+        },
+        {
+          "overviewMs": 485.4867000000013,
+          "productsUsableMs": 683.5002999999997,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1185
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.055689
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.475691
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.632202
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 20161396
+            }
+          ]
+        }
+      ],
+      "serverSamples": [
+        {
+          "ms": 354.3953000000038,
+          "serializationMs": 14.065599999994447,
+          "cpuMicros": {
+            "user": 500000,
+            "system": 16000
+          },
+          "bytes": 2341215,
+          "sampledRss": 988274688
+        },
+        {
+          "ms": 308.7482999999993,
+          "serializationMs": 18.859300000003714,
+          "cpuMicros": {
+            "user": 469000,
+            "system": 15000
+          },
+          "bytes": 2341215,
+          "sampledRss": 1042235392
+        },
+        {
+          "ms": 298.45580000000336,
+          "serializationMs": 15.129000000000815,
+          "cpuMicros": {
+            "user": 312000,
+            "system": 31000
+          },
+          "bytes": 2341215,
+          "sampledRss": 1099890688
+        },
+        {
+          "ms": 284.66189999999915,
+          "serializationMs": 14.017400000004272,
+          "cpuMicros": {
+            "user": 281000,
+            "system": 47000
+          },
+          "bytes": 2341215,
+          "sampledRss": 1117306880
+        },
+        {
+          "ms": 279.43389999999636,
+          "serializationMs": 13.726500000004307,
+          "cpuMicros": {
+            "user": 328000,
+            "system": 0
+          },
+          "bytes": 2341215,
+          "sampledRss": 1152430080
+        },
+        {
+          "ms": 280.55459999999584,
+          "serializationMs": 15.037799999998242,
+          "cpuMicros": {
+            "user": 328000,
+            "system": 0
+          },
+          "bytes": 2341215,
+          "sampledRss": 1199435776
+        },
+        {
+          "ms": 281.3044000000009,
+          "serializationMs": 13.831700000002456,
+          "cpuMicros": {
+            "user": 281000,
+            "system": 0
+          },
+          "bytes": 2341215,
+          "sampledRss": 1235828736
+        },
+        {
+          "ms": 300.5501000000004,
+          "serializationMs": 14.821900000002643,
+          "cpuMicros": {
+            "user": 266000,
+            "system": 47000
+          },
+          "bytes": 2341215,
+          "sampledRss": 1283522560
+        },
+        {
+          "ms": 297.90260000000126,
+          "serializationMs": 16.40299999999843,
+          "cpuMicros": {
+            "user": 344000,
+            "system": 0
+          },
+          "bytes": 2341215,
+          "sampledRss": 1258471424
+        },
+        {
+          "ms": 295.207699999999,
+          "serializationMs": 13.943200000001525,
+          "cpuMicros": {
+            "user": 344000,
+            "system": 0
+          },
+          "bytes": 2341215,
+          "sampledRss": 1263243264
+        },
+        {
+          "ms": 298.86299999999756,
+          "serializationMs": 14.895100000001548,
+          "cpuMicros": {
+            "user": 375000,
+            "system": 16000
+          },
+          "bytes": 2341215,
+          "sampledRss": 1268588544
+        },
+        {
+          "ms": 294.6638000000021,
+          "serializationMs": 19.23790000000008,
+          "cpuMicros": {
+            "user": 390000,
+            "system": 0
+          },
+          "bytes": 2341215,
+          "sampledRss": 1274748928
+        }
+      ]
+    }
+  ]
+}

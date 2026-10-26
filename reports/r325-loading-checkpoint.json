@@ -1,0 +1,87 @@
+{
+  "recordedAt": "2026-10-26T05:39:40.943Z",
+  "phaseStatus": "in progress, loading checkpoint only",
+  "baseHead": "b05ba5f1db1b7013457b5ef3305be4a7a04f7868",
+  "baseline": {
+    "passed": 403,
+    "files": 59,
+    "seconds": 108.79
+  },
+  "tests": {
+    "fullRun": {
+      "passed": 409,
+      "failed": 1,
+      "files": 61,
+      "evidence": "reports/r325-loading-tests-initial.json"
+    },
+    "isolatedRecoveryRerun": {
+      "passed": 1,
+      "command": "npx vitest run tests/r2-process-recovery.test.ts --maxWorkers=1",
+      "seconds": 10.6,
+      "environment": "Outside restricted sandbox; original failed unchanged test"
+    },
+    "typeScript": "passed",
+    "lint": "passed outside sandbox after EPERM in restricted run",
+    "focusedBrowser": {
+      "passed": 5,
+      "seconds": 41,
+      "command": "npx playwright test tests/e2e/automation-v325.spec.ts tests/e2e/automation-v3.spec.ts tests/e2e/repricer-r1.spec.ts --workers=1"
+    },
+    "build": "passed before ineffective prefetch restoration; final phase build rerun pending"
+  },
+  "measurements": {
+    "acceptedBehavior": "reports/r325-optimized10-loading.json",
+    "matchedOriginal": "reports/r325-matched-baseline-loading.json",
+    "scope": "Isolated built UI + Express harness + migrated PGlite, identity body transfer; no managed Auth/PostgREST/full live createApp",
+    "samples": "Five HTTP samples after one warmup and five fresh Chromium samples per size; median/range only, not established production percentiles",
+    "limitation": "Accepted lazy behavior restored after prefetch trial; no fresh measurement after restoration yet. Final phase measurement required.",
+    "smallCatalogRegression": "100-listing Products opening median399ms vs211ms before despite smaller body/faster first screen"
+  },
+  "pending": [
+    "Reload-safe operation recovery",
+    "Trigger overhead/query plans and justified SQL optimization",
+    "Safe development-cloud qualification",
+    "Retained-history/concurrent-tenant scale runs",
+    "Clean final regression, evidence, report and final acceptance"
+  ],
+  "boundaries": {
+    "r3DefaultOff": true,
+    "productionChanges": false,
+    "remoteMutation": false,
+    "marketplaceOperation": false,
+    "paidApplicationAi": false,
+    "unrelatedUntrackedPreserved": true
+  },
+  "sourceSha256": {
+    "server/automation-authority.ts": "6b728a7d46f80192345ab152a3506adcd5fd8927a7ec802ee3a7b17541443fc8",
+    "server/live.ts": "5e7c6d0b01e053c3e0b053458fc7118a42e22a1009a14c73f32caba4a11f8bb2",
+    "src/components/RepricerPricingEditor.tsx": "e77f93e745f62b56342bc58247ad43004e6c61e93d5e6e06da8f91842df96509",
+    "src/components/RepricerProducts.tsx": "53a824713f2194361d33fe589d8aad8778db9e51b7d86c21a54d5163efab0ca7",
+    "src/components/Shared.tsx": "4d2437ca8f9b318f90d2cabd62253aa3422ab6087bac0b43ccc2282c03b551ba",
+    "src/context.tsx": "952d1e4f0b98f8778df2127d6f26238195890c668a508a16b6b308a15b8a9ff5",
+    "src/domain/automation-v3.ts": "7aa77b195447df42e9600f1eb7db69918853459b300b404bfbbbb7f1b3290316",
+    "src/pages/AutomationWorkspace.tsx": "ad621a9a75ec1257fbfaa553cea6a57c8c7c05e9d06cb84fbee291a7f72afda7",
+    "src/useListingDetails.ts": "e7e39374e706c356bc01ee95ad592875ec3c756a584adae331269db5fb0e7a40",
+    "src/components/LazyFinancialReview.tsx": "01e2516f76eb284c43598617889932bb5c5336b1d3622caf57cc96eee342bb18",
+    "supabase/migrations/20261024144920_automation_v325_loading.sql": "8372a851682fd5b5631f10a7f4df2c307f8b9eee8e6bdf5b954048a355b3edcb",
+    "supabase/rollback/automation_v325_loading.sql": "04e4a2cd15e9a13eb40cffc44dc2da22713d5a5389d46f0dc15d37391117b788",
+    "tests/automation-v325-loading.test.ts": "a8c225e46b30cb157e5c1baea67974fd46c55bb345bd450615c1f15eb0d6e912",
+    "tests/automation-v325-client.test.ts": "6e6e97ddc953eef321ed2a15439ca0d1abffe7a64d5baf8123abeb8e393b1de7",
+    "tests/automation-v3-http.test.ts": "f950e5ce0ec62e98690ce19c4f99534ea71a19dc8b645b2d5b9a51b976a56b5f",
+    "tests/fixtures/r3-application.ts": "71db0a1407daf0512617078a901adbafc4f1a285ce81f4a543688a96b76ceabb",
+    "tests/e2e/automation-v325.spec.ts": "a70ef67bb762d45fa6d185eea69e04e97ea391c8d5900b16d84e33115145feed",
+    "scripts/profile-r325-loading.ts": "541081657e531518eaabd44709cb93bcf99488cf1e9f1fda8adb57610ba80559"
+  },
+  "artifactSha256": {
+    "reports/r325-baseline-loading.json": "6a82f51986103c6103c5934afd747cb4ed2aafd953f0c93671a2d1b6ca3b22ac",
+    "reports/r325-matched-baseline-loading.json": "f3855c2886ad7d0cdfa250baae43ce39483a5d2655bcc9fdf8af72c5ebf4d8ce",
+    "reports/r325-optimized-loading.json": "cded2d53c763f167d1d0ca332edc9bcbefd826d564b1daee38d4e3cffdd1902a",
+    "reports/r325-optimized10-loading.json": "bd62deb1f0e05d39717411a3319dbbcf0d2b6328a0061a9a4ae368b19a3aafbc",
+    "reports/r325-optimized-final-loading.json": "8edc082e7864523cd4aac5e172fccef5fe56151b087febbc60a5e86eeee60b06",
+    "reports/r325-profile-harness-failure.json": "48348709604d378063f554cf1baea0999f69e2d96b886e1da292ea258a856d1b",
+    "reports/r325-experiment-ledger.json": "eb9a33115a5d92c431524bb0c6fc11fa7ce3eefacb9c56314c665769bcd22fcc",
+    "reports/r325-loading-tests-initial.json": "02432c4e310b47ba7505ab12a9758622d773ff5c1135d768c7eb7152ac6aea79",
+    "reports/r325-baseline-tests.json": "53addc45ddf199637b04c00ba2d5492480b9ac4d8b3812f55198159889521c3a"
+  },
+  "hashMethod": "UTF-8 text normalized to LF"
+}

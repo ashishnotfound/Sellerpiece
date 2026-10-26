@@ -58,7 +58,7 @@ export async function normalizedActive(id: Identity): Promise<boolean> {
 export async function normalizedSnapshot(
   id: Identity,
 ): Promise<AutomationSnapshot> {
-  const result = await serviceClient().rpc("automation_v3_snapshot", {
+  const result = await serviceClient().rpc("automation_v3_bootstrap", {
     p_tenant: id.tenantId,
     p_actor: id.userId,
   });

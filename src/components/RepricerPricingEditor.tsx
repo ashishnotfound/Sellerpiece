@@ -83,7 +83,8 @@ export function RepricerPricingEditor({
     previewError = (e as Error).message;
   }
   const decision = reprice(draft, product, now);
-  const suggestion = decision.rejection ? undefined : decision.after;
+  const suggestion =
+    workspace.automationV3 || decision.rejection ? undefined : decision.after;
   const observation = latestObservation(state, product.id);
   const observed =
     observation &&
@@ -332,7 +333,9 @@ export function RepricerPricingEditor({
             </div>
           )}
           <p role="status">
-            {previewError ||
+            {(workspace.automationV3 &&
+              "Generate a recommendation or inspect the listing to verify complete decision evidence.") ||
+              previewError ||
               decision.rejection ||
               decision.reason ||
               "Choose a profile to preview pricing."}

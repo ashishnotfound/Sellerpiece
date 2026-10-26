@@ -91,6 +91,7 @@ export function DataTable<T>({
   defaultSort,
   onRow,
   ariaLabel = "Scrollable data table",
+  onVisibleKeys,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -99,6 +100,7 @@ export function DataTable<T>({
   defaultSort?: string;
   onRow?: (r: T) => void;
   ariaLabel?: string;
+  onVisibleKeys?: (keys: string[]) => void;
 }) {
   const [sort, setSort] = useState({
     key: defaultSort ?? "",
@@ -119,6 +121,10 @@ export function DataTable<T>({
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.min(page, pages - 1);
   const shown = sorted.slice(current * pageSize, (current + 1) * pageSize);
+  const visibleKeys = JSON.stringify(shown.map(rowKey));
+  useEffect(() => {
+    onVisibleKeys?.(JSON.parse(visibleKeys));
+  }, [onVisibleKeys, visibleKeys]);
   return (
     <>
       <div

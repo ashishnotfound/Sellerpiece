@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-10-26T05:36:58.515Z",
+  "scope": "Loading checkpoint full regression under restricted Windows sandbox",
+  "passed": 409,
+  "failed": 1,
+  "files": 61,
+  "failures": [
+    {
+      "file": "tests/r2-process-recovery.test.ts",
+      "message": "",
+      "assertions": [
+        {
+          "name": "recovers persisted checkpoints after process loss before send and after receiver commit",
+          "status": "failed",
+          "failureMessages": [
+            "Error: node:os:306\r\n    throw new ERR_SYSTEM_ERROR(ctx);\r\n          ^\r\n\r\nSystemError [ERR_SYSTEM_ERROR]: A system error occurred: uv_os_get_passwd returned ENOMEM (not enough memory)\r\n    at Object.userInfo (node:os:306:11)\r\n    at Object.<anonymous> (E:\\sellerboard\\node_modules\\tsx\\dist\\client-XItNFmsq.cjs:1:198)\r\n    at Module._compile (node:internal/modules/cjs/loader:1934:14)\r\n    at Object..js (node:internal/modules/cjs/loader:2074:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1656:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1448:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\r\n    at Module.require (node:internal/modules/cjs/loader:1679:12)\r\n    at require (node:internal/modules/helpers:196:16)\r\n    at Object.<anonymous> (E:\\sellerboard\\node_modules\\tsx\\dist\\register-B1c7OH6V.cjs:1:317) {\r\n  code: 'ERR_SYSTEM_ERROR',\r\n  info: {\r\n    errno: -4057,\r\n    code: 'ENOMEM',\r\n    message: 'not enough memory',\r\n    syscall: 'uv_os_get_passwd'\r\n  },\r\n  errno: [Getter/Setter],\r\n  syscall: [Getter/Setter]\r\n}\r\n\r\nNode.js v26.7.0\r\n\n    at ChildProcess.<anonymous> (E:/sellerboard/tests/r2-process-recovery.test.ts:28:29)\n    at ChildProcess.emit (node:events:514:20)\n    at maybeClose (node:internal/child_process:1125:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:305:5)"
+          ]
+        }
+      ]
+    }
+  ],
+  "followUp": "Recovery test and lint rerun outside the sandbox. Separate later evidence records their result."
+}

@@ -1,0 +1,46 @@
+{
+  "recordedAt": "2026-10-26T05:36:58.525Z",
+  "experiments": [
+    {
+      "name": "Lazy financial/observation bodies and suppression of discarded normalized R1 UI calculation",
+      "status": "kept",
+      "evidence": [
+        "reports/r325-matched-baseline-loading.json",
+        "reports/r325-optimized10-loading.json"
+      ],
+      "tradeoff": "100-listing Products opening is slower, despite smaller transfer and faster first screen. 500/1000/5000 Products improve."
+    },
+    {
+      "name": "50-row display",
+      "status": "removed",
+      "evidence": "reports/r325-optimized-loading.json",
+      "reason": "DOM size increased and small-catalog Products latency regressed; existing ten-row display retained."
+    },
+    {
+      "name": "Small-catalog prefetch",
+      "status": "removed",
+      "evidence": "reports/r325-optimized-final-loading.json",
+      "reason": "Added complexity and larger small-catalog response without improving Products latency.",
+      "reviewFinding": "Version tombstones from deleted products caused a workspace-loading failure. Reproduced and fixed in trial before the whole ineffective path was removed. Deleted/empty catalog regression remains."
+    }
+  ],
+  "harnessFailures": [
+    {
+      "error": "Axe explicit [role=dialog] selector matched no element",
+      "resolution": "Use the existing native dialog element; accessibility assertions retained."
+    },
+    {
+      "error": "Profiler waited for a detail response when trial prefetch correctly issued none",
+      "evidence": "reports/r325-profile-harness-failure.json"
+    },
+    {
+      "error": "Experimental prefetch tests remained loaded in a test process during their removal",
+      "resolution": "Those assertions tested the removed candidate, not accepted lazy loading. Subsequent suite has the five retained loading tests."
+    }
+  ],
+  "review": {
+    "mainLoadingReview": "No required findings",
+    "followUp": "Tombstone finding reproduced; prefetch subsequently removed",
+    "finalFollowUp": "Reviewer usage limit prevented independent final confirmation; no unperformed review is claimed"
+  }
+}

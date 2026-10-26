@@ -1,0 +1,7 @@
+{
+  "stage": "Matched final UI profiler after small-catalog prefetch",
+  "failure": "page.waitForResponse timed out after 30000ms on 100 listings",
+  "cause": "Profiler still unconditionally waited for a detail HTTP request on optimized paths; small catalogs now correctly use prefetched details and issue no such request",
+  "resolution": "Wait for a detail response only when bootstrap does not declare prefetched products",
+  "measurementsClaimed": false
+}

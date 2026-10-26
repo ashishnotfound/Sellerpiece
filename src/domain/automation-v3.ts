@@ -18,6 +18,8 @@ export const automationCollections = [
 ] as const;
 export type AutomationCollection = (typeof automationCollections)[number];
 export type AutomationVersions = {
+  details?: "lazy";
+  actorId?: string;
   financialRevisions?: Record<string, number>;
   generation: number;
   configVersion: number;
@@ -85,10 +87,29 @@ export function mergeAutomationReceipt(
     );
     Object.assign(state, { [kind]: rows });
   }
+  if (current.details === "lazy") {
+    const ppcProducts = new Set(state.campaigns.map((c) => c.productId));
+    state.models = state.models
+      .filter((m) => ppcProducts.has(m.productId))
+      .map(({ financial, ...flat }) => ({
+        ...flat,
+        reviewedRevision: Math.max(
+          flat.reviewedRevision ?? 0,
+          financial?.revision ?? 0,
+        ),
+      }));
+    state.observations = [];
+    state.modelHistory = [];
+    state.proposals = state.proposals.slice(-100);
+    state.executions = state.executions.slice(-100);
+    state.approvals = [];
+  }
   return {
     ...workspace,
     automation: state,
     automationV3: {
+      details: current.details,
+      actorId: current.actorId,
       financialRevisions: current.financialRevisions,
       generation: receipt.generation,
       configVersion: receipt.configVersion,

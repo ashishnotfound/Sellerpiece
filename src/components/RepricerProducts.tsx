@@ -1,3 +1,4 @@
+import { useListingDetails } from "../useListingDetails";
 import { lazy, Suspense, useMemo, useState } from "react";
 import type { Filter, Product, Workspace } from "../domain/types";
 import {
@@ -30,7 +31,7 @@ import { NormalizedListingInspection } from "./NormalizedListingInspection";
 import { ObservationHistory } from "./ObservationHistory";
 const PriceChart = lazy(() => import("./RepricerPriceChart"));
 export function RepricerProducts({
-  workspace,
+  workspace: baseWorkspace,
   products,
   filter,
   selected,
@@ -59,6 +60,9 @@ export function RepricerProducts({
   const [status, setStatus] = useState("All"),
     [profileId, setProfileId] = useState("All"),
     [detail, setDetail] = useState<string | null>(null);
+  const [detailIds, setVisibleIds] = useState<string[]>([]);
+  const details = useListingDetails(baseWorkspace, detailIds);
+  const workspace = details.workspace;
   const state = workspace.automation ?? defaultAutomation();
   const now = new Date().toISOString();
   const rows = useMemo(() => {
@@ -142,13 +146,19 @@ export function RepricerProducts({
         fresh(observation.observedAt, now, rule.staleMinutes) &&
         !!models.get(product.id) &&
         !validateFinancial(models.get(product.id)!.financial, now, end).length;
-      const decision = reprice(productWorkspace, product, now);
-      if (workspace.automationV3) {
-        decision.after = product.price;
-        decision.rejection =
-          "Inspect current listing or generate recommendations to validate complete safety evidence";
-        decision.decision = undefined;
-      }
+      const decision: ReturnType<typeof reprice> = workspace.automationV3
+        ? {
+            module: "repricer" as const,
+            entityId: product.id,
+            ruleId: rule?.id ?? "",
+            field: "price",
+            before: product.price,
+            after: product.price,
+            reason: "",
+            rejection:
+              "Inspect current listing or generate recommendations to validate complete safety evidence",
+          }
+        : reprice(productWorkspace, product, now);
       const active =
         !!executableRule &&
         !protectedProduct &&
@@ -210,7 +220,12 @@ export function RepricerProducts({
   }
   const visibleIds = new Set(visible.map((r) => r.product.id)),
     selectedRow = rows.find((r) => r.product.id === detail);
-  const observationsFresh = visible.filter(
+  const lazy = workspace.automationV3?.details === "lazy";
+  const pageIds = new Set(detailIds);
+  const metricRows = lazy
+    ? visible.filter((r) => pageIds.has(r.product.id))
+    : visible;
+  const observationsFresh = metricRows.filter(
     (r) =>
       r.observation &&
       r.observation.ownFeatured !== null &&
@@ -219,7 +234,9 @@ export function RepricerProducts({
   const metrics = [
     ["Products repricing", visible.filter((r) => r.active).length],
     [
-      "Repricing actions today (UTC)",
+      workspace.automationV3
+        ? "Recent price actions today (UTC)"
+        : "Repricing actions today (UTC)",
       state?.executions.filter(
         (e) =>
           visibleIds.has(e.entityId) &&
@@ -230,15 +247,19 @@ export function RepricerProducts({
       ).length ?? 0,
     ],
     [
-      "Observed Buy Box holders",
+      lazy
+        ? "Observed Buy Box holders · loaded page"
+        : "Observed Buy Box holders",
       observationsFresh.length
         ? observationsFresh.filter((r) => r.observation?.ownFeatured === true)
             .length
         : "Unavailable",
     ],
     [
-      "Products at a price boundary",
-      visible.filter(
+      lazy
+        ? "Products at a price boundary · loaded page"
+        : "Products at a price boundary",
+      metricRows.filter(
         (r) =>
           r.bounds &&
           (r.product.price <= r.bounds.min || r.product.price >= r.bounds.max),
@@ -251,6 +272,13 @@ export function RepricerProducts({
         <p className="panel-note">
           No enrolled listings match these filters. Use Add Products to Repricer
           to choose specific SKUs and a profile; they start paused.
+        </p>
+      )}
+      {details.busy && <p role="status">Loading listing details…</p>}
+      {details.error && (
+        <p role="alert">
+          {details.error}{" "}
+          <button onClick={details.retry}>Retry listing details</button>
         </p>
       )}
       <div className="repricer-filter-row">
@@ -329,6 +357,11 @@ export function RepricerProducts({
       >
         <DataTable
           rows={visible}
+          onVisibleKeys={
+            workspace.automationV3?.details === "lazy"
+              ? setVisibleIds
+              : undefined
+          }
           rowKey={(r) => r.product.id}
           columns={(
             [

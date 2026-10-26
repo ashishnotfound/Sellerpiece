@@ -1,4 +1,8 @@
-# Test results — updated 24 October 2026
+# Test results — updated 26 October 2026
+
+## R3.2.5 loading checkpoint — 26 October 2026
+
+R3.2.5 remains **in progress**. Fresh pre-edit baseline: 403 automated tests / 59 files passed. Loading checkpoint: 409 passed and one sandbox process-startup failure (Windows account lookup ENOMEM); the unchanged failed recovery test passed separately outside the sandbox. Lint hit a backup-directory EPERM inside the sandbox and passed outside it; TypeScript passes. Five focused normalized/date-race/financial browser checks pass. Full final regression, persistent recovery, trigger/query and cloud/scale qualification remain outstanding. See [the checkpoint report](SELLERPIECE_R3_2_5_PERFORMANCE.md) and `reports/r325-loading-checkpoint.json`. Original assertions/timeouts/tolerances remain.
 
 ## R3.1/R3.2 local application integration — 24 October 2026
 

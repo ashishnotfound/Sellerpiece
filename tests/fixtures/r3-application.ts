@@ -16,6 +16,7 @@ export async function r3Application(count = 2) {
     "20261023090829_automation_v3_incremental.sql",
     "20261023123534_automation_v3_repository.sql",
     "20261024075758_automation_v3_application.sql",
+    "20261024144920_automation_v325_loading.sql",
   ])
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
   const tenant = R2_TENANT,
@@ -105,9 +106,9 @@ export async function r3Application(count = 2) {
       )
     ).rows[0].data;
   };
-  async function workspace() {
+  async function workspace(options?: { compact?: boolean }) {
     const { state, ...versions } = await rpc<AutomationSnapshot>(
-      "automation_v3_snapshot",
+      options?.compact ? "automation_v3_bootstrap" : "automation_v3_snapshot",
       { p_tenant: tenant, p_actor: user },
     );
     return {

@@ -23,11 +23,14 @@ import {
   Modal,
 } from "../components/Shared";
 import { RepricerProductSelector } from "../components/RepricerProductSelector";
-import { RepricerPricingEditor } from "../components/RepricerPricingEditor";
+
 import { RepricerProducts } from "../components/RepricerProducts";
 import { AutomationHistory } from "../components/AutomationHistory";
 import { useAutomationHistory } from "../useAutomationHistory";
-import { RepricerFinancialReview } from "../components/RepricerFinancialReview";
+import {
+  LazyFinancialReview,
+  LazyPricingEditor,
+} from "../components/LazyFinancialReview";
 import { RepricerDecisionExplanation } from "../components/RepricerDecisionExplanation";
 import {
   AutomationForm,
@@ -1924,7 +1927,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         )}
       </section>
       {financialId && workspace.products.find((p) => p.id === financialId) && (
-        <RepricerFinancialReview
+        <LazyFinancialReview
           workspace={workspace}
           product={workspace.products.find((p) => p.id === financialId)!}
           busy={busy}
@@ -2026,7 +2029,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         </Modal>
       )}
       {pricingId && workspace.products.find((p) => p.id === pricingId) && (
-        <RepricerPricingEditor
+        <LazyPricingEditor
           key={pricingId}
           workspace={workspace}
           product={workspace.products.find((p) => p.id === pricingId)!}

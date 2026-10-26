@@ -173,3 +173,41 @@ it("persists a critical action through the actual live router and replays its or
     (await persisted.db.query("select * from automation_v3_receipts")).rows,
   ).toHaveLength(1);
 });
+
+it("bounds lazy detail reads under authenticated identity, including viewer access", async () => {
+  process.env.SELLERPIECE_R3_ENABLED = "true";
+  state.role = "viewer";
+  state.rpc.mockImplementation(
+    async (name: string, args: Record<string, unknown>) => ({
+      data: await persisted.rpc(name, args),
+      error: null,
+    }),
+  );
+  const query = new URLSearchParams({ ids: JSON.stringify(["audit-0"]) });
+  const response = await fetch(
+    url + "/api/live/automation/v3/details?" + query,
+  );
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect((await response.json()).state.models).toHaveLength(1);
+  expect(state.rpc).toHaveBeenLastCalledWith("automation_v3_details", {
+    p_tenant: persisted.tenant,
+    p_actor: persisted.user,
+    p_products: ["audit-0"],
+  });
+  expect(
+    (
+      await fetch(
+        url + "/api/live/automation/v3/details?" + query + "&tenantId=foreign",
+      )
+    ).status,
+  ).toBe(400);
+  state.rpc.mockClear();
+  const oversized = new URLSearchParams({
+    ids: JSON.stringify(Array.from({ length: 101 }, (_, i) => "audit-" + i)),
+  });
+  expect(
+    (await fetch(url + "/api/live/automation/v3/details?" + oversized)).status,
+  ).toBe(400);
+  expect(state.rpc).not.toHaveBeenCalled();
+});

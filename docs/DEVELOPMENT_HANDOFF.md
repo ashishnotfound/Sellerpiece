@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## R3.2.5 continuation — 26 October 2026
+
+Performance/reliability implementation is ongoing. Read [the current checkpoint](../SELLERPIECE_R3_2_5_PERFORMANCE.md) for measured loading changes, retained experiments and unfinished recovery/SQL/cloud/scale work. The R3.1/R3.2 evidence below remains historical. Preserve default-off/provider gates and unrelated untracked work. Do not infer R3.2.5 acceptance or R3.3 readiness.
+
 ## R3.1/R3.2 continuation — 24 October 2026
 
 The documentation-only session below is historical. The subsequent execution assignment implemented local authority-aware hydration, compact UI updates, selected inspection, cursor histories and normalized critical actions, preserving default-off/provider gates. Start with [the integration report](../SELLERPIECE_R3_1_R3_2.md) and `reports/r31-verification.json` for actual results, source hashes, remaining acceptance gaps and current commits. The original October 23 evidence is retained unchanged. Root `.agents/` and `skills-lock.json` remain unrelated untracked work.
