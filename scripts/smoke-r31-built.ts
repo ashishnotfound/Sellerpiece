@@ -73,7 +73,7 @@ try {
   assert.deepEqual(errors, []);
   await mkdir("reports", { recursive: true });
   await writeFile(
-    "reports/r31-built-smoke.json",
+    process.argv[2] ?? "reports/r31-built-smoke.json",
     JSON.stringify(
       {
         recordedAt: new Date().toISOString(),

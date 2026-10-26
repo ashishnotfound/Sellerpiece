@@ -1,0 +1,28 @@
+{
+  "recordedAt": "2026-10-26",
+  "scope": "R3.2.5 final application benchmark harness, local synthetic only",
+  "failedAttempt": {
+    "optimized": "page.waitForResponse timed out at 30000ms waiting for a details request after the Products click",
+    "durationSeconds": 37.73,
+    "cause": "Overview already renders RepricerProducts and can finish the same initial details request before clicking Products",
+    "correction": "Register initial detail-response observation before page.goto, await it before recording Products readiness, retain enabled-action check; next page observes its own details response",
+    "applicationTimeoutsChanged": false,
+    "applicationCodeChanged": false
+  },
+  "rejectedUiExperiment": {
+    "idea": "Render read UI while operation recovery is checking",
+    "finding": "Snapshot-based safety settings could remain open across recovery and later overwrite a recovered control using the latest CAS",
+    "resolution": "Removed the complete experiment before final profiling. Original checking unmounts the workspace; committed independent stop remains available on the busy screen",
+    "acceptedPerformanceClaim": false
+  },
+  "otherHarnessCorrections": [
+    "Node performance import was unavailable in browser evaluate; use window.performance",
+    "Approval requires confirm=true and Manual approval mode; configured through the real API without weakening guards",
+    "Use Vitest expect.poll on Locator.isEnabled instead of Playwright toBeEnabled matcher"
+  ],
+  "retainedInitialProfiles": [
+    "reports/r325-application-trial.json",
+    "reports/r325-application-baseline.json",
+    "reports/r325-application-optimized.json"
+  ]
+}

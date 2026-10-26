@@ -1,0 +1,2633 @@
+{
+  "at": "2026-10-26T11:34:02.748Z",
+  "fixtureClock": "2026-10-13T10:00:00Z",
+  "label": "optimized",
+  "scope": "Complete createApp middleware/live router/load/authentication code with synthetic session and Supabase SDK transport; actual PGlite SQL/RLS, built real Chromium UI. No managed Auth/PostgREST/cloud/workers. PGlite serializes SQL and is not production pool throughput.",
+  "method": "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. Baseline old built assets and full snapshot; optimized current assets/bootstrap/durable prepare+resume. Query/RPC counts are protocol calls, not internal SQL.",
+  "results": [
+    {
+      "count": 100,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 200,
+        "modelHistory": 100,
+        "observations": 200,
+        "proposals": 100
+      },
+      "loads": [
+        {
+          "ms": 60.01649999999972,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 94000,
+            "system": 15000
+          },
+          "sampledRss": 538009600,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 59.26519999999982,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 109000,
+            "system": 0
+          },
+          "sampledRss": 538320896,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 52.30919999999969,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 539684864,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 55.02760000000035,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 94000,
+            "system": 0
+          },
+          "sampledRss": 540381184,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 77.92200000000048,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 540598272,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 58.860500000000684,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 540794880,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 54.73440000000028,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 541134848,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 70.95700000000033,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 541347840,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 77.98619999999937,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 541446144,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 63.18920000000071,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 541540352,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 121.96849999999995,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 542162944,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 123.91219999999976,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 542294016,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 120.58439999999973,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 542629888,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 122.23140000000058,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 543182848,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 105.83539999999994,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 543752192,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 107.46609999999964,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 544342016,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 108.7451000000001,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 544886784,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 110.2506000000003,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 545353728,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 96.59089999999924,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 545566720,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 98.3768,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 546160640,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1140.0300000000007,
+          "productsMs": 60.784999999999854,
+          "nextPageMs": 93.6755000000012,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.070547
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.159402
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.366369
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9504808
+            }
+          ]
+        },
+        {
+          "overviewMs": 1068.7592000000004,
+          "productsMs": 60.219200000001365,
+          "nextPageMs": 67.60640000000058,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.068684
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.146893
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.347286
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7625296
+            }
+          ]
+        },
+        {
+          "overviewMs": 1110.860999999999,
+          "productsMs": 65.81620000000112,
+          "nextPageMs": 103.4372000000003,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.069253
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.149445
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.354672
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7635796
+            }
+          ]
+        },
+        {
+          "overviewMs": 741.3444999999992,
+          "productsMs": 67.11310000000049,
+          "nextPageMs": 59.9976000000006,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.068532
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.161474
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.365979
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10144448
+            }
+          ]
+        },
+        {
+          "overviewMs": 1118.445599999999,
+          "productsMs": 70.38780000000042,
+          "nextPageMs": 90.0048999999999,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.067556
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.154057
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.360427
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7620568
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 29.107900000000882,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 16000
+          },
+          "sampledRss": 525045760,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 49.452800000000934,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 93000,
+            "system": 0
+          },
+          "sampledRss": 516153344,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 28.613900000000285,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 522670080,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 28.58430000000044,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 522895360,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 25.034300000001167,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 523071488,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 30.17410000000018,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 523747328,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 33.171699999998964,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524079104,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 28.93119999999908,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524156928,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 29.961600000000544,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524234752,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 32.83349999999882,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524361728,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 32.02100000000064,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 524046336,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 32.42289999999957,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 524124160,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 40.521199999999226,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524185600,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 57.70769999999902,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524263424,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 38.117700000000696,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524455936,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 10.481499999999869,
+          "bytes": 19966,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 524046336,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 8.317900000000009,
+          "bytes": 20241,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 524124160,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 11.844900000000052,
+          "bytes": 20516,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 524189696,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 19.14810000000034,
+          "bytes": 20791,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 524263424,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 10.583700000001045,
+          "bytes": 21066,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 524455936,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 1000,
+        "modelHistory": 500,
+        "observations": 1000,
+        "proposals": 500
+      },
+      "loads": [
+        {
+          "ms": 70.34049999999843,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 585359360,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 68.69810000000143,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 585359360,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 68.1839,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 585916416,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 68.14910000000236,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 79000,
+            "system": 0
+          },
+          "sampledRss": 585920512,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 69.44119999999748,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 586162176,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 49.213700000000244,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 586207232,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 48.8292999999976,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 586219520,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 48.801400000000285,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 586223616,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 45.88829999999871,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 586223616,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 50.519100000001345,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 586223616,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 129.03899999999703,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 235000,
+              "system": 0
+            },
+            "sampledRss": 586231808,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 130.28130000000237,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 235000,
+              "system": 0
+            },
+            "sampledRss": 586231808,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 114.25119999999879,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 586244096,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 115.46000000000276,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 586244096,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 113.6143000000011,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 588615680,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 115.04729999999836,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 588615680,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 116.05749999999898,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 16000
+            },
+            "sampledRss": 588611584,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 117.61279999999897,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 16000
+            },
+            "sampledRss": 588611584,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 113.22669999999925,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 78000,
+              "system": 0
+            },
+            "sampledRss": 588627968,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 112.32210000000123,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 78000,
+              "system": 0
+            },
+            "sampledRss": 588632064,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1112.9696000000004,
+          "productsMs": 74.46320000000196,
+          "nextPageMs": 77.6981999999989,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.072099
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.194083
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.396671
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9860696
+            }
+          ]
+        },
+        {
+          "overviewMs": 1102.5084000000024,
+          "productsMs": 70.7619999999988,
+          "nextPageMs": 86.32489999999962,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.068509
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.185776
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.381693
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9863420
+            }
+          ]
+        },
+        {
+          "overviewMs": 1107.185300000001,
+          "productsMs": 73.60629999999946,
+          "nextPageMs": 89.55359999999928,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.068151
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.188257
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.381559
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9860092
+            }
+          ]
+        },
+        {
+          "overviewMs": 1092.464100000001,
+          "productsMs": 66.55819999999949,
+          "nextPageMs": 112.16209999999774,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1637
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.060955
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.185476
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.374227
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10636532
+            }
+          ]
+        },
+        {
+          "overviewMs": 1120.2372000000032,
+          "productsMs": 68.19930000000022,
+          "nextPageMs": 111.61449999999968,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1637
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.062496
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.197536
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.394709
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10679628
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 27.902099999999336,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 592138240,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 25.318500000001222,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 592842752,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 21.456099999999424,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 593387520,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.089499999998225,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 593539072,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 24.447799999998097,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 594432000,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 26.081099999999424,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 598171648,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 31.213700000000244,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 599285760,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 26.012299999998504,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 600924160,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 28.857100000001083,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 601554944,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 29.612199999999575,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 604299264,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 53.86489999999685,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 599085056,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 29.17320000000109,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 599748608,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 29.31449999999677,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 600981504,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 31.159599999999045,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 602841088,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 33.11739999999918,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 16000
+          },
+          "sampledRss": 604401664,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 8.0583000000006,
+          "bytes": 19966,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 599150592,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.673099999999977,
+          "bytes": 20241,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 599764992,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 8.74789999999848,
+          "bytes": 20516,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 601481216,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.4233000000022,
+          "bytes": 20791,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 602845184,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.618999999998778,
+          "bytes": 21066,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 604401664,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 2000,
+        "modelHistory": 1000,
+        "observations": 2000,
+        "proposals": 1000
+      },
+      "loads": [
+        {
+          "ms": 99.83580000000075,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 94000,
+            "system": 0
+          },
+          "sampledRss": 702496768,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 93.54349999999977,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledRss": 703504384,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 92.81910000000062,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 94000,
+            "system": 0
+          },
+          "sampledRss": 703975424,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 100.00630000000092,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 93000,
+            "system": 0
+          },
+          "sampledRss": 688250880,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 104.8556000000026,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 79000,
+            "system": 0
+          },
+          "sampledRss": 679178240,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 54.65820000000531,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 679718912,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 45.49350000000413,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 680456192,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 48.23369999999704,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 680509440,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 47.53570000000036,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 680841216,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 49.27270000000135,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 46000,
+            "system": 0
+          },
+          "sampledRss": 680845312,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 139.6065000000017,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 681881600,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 142.08290000000125,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 681885696,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 135.3683000000019,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 682278912,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 138.13179999999556,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 682283008,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 136.07860000000073,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 682803200,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 141.53059999999823,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 682807296,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 140.2769999999946,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 683282432,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 142.89670000000478,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 125000,
+              "system": 0
+            },
+            "sampledRss": 683282432,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 127.5344000000041,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 140000,
+              "system": 0
+            },
+            "sampledRss": 683687936,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 129.96340000000055,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 140000,
+              "system": 0
+            },
+            "sampledRss": 683692032,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1128.761400000003,
+          "productsMs": 76.76039999999921,
+          "nextPageMs": 97.61290000000008,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.065618
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.225642
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.422413
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 14534488
+            }
+          ]
+        },
+        {
+          "overviewMs": 1079.578999999998,
+          "productsMs": 70.38420000000042,
+          "nextPageMs": 99.67830000000686,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.069129
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.23275
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.431643
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 14520044
+            }
+          ]
+        },
+        {
+          "overviewMs": 1159.8516000000018,
+          "productsMs": 95.155399999996,
+          "nextPageMs": 133.28349999999773,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1637
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.068952
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.242951
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.454938
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10172544
+            }
+          ]
+        },
+        {
+          "overviewMs": 1055.434500000003,
+          "productsMs": 81.74240000000282,
+          "nextPageMs": 95.83540000000357,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1637
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.064528
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.217068
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.408134
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10106548
+            }
+          ]
+        },
+        {
+          "overviewMs": 1056.288800000002,
+          "productsMs": 75.40610000000015,
+          "nextPageMs": 131.86109999999462,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1637
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.074067
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.217468
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.426773
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10119804
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 25.86149999999907,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 692506624,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 28.018199999998615,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 692850688,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 29.94709999999759,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 693018624,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 25.999299999995856,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 693403648,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.25460000000021,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 46000,
+            "system": 0
+          },
+          "sampledRss": 693841920,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 39.46349999999802,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 697049088,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 30.61500000000524,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 698286080,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 30.03899999999703,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 700354560,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 36.12480000000505,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 700813312,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 30.918400000002293,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 702803968,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 30.743099999999686,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 697700352,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 33.47980000000098,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 699805696,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 53.44380000000092,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 700420096,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 43.697100000004866,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 701276160,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 34.20060000000376,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 704438272,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 9.344199999999546,
+          "bytes": 19966,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 697700352,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 12.930899999999383,
+          "bytes": 20241,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 699817984,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 15.010399999999208,
+          "bytes": 20516,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 700690432,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 12.53020000000106,
+          "bytes": 20791,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 701292544,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.35229999999865,
+          "bytes": 21066,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 704446464,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 10000,
+        "proposals": 5000,
+        "observations": 10000,
+        "modelHistory": 5000
+      },
+      "loads": [
+        {
+          "ms": 318.4978000000119,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 281000,
+            "system": 0
+          },
+          "sampledRss": 1062211584,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 336.92039999998815,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 328000,
+            "system": 0
+          },
+          "sampledRss": 1091682304,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 315.2485999999917,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 265000,
+            "system": 0
+          },
+          "sampledRss": 1114583040,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 302.7451000000001,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 266000,
+            "system": 15000
+          },
+          "sampledRss": 1124048896,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 305.75019999999495,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 312000,
+            "system": 0
+          },
+          "sampledRss": 1129177088,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 48.18769999999495,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1130504192,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 48.669799999988754,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1134026752,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 41.68059999999241,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1134026752,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 45.97959999999148,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1134358528,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 50.930200000002515,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1134358528,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 387.53280000000086,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 328000,
+              "system": 16000
+            },
+            "sampledRss": 1149820928,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 385.24409999999625,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 328000,
+              "system": 16000
+            },
+            "sampledRss": 1145065472,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 384.4121000000014,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 344000,
+              "system": 0
+            },
+            "sampledRss": 1155072000,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 382.6229000000021,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 344000,
+              "system": 0
+            },
+            "sampledRss": 1150312448,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 380.0072999999975,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 390000,
+              "system": 0
+            },
+            "sampledRss": 1165123584,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 375.940499999997,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 375000,
+              "system": 0
+            },
+            "sampledRss": 1160372224,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 397.114699999991,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 375000,
+              "system": 0
+            },
+            "sampledRss": 1171927040,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 394.2002999999968,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 375000,
+              "system": 0
+            },
+            "sampledRss": 1167175680,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 340.5777000000089,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 344000,
+              "system": 15000
+            },
+            "sampledRss": 1178738688,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 338.24869999999646,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 344000,
+              "system": 15000
+            },
+            "sampledRss": 1173979136,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1342.3537999999971,
+          "productsMs": 280.26699999999255,
+          "nextPageMs": 211.45690000000468,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.06801
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.656255
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.873336
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 25912424
+            }
+          ]
+        },
+        {
+          "overviewMs": 1305.6497999999992,
+          "productsMs": 300.40810000000056,
+          "nextPageMs": 249.7890000000043,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1637
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.070844
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.697608
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.920612
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 26985296
+            }
+          ]
+        },
+        {
+          "overviewMs": 1358.6619000000064,
+          "productsMs": 276.1067000000039,
+          "nextPageMs": 231.31600000000617,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.069373
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.67202
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.882667
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 25759008
+            }
+          ]
+        },
+        {
+          "overviewMs": 1299.508600000001,
+          "productsMs": 271.885300000009,
+          "nextPageMs": 232.66689999999653,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.066865
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.663383
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.875842
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 25921204
+            }
+          ]
+        },
+        {
+          "overviewMs": 1293.0049,
+          "productsMs": 268.59079999999085,
+          "nextPageMs": 229.2881999999954,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.065925
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.655691
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.86382
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 25951356
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 24.79660000000149,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1199325184,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 21.815500000011525,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 1209126912,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 21.940100000007078,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1214296064,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.844800000006217,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 1224019968,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.813899999993737,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1229279232,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 39.75800000000163,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1189261312,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 41.48739999999816,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1201504256,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 49.601599999994505,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1215791104,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 38.15460000000894,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1223712768,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 41.79909999998927,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1172193280,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 44.518499999991036,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1191079936,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 38.282500000001164,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1206267904,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 44.96620000000985,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1221070848,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 37.869699999995646,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1235632128,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 80.79820000000473,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 125000,
+            "system": 16000
+          },
+          "sampledRss": 1165131776,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 28.09550000001036,
+          "bytes": 20449,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 1191079936,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 17.604800000000978,
+          "bytes": 20708,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1206267904,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 14.717599999989034,
+          "bytes": 20967,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 1221070848,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 16.397899999996298,
+          "bytes": 21226,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 1235632128,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 16.35020000000077,
+          "bytes": 21485,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 1165131776,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    }
+  ]
+}

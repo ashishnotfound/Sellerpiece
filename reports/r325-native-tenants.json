@@ -1,0 +1,477 @@
+{
+  "at": "2026-10-26T11:37:21.295Z",
+  "scope": "Native PostgreSQL, 5000-listing tenant A and 100-listing tenant B in one physical database; real concurrent separate connections. Synthetic SQL roles/identities, no HTTP, managed Auth or PostgREST.",
+  "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "retained": [
+    {
+      "tenant": "11111111-1111-4111-8111-111111111111",
+      "rows": {
+        "executions": 10000,
+        "proposals": 5000,
+        "observations": 10000,
+        "modelHistory": 5000
+      }
+    },
+    {
+      "tenant": "22222222-2222-4222-8222-222222222222",
+      "rows": {
+        "executions": 200,
+        "proposals": 100,
+        "observations": 200,
+        "modelHistory": 100
+      }
+    }
+  ],
+  "reads": [
+    {
+      "mode": "full snapshot",
+      "large": [
+        {
+          "listings": 5000,
+          "serverMs": 2588.199,
+          "jsonbTextBytes": 21199337,
+          "clientPsqlMs": 2680.2460000000065
+        },
+        {
+          "listings": 5000,
+          "serverMs": 2585.276,
+          "jsonbTextBytes": 21199337,
+          "clientPsqlMs": 2776.5031000000017
+        },
+        {
+          "listings": 5000,
+          "serverMs": 2534.426,
+          "jsonbTextBytes": 21199337,
+          "clientPsqlMs": 2727.3405000000057
+        },
+        {
+          "listings": 5000,
+          "serverMs": 2582.042,
+          "jsonbTextBytes": 21199337,
+          "clientPsqlMs": 2673.3965000000026
+        },
+        {
+          "listings": 5000,
+          "serverMs": 2661.041,
+          "jsonbTextBytes": 21199337,
+          "clientPsqlMs": 2857.5939
+        }
+      ],
+      "small": [
+        {
+          "listings": 100,
+          "serverMs": 80.589,
+          "jsonbTextBytes": 455677,
+          "clientPsqlMs": 267.78859999999986
+        },
+        {
+          "listings": 100,
+          "serverMs": 80.409,
+          "jsonbTextBytes": 455677,
+          "clientPsqlMs": 161.4395000000004
+        },
+        {
+          "listings": 100,
+          "serverMs": 80.103,
+          "jsonbTextBytes": 455677,
+          "clientPsqlMs": 167.3307999999961
+        },
+        {
+          "listings": 100,
+          "serverMs": 75.111,
+          "jsonbTextBytes": 455677,
+          "clientPsqlMs": 154.46319999999832
+        },
+        {
+          "listings": 100,
+          "serverMs": 73.39,
+          "jsonbTextBytes": 455677,
+          "clientPsqlMs": 154.73110000000452
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 2704.151,
+            "jsonbTextBytes": 21199337,
+            "clientPsqlMs": 2816.6056000000026
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 82.398,
+            "jsonbTextBytes": 455677,
+            "clientPsqlMs": 183.58750000000146
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 2934.942,
+            "jsonbTextBytes": 21199337,
+            "clientPsqlMs": 3032.9050999999963
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 81.455,
+            "jsonbTextBytes": 455677,
+            "clientPsqlMs": 171.20590000000084
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 2443.717,
+            "jsonbTextBytes": 21199337,
+            "clientPsqlMs": 2546.3912000000055
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 80.067,
+            "jsonbTextBytes": 455677,
+            "clientPsqlMs": 161.7462000000014
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 2383.974,
+            "jsonbTextBytes": 21199337,
+            "clientPsqlMs": 2579.4302999999927
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 76.369,
+            "jsonbTextBytes": 455677,
+            "clientPsqlMs": 156.23779999998806
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 2507.198,
+            "jsonbTextBytes": 21199337,
+            "clientPsqlMs": 2607.220199999996
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 74.553,
+            "jsonbTextBytes": 455677,
+            "clientPsqlMs": 157.1877999999997
+          }
+        }
+      ]
+    },
+    {
+      "mode": "lazy bootstrap",
+      "large": [
+        {
+          "listings": 5000,
+          "serverMs": 169.881,
+          "jsonbTextBytes": 902155,
+          "clientPsqlMs": 247.2213999999949
+        },
+        {
+          "listings": 5000,
+          "serverMs": 153.016,
+          "jsonbTextBytes": 902155,
+          "clientPsqlMs": 338.99529999999504
+        },
+        {
+          "listings": 5000,
+          "serverMs": 156.373,
+          "jsonbTextBytes": 902155,
+          "clientPsqlMs": 241.90019999998913
+        },
+        {
+          "listings": 5000,
+          "serverMs": 165.711,
+          "jsonbTextBytes": 902155,
+          "clientPsqlMs": 259.95030000001134
+        },
+        {
+          "listings": 5000,
+          "serverMs": 154.33,
+          "jsonbTextBytes": 902155,
+          "clientPsqlMs": 358.965200000006
+        }
+      ],
+      "small": [
+        {
+          "listings": 100,
+          "serverMs": 23.429,
+          "jsonbTextBytes": 51095,
+          "clientPsqlMs": 98.84410000000207
+        },
+        {
+          "listings": 100,
+          "serverMs": 22.646,
+          "jsonbTextBytes": 51095,
+          "clientPsqlMs": 210.62110000000393
+        },
+        {
+          "listings": 100,
+          "serverMs": 24.147,
+          "jsonbTextBytes": 51095,
+          "clientPsqlMs": 104.43790000000445
+        },
+        {
+          "listings": 100,
+          "serverMs": 22.57,
+          "jsonbTextBytes": 51095,
+          "clientPsqlMs": 100.68360000000393
+        },
+        {
+          "listings": 100,
+          "serverMs": 28.087,
+          "jsonbTextBytes": 51095,
+          "clientPsqlMs": 218.15600000000268
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 158.277,
+            "jsonbTextBytes": 902155,
+            "clientPsqlMs": 252.72660000000906
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 22.065,
+            "jsonbTextBytes": 51095,
+            "clientPsqlMs": 109.13910000000033
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 157.858,
+            "jsonbTextBytes": 902155,
+            "clientPsqlMs": 252.92239999999583
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 25.84,
+            "jsonbTextBytes": 51095,
+            "clientPsqlMs": 110.41659999999683
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 162.823,
+            "jsonbTextBytes": 902155,
+            "clientPsqlMs": 266.4118000000017
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 19.834,
+            "jsonbTextBytes": 51095,
+            "clientPsqlMs": 109.46439999999711
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 170.936,
+            "jsonbTextBytes": 902155,
+            "clientPsqlMs": 273.6680999999953
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 21.429,
+            "jsonbTextBytes": 51095,
+            "clientPsqlMs": 209.55280000000494
+          }
+        },
+        {
+          "large": {
+            "listings": 5000,
+            "serverMs": 165.826,
+            "jsonbTextBytes": 902155,
+            "clientPsqlMs": 248.81209999999555
+          },
+          "small": {
+            "listings": 100,
+            "serverMs": 21.18,
+            "jsonbTextBytes": 51095,
+            "clientPsqlMs": 221.36209999999846
+          }
+        }
+      ]
+    }
+  ],
+  "readStatementSamples": [
+    {
+      "mode": "full snapshot",
+      "calls": [
+        {
+          "query": "select coalesce(jsonb_agg(data order by sequence),$7)           from\n   (select data,sequence from sellerpiece_r325_20261026.automation_v3_records where tenant_id=p_tenant and kind=k order by sequence limit $8) r",
+          "topLevel": false,
+          "calls": 8,
+          "rows": 8,
+          "executionMs": 326.7536
+        },
+        {
+          "query": "select coalesce(jsonb_agg(data order by sequence),$7)           from\n   (select data,sequence from sellerpiece_r325_20261026.automation_v3_records where tenant_id=p_tenant and kind=k order by sequence desc limit $8) r",
+          "topLevel": false,
+          "calls": 2,
+          "rows": 2,
+          "executionMs": 0.5296
+        },
+        {
+          "query": "result:=jsonb_build_object($17,s,$18,h.generation,$19,h.config_version,$20,versions,\n $21,(select coalesce(jsonb_object_agg(entity_id,revision),$22) from\n (select m.entity_id,max(coalesce((v.data->$23->>$24)::bigint,(v.data->>$25)::bigint,$26)) revision\n from sellerpiece_r325_20261026.automation_v3_records m join sellerpiece_r325_20261026.automation_v3_records v on v.tenant_id=m.tenant_id and v.entity_id=m.entity_id and v.kind in ($27,$28)\n where m.tenant_id=p_tenant and m.kind=$29 and coalesce(m.data->$30,$31::jsonb)=$32::jsonb group by m.entity_id) revisions))",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 173.4212
+        },
+        {
+          "query": "select sellerpiece_r325_20261026_private.profile_workspace($1,$2,$3)",
+          "topLevel": true,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 2582.3901
+        },
+        {
+          "query": "SELECT sellerpiece_r325_20261026_private.automation_v3_authorize(p_tenant,p_actor,$3)",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 5.414300000000001
+        },
+        {
+          "query": "select coalesce(jsonb_agg(data order by sequence),$2)           from\n (select distinct on (entity_id) data,sequence from sellerpiece_r325_20261026.automation_v3_records where tenant_id=p_tenant and kind=$3\n order by entity_id,(data->>$4)::timestamptz desc nulls last,id desc limit $5) r",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 196.1626
+        },
+        {
+          "query": "select *               from sellerpiece_r325_20261026.automation_v3_control where tenant_id=p_tenant and active for share",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.055099999999999996
+        },
+        {
+          "query": "jsonb_build_object($7,extract($8 from clock_timestamp()-started)*$9,$10,octet_length(body::text),$11,(select count(*) from jsonb_object_keys(body->$12)))",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.7810999999999999
+        },
+        {
+          "query": "(select count(*) from jsonb_object_keys(versions))>$9",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.7466
+        },
+        {
+          "query": "not exists(select $4 from sellerpiece_r325_20261026.memberships m join sellerpiece_r325_20261026.account_profiles a on a.user_id=m.user_id\n where m.tenant_id=p_tenant and m.user_id=p_actor and a.approval=$5 and (not p_write or m.role in ($6,$7)))",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.1434
+        },
+        {
+          "query": "select coalesce(jsonb_object_agg(product_id,version),$2)               from\n (select product_id,version from sellerpiece_r325_20261026.automation_v3_listings where tenant_id=p_tenant order by product_id limit $3) v",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 8.7311
+        }
+      ]
+    },
+    {
+      "mode": "lazy bootstrap",
+      "calls": [
+        {
+          "query": "select coalesce(jsonb_agg(data order by sequence),$7)           from\n   (select data,sequence from sellerpiece_r325_20261026.automation_v3_records where tenant_id=p_tenant and kind=k order by sequence limit $8) r",
+          "topLevel": false,
+          "calls": 7,
+          "rows": 7,
+          "executionMs": 17.6001
+        },
+        {
+          "query": "select coalesce(jsonb_agg(data order by sequence),$7)           from\n   (select data,sequence from sellerpiece_r325_20261026.automation_v3_records where tenant_id=p_tenant and kind=k order by sequence desc limit $8) r",
+          "topLevel": false,
+          "calls": 2,
+          "rows": 2,
+          "executionMs": 0.5806
+        },
+        {
+          "query": "select sellerpiece_r325_20261026_private.profile_workspace($1,$2,$3)",
+          "topLevel": true,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 158.9017
+        },
+        {
+          "query": "SELECT sellerpiece_r325_20261026_private.automation_v3_authorize(p_tenant,p_actor,$3)",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 5.9171
+        },
+        {
+          "query": "select *               from sellerpiece_r325_20261026.automation_v3_control where tenant_id=p_tenant and active for share",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.068
+        },
+        {
+          "query": "jsonb_build_object($7,extract($8 from clock_timestamp()-started)*$9,$10,octet_length(body::text),$11,(select count(*) from jsonb_object_keys(body->$12)))",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.7837999999999999
+        },
+        {
+          "query": "select coalesce(jsonb_agg((data-$2)||jsonb_build_object($3,greatest(coalesce((data->$4->>$5)::bigint,$6),coalesce((data->>$7)::bigint,$8))) order by sequence),$9)           from\n (select m.data,m.sequence from sellerpiece_r325_20261026.automation_v3_records m where m.tenant_id=p_tenant and m.kind=$10\n and exists(select $11 from sellerpiece_r325_20261026.automation_v3_records c where c.tenant_id=p_tenant and c.kind=$12 and c.data->>$13=m.entity_id) order by m.sequence limit $14) m",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.016
+        },
+        {
+          "query": "(select count(*) from jsonb_object_keys(versions))>$9",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.7676000000000001
+        },
+        {
+          "query": "not exists(select $4 from sellerpiece_r325_20261026.memberships m join sellerpiece_r325_20261026.account_profiles a on a.user_id=m.user_id\n where m.tenant_id=p_tenant and m.user_id=p_actor and a.approval=$5 and (not p_write or m.role in ($6,$7)))",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 0.15009999999999998
+        },
+        {
+          "query": "select coalesce(jsonb_object_agg(product_id,version),$2)               from\n (select product_id,version from sellerpiece_r325_20261026.automation_v3_listings where tenant_id=p_tenant order by product_id limit $3) v",
+          "topLevel": false,
+          "calls": 1,
+          "rows": 1,
+          "executionMs": 8.970699999999999
+        }
+      ]
+    }
+  ],
+  "independentSameId": {
+    "tenants": 2,
+    "receiptsPerTenant": 1
+  },
+  "foreignReceiptDenied": true,
+  "sameSkuConflict": {
+    "winners": 1,
+    "staleWriterRejected": true,
+    "clientWaitMs": 1184.3248999999923,
+    "injectedHoldMs": 1000
+  },
+  "status": "passed",
+  "clusterStopped": true
+}

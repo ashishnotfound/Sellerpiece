@@ -6,23 +6,36 @@ import type { Rpc } from "../../server/automation-v3-repository";
 import type { AutomationSnapshot } from "../../src/domain/automation-v3";
 
 /** In-process PostgreSQL with synthetic identities. No remote client or secrets. */
-export async function r3Application(count = 2) {
-  const { db } = await qualificationDatabase();
-  await db.exec(await readFile("supabase/migrations/" + R2_MIGRATION, "utf8"));
-  await db.exec(
-    "alter default privileges in schema public grant all on tables to service_role;alter default privileges in schema public grant all on sequences to service_role",
-  );
-  for (const file of [
-    "20261023090829_automation_v3_incremental.sql",
-    "20261023123534_automation_v3_repository.sql",
-    "20261024075758_automation_v3_application.sql",
-    "20261024144920_automation_v325_loading.sql",
-    "20261026055843_automation_v325_recovery.sql",
-    "20261026092155_automation_v325_invalidation_batching.sql",
-  ])
-    await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
-  const tenant = R2_TENANT,
-    user = R2_USER,
+export async function r3Application(
+  count = 2,
+  options?: {
+    database: Awaited<ReturnType<typeof qualificationDatabase>>["db"];
+    tenant: string;
+    actor: string;
+    sellerId: string;
+  },
+) {
+  const db = options?.database ?? (await qualificationDatabase()).db;
+  if (!options) {
+    await db.exec(
+      await readFile("supabase/migrations/" + R2_MIGRATION, "utf8"),
+    );
+    await db.exec(
+      "alter default privileges in schema public grant all on tables to service_role;alter default privileges in schema public grant all on sequences to service_role",
+    );
+    for (const file of [
+      "20261023090829_automation_v3_incremental.sql",
+      "20261023123534_automation_v3_repository.sql",
+      "20261024075758_automation_v3_application.sql",
+      "20261024144920_automation_v325_loading.sql",
+      "20261026055843_automation_v325_recovery.sql",
+      "20261026092155_automation_v325_invalidation_batching.sql",
+    ])
+      await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
+  }
+  const tenant = options?.tenant ?? R2_TENANT,
+    user = options?.actor ?? R2_USER,
+    seller = options?.sellerId ?? "synthetic-seller",
     { w, s } = repricerAuditFixture(count);
   w.tenantId = tenant;
   s.revision = 1;
@@ -40,8 +53,8 @@ export async function r3Application(count = 2) {
     user,
   ]);
   await db.query(
-    "insert into private.credentials(tenant_id,provider,encrypted_token,seller_id,region,marketplace,updated_at) values($1,'sp','synthetic-unusable','synthetic-seller','IN','IN','2026-10-13T10:00:00Z')",
-    [tenant],
+    "insert into private.credentials(tenant_id,provider,encrypted_token,seller_id,region,marketplace,updated_at) values($1,'sp','synthetic-unusable',$2,'IN','IN','2026-10-13T10:00:00Z')",
+    [tenant, seller],
   );
   const revision = (
     await db.query<{ revision: string }>(
@@ -50,7 +63,7 @@ export async function r3Application(count = 2) {
     )
   ).rows[0].revision;
   w.repricerAccount = {
-    sellerId: "synthetic-seller",
+    sellerId: seller,
     marketplace: "IN",
     revision,
   };
@@ -59,7 +72,7 @@ export async function r3Application(count = 2) {
     m.financial!.source = "Seller reviewed";
     Object.assign(m.financial!.identity, {
       tenantId: tenant,
-      sellerId: "synthetic-seller",
+      sellerId: seller,
       accountRevision: revision,
     });
   }
@@ -68,7 +81,7 @@ export async function r3Application(count = 2) {
     o.quality!.confidence = "Provider";
     Object.assign(o.binding!, {
       tenantId: tenant,
-      sellerId: "synthetic-seller",
+      sellerId: seller,
       accountRevision: revision,
     });
   }
