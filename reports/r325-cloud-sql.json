@@ -1,0 +1,186 @@
+{
+  "at": "2026-10-26T09:52:31.870Z",
+  "scope": "Dedicated sellerpiece_r325_20261026 schemas in two existing development labs; SQL via management connector. Synthetic claim/role fixtures, not managed authentication or PostgREST.",
+  "coreTouched": false,
+  "newProjectsCreated": 0,
+  "serviceSecretsExposed": false,
+  "managedAuthBlocker": "Supabase CLI projects api-keys returned HTTP 403: account lacks necessary privileges for API-key endpoint. No secure lab service/admin key available through exposed connector tools.",
+  "results": [
+    {
+      "projectId": "cciccdynztlmujiudkcu",
+      "qualification": {
+        "at": "2026-10-26T09:51:41.653552+00:00",
+        "replay": true,
+        "status": "passed",
+        "metrics": {
+          "details": [
+            {
+              "serverMs": 4.366,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 4.518,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 4.995,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 4.383,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 4.431,
+              "jsonbTextBytes": 4294
+            }
+          ],
+          "history": [
+            {
+              "serverMs": 1.524,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.518,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.671,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.766,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.422,
+              "jsonbTextBytes": 46905
+            }
+          ],
+          "bootstrap": [
+            {
+              "serverMs": 3.11,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 3.102,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 3.026,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 3.006,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 2.696,
+              "jsonbTextBytes": 18380
+            }
+          ]
+        },
+        "postgrest": false,
+        "pagination": true,
+        "cancelFence": true,
+        "expiryFence": true,
+        "managedAuth": false,
+        "tenantCount": 2,
+        "listingsPerTenant": 100,
+        "sqlRlsClaimFixture": true,
+        "retainedObservations": 1000
+      },
+      "public_table_count": 0,
+      "auth_user_count": 0,
+      "experiment_schemas": "{sellerpiece_r25,sellerpiece_r25_private,sellerpiece_r25_v2,sellerpiece_r25_v2_private,sellerpiece_r2_lab,sellerpiece_r325_20261026,sellerpiece_r325_20261026_private}"
+    },
+    {
+      "projectId": "cmveqcqjfhwlpcgwqhks",
+      "qualification": {
+        "at": "2026-10-26T09:51:39.994551+00:00",
+        "replay": true,
+        "status": "passed",
+        "metrics": {
+          "details": [
+            {
+              "serverMs": 5.498,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 5.657,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 6.977,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 6.622,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 6.555,
+              "jsonbTextBytes": 4294
+            }
+          ],
+          "history": [
+            {
+              "serverMs": 1.672,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.632,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.711,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.484,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1.464,
+              "jsonbTextBytes": 46905
+            }
+          ],
+          "bootstrap": [
+            {
+              "serverMs": 3.064,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 2.916,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 2.866,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 2.849,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 2.542,
+              "jsonbTextBytes": 18380
+            }
+          ]
+        },
+        "postgrest": false,
+        "pagination": true,
+        "cancelFence": true,
+        "expiryFence": true,
+        "managedAuth": false,
+        "tenantCount": 2,
+        "listingsPerTenant": 100,
+        "sqlRlsClaimFixture": true,
+        "retainedObservations": 1000
+      },
+      "public_table_count": 0,
+      "auth_user_count": 0,
+      "experiment_schemas": "{sellerpiece_r2_lab,sellerpiece_r325_20261026,sellerpiece_r325_20261026_private,sellerpiece_r3_stage,sellerpiece_r3_stage_private,sellerpiece_r3_stage_v2,sellerpiece_r3_stage_v2_private}"
+    }
+  ]
+}

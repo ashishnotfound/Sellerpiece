@@ -1,0 +1,90 @@
+{
+  "at": "2026-10-26T09:50:11.669Z",
+  "scope": "PGlite dry run of dedicated cloud SQL schema/seed/qualification; not cloud timing",
+  "result": [
+    {
+      "data": {
+        "at": "2026-10-26T14:50:11.667+05:00",
+        "replay": true,
+        "status": "passed",
+        "metrics": {
+          "details": [
+            {
+              "serverMs": 5,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 4,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 7,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 5,
+              "jsonbTextBytes": 4294
+            },
+            {
+              "serverMs": 5,
+              "jsonbTextBytes": 4294
+            }
+          ],
+          "history": [
+            {
+              "serverMs": 2,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 2,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 2,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 1,
+              "jsonbTextBytes": 46905
+            },
+            {
+              "serverMs": 2,
+              "jsonbTextBytes": 46905
+            }
+          ],
+          "bootstrap": [
+            {
+              "serverMs": 4,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 3,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 4,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 3,
+              "jsonbTextBytes": 18380
+            },
+            {
+              "serverMs": 2,
+              "jsonbTextBytes": 18380
+            }
+          ]
+        },
+        "postgrest": false,
+        "pagination": true,
+        "cancelFence": true,
+        "expiryFence": true,
+        "managedAuth": false,
+        "tenantCount": 2,
+        "listingsPerTenant": 100,
+        "sqlRlsClaimFixture": true,
+        "retainedObservations": 1000
+      }
+    }
+  ]
+}

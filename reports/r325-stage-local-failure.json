@@ -1,0 +1,5 @@
+{
+  "at": "2026-10-26T09:48:02.839Z",
+  "phase": "qualify.sql",
+  "message": "column reference \"kind\" is ambiguous"
+}

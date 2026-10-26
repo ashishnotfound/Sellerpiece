@@ -15,6 +15,7 @@ const evidence: Record<string, unknown> = {
   version: db.version,
   migrations: db.migrations,
 };
+const report = process.argv[2] ?? "r325-recovery-native";
 try {
   const { w, s } = repricerAuditFixture(1);
   s.revision = 1;
@@ -148,6 +149,88 @@ try {
     preparedIntentRetained: true,
     receipts: 0,
   };
+  for (const reverse of [false, true]) {
+    const prefix = reverse ? "cte-b-" : "cte-a-";
+    await db.sql(
+      `insert into products(tenant_id,id,marketplace,currency,data) select tenant_id,x,'IN','INR',data||jsonb_build_object('id',x) from products cross join(values('${prefix}2'),('${prefix}1')) v(x) where id='audit-0';`,
+    );
+    const move = `update products set id=case id when '${prefix}2' then '${prefix}3' else '${prefix}2' end where id like '${prefix}%'`,
+      noop = "update products set data=data where id='audit-0'";
+    await db.sql(
+      reverse
+        ? `with moved as(${move} returning id) ${noop};`
+        : `with noop as(${noop} returning id) ${move};`,
+    );
+    assert.equal(
+      await db.sql(
+        `select version from automation_v3_listings where tenant_id='${tenant}' and product_id='${prefix}2';`,
+      ),
+      "3",
+    );
+    assert.equal(
+      await db.sql(
+        "select count(*) from private.automation_v325_moved_products;",
+      ),
+      "0",
+    );
+  }
+  evidence.batchedKeyMoves = {
+    bothModifyingCteOrders: true,
+    exactVersionCounters: true,
+    scratchEmpty: true,
+  };
+  const dormant = randomUUID(),
+    fresh = repricerAuditFixture(1);
+  fresh.s.revision = 1;
+  await db.sql(
+    `insert into tenants(id,name) values('${dormant}','Dormant activation race synthetic');insert into memberships values('${dormant}','${actor}','owner');insert into products(tenant_id,id,marketplace,currency,data) values('${dormant}','audit-0','IN','INR',${sqlJson(fresh.w.products[0])});select save_automation_state('${dormant}',0,${sqlJson(fresh.s)},'${actor}');`,
+  );
+  const updating = db.raw(
+    `begin;update products set data=jsonb_set(data,'{price}','12345') where tenant_id='${dormant}';select pg_sleep(1);commit;`,
+  );
+  observed = false;
+  for (let i = 0; i < 50; i++)
+    if (
+      Number(
+        await db.sql(
+          "select count(*) from pg_stat_activity where pid<>pg_backend_pid() and state='active' and wait_event='PgSleep';",
+        ),
+      )
+    ) {
+      observed = true;
+      break;
+    }
+  assert.ok(observed);
+  const activating = db.raw(
+    `select activate_automation_v3('${dormant}','${actor}',1,(select encode(sha256(convert_to(data::text,'UTF8')),'hex') from automation_state where tenant_id='${dormant}'));`,
+  );
+  let blocked = false;
+  for (let i = 0; i < 50; i++)
+    if (
+      Number(
+        await db.sql(
+          "select count(*) from pg_stat_activity where pid<>pg_backend_pid() and wait_event_type='Lock' and query like '%select activate_automation_v3%';",
+        ),
+      )
+    ) {
+      blocked = true;
+      break;
+    }
+  const updated = await updating,
+    activated = await activating;
+  assert.equal(updated.code, 0, updated.stderr);
+  assert.equal(activated.code, 0, activated.stderr);
+  assert.ok(blocked, "Activation did not wait for the dormant writer");
+  assert.equal(
+    await db.sql(
+      `select data->>'price' from products where tenant_id='${dormant}';`,
+    ),
+    "12345",
+  );
+  evidence.dormantActivationSerialization = {
+    observedLockWait: true,
+    currentInputPreserved: true,
+  };
   evidence.status = "passed";
 } catch (error) {
   evidence.status = "failed";
@@ -156,7 +239,7 @@ try {
 } finally {
   evidence.clusterStopped = await db.stop();
   await writeFile(
-    "reports/r325-recovery-native.json",
+    `reports/${report}.json`,
     JSON.stringify(evidence, null, 2) + "\n",
   );
 }

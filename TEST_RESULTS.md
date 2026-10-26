@@ -1,5 +1,9 @@
 # Test results — updated 26 October 2026
 
+## R3.2.5 SQL and isolated cloud checkpoint — 26 October 2026
+
+Nine input-invalidation regressions pass, including moved-key chains, both modifying-CTE orders, populated tenant isolation, authenticated-role/session-expiry checks and rollback. Six recovery browser checks pass (37.9 s), including a stalled request with an independently available emergency stop. Native PostgreSQL 17.11 confirms cancellation ordering, interrupted commit, exact CTE counters and dormant-writer/activation lock serialization; cluster stopped (`reports/r325-final-native.json`). Matched original/batched/restored SQL profiles are retained separately. Both development labs passed dedicated-schema SQL qualification (`reports/r325-cloud-sql.json`); synthetic claims/session stubs do not establish managed Auth or PostgREST, which remain blocked by lab API-key access denial (403). Final full suites/build/lint and scale qualification remain pending.
+
 ## R3.2.5 recovery checkpoint — 26 October 2026
 
 424 automated checks in 63 files passed in 105.15 s (`reports/r325-recovery-tests.json`), with the unchanged R2 process recovery test passing in this unrestricted run. TypeScript passed. Five focused browser recovery checks passed in 31.9 s, including independent emergency stop with unreadable local metadata; the earlier combined loading/R3.1/recovery run passed eight checks. Native PostgreSQL cancellation ordering, concurrent replay and transaction connection loss passed with cluster stopped (`reports/r325-recovery-native.json`). The SQL optimization placeholder was empty in that native run. Full final browser/lint/build and SQL/cloud/scale qualification remain outstanding. This is an implementation checkpoint, not R3.2.5 acceptance; historical results below are preserved.

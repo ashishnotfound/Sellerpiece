@@ -1,0 +1,54 @@
+{
+  "at": "2026-10-26T11:13:39.007Z",
+  "status": "in_progress",
+  "scope": "SQL optimization and isolated development cloud SQL; final scale/broad qualification outstanding",
+  "evidence": [
+    "reports/r325-sql-matched-final.json",
+    "reports/r325-final-native.json",
+    "reports/r325-cloud-sql.json",
+    "reports/r325-stage-local.json"
+  ],
+  "sourceSha256NormalizedLF": {
+    "supabase/migrations/20261026092155_automation_v325_invalidation_batching.sql": "608c49cfabf1e3ac9c3b490a196310359ea49c63a1d4526b1302762a0a8fa8ab",
+    "supabase/rollback/automation_v325_invalidation_batching.sql": "3c4b9e6fa8ab8e4a8f67be46b977bcc9b883a2b5fe428b7b90d9e740195438de",
+    "scripts/profile-r325-sql.ts": "b9121e8f29b6221d3a2317c49fa8db3d344b1111bc1fbda48c49e80d37b83fc6",
+    "scripts/verify-r325-recovery-native.ts": "adce6d5b732a3935240766c840d829a3dd153467b1b46b455ed27334a411baf7",
+    "scripts/prepare-r325-stage.ts": "16ab40a1cdb1c25ada686849a27dc1075aeff28ee9565247e05057156f8581ce",
+    "benchmarks/r325/stage.generated.sql": "73950b3b3bc1717e5ef944b4f4237bc9f16689d779617a6e9d90bece036065aa",
+    "benchmarks/r325/seed.generated.sql": "c7c8263ad9aa143b251f26681e674f43a76cfe78f12490b6016212140f0bb705",
+    "benchmarks/r325/qualify.sql": "c1be89cbc6d03391e15c88e88792443cb067caeac3b3615c1b50a7e9f9a030b8"
+  },
+  "retainedTrials": [
+    "reports/r325-sql-baseline.json",
+    "reports/r325-sql-optimized.json",
+    "reports/r325-sql-matched.json"
+  ],
+  "review": {
+    "resolved": "Overlapping key-move double counting; red chain test expected3 actual4 fixed through private transactional moved-key capture",
+    "nativeBothCteOrders": true
+  },
+  "preparationFailures": [
+    {
+      "phase": "Initial local lab seed",
+      "message": "Automation changed; retry from current state",
+      "resolution": "Separate historical schema definitions from old seed; create fresh synthetic identities/state"
+    },
+    {
+      "phase": "Local SQL qualification",
+      "message": "column reference kind is ambiguous",
+      "resolution": "Qualify record column references"
+    },
+    {
+      "phase": "Cloud evidence parser",
+      "message": "Introductory trust-boundary text matched instead of JSON data",
+      "resolution": "Parse only the newline-delimited result block; no mutating SQL was retried"
+    }
+  ],
+  "blocked": [
+    "Managed Supabase Auth",
+    "PostgREST positive authentication/session qualification",
+    "Complete cloud application performance"
+  ],
+  "productionTouched": false,
+  "newProjects": 0
+}

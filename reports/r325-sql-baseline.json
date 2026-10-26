@@ -1,0 +1,2668 @@
+{
+  "at": "2026-10-26T09:19:12.881Z",
+  "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "scope": "Native PostgreSQL 17.11, fresh synthetic local cluster. SQL server timings from EXPLAIN; pg_stat_statements.track=all nested statement calls. No HTTP/cloud/Auth parity or CPU/peak-memory claims.",
+  "results": [
+    {
+      "stage": "pre-R3 schema",
+      "operation": "Update price JSON for 1000 products, rollback each sample; one discarded warmup, five recorded, VACUUM/CHECKPOINT before each",
+      "samples": [
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 14.835,
+              "Actual Total Time": 14.835,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.086,
+                  "Actual Total Time": 3.709,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 3.238,
+            "Triggers": [],
+            "Execution Time": 15.108
+          },
+          "calls": [
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.001,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.005,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 14.8368,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 19.7497,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 14.923,
+              "Actual Total Time": 14.923,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.084,
+                  "Actual Total Time": 3.756,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 3.345,
+            "Triggers": [],
+            "Execution Time": 15.206
+          },
+          "calls": [
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0009,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0047,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 14.926,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 19.8808,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 16.575,
+              "Actual Total Time": 16.576,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.079,
+                  "Actual Total Time": 4.375,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.749,
+            "Triggers": [],
+            "Execution Time": 16.815
+          },
+          "calls": [
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0011,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0048,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 16.577,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 20.3851,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 16.232,
+              "Actual Total Time": 16.233,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.163,
+                  "Actual Total Time": 4.029,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 3.502,
+            "Triggers": [],
+            "Execution Time": 16.679
+          },
+          "calls": [
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.001,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0048,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 16.2358,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 21.8955,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 13.396,
+              "Actual Total Time": 13.396,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.078,
+                  "Actual Total Time": 3.542,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.772,
+            "Triggers": [],
+            "Execution Time": 13.668
+          },
+          "calls": [
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0007,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0051,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 13.3977,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 17.3075,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "R3 installed, tenant dormant",
+      "operation": "Update price JSON for 1000 products, rollback each sample; one discarded warmup, five recorded, VACUUM/CHECKPOINT before each",
+      "samples": [
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 16.216,
+              "Actual Total Time": 16.216,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.122,
+                  "Actual Total Time": 4.193,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 3.064,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 113.242,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 130.197
+          },
+          "calls": [
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 0,
+              "executionMs": 2.9306999999999856,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.2666999999999944,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.8753000000000204,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 15.95190000000002,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 134.5376,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0011,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0045,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 129.77700000000002,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 13.613,
+              "Actual Total Time": 13.613,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.083,
+                  "Actual Total Time": 3.493,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.623,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 110.891,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 125.061
+          },
+          "calls": [
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 0,
+              "executionMs": 2.635099999999981,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.165399999999985,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.6191000000000266,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 15.301600000000013,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 128.6064,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0162,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0049,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 124.7616,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 15.769,
+              "Actual Total Time": 15.769,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.09,
+                  "Actual Total Time": 3.945,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.742,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 100.334,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 116.673
+          },
+          "calls": [
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 0,
+              "executionMs": 2.399499999999996,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.0779999999999987,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.5448000000000157,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 15.529999999999989,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 120.3882,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.001,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.006,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 116.3466,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 14.685,
+              "Actual Total Time": 14.685,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.083,
+                  "Actual Total Time": 3.792,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.57,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 88.27,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 103.428
+          },
+          "calls": [
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 0,
+              "executionMs": 2.085300000000001,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 0.927700000000008,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.3278000000000056,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 12.611099999999961,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 106.723,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0008,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.005,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 103.14819999999999,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 12.417,
+              "Actual Total Time": 12.417,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.087,
+                  "Actual Total Time": 3.447,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.273,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 83.731,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 96.698
+          },
+          "calls": [
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 0,
+              "executionMs": 2.1795999999999984,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 0.9370000000000136,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.2246999999999968,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 12.61409999999988,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 100.0336,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0006,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0047,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 96.3437,
+              "walRecords": 3008,
+              "walBytes": 1203605
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "R3 installed, synthetic tenant activated",
+      "operation": "Update price JSON for 1000 products, rollback each sample; one discarded warmup, five recorded, VACUUM/CHECKPOINT before each",
+      "samples": [
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 10.939,
+              "Actual Total Time": 10.939,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.073,
+                  "Actual Total Time": 3.243,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.063,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 114.729,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 126.009
+          },
+          "calls": [
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 13.305399999999981,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 4.377299999999974,
+              "walRecords": 1,
+              "walBytes": 887
+            },
+            {
+              "query": "insert into public.automation_v3_listings as target(tenant_id,product_id,version) values(tenant,product,$19) on conflict(tenant_id,product_id) do update set version=target.version+$20",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 17.743700000000008,
+              "walRecords": 3954,
+              "walBytes": 461115
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.2783000000000104,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 0.9801000000000105,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0047,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 129.0184,
+              "walRecords": 6963,
+              "walBytes": 1665607
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0004,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 125.8302,
+              "walRecords": 6963,
+              "walBytes": 1665607
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 12.209,
+              "Actual Total Time": 12.21,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.071,
+                  "Actual Total Time": 3.609,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.055,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 103.875,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 116.442
+          },
+          "calls": [
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 12.509299999999927,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 4.18319999999998,
+              "walRecords": 1,
+              "walBytes": 887
+            },
+            {
+              "query": "insert into public.automation_v3_listings as target(tenant_id,product_id,version) values(tenant,product,$19) on conflict(tenant_id,product_id) do update set version=target.version+$20",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 15.552900000000001,
+              "walRecords": 3947,
+              "walBytes": 468098
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.1598000000000002,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 0.9206000000000092,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0046,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 119.457,
+              "walRecords": 6956,
+              "walBytes": 1672590
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0004,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 116.2646,
+              "walRecords": 6956,
+              "walBytes": 1672590
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 50.35,
+              "Actual Total Time": 50.35,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.09,
+                  "Actual Total Time": 5.202,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.844,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 231.969,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 282.796
+          },
+          "calls": [
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 22.430999999999937,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 7.8352000000000155,
+              "walRecords": 1,
+              "walBytes": 887
+            },
+            {
+              "query": "insert into public.automation_v3_listings as target(tenant_id,product_id,version) values(tenant,product,$19) on conflict(tenant_id,product_id) do update set version=target.version+$20",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 29.966500000000025,
+              "walRecords": 3948,
+              "walBytes": 471239
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 5.892899999999939,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.6163999999999898,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.005,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 286.6373,
+              "walRecords": 6957,
+              "walBytes": 1675731
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0138,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 282.54879999999997,
+              "walRecords": 6957,
+              "walBytes": 1675731
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 11.316,
+              "Actual Total Time": 11.316,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.074,
+                  "Actual Total Time": 3.226,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.042,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 106.904,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 118.593
+          },
+          "calls": [
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 12.748099999999855,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 4.135299999999971,
+              "walRecords": 1,
+              "walBytes": 887
+            },
+            {
+              "query": "insert into public.automation_v3_listings as target(tenant_id,product_id,version) values(tenant,product,$19) on conflict(tenant_id,product_id) do update set version=target.version+$20",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 15.571300000000024,
+              "walRecords": 3948,
+              "walBytes": 472503
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.2685000000000077,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 0.914800000000011,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0045,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 121.5177,
+              "walRecords": 6957,
+              "walBytes": 1676995
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0005,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 118.4037,
+              "walRecords": 6957,
+              "walBytes": 1676995
+            }
+          ]
+        },
+        {
+          "plan": {
+            "Plan": {
+              "Node Type": "ModifyTable",
+              "Operation": "Update",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "products",
+              "Alias": "products",
+              "Startup Cost": 0,
+              "Total Cost": 86.5,
+              "Plan Rows": 0,
+              "Plan Width": 0,
+              "Actual Startup Time": 11.045,
+              "Actual Total Time": 11.045,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 7271,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 136,
+              "Shared Written Blocks": 62,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "WAL Records": 3008,
+              "WAL FPI": 71,
+              "WAL Bytes": 1203605,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "products",
+                  "Alias": "products",
+                  "Startup Cost": 0,
+                  "Total Cost": 86.5,
+                  "Plan Rows": 1000,
+                  "Plan Width": 38,
+                  "Actual Startup Time": 0.073,
+                  "Actual Total Time": 3.097,
+                  "Actual Rows": 1000,
+                  "Actual Loops": 1,
+                  "Filter": "(tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)",
+                  "Rows Removed by Filter": 0,
+                  "Shared Hit Blocks": 59,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "WAL Records": 0,
+                  "WAL FPI": 0,
+                  "WAL Bytes": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 94,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 2.434,
+            "Triggers": [
+              {
+                "Trigger Name": "automation_v3_product_input",
+                "Relation": "products",
+                "Time": 111.546,
+                "Calls": 1000
+              }
+            ],
+            "Execution Time": 122.954
+          },
+          "calls": [
+            {
+              "query": "select distinct jsonb_build_object($16,value->>$17,$18,case tg_table_name when $19 then value->>$20 when $21 then value->>$22 when $23 then value->$24->>$25 else $26 end)\n from jsonb_array_elements(jsonb_build_array(previous,current_value)) where value is distinct from $27::jsonb",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 13.046299999999917,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT $18 from public.automation_v3_control where tenant_id=tenant and active for update",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 4.425399999999963,
+              "walRecords": 1,
+              "walBytes": 887
+            },
+            {
+              "query": "insert into public.automation_v3_listings as target(tenant_id,product_id,version) values(tenant,product,$19) on conflict(tenant_id,product_id) do update set version=target.version+$20",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 16.155699999999946,
+              "walRecords": 3949,
+              "walBytes": 473928
+            },
+            {
+              "query": "current_setting($18,$19) in ($20,$21) and not exists(select $22 from public.memberships m join public.account_profiles a on a.user_id=m.user_id where m.tenant_id=tenant and m.user_id=(select auth.uid()) and m.role in ($23,$24) and a.approval=$25 and (select private.active_seller_session()))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 1.1911000000000052,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "SELECT pg_advisory_xact_lock(hashtextextended($18||tenant::text,$19))",
+              "topLevel": false,
+              "calls": 1000,
+              "rows": 1000,
+              "executionMs": 0.9427000000000106,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "begin",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0045,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 126.4523,
+              "walRecords": 6958,
+              "walBytes": 1678420
+            },
+            {
+              "query": "rollback",
+              "topLevel": true,
+              "calls": 1,
+              "rows": 0,
+              "executionMs": 0.0004,
+              "walRecords": 0,
+              "walBytes": 0
+            },
+            {
+              "query": "explain(analyze,buffers,wal,format json) update products set data=jsonb_set(data,$1,to_jsonb((data->>$2)::bigint+$3)) where tenant_id=$4;",
+              "topLevel": false,
+              "calls": 1,
+              "rows": 1000,
+              "executionMs": 122.7672,
+              "walRecords": 6958,
+              "walBytes": 1678420
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "readPlans": {
+    "latestObservations": [
+      {
+        "Plan": {
+          "Node Type": "Unique",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 2.61,
+          "Total Cost": 248.57,
+          "Plan Rows": 105,
+          "Plan Width": 918,
+          "Actual Startup Time": 0.398,
+          "Actual Total Time": 0.836,
+          "Actual Rows": 10,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 134,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Incremental Sort",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 2.61,
+              "Total Cost": 248.3,
+              "Plan Rows": 110,
+              "Plan Width": 918,
+              "Actual Startup Time": 0.398,
+              "Actual Total Time": 0.825,
+              "Actual Rows": 110,
+              "Actual Loops": 1,
+              "Sort Key": [
+                "entity_id",
+                "(((data ->> 'observedAt'::text))::timestamp with time zone) DESC NULLS LAST",
+                "id DESC"
+              ],
+              "Presorted Key": [
+                "entity_id"
+              ],
+              "Full-sort Groups": {
+                "Group Count": 4,
+                "Sort Methods Used": [
+                  "quicksort"
+                ],
+                "Sort Space Memory": {
+                  "Average Sort Space Used": 56,
+                  "Peak Sort Space Used": 56
+                }
+              },
+              "Shared Hit Blocks": 134,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Scan Direction": "Forward",
+                  "Index Name": "automation_v3_entity",
+                  "Relation Name": "automation_v3_records",
+                  "Alias": "automation_v3_records",
+                  "Startup Cost": 0.29,
+                  "Total Cost": 243.52,
+                  "Plan Rows": 110,
+                  "Plan Width": 918,
+                  "Actual Startup Time": 0.081,
+                  "Actual Total Time": 0.643,
+                  "Actual Rows": 110,
+                  "Actual Loops": 1,
+                  "Index Cond": "((tenant_id = '11111111-1111-4111-8111-111111111111'::uuid) AND (kind = 'observations'::text) AND (entity_id = ANY ('{audit-0,audit-1,audit-2,audit-3,audit-4,audit-5,audit-6,audit-7,audit-8,audit-9}'::text[])))",
+                  "Rows Removed by Index Recheck": 0,
+                  "Shared Hit Blocks": 128,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 208,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 2.957,
+        "Triggers": [],
+        "Execution Time": 0.895
+      }
+    ],
+    "cursorHistory": [
+      {
+        "Plan": {
+          "Node Type": "Limit",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.29,
+          "Total Cost": 26.59,
+          "Plan Rows": 11,
+          "Plan Width": 917,
+          "Actual Startup Time": 0.04,
+          "Actual Total Time": 0.128,
+          "Actual Rows": 11,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 13,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "automation_v3_entity",
+              "Relation Name": "automation_v3_records",
+              "Alias": "automation_v3_records",
+              "Startup Cost": 0.29,
+              "Total Cost": 26.59,
+              "Plan Rows": 11,
+              "Plan Width": 917,
+              "Actual Startup Time": 0.037,
+              "Actual Total Time": 0.124,
+              "Actual Rows": 11,
+              "Actual Loops": 1,
+              "Index Cond": "((tenant_id = '11111111-1111-4111-8111-111111111111'::uuid) AND (kind = 'observations'::text) AND (entity_id = 'audit-0'::text))",
+              "Rows Removed by Index Recheck": 0,
+              "Shared Hit Blocks": 13,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 188,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 2.756,
+        "Triggers": [],
+        "Execution Time": 0.173
+      }
+    ],
+    "decisionRows": [
+      {
+        "Plan": {
+          "Node Type": "Limit",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 814.98,
+          "Total Cost": 815.02,
+          "Plan Rows": 19,
+          "Plan Width": 954,
+          "Actual Startup Time": 1.521,
+          "Actual Total Time": 1.522,
+          "Actual Rows": 14,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 168,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Sort",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 814.98,
+              "Total Cost": 815.02,
+              "Plan Rows": 19,
+              "Plan Width": 954,
+              "Actual Startup Time": 1.518,
+              "Actual Total Time": 1.519,
+              "Actual Rows": 14,
+              "Actual Loops": 1,
+              "Sort Key": [
+                "sequence"
+              ],
+              "Sort Method": "quicksort",
+              "Sort Space Used": 39,
+              "Sort Space Type": "Memory",
+              "Shared Hit Blocks": 168,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Bitmap Heap Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "automation_v3_records",
+                  "Alias": "automation_v3_records",
+                  "Startup Cost": 744.07,
+                  "Total Cost": 814.57,
+                  "Plan Rows": 19,
+                  "Plan Width": 954,
+                  "Actual Startup Time": 1.437,
+                  "Actual Total Time": 1.478,
+                  "Actual Rows": 14,
+                  "Actual Loops": 1,
+                  "Recheck Cond": "(((tenant_id = '11111111-1111-4111-8111-111111111111'::uuid) AND (kind = ANY ('{rules,campaigns,adGroups,targets,searchTerms,ppcRules}'::text[]))) OR ((tenant_id = '11111111-1111-4111-8111-111111111111'::uuid) AND (entity_id = ANY ('{audit-0}'::text[]))))",
+                  "Rows Removed by Index Recheck": 0,
+                  "Exact Heap Blocks": 13,
+                  "Lossy Heap Blocks": 0,
+                  "Shared Hit Blocks": 165,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "BitmapOr",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 744.07,
+                      "Total Cost": 744.07,
+                      "Plan Rows": 19,
+                      "Plan Width": 0,
+                      "Actual Startup Time": 1.413,
+                      "Actual Total Time": 1.414,
+                      "Actual Rows": 0,
+                      "Actual Loops": 1,
+                      "Shared Hit Blocks": 152,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Bitmap Index Scan",
+                          "Parent Relationship": "Member",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Index Name": "automation_v3_entity",
+                          "Startup Cost": 0,
+                          "Total Cost": 25.77,
+                          "Plan Rows": 6,
+                          "Plan Width": 0,
+                          "Actual Startup Time": 0.048,
+                          "Actual Total Time": 0.049,
+                          "Actual Rows": 1,
+                          "Actual Loops": 1,
+                          "Index Cond": "((tenant_id = '11111111-1111-4111-8111-111111111111'::uuid) AND (kind = ANY ('{rules,campaigns,adGroups,targets,searchTerms,ppcRules}'::text[])))",
+                          "Shared Hit Blocks": 6,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        },
+                        {
+                          "Node Type": "Bitmap Index Scan",
+                          "Parent Relationship": "Member",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Index Name": "automation_v3_entity",
+                          "Startup Cost": 0,
+                          "Total Cost": 718.29,
+                          "Plan Rows": 13,
+                          "Plan Width": 0,
+                          "Actual Startup Time": 1.364,
+                          "Actual Total Time": 1.364,
+                          "Actual Rows": 13,
+                          "Actual Loops": 1,
+                          "Index Cond": "((tenant_id = '11111111-1111-4111-8111-111111111111'::uuid) AND (entity_id = ANY ('{audit-0}'::text[])))",
+                          "Shared Hit Blocks": 146,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 240,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 2.957,
+        "Triggers": [],
+        "Execution Time": 1.592
+      }
+    ]
+  },
+  "retainedObservations": 10000,
+  "status": "passed",
+  "clusterStopped": true
+}

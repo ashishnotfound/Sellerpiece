@@ -2,6 +2,8 @@
 
 ## R3.2.5 continuation — 26 October 2026
 
+SQL/cloud continuation: bulk product UPDATE invalidation is batched with exact moved-key handling and rollback; nine focused checks and native CTE/activation-race qualification pass. `reports/r325-sql-matched-final.json` separates SQL timings, internal calls and WAL. Both existing labs passed dedicated-schema SQL qualification with two synthetic tenants; public/Auth tables remain empty and old experiments preserved. Managed Auth/PostgREST remain unverified because CLI API-key access is denied (403). Retained-history/concurrent application measurements and final broad checks are still pending. Current recovery fixes are `3f395f74afe2f6be1451396a70384a235c7f3a6a` and `11370e987d826fa313eb1ce05f8e9201cc624e5e`.
+
 Recovery continuation: the loading commit is `8bed92f1399ee4d29e4cdd4efea3ca9e752948ed`. Durable server-side intent recovery and independent emergency stop are now implemented locally; 424 automated checks / 63 files and five focused browser recovery checks pass. Native cancellation/concurrency/interruption checks pass and the cluster is stopped. SQL optimization, cloud qualification and retained-history/concurrent scale measurements are still ongoing. Read the phase report and recovery checkpoint before proceeding; keep production/default-off/provider boundaries.
 
 Performance/reliability implementation is ongoing. Read [the current checkpoint](../SELLERPIECE_R3_2_5_PERFORMANCE.md) for measured loading changes, retained experiments and unfinished recovery/SQL/cloud/scale work. The R3.1/R3.2 evidence below remains historical. Preserve default-off/provider gates and unrelated untracked work. Do not infer R3.2.5 acceptance or R3.3 readiness.
