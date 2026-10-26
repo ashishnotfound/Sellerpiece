@@ -1,6 +1,6 @@
 # SellerPiece R3.2.5 — performance and reliability qualification
 
-26 October 2026. Continuation of the assignment started 24 October, based on `b05ba5f1db1b7013457b5ef3305be4a7a04f7868`. **Work is ongoing: loading, recovery and measured SQL optimization are implemented; final retained-history/application/concurrent scale qualification remains in progress.** Default-off/provider gates remain. Core production is untouched. Cloud SQL qualification uses only new dedicated schemas in the two existing development labs.
+26 October 2026. **This file retains historical implementation checkpoints and experiments.** Final local/available lab SQL work is complete, with partial acceptance for the documented managed Auth/PostgREST/cloud gaps. Read [the final optimization report](SELLERPIECE_R3_2_5_OPTIMIZATION.md), `reports/r325-verification.json` and the current handoff/test results for final status, samples and commits. The unfinished-work statements below describe their checkpoint dates, not current outstanding local work. Default-off and provider gates remain; Core production is untouched.
 
 ## Durable operation recovery checkpoint
 

@@ -1,0 +1,472 @@
+{
+  "recordedAt": "2026-10-26T12:12:57.793Z",
+  "status": "partial",
+  "phase": "R3.2.5",
+  "baselineCommit": "b05ba5f1db1b7013457b5ef3305be4a7a04f7868",
+  "verifiedSourceCommit": "3621ef293b24cd859e4f8fb377f39ce94ae64607",
+  "branch": "codex/repricer-refinement",
+  "commits": [
+    "8bed92f1399ee4d29e4cdd4efea3ca9e752948ed perf(repricer): load financial and observation details only on demand",
+    "3f395f74afe2f6be1451396a70384a235c7f3a6a feat(repricer): recover durable operations across reloads and preserve emergency stop",
+    "11370e987d826fa313eb1ce05f8e9201cc624e5e fix(repricer): keep emergency stop visible during stalled recovery",
+    "442751becdc717cb25ce7fe930b13a3a9cf5a112 perf(repricer): batch product invalidation and qualify isolated cloud SQL",
+    "3621ef293b24cd859e4f8fb377f39ce94ae64607 test(repricer): qualify retained-history application scale and tenant concurrency"
+  ],
+  "environment": {
+    "os": "win32",
+    "release": "10.0.19044",
+    "node": "v26.7.0",
+    "localDatabase": "PGlite actual migrated SQL/RLS; synthetic SDK/session transport",
+    "nativeDatabase": "PostgreSQL 17.11 fresh loopback clusters, stopped",
+    "cloudDatabase": "Existing Dev A and B PostgreSQL 17.11; dedicated synthetic schemas only"
+  },
+  "checks": {
+    "automated": {
+      "command": "npm test -- --maxWorkers=1 --reporter=json --outputFile=reports/r325-final-tests.json",
+      "success": true,
+      "passed": 434,
+      "failed": 0,
+      "files": 65,
+      "durationMs": 118688.11743164062
+    },
+    "browser": {
+      "command": "npx playwright test --reporter=json",
+      "startTime": "2026-10-26T12:04:37.038Z",
+      "duration": 354836.60599999997,
+      "expected": 64,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0,
+      "errors": []
+    },
+    "typescript": {
+      "passed": true,
+      "command": "npm run build (tsc --noEmit && vite build)"
+    },
+    "lint": {
+      "passed": true,
+      "command": "npm run lint"
+    },
+    "build": {
+      "passed": true,
+      "existingLargeChunkAdvisory": true,
+      "report": "reports/r325-final-build.txt"
+    },
+    "audit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 319,
+        "dev": 208,
+        "optional": 96,
+        "peer": 1,
+        "peerOptional": 0,
+        "total": 597
+      }
+    },
+    "builtSmoke": {
+      "recordedAt": "2026-10-26T12:09:39.430Z",
+      "scope": "Built Vite assets + createApp fixture middleware; no background worker or cloud/provider call",
+      "routes": [
+        "Dashboard",
+        "Repricer",
+        "PPC Manager",
+        "PPC Automation",
+        "Cashflow",
+        "Reports"
+      ],
+      "health": {
+        "status": "ok",
+        "mode": "fixture"
+      },
+      "browserErrors": [],
+      "limits": [
+        "Does not qualify normalized managed Auth/PostgREST or cloud performance"
+      ],
+      "passed": true
+    },
+    "nativeRecovery": {
+      "report": "reports/r325-final-native.json",
+      "passed": true,
+      "clusterStopped": true
+    },
+    "nativeTenants": {
+      "report": "reports/r325-native-tenants.json",
+      "passed": true,
+      "clusterStopped": true
+    },
+    "review": {
+      "independentReadOnly": true,
+      "requiredFindingsResolved": true,
+      "unsafeReadDuringRecoveryExperimentRemoved": true,
+      "reviewerRanTests": false
+    }
+  },
+  "migrations": [
+    "supabase/migrations/20261024144920_automation_v325_loading.sql",
+    "supabase/migrations/20261026055843_automation_v325_recovery.sql",
+    "supabase/migrations/20261026092155_automation_v325_invalidation_batching.sql"
+  ],
+  "methodology": {
+    "samples": 5,
+    "discardedHttpActionWarmups": 1,
+    "browserContextsPerSize": 5,
+    "retainedRowsPerSku": 6,
+    "otherTenantListings": 100,
+    "identityTransferObserved": true,
+    "compressedTransferQualified": false,
+    "productsReadiness": "Initial details observed before navigation (Overview starts the same request); await selected details and enabled action; next page observes its own selected details",
+    "controlledBaseline": "Original b05ba5f built assets/full snapshot/direct action transport against current backend and schema, not an exact historic deployment",
+    "comparisonsRunAlone": true,
+    "internalSqlCounts": "pg_stat_statements on native profiles, distinct from application protocol query/RPC counts",
+    "memory": "Sampled RSS and JS heap, not peaks",
+    "tailLatency": "Five samples do not qualify production p95",
+    "cpu": "HTTP process includes embedded SQL; CDP task/script durations cumulative through second page"
+  },
+  "application": [
+    {
+      "name": "baseline-final",
+      "report": "reports/r325-application-baseline-final.json",
+      "results": [
+        {
+          "listings": 100,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 200,
+            "modelHistory": 100,
+            "observations": 200,
+            "proposals": 100
+          },
+          "bytes": 452592,
+          "httpMedianMs": 79.16430000000037,
+          "overviewMedianMs": 520.6745999999985,
+          "productsMedianMs": 79.52409999999963,
+          "nextPageMedianMs": 38.459499999999935,
+          "editMedianMs": 11.909200000000055,
+          "recommendationMedianMs": 14.829900000000634,
+          "approvalRecordedProviderBlockedMedianMs": 15.605599999998958,
+          "historyMedianMs": 7.742700000000696
+        },
+        {
+          "listings": 500,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 1000,
+            "modelHistory": 500,
+            "observations": 1000,
+            "proposals": 500
+          },
+          "bytes": 2139392,
+          "httpMedianMs": 238.3739999999998,
+          "overviewMedianMs": 1113.3814999999995,
+          "productsMedianMs": 200.1911,
+          "nextPageMedianMs": 44.58150000000023,
+          "editMedianMs": 10.838400000000547,
+          "recommendationMedianMs": 18.555399999997462,
+          "approvalRecordedProviderBlockedMedianMs": 18.95629999999801,
+          "historyMedianMs": 7.0305999999982305
+        },
+        {
+          "listings": 1000,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 2000,
+            "modelHistory": 1000,
+            "observations": 2000,
+            "proposals": 1000
+          },
+          "bytes": 4247892,
+          "httpMedianMs": 444.33840000000055,
+          "overviewMedianMs": 1856.8882000000012,
+          "productsMedianMs": 370.911500000002,
+          "nextPageMedianMs": 36.73519999999553,
+          "editMedianMs": 11.909999999996217,
+          "recommendationMedianMs": 20.91649999999936,
+          "approvalRecordedProviderBlockedMedianMs": 20.282599999998638,
+          "historyMedianMs": 8.14429999999993
+        },
+        {
+          "listings": 5000,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 10000,
+            "proposals": 5000,
+            "observations": 10000,
+            "modelHistory": 5000
+          },
+          "bytes": 21164472,
+          "httpMedianMs": 2286.0448000000033,
+          "overviewMedianMs": 7843.58189999999,
+          "productsMedianMs": 1577.063999999984,
+          "nextPageMedianMs": 37.173299999994924,
+          "editMedianMs": 21.885500000003958,
+          "recommendationMedianMs": 31.145000000018626,
+          "approvalRecordedProviderBlockedMedianMs": 32.35659999999916,
+          "historyMedianMs": 13.831200000015087
+        }
+      ]
+    },
+    {
+      "name": "optimized-final",
+      "report": "reports/r325-application-optimized-final.json",
+      "results": [
+        {
+          "listings": 100,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 200,
+            "modelHistory": 100,
+            "observations": 200,
+            "proposals": 100
+          },
+          "bytes": 78106,
+          "httpMedianMs": 53.24330000000009,
+          "overviewMedianMs": 1049.2323000000006,
+          "productsMedianMs": 63.007799999999406,
+          "nextPageMedianMs": 89.01779999999962,
+          "editMedianMs": 20.243099999999686,
+          "recommendationMedianMs": 23.044300000001385,
+          "approvalRecordedProviderBlockedMedianMs": 22.735599999999977,
+          "historyMedianMs": 6.998100000000704
+        },
+        {
+          "listings": 500,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 1000,
+            "modelHistory": 500,
+            "observations": 1000,
+            "proposals": 500
+          },
+          "bytes": 263706,
+          "httpMedianMs": 56.10789999999906,
+          "overviewMedianMs": 1041.125,
+          "productsMedianMs": 66.29169999999795,
+          "nextPageMedianMs": 98.36839999999938,
+          "editMedianMs": 21.38929999999891,
+          "recommendationMedianMs": 22.804000000000087,
+          "approvalRecordedProviderBlockedMedianMs": 24.64050000000134,
+          "historyMedianMs": 7.077300000000832
+        },
+        {
+          "listings": 1000,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 2000,
+            "modelHistory": 1000,
+            "observations": 2000,
+            "proposals": 1000
+          },
+          "bytes": 495706,
+          "httpMedianMs": 75.16960000000108,
+          "overviewMedianMs": 1052.8375000000015,
+          "productsMedianMs": 79.55799999999726,
+          "nextPageMedianMs": 87.56809999999678,
+          "editMedianMs": 21.616200000004028,
+          "recommendationMedianMs": 29.922500000000582,
+          "approvalRecordedProviderBlockedMedianMs": 30.38090000000375,
+          "historyMedianMs": 9.96179999999731
+        },
+        {
+          "listings": 5000,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 10000,
+            "proposals": 5000,
+            "observations": 10000,
+            "modelHistory": 5000
+          },
+          "bytes": 2372286,
+          "httpMedianMs": 287.2379000000001,
+          "overviewMedianMs": 1326.623099999997,
+          "productsMedianMs": 306.51020000000426,
+          "nextPageMedianMs": 242.1802999999927,
+          "editMedianMs": 25.57940000000235,
+          "recommendationMedianMs": 37.85989999999583,
+          "approvalRecordedProviderBlockedMedianMs": 41.717600000003586,
+          "historyMedianMs": 14.763300000005984
+        }
+      ]
+    },
+    {
+      "name": "stress7500",
+      "report": "reports/r325-application-stress7500.json",
+      "results": [
+        {
+          "listings": 7500,
+          "otherTenantListings": 100,
+          "retained": {
+            "executions": 15000,
+            "proposals": 7500,
+            "observations": 15000,
+            "modelHistory": 7500
+          },
+          "bytes": 3544786,
+          "httpMedianMs": 477.6771000000008,
+          "overviewMedianMs": 1315.556500000006,
+          "productsMedianMs": 616.323900000003,
+          "nextPageMedianMs": 300.65550000000076,
+          "editMedianMs": 28.219700000001467,
+          "recommendationMedianMs": 49.8752999999997,
+          "approvalRecordedProviderBlockedMedianMs": 83.01919999999518,
+          "historyMedianMs": 20.134299999997893
+        }
+      ]
+    }
+  ],
+  "cloud": {
+    "coreTouched": false,
+    "newProjectCreated": false,
+    "developmentProjects": [
+      "cciccdynztlmujiudkcu",
+      "cmveqcqjfhwlpcgwqhks"
+    ],
+    "schema": "sellerpiece_r325_20261026",
+    "sqlQualification": true,
+    "report": "reports/r325-cloud-sql.json",
+    "syntheticRoleClaimsSessionStub": true,
+    "managedAuth": false,
+    "postgrest": false,
+    "completeCloudApplication": false,
+    "blocker": "CLI API-key endpoint HTTP 403: account lacks endpoint privileges; no usable service/admin key exposed by connector",
+    "publicApplicationTablesAfter": 0,
+    "managedAuthUsersAfter": 0
+  },
+  "retainedFailures": [
+    "reports/r325-application-experiments.json",
+    "reports/r325-profile-harness-failure.json",
+    "reports/r325-loading-checkpoint.json",
+    "reports/r325-sql-cloud-checkpoint.json"
+  ],
+  "limitations": [
+    "Managed Auth/PostgREST and full development cloud application behavior remain unverified",
+    "Synthetic identity/session transport is not a managed authentication qualification",
+    "100-listing first screen regresses 521 to1049ms; lazy paging and durable writes add round trips",
+    "Light full product/assignment index remains with existing10000 interactive ceiling; not unbounded server catalog pagination",
+    "No meaningful single-row update or insert speed improvement; dormant safeguards still cost more than bare pre-R3",
+    "PGlite serializes SQL; native SQL concurrency does not establish HTTP production capacity",
+    "No production p95, peak memory, repricing throughput, field Core Web Vitals or cloud cost savings claim",
+    "Approval timing records a decision with execution rejected under provider-off gates",
+    "Historical image timeout cause remains unconfirmed"
+  ],
+  "safety": {
+    "r3DefaultOff": true,
+    "productionTenantActivation": false,
+    "productionMigration": false,
+    "amazonCalls": false,
+    "amazonPriceWrites": false,
+    "publishingActivation": false,
+    "ppcSpendChanges": false,
+    "paidApplicationAiCalls": false,
+    "financialEngineChanged": false,
+    "financialParityAndSevenStrategiesCovered": true,
+    "testsTimeoutsTolerancesWeakened": false,
+    "unrelatedUntrackedPreserved": [
+      ".agents/",
+      "skills-lock.json"
+    ]
+  },
+  "acceptance": {
+    "localImplementation": "passed within documented synthetic scope",
+    "isolatedCloudSql": "passed",
+    "overall": "partial",
+    "r33ProductionReady": false,
+    "r33WorkersImplemented": false
+  },
+  "sourceSha256NormalizedLF": {
+    "benchmarks/r325/application.config.ts": "9647de0ca96014849363193a1264f8e4863d6db758837fb46ef6a9f8d0736b9c",
+    "benchmarks/r325/application.test.ts": "1a5071e1ef62a7b4933076fcae328951758cd886f1c11dec68a8cc57e98362ba",
+    "benchmarks/r325/manifest.json": "03fd42570063f626a890852b5fa717c57383792124bbf428e6cafbf113b1678c",
+    "benchmarks/r325/qualify.sql": "c1be89cbc6d03391e15c88e88792443cb067caeac3b3615c1b50a7e9f9a030b8",
+    "benchmarks/r325/seed.generated.sql": "c7c8263ad9aa143b251f26681e674f43a76cfe78f12490b6016212140f0bb705",
+    "benchmarks/r325/stage.generated.sql": "73950b3b3bc1717e5ef944b4f4237bc9f16689d779617a6e9d90bece036065aa",
+    "scripts/fixtures/native-database.ts": "8998442f2c56cf727e5b2b8c2e398fedaa4401f9857f6993e8f95a994efea5d5",
+    "scripts/prepare-r325-stage.ts": "16ab40a1cdb1c25ada686849a27dc1075aeff28ee9565247e05057156f8581ce",
+    "scripts/profile-r325-loading.ts": "541081657e531518eaabd44709cb93bcf99488cf1e9f1fda8adb57610ba80559",
+    "scripts/profile-r325-native-tenants.ts": "6c4b8b891cfc3fff5ceab6079a8b4432bfa5358d7bec697d49b3f754e7219818",
+    "scripts/profile-r325-sql.ts": "b9121e8f29b6221d3a2317c49fa8db3d344b1111bc1fbda48c49e80d37b83fc6",
+    "scripts/smoke-r31-built.ts": "b3708eadb0690568493ca7ee22444772eb32e248b91c0fbb4b444846e7ada5d0",
+    "scripts/verify-r325-recovery-native.ts": "adce6d5b732a3935240766c840d829a3dd153467b1b46b455ed27334a411baf7",
+    "scripts/verify-r325-stage-local.ts": "1dd83c7aa32b508d07781b2f2bb02ab62214581ea9a57e44b16793c45a2e1daf",
+    "server/automation-authority.ts": "6b728a7d46f80192345ab152a3506adcd5fd8927a7ec802ee3a7b17541443fc8",
+    "server/automation-v325-operations.ts": "a5725fa165f4aededb8f8c8d9623ed91055ef6b990b004cb055625c51c037007",
+    "server/live.ts": "f8a0b168ff521e213d14a56be9745a315824be7eceec042e51c571dd984e24a7",
+    "src/App.tsx": "0ad216a2e475b33afde6df102d399a377cdee8f77a496d5eac4692527570736f",
+    "src/api.ts": "53bdd3dc33a79e4d6af29872f9c1f7c79f4c3956dea13f1f479f81a6d3147531",
+    "src/automation-recovery.ts": "340721ceeeae8c3081d5d8b762cd3dcffad8a1024e42ed64b967723e909ef663",
+    "src/components/LazyFinancialReview.tsx": "01e2516f76eb284c43598617889932bb5c5336b1d3622caf57cc96eee342bb18",
+    "src/components/RepricerPricingEditor.tsx": "e77f93e745f62b56342bc58247ad43004e6c61e93d5e6e06da8f91842df96509",
+    "src/components/RepricerProducts.tsx": "53a824713f2194361d33fe589d8aad8778db9e51b7d86c21a54d5163efab0ca7",
+    "src/components/Shared.tsx": "4d2437ca8f9b318f90d2cabd62253aa3422ab6087bac0b43ccc2282c03b551ba",
+    "src/context.tsx": "b0259b589920bb336d411813a7d1cde931847a5eefea777df121280f40cce2fc",
+    "src/domain/automation-v3.ts": "7aa77b195447df42e9600f1eb7db69918853459b300b404bfbbbb7f1b3290316",
+    "src/pages/AutomationWorkspace.tsx": "9a9947a5e362f575bcba633aa6690209f8995b553213c9d4fa42eccd9e322009",
+    "src/useListingDetails.ts": "e7e39374e706c356bc01ee95ad592875ec3c756a584adae331269db5fb0e7a40",
+    "supabase/migrations/20261024144920_automation_v325_loading.sql": "8372a851682fd5b5631f10a7f4df2c307f8b9eee8e6bdf5b954048a355b3edcb",
+    "supabase/migrations/20261026055843_automation_v325_recovery.sql": "fcd9aa7c04e914b255fdc48b810016b2ce0a5f12ef914616819bf254f481a489",
+    "supabase/migrations/20261026092155_automation_v325_invalidation_batching.sql": "608c49cfabf1e3ac9c3b490a196310359ea49c63a1d4526b1302762a0a8fa8ab",
+    "supabase/rollback/automation_v325_invalidation_batching.sql": "3c4b9e6fa8ab8e4a8f67be46b977bcc9b883a2b5fe428b7b90d9e740195438de",
+    "supabase/rollback/automation_v325_loading.sql": "04e4a2cd15e9a13eb40cffc44dc2da22713d5a5389d46f0dc15d37391117b788",
+    "supabase/rollback/automation_v325_recovery.sql": "f55dd55929655656a9a19c82f4a175bc7bc2df08962ce51eb262d5488db30b7e",
+    "tests/automation-v3-http.test.ts": "a55bc5daaa6344e1cfd4aaae339df1e57a407fd71cecf0adb2932f48d175255b",
+    "tests/automation-v325-client.test.ts": "6e6e97ddc953eef321ed2a15439ca0d1abffe7a64d5baf8123abeb8e393b1de7",
+    "tests/automation-v325-invalidation.test.ts": "95e2248c282b0b370885e6dff64f69dc49209fe523e28a22e3fe7674e5c10e1c",
+    "tests/automation-v325-loading.test.ts": "a8c225e46b30cb157e5c1baea67974fd46c55bb345bd450615c1f15eb0d6e912",
+    "tests/automation-v325-recovery.test.ts": "16e074c6ec431959485fcb557ccdfbed87bd0e19b870cab9042bc8ec032c4ccc",
+    "tests/automation-v325-transport.test.ts": "31573e3dff599c78830357c6c4f2d6d7ae0ce53257ea80621f2a57b63fa8cb87",
+    "tests/e2e/automation-recovery.spec.ts": "fa17d344eb57d215b84a30bb0127b4acbe29e23f2216a8998f740508289dc63b",
+    "tests/e2e/automation-v325.spec.ts": "60743eeb305ff4fe00986d79bf72ad130e0fdb744253bee633dc51a8fe0047da",
+    "tests/fixtures/r3-application.ts": "1c7f2ec71891030775476b81841f0eeab742a5b9a3ee86673feb521107fbe8ce",
+    "tests/fixtures/r325-history.ts": "ea3b860bc8b61baf5797af154f761a4d8b8333f294ccc5881fa3c1d5f41adb6f",
+    "tests/fixtures/r325-postgrest.ts": "7e1595705a2c4ef3f2f50f0038c92ef3b00f30c9d8ef9413be4ca7606aab9096",
+    "tests/r325-history-workload.test.ts": "f556959b9d1d563a3c933cd7ca0829404eda8c191f0ab18a79eba9268ac84b77"
+  },
+  "artifactSha256NormalizedLF": {
+    "reports/r325-application-baseline-final.json": "e4987468d32391b3c0c11078efca8702af0da00b96651a44b8275112a46467f0",
+    "reports/r325-application-baseline.json": "9f6a769761a91a26486a03cca1fd510cf68b2c39f672947c5535db8c4a83c9ce",
+    "reports/r325-application-experiments.json": "390f37d1519119fadc1c17698899d5bad6b7974e6c00a0b932d680b5f380d15d",
+    "reports/r325-application-optimized-final.json": "bfbdbf2db6fb83c12e6127f3715868fb563005052835839faa87003783a6e512",
+    "reports/r325-application-optimized.json": "6c04ef27c6f659ea2468348529c0a52ccdc470e5c432da3995fd0891699c0131",
+    "reports/r325-application-stress7500.json": "11383e6cbe47f2351bf36a5bc97b803bf878fbd9383db31820bd98360c80aa1c",
+    "reports/r325-application-trial.json": "06335ef36e2d97a941a186551135b5b750a5cd2e410b30ae8d33c24210f07135",
+    "reports/r325-baseline-loading.json": "6a82f51986103c6103c5934afd747cb4ed2aafd953f0c93671a2d1b6ca3b22ac",
+    "reports/r325-baseline-tests.json": "53addc45ddf199637b04c00ba2d5492480b9ac4d8b3812f55198159889521c3a",
+    "reports/r325-built-smoke.json": "76348694093e323d6cac14c30aaf7023c7c43da6d47a31a851a41fbe8db5444f",
+    "reports/r325-cloud-sql.json": "1de8994c30996787459cb9bd4930118bf37f73c7b9ed04dd868a62780c6f63b8",
+    "reports/r325-experiment-ledger.json": "eb9a33115a5d92c431524bb0c6fc11fa7ce3eefacb9c56314c665769bcd22fcc",
+    "reports/r325-final-audit.json": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32",
+    "reports/r325-final-browser.json": "84126d966ddc92ff9e721a325eec96e691340dea20eafcb154c14aa08dc68465",
+    "reports/r325-final-build.txt": "2b7aa65afc7c1525c31c9378da161e5bf4cdf08b1aa5771b013fd21cc492e0e8",
+    "reports/r325-final-native.json": "9e92d57feaec6153b020120ea8a0be845eb1f35e6a4d80f44150bb55adcae4c6",
+    "reports/r325-final-tests.json": "0344877f650bb11b8bae6167c20913f3a099629e05a234d17c2881c37ee22cb0",
+    "reports/r325-loading-checkpoint.json": "afff34834025afcde04451f5d210b1cdafa0417e2512e5d6f2b6399969a5b726",
+    "reports/r325-loading-tests-initial.json": "02432c4e310b47ba7505ab12a9758622d773ff5c1135d768c7eb7152ac6aea79",
+    "reports/r325-matched-baseline-loading.json": "f3855c2886ad7d0cdfa250baae43ce39483a5d2655bcc9fdf8af72c5ebf4d8ce",
+    "reports/r325-native-tenants.json": "0174cb28a0a639c2aeb741653316f4fa8d66a394e2d5277c35214e124bc4a27f",
+    "reports/r325-optimized-final-loading.json": "8edc082e7864523cd4aac5e172fccef5fe56151b087febbc60a5e86eeee60b06",
+    "reports/r325-optimized-loading.json": "cded2d53c763f167d1d0ca332edc9bcbefd826d564b1daee38d4e3cffdd1902a",
+    "reports/r325-optimized10-loading.json": "bd62deb1f0e05d39717411a3319dbbcf0d2b6328a0061a9a4ae368b19a3aafbc",
+    "reports/r325-profile-harness-failure.json": "48348709604d378063f554cf1baea0999f69e2d96b886e1da292ea258a856d1b",
+    "reports/r325-recovery-checkpoint.json": "7171b4c626a9c7572086d4c9ac158e24921ba705c2b3458dd1280b4fcfab97c0",
+    "reports/r325-recovery-native.json": "1bb90c7f5c13367e3fc59e7c0fc7519abe57540239a5deda17be1bafe9d8fcea",
+    "reports/r325-recovery-tests.json": "1d76cfc23d661e134d74e83d1605534a02506edbc65993ad28e6fc450e9c0b50",
+    "reports/r325-sql-baseline.json": "cfbc020aafbc03a6e1ddd829dadfb078f2d8d80a1ef66fb0f312dd5794ef2d1f",
+    "reports/r325-sql-cloud-checkpoint.json": "e383cab5a67b83cb83441cf5aead2876e8abecf0d94efdfc7069e7b3d4ad7828",
+    "reports/r325-sql-matched-final.json": "3a985e5f34ac076e5b5721e758afde05619e3df37f8ba3736faacd44b2864e1c",
+    "reports/r325-sql-matched.json": "769c169afd07495aba9d8d8559243fd0c9245762102dcaa0dc22520eb1ceefd7",
+    "reports/r325-sql-optimized.json": "ce42605c3ad8d4aabe0b7d346c88f2edbc15e38c41605c1aebc4668259ff4ab7",
+    "reports/r325-stage-local-failure.json": "640848b909bc6f76e82df0c4b2f1a79851aca565e7a6644235dc257be1e723c6",
+    "reports/r325-stage-local.json": "524975f37c15b44e4a080e1bfd1acfa5a94c255908b1165d7a6c5636a55004f2",
+    "reports/r325-stop-loading-regression.json": "48bef1bf1ab7159ea1b64b918e898d9b728be4a93631aa2b50e54ecd054f1d5b",
+    "SELLERPIECE_R3_2_5_OPTIMIZATION.md": "49233d82d00fb57ef5374d07b308b626f455ab0658deddb0721af1f626bcda1d",
+    "SELLERPIECE_R3_2_5_PERFORMANCE.md": "cbf49d51d1cf9a1c2c3dbbf7689b50f17e1bc583918ddd8172a1e0d1ec72646b",
+    "TEST_RESULTS.md": "eed08e78cbc1b2d462dd6678796c29a523f76309fd7286ec8a4a90a1a3e42966",
+    "docs/DEVELOPMENT_HANDOFF.md": "4425bdc1af9b5a416e2b255fd43140edbebb8d5d479502f1743709df983ca383"
+  }
+}

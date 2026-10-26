@@ -1,5 +1,15 @@
 # SellerPiece development handoff
 
+## R3.2.5 final local qualification — 26 October 2026
+
+Safe implementation and available isolated lab SQL work are complete. **Acceptance remains partial**: managed Auth, PostgREST and complete development-cloud application qualification are blocked by API-key endpoint access denial (403). No Core production changes, activation, provider writes, PPC spend, paid application AI calls or R3.3 workers. Default-off remains. Start with [the final optimization report](../SELLERPIECE_R3_2_5_OPTIMIZATION.md) and `reports/r325-verification.json`; checkpoint entries below are historical.
+
+Final unrestricted checks: **434 automated tests / 65 files**, **64 browser tests** (zero failures/skips/flaky), TypeScript/lint/build, zero-vulnerability audit and worker-free six-page built smoke pass. Automated duration 118.69 s; browser duration 354.84 s. Existing assertions, timeouts and screenshot tolerances remain. Native PostgreSQL 17.11 recovery/CTE/activation and independent populated-tenant concurrency checks pass; local clusters stopped.
+
+Five-sample complete local application comparisons with synthetic authentication/SDK transport, actual SQL/RLS, retained histories and a shared second populated tenant cover 100/500/1,000/5,000 listings. At 5,000, initial identity transfer 21.16 → 2.37 MB, HTTP median 2,286 → 287 ms, first screen 7,844 → 1,327 ms. At 100, first screen regresses 521 → 1,049 ms; later pages and durable writes add round trips. Optimized-only 7,500 stress passes (3.55 MB, HTTP 478 ms). These are not managed Auth/PostgREST/cloud or production capacity figures. Full samples/resource measurements and rejected experiments are retained.
+
+Both existing labs passed dedicated-schema synthetic SQL qualification, preserving old experiments with zero public application tables/Auth users. Read-only review found no further required findings after unsafe read-during-recovery was removed. Production rollout and R3.3 readiness are not established. Source qualification commit: `3621ef293b24cd859e4f8fb377f39ce94ae64607`; the following documentation/evidence commit records final results and hashes. Unrelated `.agents/` and `skills-lock.json` remain preserved and untracked.
+
 ## R3.2.5 continuation — 26 October 2026
 
 SQL/cloud continuation: bulk product UPDATE invalidation is batched with exact moved-key handling and rollback; nine focused checks and native CTE/activation-race qualification pass. `reports/r325-sql-matched-final.json` separates SQL timings, internal calls and WAL. Both existing labs passed dedicated-schema SQL qualification with two synthetic tenants; public/Auth tables remain empty and old experiments preserved. Managed Auth/PostgREST remain unverified because CLI API-key access is denied (403). Retained-history/concurrent application measurements and final broad checks are still pending. Current recovery fixes are `3f395f74afe2f6be1451396a70384a235c7f3a6a` and `11370e987d826fa313eb1ce05f8e9201cc624e5e`.

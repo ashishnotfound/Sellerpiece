@@ -1,5 +1,15 @@
 # Test results — updated 26 October 2026
 
+## R3.2.5 final local qualification — 26 October 2026
+
+Safe implementation and available isolated lab SQL work are complete. **Acceptance remains partial**: managed Auth, PostgREST and complete development-cloud application qualification are blocked by API-key endpoint access denial (403). No Core production changes, activation, provider writes, PPC spend, paid application AI calls or R3.3 workers. Default-off remains. Start with [the final optimization report](SELLERPIECE_R3_2_5_OPTIMIZATION.md) and `reports/r325-verification.json`; checkpoint entries below are historical.
+
+Final unrestricted checks: **434 automated tests / 65 files**, **64 browser tests** (zero failures/skips/flaky), TypeScript/lint/build, zero-vulnerability audit and worker-free six-page built smoke pass. Automated duration 118.69 s; browser duration 354.84 s. Existing assertions, timeouts and screenshot tolerances remain. Native PostgreSQL 17.11 recovery/CTE/activation and independent populated-tenant concurrency checks pass; local clusters stopped.
+
+Five-sample complete local application comparisons with synthetic authentication/SDK transport, actual SQL/RLS, retained histories and a shared second populated tenant cover 100/500/1,000/5,000 listings. At 5,000, initial identity transfer 21.16 → 2.37 MB, HTTP median 2,286 → 287 ms, first screen 7,844 → 1,327 ms. At 100, first screen regresses 521 → 1,049 ms; later pages and durable writes add round trips. Optimized-only 7,500 stress passes (3.55 MB, HTTP 478 ms). These are not managed Auth/PostgREST/cloud or production capacity figures. Full samples/resource measurements and rejected experiments are retained.
+
+Both existing labs passed dedicated-schema synthetic SQL qualification, preserving old experiments with zero public application tables/Auth users. Read-only review found no further required findings after unsafe read-during-recovery was removed. Production rollout and R3.3 readiness are not established. Source qualification commit: `3621ef293b24cd859e4f8fb377f39ce94ae64607`; the following documentation/evidence commit records final results and hashes. Unrelated `.agents/` and `skills-lock.json` remain preserved and untracked.
+
 ## R3.2.5 SQL and isolated cloud checkpoint — 26 October 2026
 
 Nine input-invalidation regressions pass, including moved-key chains, both modifying-CTE orders, populated tenant isolation, authenticated-role/session-expiry checks and rollback. Six recovery browser checks pass (37.9 s), including a stalled request with an independently available emergency stop. Native PostgreSQL 17.11 confirms cancellation ordering, interrupted commit, exact CTE counters and dormant-writer/activation lock serialization; cluster stopped (`reports/r325-final-native.json`). Matched original/batched/restored SQL profiles are retained separately. Both development labs passed dedicated-schema SQL qualification (`reports/r325-cloud-sql.json`); synthetic claims/session stubs do not establish managed Auth or PostgREST, which remain blocked by lab API-key access denial (403). Final full suites/build/lint and scale qualification remain pending.
