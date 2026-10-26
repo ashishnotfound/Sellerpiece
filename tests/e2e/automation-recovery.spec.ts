@@ -291,3 +291,35 @@ test("emergency stop remains available with unreadable local recovery metadata",
     await f.db.close();
   }
 });
+test("emergency stop remains visible while recovery checking is stalled", async ({
+  context,
+  page,
+}) => {
+  const f = await r3Application();
+  let release!: () => void;
+  const wait = new Promise<void>((r) => {
+    release = r;
+  });
+  try {
+    await install(context, f);
+    await context.route("**/api/live/automation/v3/operations", async (r) => {
+      await wait;
+      await r.fulfill({ json: [] });
+    });
+    await page.clock.setFixedTime(new Date("2026-10-13T10:00:00Z"));
+    await page.goto("/#Repricer");
+    const stop = page.getByRole("button", {
+      name: "Emergency stop all",
+      exact: true,
+    });
+    await expect(stop).toBeVisible({ timeout: 5000 });
+    await stop.click();
+    await expect
+      .poll(async () => (await f.workspace()).automation.repricer.emergencyStop)
+      .toBe(true);
+  } finally {
+    release();
+    await page.close();
+    await f.db.close();
+  }
+});

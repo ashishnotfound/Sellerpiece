@@ -94,6 +94,8 @@ export default function App() {
     busy,
     recovery,
     recoverPending,
+    save,
+    stopping,
   } = useWorkspace();
   const periodDays = Math.max(
     30,
@@ -278,6 +280,20 @@ export default function App() {
                   ? "Refreshing your workspace…"
                   : "This period has not been loaded. Select a shorter period to view complete results."}
               </p>
+              {workspace.automationV3?.actorId &&
+                ["Repricer", "PPC Manager", "PPC Automation"].includes(
+                  page,
+                ) && (
+                  <button
+                    className="button danger"
+                    disabled={stopping}
+                    onClick={() =>
+                      void save("automation/actions", { type: "stop" })
+                    }
+                  >
+                    Emergency stop all
+                  </button>
+                )}
             </section>
           ) : page === "Dashboard" ? (
             <Dashboard view={view} />

@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-26T10:00:20.370Z",
+  "scope": "Controlled identity browser + real React UI + synthetic PostgreSQL fixture",
+  "test": "emergency stop remains visible while recovery checking is stalled",
+  "red": {
+    "result": "failed",
+    "reason": "Emergency stop all button absent while the pending-list request was stalled",
+    "assertionTimeoutMs": 5000
+  },
+  "green": {
+    "command": "npx playwright test tests/e2e/automation-recovery.spec.ts",
+    "passed": 6,
+    "seconds": 37.9
+  },
+  "change": "Expose authenticated independent stop on the existing busy screen for automation pages",
+  "productionTouched": false
+}

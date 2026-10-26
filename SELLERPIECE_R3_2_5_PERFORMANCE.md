@@ -12,6 +12,8 @@ Recovery failures pause ordinary editing and expose Retry recovery / Cancel pend
 
 The API rollback refuses unexpired pending work and removes recovery entry points after it is resolved. It deliberately retains the operation table and receipt guard: dropping cancellation fences would allow delayed old requests to commit. Roll back the application together with its API. No production activation or deployment is implied.
 
+A later stalled-network regression found that the global loading screen hid the stop button while recovery was checking. The loading screen now exposes the same independent stop action on automation pages. The new test failed before the fix and all six recovery browser checks pass afterward (37.9 s); see `reports/r325-stop-loading-regression.json`.
+
 Checkpoint verification: **424 automated checks / 63 files passed**, TypeScript passed, five focused recovery browser checks passed (before/after-commit loss, two tabs, generation-gap refresh failure, emergency stop with unreadable metadata). The native PostgreSQL 17.11 synthetic cluster passed cancellation-before-legacy, legacy-before-cancellation, concurrent receipt replay and connection termination before commit, then stopped. Its discovered migration list includes the empty SQL-optimization placeholder present at that time; it does not qualify that later migration. Independent read-only review found and resolved cancellation, cross-tab preparation, partial reconciliation and emergency-stop issues. These are local controlled-identity results, not managed Auth/cloud acceptance. See `reports/r325-recovery-tests.json`, `reports/r325-recovery-native.json` and `reports/r325-recovery-checkpoint.json`.
 
 ## Baseline and measured bottleneck
