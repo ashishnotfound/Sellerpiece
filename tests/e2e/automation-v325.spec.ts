@@ -38,6 +38,9 @@ test("lazy details follow full-catalog pagination, sorting and search; financial
       }),
     });
   });
+  await page.route("**/api/live/automation/v3/operations", (r) =>
+    r.fulfill({ json: [] }),
+  );
   await page.route("**/api/live/automation/v3/history?*", async (r) => {
     const q = new URL(r.request().url()).searchParams;
     await r.fulfill({

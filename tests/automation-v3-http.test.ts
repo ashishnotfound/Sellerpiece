@@ -71,6 +71,60 @@ const send = (input: unknown = body, origin?: string) =>
     },
     body: JSON.stringify(input),
   });
+it("prepares, discovers, resumes and cancels durable requests without exposing bodies", async () => {
+  await persisted.db.exec("begin");
+  try {
+    process.env.SELLERPIECE_R3_ENABLED = "true";
+    state.role = "owner";
+    state.rpc.mockImplementation(
+      async (name: string, args: Record<string, unknown>) => ({
+        data: await persisted.rpc(name, args),
+        error: null,
+      }),
+    );
+    const op = { ...body, eventId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee" };
+    const endpoint = url + "/api/live/automation/v3/operations";
+    const post = (path: string, data: unknown = {}, actor = persisted.user) =>
+      fetch(endpoint + path, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Expected-Actor": actor,
+        },
+        body: JSON.stringify(data),
+      });
+    const prepared = await post("/prepare", { payload: op, offers: false });
+    expect(prepared.status).toBe(200);
+    expect((await prepared.json()).payload).toBeUndefined();
+    expect(await (await fetch(endpoint)).json()).toEqual([
+      expect.objectContaining({ eventId: op.eventId }),
+    ]);
+    const rejected = await post(
+      "/" + op.eventId + "/resume",
+      {},
+      "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    );
+    expect(rejected.status).toBe(409);
+    const completed = await post("/" + op.eventId + "/resume");
+    expect(completed.status).toBe(200);
+    const receipt = await completed.json();
+    expect(await (await post("/" + op.eventId + "/resume")).json()).toEqual(
+      receipt,
+    );
+    expect(
+      await (await post("/" + op.eventId + "/cancel")).json(),
+    ).toMatchObject({ status: "completed", receipt });
+    state.role = "viewer";
+    state.rpc.mockClear();
+    expect(
+      (await post("/prepare", { payload: op, offers: false })).status,
+    ).toBe(403);
+    expect(state.rpc).not.toHaveBeenCalled();
+  } finally {
+    state.role = "owner";
+    await persisted.db.exec("rollback");
+  }
+});
 it("keeps the route disabled by default without making privileged requests", async () => {
   delete process.env.SELLERPIECE_R3_ENABLED;
   state.rpc.mockClear();
@@ -174,6 +228,46 @@ it("persists a critical action through the actual live router and replays its or
   ).toHaveLength(1);
 });
 
+it("stops independently of pending recovery and invalidates older prepared input", async () => {
+  const f = await r3Application();
+  try {
+    process.env.SELLERPIECE_R3_ENABLED = "true";
+    state.role = "owner";
+    state.rpc.mockImplementation(
+      async (name: string, args: Record<string, unknown>) => ({
+        data: await f.rpc(name, args),
+        error: null,
+      }),
+    );
+    await f.rpc("automation_v325_prepare", {
+      p_tenant: f.tenant,
+      p_actor: f.user,
+      p_event: body.eventId,
+      p_payload: body,
+      p_offers: false,
+    });
+    const endpoint = url + "/api/live/automation/v3/operations";
+    const response = await fetch(endpoint + "/emergency-stop", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Expected-Actor": f.user,
+      },
+      body: JSON.stringify({ eventId: "ffffffff-ffff-4fff-8fff-ffffffffffff" }),
+    });
+    expect(response.status).toBe(200);
+    expect((await f.workspace()).automation.repricer.emergencyStop).toBe(true);
+    const resumed = await fetch(endpoint + "/" + body.eventId + "/resume", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    expect(resumed.status).toBe(409);
+    expect((await f.workspace()).automation.assignments[0].enabled).toBe(true);
+  } finally {
+    await f.db.close();
+  }
+});
 it("bounds lazy detail reads under authenticated identity, including viewer access", async () => {
   process.env.SELLERPIECE_R3_ENABLED = "true";
   state.role = "viewer";

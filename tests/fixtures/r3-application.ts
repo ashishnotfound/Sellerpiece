@@ -17,6 +17,7 @@ export async function r3Application(count = 2) {
     "20261023123534_automation_v3_repository.sql",
     "20261024075758_automation_v3_application.sql",
     "20261024144920_automation_v325_loading.sql",
+    "20261026055843_automation_v325_recovery.sql",
   ])
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
   const tenant = R2_TENANT,

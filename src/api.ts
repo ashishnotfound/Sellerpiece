@@ -1,6 +1,70 @@
 import type { Workspace } from "./domain/types";
 import { analyticsVisitor } from "./privacy-analytics";
 import type { AutomationReceipt } from "./domain/automation-v3";
+import {
+  createRecoveryTransport,
+  type RecoveryScope,
+} from "./automation-recovery";
+function recoveryTransport() {
+  return createRecoveryTransport({
+    storage: localStorage,
+    request,
+    uuid: () => crypto.randomUUID(),
+    digest: async (value) =>
+      Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(value),
+          ),
+        ),
+      )
+        .map((v) => v.toString(16).padStart(2, "0"))
+        .join(""),
+    lock: async (key, fn) => {
+      if (!navigator.locks)
+        throw new Error(
+          "Secure operation coordination unavailable; use a supported secure browser",
+        );
+      return navigator.locks.request(key, fn);
+    },
+  });
+}
+export async function recoverNormalizedOperations(
+  workspace: Workspace,
+  cancel = false,
+) {
+  const actorId = workspace.automationV3?.actorId;
+  if (!actorId) return [];
+  return recoveryTransport().recover(
+    { tenantId: workspace.tenantId, actorId },
+    cancel,
+  );
+}
+const stoppingOperations = new Map<string, string>();
+export async function emergencyStop(workspace: Workspace) {
+  const actorId = workspace.automationV3?.actorId;
+  if (!actorId) throw new Error("Authenticated stop authority unavailable");
+  const scope = { tenantId: workspace.tenantId, actorId },
+    key = JSON.stringify(scope);
+  const eventId = stoppingOperations.get(key) ?? crypto.randomUUID();
+  stoppingOperations.set(key, eventId);
+  try {
+    const receipt = await request<AutomationReceipt>(
+      "/api/live/automation/v3/operations/emergency-stop",
+      { eventId },
+      "POST",
+      scope,
+    );
+    stoppingOperations.delete(key);
+    return receipt;
+  } catch (error) {
+    const code = Number((error as { status?: number }).status);
+    if (code >= 400 && code < 500 && code !== 401 && code !== 403)
+      stoppingOperations.delete(key);
+    throw error;
+  }
+}
 const pendingAutomation = new Map<
   string,
   { path: string; envelope: unknown }
@@ -83,7 +147,27 @@ export async function saveNormalizedEdit(
         ? { ...a, productIds: ids }
         : action,
   };
-  const pendingKey = JSON.stringify([workspace.tenantId, offers, action]);
+  if (versions.actorId) {
+    try {
+      return await recoveryTransport().save(
+        { tenantId: workspace.tenantId, actorId: versions.actorId },
+        proposedEnvelope,
+        offers,
+        action,
+      );
+    } catch (error) {
+      throw Object.assign(
+        error instanceof Error ? error : new Error(String(error)),
+        { recoveryRequired: true },
+      );
+    }
+  }
+  const pendingKey = JSON.stringify([
+    workspace.tenantId,
+    versions.actorId,
+    offers,
+    action,
+  ]);
   const endpoint = offers
     ? "/api/live/automation/v3/offers"
     : "/api/live/automation/v3/actions";
@@ -140,11 +224,15 @@ export async function request<T>(
   path: string,
   body?: unknown,
   method = "GET",
+  scope?: RecoveryScope,
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  const selected = sessionStorage.getItem("ledgerboard_workspace");
+  const generation = sessionGeneration;
+  const selected =
+    scope?.tenantId ?? sessionStorage.getItem("ledgerboard_workspace");
+  if (scope) headers["X-Expected-Actor"] = scope.actorId;
   if (path === "/api/auth/signup") {
     const visitor = analyticsVisitor();
     if (visitor) {
@@ -161,6 +249,10 @@ export async function request<T>(
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   const data = await response.json();
+  if (scope && generation !== sessionGeneration)
+    throw new TypeError(
+      "Signed-in session changed; recover the original operation after signing in",
+    );
   if (!response.ok)
     throw Object.assign(
       new Error(

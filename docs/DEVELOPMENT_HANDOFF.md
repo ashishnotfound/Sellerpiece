@@ -2,6 +2,8 @@
 
 ## R3.2.5 continuation — 26 October 2026
 
+Recovery continuation: the loading commit is `8bed92f1399ee4d29e4cdd4efea3ca9e752948ed`. Durable server-side intent recovery and independent emergency stop are now implemented locally; 424 automated checks / 63 files and five focused browser recovery checks pass. Native cancellation/concurrency/interruption checks pass and the cluster is stopped. SQL optimization, cloud qualification and retained-history/concurrent scale measurements are still ongoing. Read the phase report and recovery checkpoint before proceeding; keep production/default-off/provider boundaries.
+
 Performance/reliability implementation is ongoing. Read [the current checkpoint](../SELLERPIECE_R3_2_5_PERFORMANCE.md) for measured loading changes, retained experiments and unfinished recovery/SQL/cloud/scale work. The R3.1/R3.2 evidence below remains historical. Preserve default-off/provider gates and unrelated untracked work. Do not infer R3.2.5 acceptance or R3.3 readiness.
 
 ## R3.1/R3.2 continuation — 24 October 2026

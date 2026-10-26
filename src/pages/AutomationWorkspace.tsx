@@ -44,7 +44,7 @@ const PpcPerformanceChart = lazy(() =>
   })),
 );
 export function AutomationWorkspace({ page }: { page: Page }) {
-  const { workspace, filter, save, busy } = useWorkspace();
+  const { workspace, filter, save, busy, stopping } = useWorkspace();
   const s = workspace.automation ?? defaultAutomation();
   const module = page === "Repricer" ? "repricer" : "ppc";
   const [tab, setTab] = useState("Overview");
@@ -923,7 +923,7 @@ export function AutomationWorkspace({ page }: { page: Page }) {
         </button>
         <button
           className="button danger"
-          disabled={busy}
+          disabled={workspace.automationV3?.actorId ? stopping : busy}
           onClick={() => action({ type: "stop" })}
         >
           <Square size={14} />

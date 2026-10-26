@@ -86,7 +86,15 @@ const views = [
   { name: "Trends", icon: TrendingUp },
 ];
 export default function App() {
-  const { workspace, notice, setNotice, filter, busy } = useWorkspace();
+  const {
+    workspace,
+    notice,
+    setNotice,
+    filter,
+    busy,
+    recovery,
+    recoverPending,
+  } = useWorkspace();
   const periodDays = Math.max(
     30,
     Math.ceil((Date.parse(filter.end) - Date.parse(filter.start)) / 86400000) +
@@ -315,7 +323,17 @@ export default function App() {
           </span>
         </footer>
       </div>
-      {notice && (
+      {recovery === "error" && (
+        <div className="toast" role="alert">
+          <span>A pending operation needs recovery. Editing is paused.</span>
+          {notice && <span>{notice}</span>}
+          <button onClick={() => void recoverPending()}>Retry recovery</button>
+          <button onClick={() => void recoverPending(true)}>
+            Cancel pending
+          </button>
+        </div>
+      )}
+      {notice && recovery !== "error" && (
         <div className="toast" role="status">
           <span>{notice}</span>
           <button

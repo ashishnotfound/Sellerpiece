@@ -1,0 +1,53 @@
+{
+  "at": "2026-10-26T09:27:32.358Z",
+  "status": "in_progress",
+  "loadingCommit": "8bed92f1399ee4d29e4cdd4efea3ca9e752948ed",
+  "tests": {
+    "automated": {
+      "passed": 424,
+      "files": 63,
+      "seconds": 105.15,
+      "report": "reports/r325-recovery-tests.json"
+    },
+    "browser": {
+      "passed": 5,
+      "seconds": 31.9,
+      "scope": "Focused controlled-identity recovery suite"
+    },
+    "typescript": "passed",
+    "native": {
+      "report": "reports/r325-recovery-native.json",
+      "clusterStopped": true,
+      "pendingEmptyMigrationAtRun": "20261026092155_automation_v325_invalidation_batching.sql"
+    }
+  },
+  "review": {
+    "mode": "independent read-only",
+    "resolved": [
+      "unknown-event cancellation vs legacy commit",
+      "startup recovery vs active preparation",
+      "failed/partial local reconciliation",
+      "emergency stop during recovery failure"
+    ],
+    "lastResult": "No further required findings in reviewed recovery paths"
+  },
+  "limitations": [
+    "No managed Auth/PostgREST qualification",
+    "No production mutation or activation",
+    "SQL optimization and final retained-history/concurrency scale qualification outstanding",
+    "Full final browser/lint/build checks outstanding"
+  ],
+  "sha256NormalizedLF": {
+    "server/automation-v325-operations.ts": "a5725fa165f4aededb8f8c8d9623ed91055ef6b990b004cb055625c51c037007",
+    "server/live.ts": "f8a0b168ff521e213d14a56be9745a315824be7eceec042e51c571dd984e24a7",
+    "src/automation-recovery.ts": "340721ceeeae8c3081d5d8b762cd3dcffad8a1024e42ed64b967723e909ef663",
+    "src/api.ts": "53bdd3dc33a79e4d6af29872f9c1f7c79f4c3956dea13f1f479f81a6d3147531",
+    "src/context.tsx": "b0259b589920bb336d411813a7d1cde931847a5eefea777df121280f40cce2fc",
+    "src/App.tsx": "79bde71defa9a03606370e6e511387276ba5967f9dbd6224cd0ddd1faa91df66",
+    "src/pages/AutomationWorkspace.tsx": "9a9947a5e362f575bcba633aa6690209f8995b553213c9d4fa42eccd9e322009",
+    "supabase/migrations/20261026055843_automation_v325_recovery.sql": "fcd9aa7c04e914b255fdc48b810016b2ce0a5f12ef914616819bf254f481a489",
+    "supabase/rollback/automation_v325_recovery.sql": "f55dd55929655656a9a19c82f4a175bc7bc2df08962ce51eb262d5488db30b7e",
+    "scripts/verify-r325-recovery-native.ts": "964355b56a24cdee1b37e8a8fe3e7db7c92080c36e937b3b95705728328dd3f1",
+    "scripts/fixtures/native-database.ts": "8998442f2c56cf727e5b2b8c2e398fedaa4401f9857f6993e8f95a994efea5d5"
+  }
+}

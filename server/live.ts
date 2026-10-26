@@ -30,6 +30,12 @@ import { listingBinding } from "../src/domain/repricer-integrity";
 import { importSchema } from "./import-validation";
 import { analytics } from "../src/domain/finance";
 import { saveListingEdit, type Rpc } from "./automation-v3-repository";
+import {
+  prepareOperation,
+  resumeOperation,
+  emergencyStopOperation,
+  type Operation,
+} from "./automation-v325-operations";
 import { normalizedActive } from "./automation-authority";
 import { reprice } from "../src/domain/repricer";
 import {
@@ -44,7 +50,9 @@ function automationRpc(): Rpc {
       throw Object.assign(new Error(result.error.message), {
         status: /access denied/i.test(result.error.message)
           ? 403
-          : /changed|unavailable|capacity|intent/i.test(result.error.message)
+          : /changed|unavailable|capacity|intent|cancelled|expired/i.test(
+                result.error.message,
+              )
             ? 409
             : 500,
       });
@@ -124,6 +132,14 @@ liveRouter.use(sameOrigin);
 liveRouter.use(async (req, res, next) => {
   try {
     res.locals.identity = await authenticate(req, res);
+    if (
+      req.get("X-Expected-Actor") &&
+      req.get("X-Expected-Actor") !== res.locals.identity.userId
+    )
+      throw Object.assign(
+        new Error("Signed-in account changed; reload before continuing"),
+        { status: 409 },
+      );
     next();
   } catch (error) {
     next(error);
@@ -295,15 +311,13 @@ liveRouter.get("/automation/v3/details", async (req, res) => {
     .refine((a) => new Set(a).size === a.length)
     .parse(values);
   const id = identity(res);
-  res
-    .set("Cache-Control", "no-store")
-    .json(
-      await automationRpc()("automation_v3_details", {
-        p_tenant: id.tenantId,
-        p_actor: id.userId,
-        p_products: ids,
-      }),
-    );
+  res.set("Cache-Control", "no-store").json(
+    await automationRpc()("automation_v3_details", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_products: ids,
+    }),
+  );
 });
 liveRouter.get("/automation/v3/listings/:id", async (req, res) => {
   if (process.env.SELLERPIECE_R3_ENABLED !== "true")
@@ -369,6 +383,92 @@ liveRouter.get("/automation/v3/history", async (req, res) => {
     });
   res.set("Cache-Control", "no-store").json(result.data);
 });
+liveRouter.use("/automation/v3/operations", (_req, res, next) => {
+  if (process.env.SELLERPIECE_R3_ENABLED !== "true")
+    return res
+      .status(404)
+      .json({ error: "Incremental automation is not enabled" });
+  res.set("Cache-Control", "no-store");
+  next();
+});
+liveRouter.get("/automation/v3/operations", async (_req, res) => {
+  const id = identity(res);
+  res.json(
+    await automationRpc()("automation_v325_pending", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+    }),
+  );
+});
+liveRouter.post("/automation/v3/operations/prepare", async (req, res) => {
+  const id = identity(res),
+    input = z
+      .object({ payload: z.unknown(), offers: z.boolean() })
+      .strict()
+      .parse(req.body);
+  res.json(
+    await prepareOperation(
+      automationRpc(),
+      id.tenantId,
+      id.userId,
+      input.payload,
+      input.offers,
+    ),
+  );
+});
+liveRouter.post(
+  "/automation/v3/operations/emergency-stop",
+  async (req, res) => {
+    const id = identity(res),
+      input = z.object({ eventId: z.uuid() }).strict().parse(req.body);
+    res.json(
+      await emergencyStopOperation(
+        automationRpc(),
+        id.tenantId,
+        id.userId,
+        input.eventId,
+      ),
+    );
+  },
+);
+liveRouter.get("/automation/v3/operations/:event", async (req, res) => {
+  const id = identity(res),
+    event = z.uuid().parse(req.params.event);
+  res.json(
+    await automationRpc()<Operation>("automation_v325_operation", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_event: event,
+      p_resume: false,
+    }),
+  );
+});
+liveRouter.post("/automation/v3/operations/:event/cancel", async (req, res) => {
+  const id = identity(res),
+    event = z.uuid().parse(req.params.event);
+  z.object({}).strict().parse(req.body);
+  res.json(
+    await automationRpc()<Operation>("automation_v325_cancel", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_event: event,
+    }),
+  );
+});
+liveRouter.post("/automation/v3/operations/:event/resume", async (req, res) => {
+  const id = identity(res),
+    event = z.uuid().parse(req.params.event);
+  z.object({}).strict().parse(req.body);
+  res.json(
+    await resumeOperation(
+      automationRpc(),
+      id.tenantId,
+      id.userId,
+      event,
+      (payload) => saveOfferObservation(id, payload),
+    ),
+  );
+});
 liveRouter.post("/automation/v3/actions", async (req, res) => {
   if (process.env.SELLERPIECE_R3_ENABLED !== "true")
     return res
@@ -401,8 +501,10 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     return res
       .status(404)
       .json({ error: "Incremental automation is not enabled" });
-  const id = identity(res),
-    input = normalizedActionRequest.parse(req.body);
+  res.json(await saveOfferObservation(identity(res), req.body));
+});
+async function saveOfferObservation(id: Identity, payload: unknown) {
+  const input = normalizedActionRequest.parse(payload);
   if (
     input.action.type !== "run" ||
     input.action.module !== "repricer" ||
@@ -410,9 +512,9 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     input.action.productIds?.length !== 1 ||
     input.action.productIds[0] !== input.listingVersions[0].productId
   )
-    return res
-      .status(400)
-      .json({ error: "Select exactly one listing for offers" });
+    throw Object.assign(new Error("Select exactly one listing for offers"), {
+      status: 400,
+    });
   const rpc = automationRpc(),
     { eventId, ...intent } = input;
   const replay = await rpc("automation_v3_replay", {
@@ -421,7 +523,8 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     p_event: eventId,
     p_intent: { ...intent, operation: "observation" },
   });
-  if (replay) return res.json(replay);
+  if (replay)
+    return replay as import("../src/domain/automation-v3").AutomationReceipt;
   const context = await rpc<DecisionContext>("automation_v3_decision_context", {
     p_tenant: id.tenantId,
     p_actor: id.userId,
@@ -433,9 +536,10 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     context.configVersion !== input.configVersion ||
     context.listingVersions[0]?.version !== input.listingVersions[0].version
   )
-    return res
-      .status(409)
-      .json({ error: "Listing changed; refresh before reading offers" });
+    throw Object.assign(
+      new Error("Listing changed; refresh before reading offers"),
+      { status: 409 },
+    );
   const w = context.workspace,
     product = w.products[0];
   const { client, credential } = await clientFor(id.tenantId, "sp");
@@ -444,9 +548,12 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     w.repricerAccount?.sellerId !== credential.seller_id ||
     w.repricerAccount?.revision !== credential.updated_at
   )
-    return res.status(409).json({
-      error: "Seller authorization changed; reload before refreshing offers",
-    });
+    throw Object.assign(
+      new Error(
+        "Seller authorization changed; reload before refreshing offers",
+      ),
+      { status: 409 },
+    );
   const observation = await readCompetitorOffers(
     client,
     product,
@@ -454,17 +561,15 @@ liveRouter.post("/automation/v3/offers", async (req, res) => {
     new Date().toISOString(),
     listingBinding(w, product, "FBA"),
   );
-  res.json(
-    await saveNormalizedAction(
-      rpc,
-      id.tenantId,
-      id.userId,
-      input,
-      new Date().toISOString(),
-      observation,
-    ),
+  return await saveNormalizedAction(
+    rpc,
+    id.tenantId,
+    id.userId,
+    input,
+    new Date().toISOString(),
+    observation,
   );
-});
+}
 liveRouter.post("/automation/actions", async (req, res) => {
   const id = identity(res),
     action = automationActionSchema.parse(req.body);

@@ -7,7 +7,13 @@ import {
   type ReactNode,
 } from "react";
 import type { Filter, Workspace } from "./domain/types";
-import { mutate, loadWorkspace, saveNormalizedEdit } from "./api";
+import {
+  mutate,
+  loadWorkspace,
+  saveNormalizedEdit,
+  recoverNormalizedOperations,
+  emergencyStop,
+} from "./api";
 import { mergeAutomationReceipt } from "./domain/automation-v3";
 import type { Proposal } from "./domain/automation-types";
 const Context = createContext<ReturnType<typeof useWorkspaceState> | null>(
@@ -53,6 +59,63 @@ function useWorkspaceState(initial: Workspace) {
   }
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const stoppingRef = useRef(false);
+  const [stopping, setStopping] = useState(false);
+  const [recovery, setRecovery] = useState<"checking" | "ready" | "error">(
+    initial.automationV3?.actorId ? "checking" : "ready",
+  );
+  const recoveryAttempt = useRef<Promise<void> | null>(null);
+  async function recoverPending(cancel = false) {
+    if (recoveryAttempt.current) return recoveryAttempt.current;
+    const original = workspaceRef.current,
+      actor = original.automationV3?.actorId;
+    if (!actor) return;
+    setRecovery("checking");
+    const attempt = (async () => {
+      try {
+        if (refreshRequired.current) {
+          await refreshLatestPeriod();
+          refreshRequired.current = false;
+        }
+        const receipts = await recoverNormalizedOperations(original, cancel);
+        if (
+          workspaceRef.current.tenantId !== original.tenantId ||
+          workspaceRef.current.automationV3?.actorId !== actor
+        )
+          return;
+        changeEpoch.current++;
+        try {
+          let next = workspaceRef.current;
+          for (const receipt of receipts)
+            next = mergeAutomationReceipt(next, receipt);
+          workspaceRef.current = next;
+          setWorkspace(next);
+        } catch {
+          refreshRequired.current = true;
+          await refreshLatestPeriod();
+          refreshRequired.current = false;
+        }
+        setRecovery("ready");
+      } catch (error) {
+        // Earlier operations may already have reconciled server-side before a
+        // later recovery request failed. A retry must reload that whole state.
+        refreshRequired.current = true;
+        setRecovery("error");
+        setNotice(
+          "Pending operation needs recovery: " + (error as Error).message,
+        );
+      }
+    })();
+    recoveryAttempt.current = attempt;
+    try {
+      await attempt;
+    } finally {
+      recoveryAttempt.current = null;
+    }
+  }
+  useEffect(() => {
+    void recoverPending();
+  }, [initial.tenantId, initial.automationV3?.actorId]);
   useEffect(() => {
     if (initial.mode !== "live") return;
     if (firstPeriod.current) {
@@ -115,6 +178,45 @@ function useWorkspaceState(initial: Workspace) {
     method = "POST",
     relatedProposal?: Proposal,
   ) {
+    if (
+      path === "automation/actions" &&
+      workspaceRef.current.automationV3?.actorId &&
+      (body as { type?: string })?.type === "stop"
+    ) {
+      if (stoppingRef.current) return false;
+      stoppingRef.current = true;
+      setStopping(true);
+      changeEpoch.current++;
+      try {
+        const receipt = await emergencyStop(workspaceRef.current);
+        try {
+          const next = mergeAutomationReceipt(workspaceRef.current, receipt);
+          workspaceRef.current = next;
+          setWorkspace(next);
+        } catch {
+          refreshRequired.current = true;
+          await refreshLatestPeriod();
+          refreshRequired.current = false;
+        }
+        setNotice("Emergency stop saved.");
+        return true;
+      } catch (error) {
+        setNotice((error as Error).message);
+        return false;
+      } finally {
+        changeEpoch.current++;
+        stoppingRef.current = false;
+        setStopping(false);
+      }
+    }
+    if (
+      workspace.automationV3?.actorId &&
+      recovery !== "ready" &&
+      path.startsWith("automation/")
+    ) {
+      setNotice("Resolve pending operations before making another change.");
+      return false;
+    }
     if (refreshRequired.current) {
       setNotice(
         "Changes are saved, but the workspace must be reloaded before another edit.",
@@ -186,6 +288,8 @@ function useWorkspaceState(initial: Workspace) {
       }
       return true;
     } catch (error) {
+      if ((error as { recoveryRequired?: boolean }).recoveryRequired)
+        setRecovery("error");
       setNotice((error as Error).message);
       if (workspace.automationV3) {
         try {
@@ -210,7 +314,10 @@ function useWorkspaceState(initial: Workspace) {
     setFilter,
     notice,
     setNotice,
-    busy,
+    busy: busy || recovery === "checking",
+    recovery,
+    stopping,
+    recoverPending,
     save,
   };
 }

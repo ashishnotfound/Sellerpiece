@@ -1,5 +1,10 @@
 # Test results — updated 26 October 2026
 
+## R3.2.5 recovery checkpoint — 26 October 2026
+
+424 automated checks in 63 files passed in 105.15 s (`reports/r325-recovery-tests.json`), with the unchanged R2 process recovery test passing in this unrestricted run. TypeScript passed. Five focused browser recovery checks passed in 31.9 s, including independent emergency stop with unreadable local metadata; the earlier combined loading/R3.1/recovery run passed eight checks. Native PostgreSQL cancellation ordering, concurrent replay and transaction connection loss passed with cluster stopped (`reports/r325-recovery-native.json`). The SQL optimization placeholder was empty in that native run. Full final browser/lint/build and SQL/cloud/scale qualification remain outstanding. This is an implementation checkpoint, not R3.2.5 acceptance; historical results below are preserved.
+
+
 ## R3.2.5 loading checkpoint — 26 October 2026
 
 R3.2.5 remains **in progress**. Fresh pre-edit baseline: 403 automated tests / 59 files passed. Loading checkpoint: 409 passed and one sandbox process-startup failure (Windows account lookup ENOMEM); the unchanged failed recovery test passed separately outside the sandbox. Lint hit a backup-directory EPERM inside the sandbox and passed outside it; TypeScript passes. Five focused normalized/date-race/financial browser checks pass. Full final regression, persistent recovery, trigger/query and cloud/scale qualification remain outstanding. See [the checkpoint report](SELLERPIECE_R3_2_5_PERFORMANCE.md) and `reports/r325-loading-checkpoint.json`. Original assertions/timeouts/tolerances remain.
