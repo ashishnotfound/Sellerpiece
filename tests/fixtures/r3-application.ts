@@ -14,8 +14,10 @@ export async function r3Application(
     actor: string;
     sellerId: string;
   },
+  connectionTimezone?: "UTC",
 ) {
   const db = options?.database ?? (await qualificationDatabase()).db;
+  if (connectionTimezone === "UTC") await db.exec("set timezone='UTC'");
   if (!options) {
     await db.exec(
       await readFile("supabase/migrations/" + R2_MIGRATION, "utf8"),
