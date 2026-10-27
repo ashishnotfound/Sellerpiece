@@ -1,0 +1,49 @@
+{
+  "at": "2026-10-27T07:07:20.541Z",
+  "cliVersion": "2.122.0",
+  "priorCliLabOrganizationListed": false,
+  "currentCliLabOrganizationListed": true,
+  "currentIdentitySha256": "fff0f8edafbc435b9e98126699805cb8c995f3fd418dc5b17a3b89e81db704da",
+  "identityPersonalFieldsStored": false,
+  "apiKeyEndpointAccessible": true,
+  "keysPrinted": false,
+  "organization": "qqtqilrwtopzovnsgock",
+  "managedProject": "cmveqcqjfhwlpcgwqhks",
+  "cause": "Prior CLI identity did not list lab organization; user reauthenticated and same supported key endpoint succeeded",
+  "exactOrganizationRole": "Not returned by available metadata; successful scoped operations verified instead",
+  "requiredCliKeyPermissions": [
+    "api_gateway_keys_read",
+    "api_gateway_keys_secret_read when revealing secret keys"
+  ],
+  "temporaryExposure": {
+    "before": [
+      "public",
+      "graphql_public"
+    ],
+    "during": [
+      "public",
+      "graphql_public",
+      "sellerpiece_r326_20261026"
+    ],
+    "after": [
+      "public",
+      "graphql_public"
+    ],
+    "restored": true,
+    "restStatus": 406,
+    "restCode": "PGRST106"
+  },
+  "localStack": {
+    "dockerAvailable": false,
+    "podmanAvailable": false,
+    "nativeGoTruePostgrestAvailable": false,
+    "installedWslDistributionVerified": false,
+    "used": false
+  },
+  "sources": [
+    "https://supabase.com/changelog/scoped-personal-access-tokens-ga",
+    "https://supabase.com/docs/guides/platform/access-control",
+    "https://supabase.com/docs/guides/api/using-custom-schemas"
+  ],
+  "coreTouched": false
+}

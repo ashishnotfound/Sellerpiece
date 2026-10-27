@@ -1,0 +1,20 @@
+[
+  {
+    "auth_users": 11,
+    "exposed_tables_without_rls": [],
+    "previous_experiment_schemas": [
+      "sellerpiece_r2_lab",
+      "sellerpiece_r325_20261026",
+      "sellerpiece_r325_20261026_private",
+      "sellerpiece_r3_stage",
+      "sellerpiece_r3_stage_private",
+      "sellerpiece_r3_stage_v2",
+      "sellerpiece_r3_stage_v2_private"
+    ],
+    "public_application_tables": 0,
+    "r326_application_profiles": 10,
+    "r326_retained_tenants": 10,
+    "r326_synthetic_auth_users": 11,
+    "r3_rpc_invoker_service_only": true
+  }
+]

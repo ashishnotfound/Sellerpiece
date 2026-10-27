@@ -1,0 +1,79 @@
+{
+  "recordedAt": "2026-10-27T07:18:00.741Z",
+  "red": {
+    "test": "emergency stop remains visible while recovery checking is stalled",
+    "expected": true,
+    "received": false,
+    "message": "Automation module was not requested while recovery remained checking",
+    "durationSeconds": 4.5,
+    "greenDurationSeconds": 3.7
+  },
+  "trials": [
+    {
+      "report": "reports/r326-managed-trial.json",
+      "status": "failed",
+      "phase": "synthetic managed users and isolated seed",
+      "error": "permission denied for table users"
+    },
+    {
+      "report": "reports/r326-managed-trial2.json",
+      "status": "failed",
+      "phase": "managed PostgREST RLS and application isolation",
+      "error": "expected 409 to be 403 // Object.is equality"
+    },
+    {
+      "report": "reports/r326-managed-trial3.json",
+      "status": "failed",
+      "phase": "durable receipts, replay, conflict and cancellation",
+      "error": "expected false to be true // Object.is equality"
+    },
+    {
+      "report": "reports/r326-managed-trial4.json",
+      "status": "failed",
+      "phase": "built browser with actual server cookies, recovery and independent stop",
+      "error": "expected false to be true // Object.is equality"
+    },
+    {
+      "report": "reports/r326-managed-trial5.json",
+      "status": "passed"
+    }
+  ],
+  "interruptedProfile": {
+    "report": "reports/r326-application-baseline-final.json",
+    "plannedSizes": [
+      100,
+      500,
+      1000,
+      5000,
+      7500
+    ],
+    "recordedSizes": [
+      100,
+      500,
+      1000,
+      5000
+    ],
+    "exitResultUnavailableAfterInterruption": true,
+    "accepted": false
+  },
+  "buildCorrections": [
+    {
+      "stage": "initial cloud harness",
+      "message": "TS2345 UserResponse nullable user branch; explicitly handle createError before using user"
+    },
+    {
+      "stage": "final build",
+      "message": "TS2531 at cloud.test.ts receipt-count assertions: object possibly null; retain exact count assertion using optional length so null fails rather than throwing"
+    },
+    {
+      "stage": "lint",
+      "message": "prefer-const for cookieA; corrected without changing behavior"
+    }
+  ],
+  "benchmarkInstrumentation": {
+    "issue": "Clock-controlled page ResourceTiming may be empty; earlier resource arrays are not browser byte proof",
+    "correction": "CDP Network timestamps/encoded bytes; assetDirectory/loadContract reported independently"
+  },
+  "applicationTimeoutsIncreased": false,
+  "productionValidationWeakened": false
+}

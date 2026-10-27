@@ -1,0 +1,1289 @@
+{
+  "at": "2026-10-26T12:42:06.075Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "schema": "sellerpiece_r326_20261026",
+  "scope": "Local complete createApp and built Chromium UI -> managed Supabase Auth/PostgREST/SQL. Namespace adapter only; synthetic users/data. Not a hosted application server or production qualification.",
+  "status": "failed",
+  "checks": [
+    "Two actual managed Auth users, separate populated tenants, production session predicate and namespaced R3 activation",
+    "Actual password sign-in/invalid credentials, encrypted HttpOnly server cookie and managed refresh via server expiry path",
+    "Actual managed JWT/RLS foreign rows denied; service-only RPC and private schema denied; tenant/actor/foreign listing substitution rejected; concurrent independent loads"
+  ],
+  "timings": [
+    {
+      "route": "/api/auth/login",
+      "ms": 1358.6290000000008,
+      "status": 401,
+      "bytes": 37
+    },
+    {
+      "route": "/api/auth/login",
+      "ms": 585.6052999999993,
+      "status": 200,
+      "bytes": 17
+    },
+    {
+      "route": "/api/auth/login",
+      "ms": 266.4935000000005,
+      "status": 200,
+      "bytes": 17
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 2009.5276999999987,
+      "status": 200,
+      "bytes": 48086
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 238.51720000000205,
+      "status": 403,
+      "bytes": 69
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 226.0132999999987,
+      "status": 409,
+      "bytes": 63
+    },
+    {
+      "route": "/api/live/automation/v3/details",
+      "ms": 314.5652000000009,
+      "status": 409,
+      "bytes": 31
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 738.7533999999978,
+      "status": 200,
+      "bytes": 48086
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 771.9705999999969,
+      "status": 200,
+      "bytes": 48086
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 921.8302000000003,
+      "status": 200,
+      "bytes": 48086
+    },
+    {
+      "route": "/api/live/automation/v3/operations/prepare",
+      "ms": 489.03039999999964,
+      "status": 200,
+      "bytes": 160
+    },
+    {
+      "route": "/api/live/automation/v3/operations/aa8a127f-8f3b-4918-9fde-5b3c50eb2519/resume",
+      "ms": 602.1427000000003,
+      "status": 200,
+      "bytes": 318
+    },
+    {
+      "route": "/api/live/automation/v3/operations/aa8a127f-8f3b-4918-9fde-5b3c50eb2519/resume",
+      "ms": 245.429500000002,
+      "status": 200,
+      "bytes": 318
+    },
+    {
+      "route": "/api/live/automation/v3/operations/aa8a127f-8f3b-4918-9fde-5b3c50eb2519",
+      "ms": 281.71879999999874,
+      "status": 200,
+      "bytes": 69
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 716.6426000000029,
+      "status": 200,
+      "bytes": 48087
+    },
+    {
+      "route": "/api/live/automation/v3/operations/prepare",
+      "ms": 266.91159999999945,
+      "status": 200,
+      "bytes": 160
+    },
+    {
+      "route": "/api/live/automation/v3/operations/57a110f7-65ed-4ee7-9de6-f87f699c6058/cancel",
+      "ms": 293.1267000000007,
+      "status": 200,
+      "bytes": 162
+    },
+    {
+      "route": "/api/live/automation/v3/operations/57a110f7-65ed-4ee7-9de6-f87f699c6058/resume",
+      "ms": 261.9347999999991,
+      "status": 409,
+      "bytes": 31
+    },
+    {
+      "route": "/api/live/workspace",
+      "ms": 1433.863300000001,
+      "status": 200,
+      "bytes": 48087
+    },
+    {
+      "route": "/api/live/automation/v3/operations/prepare",
+      "ms": 698.7923999999985,
+      "status": 200,
+      "bytes": 160
+    },
+    {
+      "route": "/api/live/automation/v3/operations/7fe65426-2d22-405f-800d-da7ad7496316/resume",
+      "ms": 707.3440999999984,
+      "status": 200,
+      "bytes": 318
+    }
+  ],
+  "failedPhase": "durable receipts, replay, conflict and cancellation",
+  "error": "expected false to be true // Object.is equality",
+  "managedRequests": [
+    {
+      "path": "/auth/v1/admin/users",
+      "ms": 1038.9397,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/tenants",
+      "ms": 489.3386999999998,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 77.61440000000039,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 117.78359999999975,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 159.11399999999958,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/rpc/store_credential",
+      "ms": 65.36329999999998,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 55.193999999999505,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 98.38880000000063,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/rpc/save_automation_state",
+      "ms": 365.52160000000003,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/admin/users",
+      "ms": 175.5692999999992,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/tenants",
+      "ms": 211.77990000000136,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 42.64710000000014,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 57.663399999999456,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 63.873999999999796,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/rpc/store_credential",
+      "ms": 43.952800000000934,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 58.20210000000043,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 88.42529999999897,
+      "status": 201
+    },
+    {
+      "path": "/rest/v1/rpc/save_automation_state",
+      "ms": 767.2435999999998,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/token",
+      "ms": 761.2384999999995,
+      "status": 400
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 562.9853000000003,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 105.79260000000068,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 182.6664000000019,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/token",
+      "ms": 499.7440000000024,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 77.27870000000257,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 90.90320000000065,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/token",
+      "ms": 164.700499999999,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 93.26689999999871,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 74.36319999999978,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/token",
+      "ms": 82.93059999999969,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 105.1059000000023,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 278.4313000000002,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 82.49139999999898,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 81.39300000000003,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/campaigns",
+      "ms": 134.8135000000002,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/orders",
+      "ms": 148.8188999999984,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/settlements",
+      "ms": 148.9315999999999,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/dismissed_alerts",
+      "ms": 162.9387999999999,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/automation_v3_control",
+      "ms": 177.40330000000176,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/saved_reports",
+      "ms": 201.79049999999916,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 285.8005000000012,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 301.53110000000015,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cash_entries",
+      "ms": 306.3760999999977,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/financial_window",
+      "ms": 308.5865999999987,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 190.23439999999755,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/purchase_orders",
+      "ms": 1041.8421999999991,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/expenses",
+      "ms": 1042.5763000000006,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/raw_imports",
+      "ms": 82.20449999999983,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cost_history",
+      "ms": 87.1980999999978,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/sync_jobs",
+      "ms": 68.04539999999906,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 79.6913999999997,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 68.57930000000124,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 71.64350000000195,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 69.27109999999811,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 270.2011999999995,
+      "status": 403
+    },
+    {
+      "path": "/rest/v1/credentials",
+      "ms": 431.6680000000015,
+      "status": 406
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 92.3676000000014,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 75.53399999999965,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 63.63459999999759,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 70.14320000000225,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 73.76299999999901,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 91.66079999999783,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 76.59370000000126,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 68.9542999999976,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 56.29579999999987,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 67.36170000000129,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 73.40550000000076,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 61.459500000000844,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 75.43950000000041,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_details",
+      "ms": 112.80419999999867,
+      "status": 400
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 63.029999999998836,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 63.32900000000154,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 62.20300000000134,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 69.52829999999813,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 63.583699999999226,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 66.25650000000314,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 77.30169999999998,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 74.78129999999874,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 56.07499999999709,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/expenses",
+      "ms": 74.44959999999992,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/saved_reports",
+      "ms": 81.63090000000011,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/campaigns",
+      "ms": 82.83619999999792,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/financial_window",
+      "ms": 84.300900000002,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/purchase_orders",
+      "ms": 86.0044999999991,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/orders",
+      "ms": 87.97090000000026,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/settlements",
+      "ms": 91.58829999999944,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cash_entries",
+      "ms": 98.75950000000012,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 101.90469999999914,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/dismissed_alerts",
+      "ms": 101.06980000000112,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 102.21720000000278,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/orders",
+      "ms": 57.57449999999881,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cash_entries",
+      "ms": 74.57830000000104,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/dismissed_alerts",
+      "ms": 80.4356000000007,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/automation_v3_control",
+      "ms": 177.66579999999885,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/purchase_orders",
+      "ms": 141.5139999999992,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/campaigns",
+      "ms": 150.1376999999993,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/financial_window",
+      "ms": 155.16269999999713,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/saved_reports",
+      "ms": 155.04969999999958,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/expenses",
+      "ms": 157.08380000000034,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/settlements",
+      "ms": 169.4418000000005,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/automation_v3_control",
+      "ms": 169.79680000000008,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 176.71080000000075,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 175.8140999999996,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 73.9340000000011,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 76.42280000000028,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/raw_imports",
+      "ms": 63.099300000001676,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/raw_imports",
+      "ms": 67.46389999999883,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cost_history",
+      "ms": 70.18670000000202,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cost_history",
+      "ms": 62.79939999999988,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/sync_jobs",
+      "ms": 66.41349999999875,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/sync_jobs",
+      "ms": 67.10829999999987,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 65.11290000000008,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 56.545099999999366,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 70.15760000000228,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 61.481299999999464,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 59.3875999999982,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 53.183100000002014,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 68.86299999999756,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cash_entries",
+      "ms": 58.03809999999794,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/automation_v3_control",
+      "ms": 68.6255999999994,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/saved_reports",
+      "ms": 76.13609999999971,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 79.13970000000336,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/settlements",
+      "ms": 78.52119999999923,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/purchase_orders",
+      "ms": 79.16830000000118,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/expenses",
+      "ms": 82.84389999999985,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/orders",
+      "ms": 83.95219999999972,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/dismissed_alerts",
+      "ms": 86.49879999999757,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/campaigns",
+      "ms": 87.36880000000019,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 79.78859999999986,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/financial_window",
+      "ms": 468.4066000000021,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 471.4877000000015,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/raw_imports",
+      "ms": 68.35029999999824,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cost_history",
+      "ms": 64.23309999999765,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/sync_jobs",
+      "ms": 64.35199999999895,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 62.38060000000041,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 78.0119999999988,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 231.1232999999993,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 67.18289999999979,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 69.19180000000051,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_prepare",
+      "ms": 111.72539999999935,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 63.341199999998935,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 63.655399999999645,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 61.09189999999944,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 65.5547000000006,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_operation",
+      "ms": 73.6926999999996,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_replay",
+      "ms": 57.95690000000104,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_edit_context",
+      "ms": 173.6818999999996,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_commit",
+      "ms": 94.19509999999718,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 56.02849999999671,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 64.28240000000005,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 53.69919999999911,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 64.2638999999981,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_operation",
+      "ms": 64.66519999999946,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 61.407100000000355,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 68.0805999999975,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 72.76339999999982,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 68.49199999999837,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_operation",
+      "ms": 67.87149999999747,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 60.59600000000137,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 69.93589999999676,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 68.85480000000098,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 69.85000000000218,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/automation_v3_control",
+      "ms": 144.63460000000123,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/expenses",
+      "ms": 146.7546000000002,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cash_entries",
+      "ms": 146.84799999999814,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/orders",
+      "ms": 153.95990000000165,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/dismissed_alerts",
+      "ms": 161.52709999999934,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/purchase_orders",
+      "ms": 167.63980000000083,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/campaigns",
+      "ms": 174.40650000000096,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/financial_window",
+      "ms": 178.33399999999892,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 178.3745999999992,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 191.5030000000006,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/settlements",
+      "ms": 191.34939999999915,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/saved_reports",
+      "ms": 197.20219999999972,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 94.55789999999979,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/raw_imports",
+      "ms": 69.2654999999977,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cost_history",
+      "ms": 65.24049999999988,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/sync_jobs",
+      "ms": 64.39809999999852,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 59.47689999999784,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 64.20889999999781,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 69.61200000000099,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 62.4362000000001,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 63.22790000000168,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_prepare",
+      "ms": 70.69490000000224,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 57.944400000000314,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 61.06790000000183,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 68.98500000000058,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 68.6903999999995,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_cancel",
+      "ms": 88.82869999999821,
+      "status": 200
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 59.02530000000115,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 67.18019999999888,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 61.18130000000019,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 71.26060000000143,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_operation",
+      "ms": 63.501000000000204,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_platform_event",
+      "ms": 62.30290000000241,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 69.18499999999767,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 146.60970000000088,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 54.746900000001915,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 67.01890000000276,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/expenses",
+      "ms": 113.03570000000036,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/orders",
+      "ms": 114.1762000000017,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/financial_window",
+      "ms": 127.53800000000047,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/preferences",
+      "ms": 127.79149999999936,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/settlements",
+      "ms": 128.20630000000165,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/purchase_orders",
+      "ms": 128.66649999999936,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/automation_v3_control",
+      "ms": 128.62610000000132,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cash_entries",
+      "ms": 130.76380000000063,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/dismissed_alerts",
+      "ms": 131.18109999999797,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/campaigns",
+      "ms": 134.60499999999956,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_bootstrap",
+      "ms": 72.75300000000061,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/saved_reports",
+      "ms": 807.1535000000003,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/products",
+      "ms": 856.6147000000019,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/raw_imports",
+      "ms": 106.80229999999938,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/cost_history",
+      "ms": 55.96219999999812,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/sync_jobs",
+      "ms": 67.81139999999868,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/read_credential",
+      "ms": 62.887399999999616,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 127.05069999999978,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 405.9808000000012,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 73.00580000000264,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 117.75,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_prepare",
+      "ms": 94.86929999999847,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/record_api_window",
+      "ms": 59.96679999999833,
+      "status": 204
+    },
+    {
+      "path": "/rest/v1/automation_v325_operations",
+      "ms": 92.78520000000208,
+      "status": 204
+    },
+    {
+      "path": "/auth/v1/user",
+      "ms": 77.4351999999999,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/account_profiles",
+      "ms": 110.45420000000013,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/memberships",
+      "ms": 62.734300000000076,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v325_operation",
+      "ms": 75.96889999999985,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_replay",
+      "ms": 83.73890000000029,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_edit_context",
+      "ms": 166.5477000000028,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/automation_v3_commit",
+      "ms": 121.18890000000101,
+      "status": 200
+    }
+  ]
+}

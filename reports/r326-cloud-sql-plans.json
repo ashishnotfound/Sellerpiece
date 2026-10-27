@@ -1,0 +1,654 @@
+{
+  "at": "2026-10-27T07:14:32.832Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "schema": "sellerpiece_r326_20261026",
+  "scope": "Read-only administrator-role SQL EXPLAIN ANALYZE via Management API; actual managed database,100 modeled listings plus600 retained rows in one tenant. Not authenticated HTTP/RLS latency.",
+  "method": "One discarded warmup and five samples per function. SQL function work/JSON construction only; CLI/network/HTTP serialization excluded from server execution time. Connection reuse is managed by the API and not controlled. No p95 or internal-query-count claim.",
+  "results": [
+    {
+      "kind": "bootstrap",
+      "samples": [
+        [
+          {
+            "Execution Time": 10.541,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 10.478,
+              "Actual Total Time": 10.478,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1164,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.037,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 10.356,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 10.294,
+              "Actual Total Time": 10.294,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1164,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.037,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 10.632,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 10.569,
+              "Actual Total Time": 10.57,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1164,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.039,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 11.387,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 11.295,
+              "Actual Total Time": 11.296,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1164,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.039,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 10.057,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 9.994,
+              "Actual Total Time": 9.995,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1164,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.039,
+            "Triggers": []
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "details10",
+      "samples": [
+        [
+          {
+            "Execution Time": 10.618,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 10.554,
+              "Actual Total Time": 10.555,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1159,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.064,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 9.766,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 9.721,
+              "Actual Total Time": 9.722,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1159,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.062,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 8.612,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 8.567,
+              "Actual Total Time": 8.567,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1159,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.061,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 8.59,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 8.543,
+              "Actual Total Time": 8.543,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1159,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.063,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 9.179,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 9.132,
+              "Actual Total Time": 9.133,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 1,
+              "Shared Hit Blocks": 1159,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.062,
+            "Triggers": []
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "history50",
+      "samples": [
+        [
+          {
+            "Execution Time": 5.613,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 5.547,
+              "Actual Total Time": 5.548,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 808,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.047,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 4.622,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 4.551,
+              "Actual Total Time": 4.551,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 808,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.052,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 4.745,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 4.673,
+              "Actual Total Time": 4.673,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 808,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.054,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 3.972,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 3.865,
+              "Actual Total Time": 3.865,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 808,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.047,
+            "Triggers": []
+          }
+        ],
+        [
+          {
+            "Execution Time": 3.938,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Actual Startup Time": 3.877,
+              "Actual Total Time": 3.877,
+              "Async Capable": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 808,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 0.26
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.043,
+            "Triggers": []
+          }
+        ]
+      ]
+    }
+  ]
+}

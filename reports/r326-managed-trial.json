@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-26T12:39:48.680Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "schema": "sellerpiece_r326_20261026",
+  "scope": "Local complete createApp and built Chromium UI -> managed Supabase Auth/PostgREST/SQL. Namespace adapter only; synthetic users/data. Not a hosted application server or production qualification.",
+  "status": "failed",
+  "checks": [],
+  "timings": [],
+  "failedPhase": "synthetic managed users and isolated seed",
+  "error": "permission denied for table users",
+  "managedRequests": [
+    {
+      "path": "/auth/v1/admin/users",
+      "ms": 893.2336,
+      "status": 200
+    },
+    {
+      "path": "/rest/v1/rpc/ensure_seller_account",
+      "ms": 414.61630000000014,
+      "status": 403
+    }
+  ]
+}
