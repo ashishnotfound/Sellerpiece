@@ -1,0 +1,820 @@
+{
+  "phase": "R3.2.6",
+  "recordedAt": "2026-10-27T07:30:45.645Z",
+  "branch": "codex/repricer-refinement",
+  "baseline": "e217fd47c742a68767ba0fa2b85287e941f2fe46",
+  "sourceHead": "5cbd8d3a5563a76d8b3a30e48f94e00af83ef8cd",
+  "commits": [
+    {
+      "hash": "8382cc8eb7af23d321e87f268b0be4f076a58dc2",
+      "purpose": "Code preload, recovery regression and matched local profiles"
+    },
+    {
+      "hash": "5cbd8d3a5563a76d8b3a30e48f94e00af83ef8cd",
+      "purpose": "Isolated real managed Auth/PostgREST/application qualification and preserved experiments"
+    }
+  ],
+  "acceptance": {
+    "local": "passed",
+    "localApplicationWithEmbeddedSql": "passed; synthetic identity/SDK transport, real PGlite/RLS and built Chromium",
+    "localActualAuthPostgrestStack": "not used/unavailable",
+    "developmentCloud": "passed scoped existing-account workflow with actual managed Auth/PostgREST/SQL; local application server",
+    "overall": "partial release qualification",
+    "productionReady": false,
+    "r33": "Separate development scoping can use evidence; workers not implemented or activated and deployment not authorized"
+  },
+  "verification": {
+    "automated": {
+      "passed": 434,
+      "failed": 0,
+      "files": 65,
+      "vitestReportedSuites": 86,
+      "durationMs": 130579.72387695312,
+      "report": "reports/r326-final-tests.json",
+      "baseline": "reports/r326-baseline-tests.json"
+    },
+    "browser": {
+      "startTime": "2026-10-27T07:17:53.029Z",
+      "duration": 344029.027,
+      "expected": 64,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0,
+      "errors": [],
+      "report": "reports/r326-final-browser.json"
+    },
+    "typescript": {
+      "status": "passed",
+      "command": "npx tsc --noEmit"
+    },
+    "lint": {
+      "status": "passed",
+      "command": "npm run lint"
+    },
+    "build": {
+      "status": "passed",
+      "report": "reports/r326-final-build.txt",
+      "advisories": "Existing chunk-size/plugin timing advisories; thresholds unchanged"
+    },
+    "audit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "report": "reports/r326-final-audit.json"
+    },
+    "builtSmoke": {
+      "report": "reports/r326-built-smoke.json",
+      "routes": 6,
+      "browserErrors": 0,
+      "workerFree": true
+    },
+    "native": {
+      "report": "reports/r326-native.json",
+      "status": "passed",
+      "clusterStopped": true
+    },
+    "originalAssertionsTimeoutsAndScreenshotTolerancesPreserved": true,
+    "historicalImageTimeoutCause": "unconfirmed"
+  },
+  "access": {
+    "at": "2026-10-27T07:07:20.541Z",
+    "cliVersion": "2.122.0",
+    "priorCliLabOrganizationListed": false,
+    "currentCliLabOrganizationListed": true,
+    "currentIdentitySha256": "fff0f8edafbc435b9e98126699805cb8c995f3fd418dc5b17a3b89e81db704da",
+    "identityPersonalFieldsStored": false,
+    "apiKeyEndpointAccessible": true,
+    "keysPrinted": false,
+    "organization": "qqtqilrwtopzovnsgock",
+    "managedProject": "cmveqcqjfhwlpcgwqhks",
+    "cause": "Prior CLI identity did not list lab organization; user reauthenticated and same supported key endpoint succeeded",
+    "exactOrganizationRole": "Not returned by available metadata; successful scoped operations verified instead",
+    "requiredCliKeyPermissions": [
+      "api_gateway_keys_read",
+      "api_gateway_keys_secret_read when revealing secret keys"
+    ],
+    "temporaryExposure": {
+      "before": [
+        "public",
+        "graphql_public"
+      ],
+      "during": [
+        "public",
+        "graphql_public",
+        "sellerpiece_r326_20261026"
+      ],
+      "after": [
+        "public",
+        "graphql_public"
+      ],
+      "restored": true,
+      "restStatus": 406,
+      "restCode": "PGRST106"
+    },
+    "localStack": {
+      "dockerAvailable": false,
+      "podmanAvailable": false,
+      "nativeGoTruePostgrestAvailable": false,
+      "installedWslDistributionVerified": false,
+      "used": false
+    },
+    "sources": [
+      "https://supabase.com/changelog/scoped-personal-access-tokens-ga",
+      "https://supabase.com/docs/guides/platform/access-control",
+      "https://supabase.com/docs/guides/api/using-custom-schemas"
+    ],
+    "coreTouched": false
+  },
+  "managed": {
+    "report": "reports/r326-managed-final.json",
+    "status": "passed",
+    "workflowCount": 1,
+    "checkGroupCount": 9,
+    "checks": [
+      "Two actual managed Auth users, separate populated tenants, production session predicate and namespaced R3 activation",
+      "Actual password sign-in/invalid credentials, encrypted HttpOnly server cookie and managed refresh via server expiry path",
+      "Actual managed JWT/RLS foreign rows denied; service-only RPC and private schema denied; tenant/actor/foreign listing substitution rejected; concurrent independent loads",
+      "Six retained rows per modeled listing; bounded history pages distinct and foreign cursor cannot expose another tenant",
+      "Durable prepared write/replay produces same generation; foreign receipt denied; cancelled/expired writers rejected",
+      "Real recommendation creation; changed protection invalidates approval; provider execution remains blocked",
+      "Managed simultaneous same-SKU CAS has one winner, independent tenant unchanged, concurrent replay one receipt; browser loses committed response and reloads without duplicate",
+      "Built application uses real managed sessions in two tabs; discovers/resumes server-pending operation on load, reloads and independently stops",
+      "Real logout revokes managed session; still-issued JWT cannot read application/tenant rows; old refresh cookie fails closed"
+    ],
+    "project": "cmveqcqjfhwlpcgwqhks",
+    "namespace": "sellerpiece_r326_20261026",
+    "data": "Synthetic users, explicit application seed, two independent final tenants with 101 products each, 100 modeled/enrolled and six historical rows per modeled SKU",
+    "actualAuthAndPostgrest": true,
+    "sessionRefresh": "Real managed refresh with forced server-cookie expiry; no fabricated claims",
+    "wallClockJwtExpiryWaited": false,
+    "hostedApplicationServer": false,
+    "globalSignupHookAndEmailDeliveryQualified": false,
+    "provisioningHelper": "Initial auth.users lock permission failure retained; explicit seed used, no widened Auth grant or production helper fix",
+    "poststate": [
+      {
+        "auth_users": 11,
+        "exposed_tables_without_rls": [],
+        "previous_experiment_schemas": [
+          "sellerpiece_r2_lab",
+          "sellerpiece_r325_20261026",
+          "sellerpiece_r325_20261026_private",
+          "sellerpiece_r3_stage",
+          "sellerpiece_r3_stage_private",
+          "sellerpiece_r3_stage_v2",
+          "sellerpiece_r3_stage_v2_private"
+        ],
+        "public_application_tables": 0,
+        "r326_application_profiles": 10,
+        "r326_retained_tenants": 10,
+        "r326_synthetic_auth_users": 11,
+        "r3_rpc_invoker_service_only": true
+      }
+    ],
+    "sql": "reports/r326-cloud-sql-plans.json"
+  },
+  "performance": {
+    "scope": "Complete createApp middleware/live router/load/authentication code with synthetic session and Supabase SDK transport; actual PGlite SQL/RLS, built real Chromium UI. No managed Auth/PostgREST/cloud/workers. PGlite serializes SQL and is not production pool throughput.",
+    "method": "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP network/cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. assetDirectory and loadContract identify the selected UI and backend transport independently. Query/RPC counts are protocol calls, not internal SQL. Clock-controlled page ResourceTiming may be empty; use networkTrace for browser requests.",
+    "baselineReport": "reports/r326-application-baseline-accepted.json",
+    "optimizedReport": "reports/r326-application-optimized-accepted.json",
+    "baselineDurationSeconds": 185.47,
+    "optimizedDurationSeconds": 127.33,
+    "profiles": [
+      {
+        "listings": 100,
+        "independentTenantListings": 100,
+        "retained": {
+          "executions": 200,
+          "modelHistory": 100,
+          "observations": 200,
+          "proposals": 100
+        },
+        "before": {
+          "bytes": {
+            "median": 78106,
+            "range": [
+              78106,
+              78106
+            ]
+          },
+          "httpMs": {
+            "median": 55.555599999999686,
+            "range": [
+              46.98139999999694,
+              58.72060000000056
+            ]
+          },
+          "firstScreenMs": {
+            "median": 1085.6699000000008,
+            "range": [
+              1019.5138000000006,
+              1398.9916000000012
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 78.0734999999986,
+            "range": [
+              65.83630000000267,
+              120.47019999999611
+            ]
+          },
+          "nextPageMs": {
+            "median": 91.09360000000015,
+            "range": [
+              60.609000000004016,
+              108.89379999999801
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1161.5430000000051,
+            "range": [
+              1096.2625000000044,
+              1519.4617999999973
+            ]
+          }
+        },
+        "after": {
+          "bytes": {
+            "median": 78106,
+            "range": [
+              78106,
+              78106
+            ]
+          },
+          "httpMs": {
+            "median": 50.148299999999836,
+            "range": [
+              45.35980000000018,
+              51.40149999999994
+            ]
+          },
+          "firstScreenMs": {
+            "median": 378.21639999999934,
+            "range": [
+              345.3032999999996,
+              690.6300999999994
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 94.6846000000005,
+            "range": [
+              78.1838000000007,
+              101.10879999999997
+            ]
+          },
+          "nextPageMs": {
+            "median": 92.08990000000085,
+            "range": [
+              57.125,
+              97.93099999999868
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 458.53690000000097,
+            "range": [
+              446.41209999999955,
+              770.9984999999988
+            ]
+          }
+        }
+      },
+      {
+        "listings": 500,
+        "independentTenantListings": 100,
+        "retained": {
+          "executions": 1000,
+          "modelHistory": 500,
+          "observations": 1000,
+          "proposals": 500
+        },
+        "before": {
+          "bytes": {
+            "median": 263706,
+            "range": [
+              263706,
+              263706
+            ]
+          },
+          "httpMs": {
+            "median": 66.91820000000007,
+            "range": [
+              64.30570000000444,
+              74.12370000000374
+            ]
+          },
+          "firstScreenMs": {
+            "median": 1058.6709999999948,
+            "range": [
+              1023.5714000000007,
+              1133.3545000000013
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 77.64719999999943,
+            "range": [
+              74.02850000000035,
+              78.67599999999948
+            ]
+          },
+          "nextPageMs": {
+            "median": 81.14609999999811,
+            "range": [
+              77.79390000000421,
+              98.44659999999567
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1134.1403999999966,
+            "range": [
+              1097.599900000001,
+              1211.1535000000003
+            ]
+          }
+        },
+        "after": {
+          "bytes": {
+            "median": 263706,
+            "range": [
+              263706,
+              263706
+            ]
+          },
+          "httpMs": {
+            "median": 56.78479999999763,
+            "range": [
+              55.95089999999982,
+              60.90899999999965
+            ]
+          },
+          "firstScreenMs": {
+            "median": 400.1736000000019,
+            "range": [
+              341.3204000000005,
+              416.9958000000006
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 107.58880000000136,
+            "range": [
+              73.56159999999727,
+              127.0044999999991
+            ]
+          },
+          "nextPageMs": {
+            "median": 81.69390000000203,
+            "range": [
+              74.90880000000107,
+              102.79400000000169
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 477.45010000000184,
+            "range": [
+              460.2898000000023,
+              529.7653000000028
+            ]
+          }
+        }
+      },
+      {
+        "listings": 1000,
+        "independentTenantListings": 100,
+        "retained": {
+          "executions": 2000,
+          "modelHistory": 1000,
+          "observations": 2000,
+          "proposals": 1000
+        },
+        "before": {
+          "bytes": {
+            "median": 495706,
+            "range": [
+              495706,
+              495706
+            ]
+          },
+          "httpMs": {
+            "median": 92.24980000000505,
+            "range": [
+              84.12889999999607,
+              96.09889999999723
+            ]
+          },
+          "firstScreenMs": {
+            "median": 1100.3962000000029,
+            "range": [
+              1079.092599999989,
+              1161.9421999999904
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 80.75999999999476,
+            "range": [
+              78.87230000000272,
+              83.2323000000033
+            ]
+          },
+          "nextPageMs": {
+            "median": 123.06329999999434,
+            "range": [
+              89.420100000003,
+              124.1302999999898
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1180.741200000004,
+            "range": [
+              1159.8525999999838,
+              1240.8144999999931
+            ]
+          }
+        },
+        "after": {
+          "bytes": {
+            "median": 495706,
+            "range": [
+              495706,
+              495706
+            ]
+          },
+          "httpMs": {
+            "median": 91.1273000000001,
+            "range": [
+              84.36390000000029,
+              93.51800000000003
+            ]
+          },
+          "firstScreenMs": {
+            "median": 471.8158000000003,
+            "range": [
+              399.27360000000044,
+              576.3751000000011
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 128.39319999999861,
+            "range": [
+              100.94030000000203,
+              146.1283000000003
+            ]
+          },
+          "nextPageMs": {
+            "median": 116.12659999999596,
+            "range": [
+              88.93149999999878,
+              157.76339999999982
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 604.8551000000007,
+            "range": [
+              527.0207000000009,
+              722.5034000000014
+            ]
+          }
+        }
+      },
+      {
+        "listings": 5000,
+        "independentTenantListings": 100,
+        "retained": {
+          "executions": 10000,
+          "proposals": 5000,
+          "observations": 10000,
+          "modelHistory": 5000
+        },
+        "before": {
+          "bytes": {
+            "median": 2372286,
+            "range": [
+              2372286,
+              2372286
+            ]
+          },
+          "httpMs": {
+            "median": 290.85659999999916,
+            "range": [
+              279.6967000000004,
+              299.7496000000101
+            ]
+          },
+          "firstScreenMs": {
+            "median": 1270.252600000007,
+            "range": [
+              925.0267999999924,
+              1573.0720000000001
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 333.3274000000092,
+            "range": [
+              253.29270000000542,
+              375.5771999999997
+            ]
+          },
+          "nextPageMs": {
+            "median": 217.95200000000477,
+            "range": [
+              187.9545000000071,
+              240.41939999999886
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1531.2458000000042,
+            "range": [
+              1300.603999999992,
+              1906.3994000000093
+            ]
+          }
+        },
+        "after": {
+          "bytes": {
+            "median": 2372286,
+            "range": [
+              2372286,
+              2372286
+            ]
+          },
+          "httpMs": {
+            "median": 264.13720000000467,
+            "range": [
+              262.72699999999895,
+              280.9521999999997
+            ]
+          },
+          "firstScreenMs": {
+            "median": 700.1010999999999,
+            "range": [
+              624.8299999999945,
+              739.2916000000041
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 369.01400000000285,
+            "range": [
+              351.6959999999963,
+              405.1493000000046
+            ]
+          },
+          "nextPageMs": {
+            "median": 193.60080000000016,
+            "range": [
+              178.73500000000058,
+              201.05459999999584
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1069.1151000000027,
+            "range": [
+              1029.979299999999,
+              1134.8833000000013
+            ]
+          }
+        }
+      },
+      {
+        "listings": 7500,
+        "independentTenantListings": 100,
+        "retained": {
+          "executions": 15000,
+          "proposals": 7500,
+          "observations": 15000,
+          "modelHistory": 7500
+        },
+        "before": {
+          "bytes": {
+            "median": 3544786,
+            "range": [
+              3544786,
+              3544786
+            ]
+          },
+          "httpMs": {
+            "median": 389.7100999999966,
+            "range": [
+              385.86860000001616,
+              396.1794000000227
+            ]
+          },
+          "firstScreenMs": {
+            "median": 1498.0003000000142,
+            "range": [
+              1488.5142999999807,
+              1539.0047999999952
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 482.61860000001616,
+            "range": [
+              479.1405000000086,
+              500.7407999999996
+            ]
+          },
+          "nextPageMs": {
+            "median": 291.24909999998636,
+            "range": [
+              270.00700000001234,
+              300.52470000000903
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1984.6417000000074,
+            "range": [
+              1971.1328999999969,
+              2029.5607000000018
+            ]
+          }
+        },
+        "after": {
+          "bytes": {
+            "median": 3544786,
+            "range": [
+              3544786,
+              3544786
+            ]
+          },
+          "httpMs": {
+            "median": 393.3205999999918,
+            "range": [
+              383.35749999999825,
+              414.77640000000247
+            ]
+          },
+          "firstScreenMs": {
+            "median": 891.0806999999913,
+            "range": [
+              879.1912000000011,
+              920.8127999999997
+            ]
+          },
+          "productsIncrementMs": {
+            "median": 581.0782000000036,
+            "range": [
+              567.1768000000011,
+              592.6040999999968
+            ]
+          },
+          "nextPageMs": {
+            "median": 252.6972999999998,
+            "range": [
+              239.67639999999665,
+              264.2283000000025
+            ]
+          },
+          "firstScreenPlusProductsMs": {
+            "median": 1464.5519000000058,
+            "range": [
+              1458.2574999999924,
+              1513.4168999999965
+            ]
+          }
+        }
+      }
+    ],
+    "backendImplementationChanged": false,
+    "interactiveCatalogCeiling": 10000,
+    "limitations": [
+      "Five samples support medians/ranges, not production p95 or capacity",
+      "Protocol round trips are not internal SQL counts",
+      "RSS and JS heap are sampled, not peak",
+      "Controlled clock ResourceTiming may be empty; CDP network trace is separate",
+      "Incremental Products latency rises despite improved total readiness; paging still performs detail round trips",
+      "No hosted full-scale cloud benchmark or production cost claim"
+    ]
+  },
+  "migration": {
+    "productionMigrationAdded": false,
+    "labManifest": "benchmarks/r326/manifest.json",
+    "labManifestContent": {
+      "schema": "sellerpiece_r326_20261026",
+      "privateSchema": "sellerpiece_r326_20261026_private",
+      "sourceMigrations": [
+        "20261013082405_ledgerboard_initial.sql",
+        "20261013093530_cashflow_settlements.sql",
+        "20261013094409_saved_reports.sql",
+        "20261013102307_repricer_ppc_automation.sql",
+        "20261014073241_repricer_profile_projection.sql",
+        "20261014095426_saas_accounts_onboarding.sql",
+        "20261014135833_saas_data_access.sql",
+        "20261014140942_account_retirement_integrity.sql",
+        "20261014141331_saas_access_indexes.sql",
+        "20261014142414_seller_import_boundaries.sql",
+        "20261014143650_manual_order_estimates.sql",
+        "20261014144235_financial_window_reconciliation.sql",
+        "20261014151320_public_verified_signup.sql",
+        "20261015072721_listing_draft_infrastructure.sql",
+        "20261015075102_listing_submission_revision_guard.sql",
+        "20261015083503_bulk_listing_jobs.sql",
+        "20261015085812_bulk_job_actor_history.sql",
+        "20261015124032_platform_operations_foundation.sql",
+        "20261015124706_catalog_sync_watermarks.sql",
+        "20261015125158_platform_admin_control_center.sql",
+        "20261015133935_ai_research_engine.sql",
+        "20261021120242_mass_listing_intake.sql",
+        "20261021145754_listing_media_lifecycle.sql",
+        "20261022121225_automation_projection_batching.sql",
+        "20261023090829_automation_v3_incremental.sql",
+        "20261023123534_automation_v3_repository.sql",
+        "20261024075758_automation_v3_application.sql",
+        "20261024144920_automation_v325_loading.sql",
+        "20261026055843_automation_v325_recovery.sql",
+        "20261026092155_automation_v325_invalidation_batching.sql"
+      ],
+      "sourceSha256": "9e4e6821cf71ee0b84b689600d9af5ef345c6e2f48bdd4c9a02af649e450f727",
+      "differences": [
+        "Namespace remap only",
+        "Retirement migration omitted",
+        "Global signup trigger omitted; real synthetic users provisioned explicitly",
+        "Actual auth.users/auth.sessions and production active_seller_session retained"
+      ],
+      "production": false
+    },
+    "temporaryApiExposureRestored": true,
+    "previousExperimentsPreserved": true
+  },
+  "security": {
+    "secrets": {
+      "at": "2026-10-27T07:24:52.079Z",
+      "scannedArtifacts": 38,
+      "serverCredentialsAndCurrentSyntheticPasswordsChecked": true,
+      "valuesPrinted": false,
+      "leaks": 0,
+      "temporarySecretCopiesRemoved": true
+    },
+    "rlsAndServiceOnlyRpcVerified": true,
+    "staleProtectionRejectedWithExactErrorAndUnchangedApprovals": true,
+    "providerExecutionRejected": true,
+    "coreApplicationDataAndConfigurationReadOrMutated": false,
+    "directCoreSql": false,
+    "coreDeployment": false,
+    "devATouched": false,
+    "productionTenantActivation": false,
+    "defaultR3Enabled": false,
+    "amazonWrites": false,
+    "ppcSpend": false,
+    "paidApplicationAiCalls": false,
+    "r33Workers": false
+  },
+  "unqualified": [
+    "Fresh-account public signup/provisioning helper and email confirmation/delivery",
+    "Elapsed JWT expiry",
+    "Hosted application runtime",
+    "Production backup/restore/canary and capacity"
+  ],
+  "experiments": "reports/r326-experiments.json",
+  "unrelatedWorkPreserved": [
+    ".agents/",
+    "skills-lock.json"
+  ],
+  "hashMethod": "SHA-256 of UTF-8 text with CRLF normalized to LF; manifest excludes itself and following evidence commit identity",
+  "sourceSha256": {
+    "benchmarks/r325/application.test.ts": "b54775c6ad25831781b2ccf1c96d27f2d0e367b92a59487d6ca0bac8f67e57b6",
+    "benchmarks/r326/api-exposure.before.toml": "c419ba3f9563105fa81ede57f40bca29a6cc76c520773d3de0cf8943bd702b7b",
+    "benchmarks/r326/api-exposure.during.toml": "738824e8e88b4ab10f651634c770ae1cc9a3d27bd31328fc105d055445b19d22",
+    "benchmarks/r326/cloud.config.ts": "d5d6680e0bb812150afd4d93e83c6b183b261ef4193fbefb547d2d13042ca321",
+    "benchmarks/r326/cloud.test.ts": "8c94714f0feac92ddb98a511108efaeba2767b52178c55ba7e39b512276aa315",
+    "benchmarks/r326/manifest.json": "a82c08c8df2e5f02cde0540a09263d5d796c6ec1b6a73e96dc65518e60ce88e6",
+    "benchmarks/r326/poststate.sql": "3dafe705392a2e6385654abf7eb0a7adfe2efb3bb4bc4fbf5b53682e36de0333",
+    "benchmarks/r326/stage.generated.sql": "9e4e6821cf71ee0b84b689600d9af5ef345c6e2f48bdd4c9a02af649e450f727",
+    "scripts/prepare-r326-stage.ts": "d41dd6670a2e3e54f9722b51a8cef8c38fd8e859f5554b7675a5428ecea7b2f5",
+    "scripts/profile-r326-cloud-sql.ts": "59d919aec55d05505086502ccb3d8a16ec1a7e3889bada13e262956c5ac626ac",
+    "scripts/verify-r326-stage-local.ts": "a31ee3ff905ad847d8d4b9df5de4f001b7cd42f6fe71b1209259f9fe35ca2672",
+    "src/App.tsx": "6a1bb0c81c08f1b8c34119e637eb3fdda172c5a74f3aa68a1e788afcd3f10811",
+    "tests/e2e/automation-recovery.spec.ts": "fb9f8e3f3aa2cd107b4869959774bbebd4bba4639ee52e374945bb2b481db412"
+  },
+  "artifactSha256": {
+    "reports/r326-access.json": "1205c1babbd160b70c2f2c98dbe6226f5332d95a318ed99db5b9084b0365ea7c",
+    "reports/r326-application-baseline-accepted.json": "9eaafa124a591e2b5e477fc26d5cefea611d529b71827db8cc08bb7d9e9ada0a",
+    "reports/r326-application-baseline-final.json": "1602fd1bc3404e25926b53429e3b0bb367c13b4a720331fda8b9dc2b90f05e45",
+    "reports/r326-application-baseline-trace.json": "6ea477255fe00a32359c0f8c395274f874ec7530c8abca4384edba3c342d234f",
+    "reports/r326-application-baseline.json": "64ce200a39bd7d9cf0bbbed1ac5ed6db1d13cf77f0566ff5d308fc4ff441db04",
+    "reports/r326-application-optimized-accepted.json": "d325402c133d58294b7e1ea7efeeba386014e07745b725d66863a58bed00dc2e",
+    "reports/r326-application-preload-trial.json": "017d9908584e8a51bc401af92dabb2f32092cbee3696c79ebcae71787dc09494",
+    "reports/r326-baseline-tests.json": "03825941200871b25894a098f4ca494b320a0098ad8aecc247e79073fae30aba",
+    "reports/r326-built-smoke.json": "c7fc92de934ed5f0520787ad1bb5b3bc1568698f66ab58820da24e50a82cd806",
+    "reports/r326-cloud-poststate.json": "b272e47074f613f5fd655bb3f7b9b05790c5131cb093224ba4267511c3f51b41",
+    "reports/r326-cloud-sql-plans.json": "bc1ce557bccc1ed79e7e765af1118657de58f88bce7583e009f459e3832d0444",
+    "reports/r326-experiments.json": "ca74d036921d9f4f3477a95649d1cd5f2ee547101a52c823aff57ac032d9265b",
+    "reports/r326-final-audit.json": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32",
+    "reports/r326-final-browser.json": "dcc3835626455006384b628de2412a4dc5524bf7c46f0f85957c68844d0c6f6c",
+    "reports/r326-final-build.txt": "1c49460762f711d336186a0f388409bbb311c1188cad090fda2203b03c4bf7c0",
+    "reports/r326-final-tests.json": "4e88c783fe12835106c97069340eecec9656ee14f6e48de7b886baa7d9d662d3",
+    "reports/r326-managed-final.json": "b2410f7241b24dd42ea90e8c1fe784938e900844839f20321e273b850109dff6",
+    "reports/r326-managed-trial.json": "976b6e200e702e49b6cd9f6776c5ff75c3443f62ba0d7bab1ef4c0b64284fd56",
+    "reports/r326-managed-trial2.json": "a6267e7d0785b6a47f62f5fb59c555133fa85282609aafd423b18be367183401",
+    "reports/r326-managed-trial3.json": "7dd12acd68c20298995798cf3e387c568774d147150d70243bbcbd96aa1db59e",
+    "reports/r326-managed-trial4.json": "7429af3a068926eccdeb1272c7f0fef58b6c9773dc83b53ef4ea4b88a8d1b8b0",
+    "reports/r326-managed-trial5.json": "fbca2fc8444eb240b13ee598d1191f99643731f14181780ddf2865d600c0d3c3",
+    "reports/r326-native.json": "99e72cc9bdb527b6ec5b920985ed4a54c17cf2e441d0777f0f2ae76991b1630d",
+    "reports/r326-secret-check.json": "35a924f322fd6377f963e54d96d90e9205526a3d8fc5f20a649cd9d55d69eae8",
+    "reports/r326-stage-local.json": "4f9719edfb4f3d6671f03eb194454de7e1beb149856365991cad4a1d3d0503aa",
+    "SELLERPIECE_R3_2_6_CLOUD_QUALIFICATION.md": "038b22a3e8685f290da4997e7b06488bc7245f49f61b7245afdb220a76384816",
+    "TEST_RESULTS.md": "11f753fdd854f5fe9637335a69a2c9e60186bc8679eaaee991cdf70f30d5501b",
+    "docs/DEVELOPMENT_HANDOFF.md": "2b315bdcbb51379a221726f1886fbd163f8e758dd2904fb7b0afd8758a5d7a43"
+  }
+}

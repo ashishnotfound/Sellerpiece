@@ -1,4 +1,16 @@
-# Test results — updated 26 October 2026
+# Test results — updated 27 October 2026
+
+## R3.2.6 current qualification — 27 October 2026
+
+The CLI 403 blocker is resolved after authorized lab-account login. Actual managed Auth/PostgREST/application recovery passed in a new Dev B schema, with two independently populated synthetic tenants. Temporary API exposure was restored (REST 406/PGRST106); old experiments remain. Core application data/configuration, Dev A, production deployment/activation and provider gates were untouched. R3 remains default-off. No Amazon writes, PPC spend, paid application AI or R3.3 workers.
+
+Automation code now loads while reconciliation runs; the editing workspace remains unmounted until the existing recovery/authority gates clear. Matched local five-sample comparisons at 100/500/1,000/5,000/7,500 listings retain histories and another populated tenant. First screen: 100 listings **1,086 → 378 ms**, 5,000 **1,270 → 700 ms**; 5,000 transfer remains **2.372 MB**. Incremental Products latency rose while total first-screen-plus-Products readiness improved. No backend speedup, production capacity or hosted-runtime claim follows.
+
+Final checks: **434 tests / 65 files**, **64 browser tests** (zero unexpected/flaky/skipped), TypeScript/lint/build, zero-vulnerability audit, six-route worker-free smoke and native PostgreSQL 17.11 recovery/CTE/activation checks pass. Local native cluster stopped. One separate managed workflow passed nine groups: real login/refresh/logout, RLS/tenant isolation, durable replay/CAS/cancellation/expiry, stale approval protection, lost-response recovery, two tabs and emergency stop. No existing assertions/timeouts/screenshot tolerances were weakened; historical image-timeout cause remains unconfirmed.
+
+**Release acceptance remains partial**: public signup/provisioning helper/email confirmation, elapsed JWT expiry, hosted app runtime and production readiness remain unqualified. Initial managed provisioning failed on auth.users permissions; fixtures explicitly seed application records without widening Auth grants. Preserve failed/interrupted trials. R3.3 may be separately scoped for development from this evidence; no activation or workers are authorized by this result.
+
+Start with [R3.2.6 qualification](SELLERPIECE_R3_2_6_CLOUD_QUALIFICATION.md) and reports/r326-verification.json. Source commits: 8382cc8eb7af23d321e87f268b0be4f076a58dc2 and 5cbd8d3a5563a76d8b3a30e48f94e00af83ef8cd. The following evidence commit records final checks. Unrelated .agents/ and skills-lock.json remain preserved and untracked. Earlier checkpoint statements below describe their historical dates, not current access status.
 
 ## R3.2.5 final local qualification — 26 October 2026
 
