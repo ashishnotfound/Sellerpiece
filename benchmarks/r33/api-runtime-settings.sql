@@ -1,0 +1,1 @@
+select r.rolname,s.setconfig from pg_db_role_setting s left join pg_roles r on r.oid=s.setrole where exists(select 1 from unnest(s.setconfig) x where x like '%db_schema%' or x like '%sellerpiece_r33%');

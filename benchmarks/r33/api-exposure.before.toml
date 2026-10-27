@@ -1,0 +1,3 @@
+project_id = "sellerpiece-r33-dev-b"
+[api]
+schemas = ["public", "graphql_public"]

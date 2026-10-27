@@ -1,7 +1,7 @@
 /** Full createApp HTTP + built UI, synthetic session/SDK, actual SQL/RLS. No worker. */
 import { it, expect, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import express from "express";
 import { performance } from "node:perf_hooks";
@@ -68,6 +68,10 @@ it("profiles complete application HTTP and built UI with retained histories and 
           sellerId: "independent-synthetic-seller",
         });
       const retained = await seedRetainedHistories(f);
+      if (process.env.R325_EXTRA_MIGRATION)
+        await f.db.exec(
+          await readFile(process.env.R325_EXTRA_MIGRATION, "utf8"),
+        );
       await seedRetainedHistories(other);
       const sessions = new Map<string, string>([
         [f.user, randomUUID()],
@@ -551,6 +555,7 @@ it("profiles complete application HTTP and built UI with retained histories and 
               label,
               reportLabel,
               assetDirectory,
+              extraMigration: process.env.R325_EXTRA_MIGRATION ?? null,
               loadContract: legacy
                 ? "full snapshot/direct actions"
                 : "bootstrap/durable prepare+resume",
