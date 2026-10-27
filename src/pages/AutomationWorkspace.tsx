@@ -52,7 +52,24 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   const { workspace, filter, save, busy, stopping } = useWorkspace();
   const s = workspace.automation ?? defaultAutomation();
   const module = page === "Repricer" ? "repricer" : "ppc";
-  const [tab, setTab] = useState("Overview");
+  const jobTabKey =
+    "sellerpiece:jobs-tab:" +
+    workspace.tenantId +
+    ":" +
+    workspace.automationV3?.actorId +
+    ":" +
+    page;
+  const [tab, setTab] = useState(() => {
+    try {
+      return page === "Repricer" &&
+        workspace.automationV3 &&
+        sessionStorage.getItem(jobTabKey) === "Background jobs"
+        ? "Background jobs"
+        : "Overview";
+    } catch {
+      return "Overview";
+    }
+  });
   const [picker, setPicker] = useState<{
     mode: "assign" | "enroll";
     ruleId: string;
@@ -1002,7 +1019,16 @@ export function AutomationWorkspace({ page }: { page: Page }) {
             key={t}
             className={tab === t ? "active" : ""}
             aria-pressed={tab === t}
-            onClick={() => setTab(t)}
+            onClick={() => {
+              setTab(t);
+              try {
+                if (t === "Background jobs")
+                  sessionStorage.setItem(jobTabKey, t);
+                else sessionStorage.removeItem(jobTabKey);
+              } catch {
+                /* Navigation still works without browser storage. */
+              }
+            }}
           >
             {page === "Repricer" && t === "Rules" ? "Profiles" : t}
           </button>

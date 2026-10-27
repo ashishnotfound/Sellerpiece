@@ -13,8 +13,12 @@ import {
   saveNormalizedEdit,
   recoverNormalizedOperations,
   emergencyStop,
+  request,
 } from "./api";
-import { mergeAutomationReceipt } from "./domain/automation-v3";
+import {
+  mergeAutomationReceipt,
+  type AutomationReceipt,
+} from "./domain/automation-v3";
 import type { Proposal } from "./domain/automation-types";
 const Context = createContext<ReturnType<typeof useWorkspaceState> | null>(
   null,
@@ -229,33 +233,70 @@ function useWorkspaceState(initial: Workspace) {
     setBusy(true);
     try {
       if (
-        ["automation/actions", "automation/offers"].includes(path) &&
+        [
+          "automation/actions",
+          "automation/offers",
+          "automation/job-regenerate",
+        ].includes(path) &&
         workspace.automationV3
       ) {
-        const receipt = await saveNormalizedEdit(
-          relatedProposal
-            ? {
-                ...workspaceRef.current,
-                automation: {
-                  ...workspaceRef.current.automation!,
-                  proposals: [
-                    ...workspaceRef.current.automation!.proposals.filter(
-                      (p) => p.id !== relatedProposal.id,
-                    ),
-                    relatedProposal,
-                  ],
-                },
-              }
-            : workspaceRef.current,
-          path === "automation/offers"
-            ? {
-                type: "run",
-                module: "repricer",
-                productIds: [(body as { productId: string }).productId],
-              }
-            : body,
-          path === "automation/offers",
-        );
+        const regenerate = async () => {
+          const input = body as {
+            jobId: string;
+            checkpoint: number;
+            proposalId: string;
+            eventId: string;
+          };
+          try {
+            return await request<AutomationReceipt>(
+              "/api/live/automation/v3/jobs/" +
+                encodeURIComponent(input.jobId) +
+                "/regenerate",
+              {
+                checkpoint: input.checkpoint,
+                proposalId: input.proposalId,
+                eventId: input.eventId,
+              },
+              "POST",
+              {
+                tenantId: workspaceRef.current.tenantId,
+                actorId: workspaceRef.current.automationV3!.actorId!,
+              },
+            );
+          } catch (error) {
+            throw Object.assign(
+              error instanceof Error ? error : new Error("Regeneration failed"),
+              { recoveryRequired: true },
+            );
+          }
+        };
+        const receipt =
+          path === "automation/job-regenerate"
+            ? await regenerate()
+            : await saveNormalizedEdit(
+                relatedProposal
+                  ? {
+                      ...workspaceRef.current,
+                      automation: {
+                        ...workspaceRef.current.automation!,
+                        proposals: [
+                          ...workspaceRef.current.automation!.proposals.filter(
+                            (p) => p.id !== relatedProposal.id,
+                          ),
+                          relatedProposal,
+                        ],
+                      },
+                    }
+                  : workspaceRef.current,
+                path === "automation/offers"
+                  ? {
+                      type: "run",
+                      module: "repricer",
+                      productIds: [(body as { productId: string }).productId],
+                    }
+                  : body,
+                path === "automation/offers",
+              );
         try {
           const next = mergeAutomationReceipt(workspaceRef.current, receipt);
           workspaceRef.current = next;
@@ -307,6 +348,25 @@ function useWorkspaceState(initial: Workspace) {
       setBusy(periodLoading.current);
     }
   }
+  async function refreshForReview() {
+    if (saving.current || stoppingRef.current || recovery !== "ready")
+      return false;
+    saving.current = true;
+    setBusy(true);
+    changeEpoch.current++;
+    try {
+      await refreshLatestPeriod();
+      refreshRequired.current = false;
+      return true;
+    } catch {
+      setNotice("Current workspace could not be loaded; review is paused.");
+      return false;
+    } finally {
+      changeEpoch.current++;
+      saving.current = false;
+      setBusy(periodLoading.current);
+    }
+  }
   return {
     workspace,
     setWorkspace,
@@ -318,6 +378,7 @@ function useWorkspaceState(initial: Workspace) {
     recovery,
     stopping,
     recoverPending,
+    refreshForReview,
     save,
   };
 }

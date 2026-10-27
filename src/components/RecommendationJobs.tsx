@@ -1,11 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { request } from "../api";
 import { useWorkspace } from "../context";
 import type { JobProgress } from "../../server/recommendation-worker";
+import type { JobReview } from "../../server/recommendation-review";
 
 const endpoint = "/api/live/automation/v3/jobs";
 export function RecommendationJobs({ selected }: { selected: string[] }) {
-  const { workspace } = useWorkspace();
+  const { workspace, save, busy, stopping, refreshForReview } = useWorkspace();
+  const [review, setReview] = useState<JobReview | null>(null);
+  const inspection = useRef(0);
+  const reviewEpoch = useRef(0);
+  const [operations, setOperations] = useState<{
+    durable: Record<string, number | boolean>;
+    processLocal: { requests: number; failures: number };
+  } | null>(null);
   const [jobs, setJobs] = useState<JobProgress[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -30,6 +38,40 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
     tenantId: workspace.tenantId,
     actorId: workspace.automationV3!.actorId!,
   };
+  const inspectionKey =
+    "sellerpiece:job-inspection:" + scope.tenantId + ":" + scope.actorId;
+  useEffect(() => {
+    let active = true;
+    try {
+      const saved = JSON.parse(
+        sessionStorage.getItem(inspectionKey) ?? "null",
+      ) as { id?: string; checkpoint?: number; review?: boolean } | null;
+      if (
+        saved &&
+        typeof saved.id === "string" &&
+        /^[0-9a-f-]{36}$/i.test(saved.id) &&
+        Number.isInteger(saved.checkpoint) &&
+        saved.checkpoint! >= 0 &&
+        saved.checkpoint! <= 7499
+      ) {
+        void (async () => {
+          const restored = await inspect(
+            saved.id!,
+            saved.checkpoint!,
+            !!saved.review,
+          );
+          if (active && saved.review && restored) await checkCurrent(restored);
+        })();
+      }
+    } catch {
+      /* Stored IDs are optional; current server state remains authoritative. */
+    }
+    return () => {
+      active = false;
+      inspection.current++;
+      reviewEpoch.current++;
+    };
+  }, [inspectionKey]);
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let active = true,
@@ -131,18 +173,137 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
       setPending(false);
     }
   }
-  async function inspect(id: string, checkpoint = 0) {
+  async function inspect(id: string, checkpoint = 0, restoreReview = false) {
+    const epoch = ++inspection.current;
+    reviewEpoch.current++;
+    setReview(null);
+    setResults(null);
     try {
-      setResults(
-        await request(
-          endpoint + "/" + id + "/results?checkpoint=" + checkpoint,
-          undefined,
-          "GET",
-          scope,
-        ),
+      sessionStorage.setItem(
+        inspectionKey,
+        JSON.stringify({ id, checkpoint, review: restoreReview }),
+      );
+    } catch {
+      /* Optional navigation IDs only. */
+    }
+    try {
+      const next = await request<NonNullable<typeof results>>(
+        endpoint + "/" + id + "/results?checkpoint=" + checkpoint,
+        undefined,
+        "GET",
+        scope,
+      );
+      if (inspection.current === epoch) {
+        setResults(next);
+        return next;
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  async function checkCurrent(
+    target: Pick<
+      NonNullable<typeof results>,
+      "id" | "checkpoint"
+    > | null = results,
+  ) {
+    if (!target) return;
+    try {
+      sessionStorage.setItem(
+        inspectionKey,
+        JSON.stringify({
+          id: target.id,
+          checkpoint: target.checkpoint,
+          review: true,
+        }),
+      );
+    } catch {
+      /* Optional navigation IDs only. */
+    }
+    const epoch = inspection.current;
+    const attempt = ++reviewEpoch.current;
+    try {
+      const next = await request<JobReview>(
+        endpoint + "/" + target.id + "/review?checkpoint=" + target.checkpoint,
+        undefined,
+        "GET",
+        scope,
+      );
+      if (inspection.current === epoch && reviewEpoch.current === attempt)
+        setReview(next);
+    } catch (e) {
+      if (inspection.current === epoch) setError((e as Error).message);
+    }
+  }
+  async function regenerate(row: JobReview["rows"][number]) {
+    if (!results) return;
+    setPending(true);
+    reviewEpoch.current++;
+    setError("");
+    const storageKey =
+      "sellerpiece:job-regeneration:" +
+      scope.tenantId +
+      ":" +
+      scope.actorId +
+      ":" +
+      results.id +
+      ":" +
+      row.savedProposalId;
+    const eventId = sessionStorage.getItem(storageKey) ?? crypto.randomUUID();
+    sessionStorage.setItem(storageKey, eventId);
+    try {
+      if (
+        await save("automation/job-regenerate", {
+          jobId: results.id,
+          checkpoint: results.checkpoint,
+          proposalId: row.savedProposalId,
+          eventId,
+        })
+      ) {
+        sessionStorage.removeItem(storageKey);
+        await checkCurrent();
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+  async function decide(row: JobReview["rows"][number], approve: boolean) {
+    if (!row.current) return;
+    setPending(true);
+    try {
+      if (await refreshForReview())
+        await save(
+          "automation/actions",
+          approve
+            ? { type: "approve", proposalIds: [row.current.id], confirm: true }
+            : { type: "reject", proposalId: row.current.id },
+          "POST",
+          row.current,
+        );
+      await checkCurrent();
+    } finally {
+      setPending(false);
+    }
+  }
+  async function inspectOperations() {
+    try {
+      setOperations(
+        await request(endpoint + "/operations", undefined, "GET", scope),
       );
     } catch (e) {
       setError((e as Error).message);
+    }
+  }
+  async function archive() {
+    setPending(true);
+    try {
+      await request(endpoint + "/maintenance", {}, "POST", scope);
+      setRefresh((n) => n + 1);
+      await inspectOperations();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPending(false);
     }
   }
   return (
@@ -180,6 +341,39 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
+      <button className="button" onClick={() => void inspectOperations()}>
+        Inspect queue operations
+      </button>
+      {operations && (
+        <section aria-label="Queue operations">
+          <p>
+            Durable state: {operations.durable.eligible} eligible ·{" "}
+            {operations.durable.processing} processing ·{" "}
+            {operations.durable.retryWait} awaiting retry ·{" "}
+            {operations.durable.failed} failed ·{" "}
+            {operations.durable.activeLeases} active leases ·{" "}
+            {operations.durable.expiredLeases} expired leases
+          </p>
+          <p>
+            Process-local diagnostics: {operations.processLocal.requests}{" "}
+            observed requests · {operations.processLocal.failures} failures.
+            These counters reset or may be evicted; they are separate from
+            durable state.
+          </p>
+          <p>
+            Archive only terminal job metadata older than 30 days. Saved
+            identities/results remain; archived failures require fresh
+            selection. Financial history is preserved.
+          </p>
+          <button
+            className="button"
+            disabled={pending || busy || !confirmed}
+            onClick={() => void archive()}
+          >
+            Archive eligible job metadata
+          </button>
+        </section>
+      )}
       {jobs.length === 0 && !error && (
         <p>
           No recent jobs. Processing requires an explicitly enabled development
@@ -237,6 +431,58 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
             Approval revalidates current inputs. Later changes or checkpoints
             can require regeneration.
           </p>
+          <button
+            className="button"
+            disabled={pending || busy}
+            onClick={() => void checkCurrent()}
+          >
+            Check current recommendations
+          </button>
+          {review && (
+            <section aria-label="Current recommendation review">
+              <p>
+                Current inspection is a preview. Every approval revalidates at
+                commit; Amazon writes remain disabled.
+              </p>
+              <ul>
+                {review.rows.map((row) => (
+                  <li key={row.savedProposalId}>
+                    {row.productId} · {row.assessment} · {row.reason}
+                    <button
+                      className="button"
+                      disabled={pending || busy || stopping}
+                      onClick={() => void regenerate(row)}
+                    >
+                      Regenerate this listing
+                    </button>
+                    {row.current?.status === "Recommended" && (
+                      <>
+                        <button
+                          className="button"
+                          disabled={
+                            pending ||
+                            busy ||
+                            stopping ||
+                            row.assessment !== "current"
+                          }
+                          onClick={() => void decide(row, true)}
+                        >
+                          Record individual approval
+                        </button>
+                        <button
+                          className="button"
+                          disabled={pending || busy || stopping}
+                          onClick={() => void decide(row, false)}
+                        >
+                          Reject current recommendation
+                        </button>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <ul>
             {results.receipt.changes
               .filter((c) => c.kind === "proposals")
