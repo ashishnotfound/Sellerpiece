@@ -141,7 +141,31 @@ export async function nativeDatabase(
       await beforeMigration?.(file, sql);
       await sql(await readFile("supabase/migrations/" + file, "utf8"));
     }
-    return { raw, sql, stop, version: identity.version, migrations };
+    const restart = async () => {
+      assert.equal(
+        started,
+        true,
+        "Only this running disposable cluster can restart",
+      );
+      await stop();
+      const r = await program("pg_ctl", [
+        "-D",
+        directory,
+        "-l",
+        path.join(directory, "server.log"),
+        "-o",
+        `-h 127.0.0.1 -p ${port} -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=all`,
+        "-w",
+        "start",
+      ]);
+      assert.equal(r.code, 0, r.stderr);
+      started = true;
+      assert.equal(
+        path.resolve(await sql("show data_directory;")).toLowerCase(),
+        directory.toLowerCase(),
+      );
+    };
+    return { raw, sql, stop, restart, version: identity.version, migrations };
   } catch (error) {
     await stop();
     throw error;

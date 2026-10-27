@@ -1,4 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
+import type { JobDiagnostic } from "./recommendation-diagnostics";
 import {
   recommendationFailure,
   type JobProgress,
@@ -24,13 +25,25 @@ export function residentPolicy(env: NodeJS.ProcessEnv) {
 type Policy = ReturnType<typeof residentPolicy>;
 export type ResidentEvent = {
   event:
-    "resident_idle" | "resident_turn" | "resident_error" | "resident_stopped";
+    | "resident_idle"
+    | "resident_turn"
+    | "resident_error"
+    | "resident_stopped"
+    | "worker_transport"
+    | "worker_rpc";
   owner: string;
   elapsedMs?: number;
   delayMs?: number;
   jobId?: string;
   state?: JobProgress["state"];
   category?: ReturnType<typeof recommendationFailure>;
+  diagnostic?: JobDiagnostic;
+  failureCategories?: Record<JobDiagnostic, number>;
+  transport?: "spawn" | "persistent";
+  connections?: number;
+  processStarts?: number;
+  queries?: number;
+  phase?: string;
 };
 /** Adaptive polling only; ownership, retry dates and fairness remain database-owned.
  * No queue bodies or histories retained in process-local telemetry.
@@ -70,9 +83,8 @@ export async function runResidentLoop(
   let idle = policy.idleMinMs;
   while (!signal.aborted && now() - started < policy.maxRuntimeMs) {
     const began = now();
-    let result: JobProgress | null = null;
     try {
-      result = await turn(owner, signal);
+      const result = await turn(owner, signal);
       if (result) {
         stats.turns++;
         if (result.state === "completed") stats.completed++;
@@ -103,8 +115,9 @@ export async function runResidentLoop(
     const sleep = Math.min(idle, policy.maxRuntimeMs - (now() - started));
     if (signal.aborted || sleep <= 0) break;
     hooks.emit?.({ event: "resident_idle", owner, delayMs: sleep });
+    const sleepStarted = now();
     await wait(sleep, signal);
-    stats.sleptMs += sleep;
+    stats.sleptMs += Math.max(0, now() - sleepStarted);
     idle = Math.min(policy.idleMaxMs, idle * 2);
   }
   stats.elapsedMs = now() - started;

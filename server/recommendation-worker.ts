@@ -30,7 +30,10 @@ export function recommendationFailure(error: unknown) {
   const e = error as { code?: string; message?: string };
   if (/^(40001|40P01|55P03|57014)$/.test(e.code ?? "")) return "contention";
   if (e.message === "Decision inputs changed; reload") return "contention";
-  if (/^(08|ECONN|ETIMEDOUT)/.test(e.code ?? "") || error instanceof TypeError)
+  if (
+    /^(08|57P0[1235]|ECONN|ETIMEDOUT)/.test(e.code ?? "") ||
+    error instanceof TypeError
+  )
     return "transient";
   if (/emergency stop/i.test(e.message ?? "")) return "stopped";
   if (/access denied/i.test(e.message ?? "")) return "unauthorized";
