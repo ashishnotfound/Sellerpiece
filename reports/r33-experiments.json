@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-27",
+  "preserved": [
+    {"reports":["r33-native-trial.json","r33-native-trial2.json","r33-native-trial3.json"],"issue":"Psql null/boolean JSON transport parsing","resolution":"to_jsonb serialization, no financial engine change"},
+    {"reports":["r33-native-trial4.json"],"issue":"Timezone fixture/credential timestamp identity mismatch","resolution":"Canonical UTC synthetic seed and instant comparison; exact engine identity guard preserved"},
+    {"reports":["r33-native-trial5.json","r33-native-trial6.json","r33-native-final.json"],"issue":"Earlier passing qualification slices","resolution":"Later final dedicated-login test adds ACL preflight and retains all-three-migration checks"},
+    {"reports":["r33-managed-trial.json"],"issue":"PostgreSQL 17 automatic postgres membership allowed ADMIN but not SET role","resolution":"Temporary separate postgres-granted SET membership, removed exactly after qualification"},
+    {"reports":["r33-cloud-trial-cleanup.json","r33-managed-trial2.json"],"issue":"Initial synthetic jobs left unfinished by failed transport","resolution":"Explicit scoped cancellation retained; second managed workflow passed"},
+    {"reports":["r33-api-restore-timeout.json","r33-restoration-service-trial.json","r33-api-runtime-settings.json","r33-access-final.json"],"issue":"Config push restoration HTTP 500 saved desired settings but runtime stayed exposed; config diff then showed no changes","resolution":"No role override existed. NOTIFY alone insufficient. Reapply temporary schema list then restore succeeded, actual REST 406/PGRST106 and exact membership verified"},
+    {"reports":["r33-workers-trial.json","r33-fairness-final.json"],"issue":"First lease sampler ran after commit and observed zero; shared method description on fairness-only report is broader than actual mode","resolution":"Final sampler runs immediately after claim: observed two active, one/tenant. fairnessOnly=true and empty samples describe actual mode. Source wording corrected without altering measurements"},
+    {"reports":["r33-browser-interrupted.txt","r33-browser-interrupted-stderr.txt"],"issue":"Browser run interrupted across workspace/session switch","resolution":"Partial output retained, full suite restarted from repository"}
+  ],
+  "redBeforeGreen": ["Lowered retry ceiling originally stalled queued exhaustion", "Prune originally lost key-to-job/results reference", "Connection override and SQL timeout cases added with fixes"],
+  "otherObservedFailures": ["Initial static checks identified unknown test query count/unused helper and were fixed before final checks", "Anonymous restoration probe returned 401/42501; privileged limit-zero probe exposed stale runtime 200", "Invalid db query --sql flag rejected before query execution; corrected to versioned --file", "Draft phase report contained only zero bytes after failed patch/session transition; rebuilt and all source/evidence checked for null bytes"],
+  "unresolved": ["Historical image timeout cause unconfirmed", "Pre-beta public signup/provisioning auth.users permission issue remains outside this job implementation", "Hosted runtime, elapsed JWT and production qualification remain incomplete"]
+}

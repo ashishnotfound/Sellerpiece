@@ -1,0 +1,1019 @@
+{
+  "phase": "R3.3",
+  "at": "2026-10-27T13:37:04.736Z",
+  "baseline": "a6b67ede5225e5c6c7912d06844729fd20fe6248",
+  "branch": "codex/repricer-refinement",
+  "sourceHead": "69ec42a72eb186c0e930fab914956e381a8b9df3",
+  "commits": [
+    {
+      "hash": "64de0c69267a976f1fbf5cedb7b886ae487231f1",
+      "subject": "feat: add scoped recommendation jobs with fenced atomic checkpoints"
+    },
+    {
+      "hash": "c11caf82053bee81ec0ac6a1770a68b7ce5c17e4",
+      "subject": "fix: preserve job identity and fence concurrent recovery"
+    },
+    {
+      "hash": "6b31a71774a893df29dfec6ab27f27a3f19abf7d",
+      "subject": "feat: add explicit bounded development worker runtime"
+    },
+    {
+      "hash": "05e9cf4dbe6949d6f47bc072852b8a82532644f5",
+      "subject": "feat: expose scoped recommendation progress and saved results"
+    },
+    {
+      "hash": "69ec42a72eb186c0e930fab914956e381a8b9df3",
+      "subject": "test: qualify durable jobs across native and managed lab failures"
+    }
+  ],
+  "acceptance": {
+    "localDevelopment": "passed",
+    "isolatedManagedDevelopment": "passed within explicit namespace/local-server scope",
+    "production": "not qualified or authorized",
+    "r34": "not authorized"
+  },
+  "boundaries": {
+    "coreApplicationDataOrConfigurationAccessed": false,
+    "devAChanged": false,
+    "newProjectCreated": false,
+    "productionDeployedOrActivated": false,
+    "amazonOrProviderWrites": false,
+    "ppcSpendingChanges": false,
+    "paidApplicationAiCalls": false,
+    "defaultFlagsOff": true,
+    "unrelatedPreserved": [
+      ".agents/",
+      "skills-lock.json"
+    ]
+  },
+  "tests": {
+    "baseline": {
+      "tests": 434,
+      "files": 65
+    },
+    "final": {
+      "tests": 468,
+      "passed": 468,
+      "failed": 0,
+      "pending": 0,
+      "files": 67,
+      "durationMs": 134584.36376953125
+    },
+    "focused": {
+      "tests": 42,
+      "files": 3
+    },
+    "browser": {
+      "startTime": "2026-10-27T13:28:43.980Z",
+      "duration": 360090.201,
+      "expected": 65,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "static": {
+      "typescript": "passed",
+      "lint": "passed",
+      "build": "passed; existing bundler advisory retained",
+      "dependencyVulnerabilities": 0
+    },
+    "builtSmoke": {
+      "recordedAt": "2026-10-27T13:19:22.219Z",
+      "scope": "Built Vite assets + createApp fixture middleware; no background worker or cloud/provider call",
+      "routes": [
+        "Dashboard",
+        "Repricer",
+        "PPC Manager",
+        "PPC Automation",
+        "Cashflow",
+        "Reports"
+      ],
+      "health": {
+        "status": "ok",
+        "mode": "fixture"
+      },
+      "browserErrors": [],
+      "limits": [
+        "Does not qualify normalized managed Auth/PostgREST or cloud performance"
+      ],
+      "passed": true
+    }
+  },
+  "qualification": {
+    "native": {
+      "at": "2026-10-27T13:01:57.640Z",
+      "scope": "Disposable native PostgreSQL, synthetic Auth schema, actual independent connections and restricted worker role; no cloud/providers",
+      "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+      "migrations": [
+        "20261013082405_ledgerboard_initial.sql",
+        "20261013093530_cashflow_settlements.sql",
+        "20261013094409_saved_reports.sql",
+        "20261013102307_repricer_ppc_automation.sql",
+        "20261014073241_repricer_profile_projection.sql",
+        "20261014095426_saas_accounts_onboarding.sql",
+        "20261014130436_retire_sellerplus_backend.sql",
+        "20261014135833_saas_data_access.sql",
+        "20261014140942_account_retirement_integrity.sql",
+        "20261014141331_saas_access_indexes.sql",
+        "20261014142414_seller_import_boundaries.sql",
+        "20261014143650_manual_order_estimates.sql",
+        "20261014144235_financial_window_reconciliation.sql",
+        "20261014151320_public_verified_signup.sql",
+        "20261015072721_listing_draft_infrastructure.sql",
+        "20261015075102_listing_submission_revision_guard.sql",
+        "20261015083503_bulk_listing_jobs.sql",
+        "20261015085812_bulk_job_actor_history.sql",
+        "20261015124032_platform_operations_foundation.sql",
+        "20261015124706_catalog_sync_watermarks.sql",
+        "20261015125158_platform_admin_control_center.sql",
+        "20261015133935_ai_research_engine.sql",
+        "20261021120242_mass_listing_intake.sql",
+        "20261021145754_listing_media_lifecycle.sql",
+        "20261022121225_automation_projection_batching.sql",
+        "20261023090829_automation_v3_incremental.sql",
+        "20261023123534_automation_v3_repository.sql",
+        "20261024075758_automation_v3_application.sql",
+        "20261024144920_automation_v325_loading.sql",
+        "20261026055843_automation_v325_recovery.sql",
+        "20261026092155_automation_v325_invalidation_batching.sql",
+        "20261027074907_automation_r33_recommendation_jobs.sql",
+        "20261027083913_automation_r33_retry_policy_guard.sql",
+        "20261027085251_automation_r33_retained_job_receipts.sql"
+      ],
+      "competingClaimsAndStaleCommit": {
+        "simultaneousConnections": 4,
+        "perTenantWinners": 1,
+        "oldFenceRejected": true,
+        "stableReplay": true,
+        "conflictingReplayRejected": true
+      },
+      "tenants": {
+        "populated": 2,
+        "foreignStatusCancelAndSubmitDenied": true
+      },
+      "heartbeatClaimRace": {
+        "observedUncommittedRenewal": true,
+        "renewedLeaseNotStolen": true
+      },
+      "crashes": {
+        "beforeCommitRolledBack": true,
+        "restartResumedAt0": true,
+        "checkpoint25Preserved": true,
+        "afterCommitConnectionDeathPreserved30": true,
+        "noDuplicateRetry": true
+      },
+      "stopRace": {
+        "stopCommitBeforeCheckpoint": true,
+        "staleCommitRejected": true,
+        "renewalRejected": true
+      },
+      "globalCapacity": {
+        "eligibleTenants": 5,
+        "activeLeases": 4,
+        "perTenantMaximum": 1,
+        "fifthClaimDenied": true
+      },
+      "cancellationRace": {
+        "observedTransaction": true,
+        "partialProgress": 25,
+        "lateCheckpointFenced": true
+      },
+      "restrictedRuntime": {
+        "actualPsqlAdapter": true,
+        "dedicatedLogin": true,
+        "completed": true,
+        "providersCalled": false
+      },
+      "overprivilegedLoginRejected": true,
+      "retention": {
+        "operationalMetadataRemoved": true,
+        "idempotentOriginalIdentity": true,
+        "terminalSummaryRetained": true,
+        "foreignArchivedResultsDenied": true
+      },
+      "rollback": {
+        "drainedStorageRemoved": true,
+        "normalizedHistoryPreserved": true,
+        "immutableReceiptsPreserved": true
+      },
+      "status": "passed",
+      "clusterStopped": true
+    },
+    "managed": {
+      "report": "reports/r33-managed-final.json",
+      "scope": "Local complete createApp and built Chromium UI -> managed Supabase Auth/PostgREST/SQL. Namespace adapter only; synthetic users/data. Not a hosted application server or production qualification.",
+      "groups": [
+        "Two actual managed Auth users, separate populated tenants, production session predicate and namespaced R3 activation",
+        "Actual password sign-in/invalid credentials, encrypted HttpOnly server cookie and managed refresh via server expiry path",
+        "Actual managed JWT/RLS foreign rows denied; service-only RPC and private schema denied; tenant/actor/foreign listing substitution rejected; concurrent independent loads",
+        "Six retained rows per modeled listing; bounded history pages distinct and foreign cursor cannot expose another tenant",
+        "Durable prepared write/replay produces same generation; foreign receipt denied; cancelled/expired writers rejected",
+        "Real recommendation creation; changed protection invalidates approval; provider execution remains blocked",
+        "Managed pruned metadata retains original submission identity, terminal progress and identical checkpoint results; foreign archived results denied",
+        "R33 real authenticated submit/status/results/cancel, stable duplicate key, direct REST/RPC denial, two populated tenant turns, restricted SQL worker commits and two durable checkpoints",
+        "Managed simultaneous same-SKU CAS has one winner, independent tenant unchanged, concurrent replay one receipt; browser loses committed response and reloads without duplicate",
+        "Built application uses real managed sessions in two tabs; discovers/resumes server-pending operation on load, reloads and independently stops",
+        "Real logout revokes managed session; still-issued JWT cannot read application/tenant rows; old refresh cookie fails closed"
+      ],
+      "limits": [
+        "Local app server to managed services, not hosted server or production capacity",
+        "Forced server-cookie expiry exercises actual refresh; JWT wall-clock expiry not waited out",
+        "Namespace remap and omitted global signup trigger; account provisioning explicit",
+        "Synthetic fixtures, no Amazon or PPC provider calls",
+        "Only 100-listing managed workload; local scale comparison is separate"
+      ]
+    },
+    "restoration": {
+      "at": "2026-10-27T13:21:32.467Z",
+      "project": "cmveqcqjfhwlpcgwqhks",
+      "organization": "qqtqilrwtopzovnsgock",
+      "apiExposureRestored": true,
+      "restStatus": 406,
+      "restCode": "PGRST106",
+      "roleRestoredExactly": true,
+      "originalRoleMembership": [
+        {
+          "admin_option": true,
+          "grantor": "supabase_admin",
+          "inherit_option": false,
+          "member": "postgres",
+          "role": "sellerpiece_recommendation_worker",
+          "set_option": false
+        }
+      ],
+      "state": {
+        "authenticatedCanSubmit": false,
+        "jobRls": true,
+        "jobs": {
+          "cancelled": 4,
+          "completed": 3
+        },
+        "retainedSubmissions": 1,
+        "retainedTerminals": 1,
+        "schema": "sellerpiece_r33_20261027",
+        "tenants": 6,
+        "workerCanReadJobs": false
+      },
+      "coreDataOrConfigAccessed": false
+    },
+    "initialStage": {
+      "schema": "sellerpiece_r33_20261027",
+      "privateSchema": "sellerpiece_r33_20261027_private",
+      "sourceMigrations": [
+        "20261013082405_ledgerboard_initial.sql",
+        "20261013093530_cashflow_settlements.sql",
+        "20261013094409_saved_reports.sql",
+        "20261013102307_repricer_ppc_automation.sql",
+        "20261014073241_repricer_profile_projection.sql",
+        "20261014095426_saas_accounts_onboarding.sql",
+        "20261014135833_saas_data_access.sql",
+        "20261014140942_account_retirement_integrity.sql",
+        "20261014141331_saas_access_indexes.sql",
+        "20261014142414_seller_import_boundaries.sql",
+        "20261014143650_manual_order_estimates.sql",
+        "20261014144235_financial_window_reconciliation.sql",
+        "20261014151320_public_verified_signup.sql",
+        "20261015072721_listing_draft_infrastructure.sql",
+        "20261015075102_listing_submission_revision_guard.sql",
+        "20261015083503_bulk_listing_jobs.sql",
+        "20261015085812_bulk_job_actor_history.sql",
+        "20261015124032_platform_operations_foundation.sql",
+        "20261015124706_catalog_sync_watermarks.sql",
+        "20261015125158_platform_admin_control_center.sql",
+        "20261015133935_ai_research_engine.sql",
+        "20261021120242_mass_listing_intake.sql",
+        "20261021145754_listing_media_lifecycle.sql",
+        "20261022121225_automation_projection_batching.sql",
+        "20261023090829_automation_v3_incremental.sql",
+        "20261023123534_automation_v3_repository.sql",
+        "20261024075758_automation_v3_application.sql",
+        "20261024144920_automation_v325_loading.sql",
+        "20261026055843_automation_v325_recovery.sql",
+        "20261026092155_automation_v325_invalidation_batching.sql",
+        "20261027074907_automation_r33_recommendation_jobs.sql"
+      ],
+      "sourceSha256": "abab7940addfe3cc282b19da2cc1affeac0a1f867da9675e071337fb7c871273",
+      "differences": [
+        "Namespace remap only",
+        "Retirement migration omitted",
+        "Global signup trigger omitted; real synthetic users provisioned explicitly",
+        "Actual auth.users/auth.sessions and production active_seller_session retained"
+      ],
+      "production": false
+    },
+    "patches": [
+      "benchmarks/r33/retry-policy-patch.sql",
+      "benchmarks/r33/retained-job-receipts-patch.sql"
+    ],
+    "remapDryRun": {
+      "at": "2026-10-27T13:06:46.726Z",
+      "passed": true,
+      "scope": "PGlite schema remap dry run; Auth schema is synthetic here, not managed qualification"
+    }
+  },
+  "performance": {
+    "application": [
+      {
+        "variant": "baseline",
+        "scope": "Complete createApp middleware/live router/load/authentication code with synthetic session and Supabase SDK transport; actual PGlite SQL/RLS, built real Chromium UI. No managed Auth/PostgREST/cloud/workers. PGlite serializes SQL and is not production pool throughput.",
+        "method": "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP network/cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. assetDirectory and loadContract identify the selected UI and backend transport independently. Query/RPC counts are protocol calls, not internal SQL. Clock-controlled page ResourceTiming may be empty; use networkTrace for browser requests.",
+        "extraMigration": "supabase/migrations/20261027074907_automation_r33_recommendation_jobs.sql",
+        "results": [
+          {
+            "count": 100,
+            "bytes": 78106,
+            "httpMedianMs": 47.503200000000106,
+            "firstScreenMedianMs": 339.6293999999998,
+            "editMedianMs": 21.93710000000101,
+            "recommendationMedianMs": 24.071200000000317,
+            "approvalMedianMs": 23.951199999999517,
+            "historyApiMedianMs": 7.6283000000003085,
+            "productsNextPageMedianMs": 98.33630000000085,
+            "parentLoadCpuMedianMicros": 78000,
+            "loadSampledMaxRss": 854675456
+          },
+          {
+            "count": 5000,
+            "bytes": 2372286,
+            "httpMedianMs": 265.7530000000006,
+            "firstScreenMedianMs": 717.097099999999,
+            "editMedianMs": 22.193599999998696,
+            "recommendationMedianMs": 39.2329000000027,
+            "approvalMedianMs": 37.939699999995355,
+            "historyApiMedianMs": 14.529800000003888,
+            "productsNextPageMedianMs": 227.86619999999675,
+            "parentLoadCpuMedianMicros": 281000,
+            "loadSampledMaxRss": 1107648512
+          }
+        ]
+      },
+      {
+        "variant": "optimized",
+        "scope": "Complete createApp middleware/live router/load/authentication code with synthetic session and Supabase SDK transport; actual PGlite SQL/RLS, built real Chromium UI. No managed Auth/PostgREST/cloud/workers. PGlite serializes SQL and is not production pool throughput.",
+        "method": "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP network/cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. assetDirectory and loadContract identify the selected UI and backend transport independently. Query/RPC counts are protocol calls, not internal SQL. Clock-controlled page ResourceTiming may be empty; use networkTrace for browser requests.",
+        "extraMigration": "supabase/migrations/20261027074907_automation_r33_recommendation_jobs.sql",
+        "results": [
+          {
+            "count": 100,
+            "bytes": 78106,
+            "httpMedianMs": 50.6860999999999,
+            "firstScreenMedianMs": 366.77490000000034,
+            "editMedianMs": 25.59020000000055,
+            "recommendationMedianMs": 24.543100000000777,
+            "approvalMedianMs": 29.07130000000143,
+            "historyApiMedianMs": 8.804299999999785,
+            "productsNextPageMedianMs": 84.89660000000003,
+            "parentLoadCpuMedianMicros": 63000,
+            "loadSampledMaxRss": 777138176
+          },
+          {
+            "count": 5000,
+            "bytes": 2372286,
+            "httpMedianMs": 264.7185000000027,
+            "firstScreenMedianMs": 724.2655999999988,
+            "editMedianMs": 21.069100000000617,
+            "recommendationMedianMs": 36.599499999996624,
+            "approvalMedianMs": 39.124299999995856,
+            "historyApiMedianMs": 13.959399999999732,
+            "productsNextPageMedianMs": 218.2445000000007,
+            "parentLoadCpuMedianMicros": 281000,
+            "loadSampledMaxRss": 1104437248
+          }
+        ]
+      }
+    ],
+    "workerProfiles": [
+      {
+        "catalogListings": 100,
+        "processedPerSample": 100,
+        "samples": 5,
+        "medianMs": 2984.7966000000015,
+        "sampledMaxParentRss": 130756608,
+        "parentCpuMedianMicros": 172000,
+        "maxContextBytes": 884266
+      },
+      {
+        "catalogListings": 500,
+        "processedPerSample": 100,
+        "samples": 5,
+        "medianMs": 3049.7651999999944,
+        "sampledMaxParentRss": 161767424,
+        "parentCpuMedianMicros": 126000,
+        "maxContextBytes": 884266
+      },
+      {
+        "catalogListings": 1000,
+        "processedPerSample": 100,
+        "samples": 5,
+        "medianMs": 2995.0794000000024,
+        "sampledMaxParentRss": 135823360,
+        "parentCpuMedianMicros": 188000,
+        "maxContextBytes": 884266
+      },
+      {
+        "catalogListings": 5000,
+        "processedPerSample": 100,
+        "samples": 5,
+        "medianMs": 3282.9688999999926,
+        "sampledMaxParentRss": 138964992,
+        "parentCpuMedianMicros": 204000,
+        "maxContextBytes": 884266
+      },
+      {
+        "catalogListings": 7500,
+        "processedPerSample": 100,
+        "samples": 5,
+        "medianMs": 3307.3358000000007,
+        "sampledMaxParentRss": 193949696,
+        "parentCpuMedianMicros": 156000,
+        "maxContextBytes": 884266
+      }
+    ],
+    "fairness": {
+      "workerLanes": 2,
+      "largeListings": 7500,
+      "smallListings": 100,
+      "smallCompletedMs": 3069.9751000000033,
+      "largeCompletedMs": 261091.49090000003,
+      "largeProcessedWhenSmallCompleted": 75,
+      "sampledMaxActive": 2,
+      "sampledMaxPerTenant": 1,
+      "scope": "One full concurrent sweep; lease counts sampled immediately after each claim with an extra SQL round trip included in timing. Two worker lanes; not a production capacity measurement."
+    },
+    "limits": [
+      "Five 100-product samples per catalog size, not five complete large sweeps",
+      "Single full fairness observations include psql spawn/connection and sampling overhead",
+      "Original worker trial sampled leases after checkpoint and observed zero; corrected final samples after claim",
+      "Final fairnessOnly flag and empty profile samples supersede shared full-profile method boilerplate; wording subsequently corrected without timing rerun",
+      "RPC round trips are not internal SQL counts; parent sampled RSS is not total peak memory",
+      "Dashboard measurements use initial R33 schema, not later job-only patches; no managed/production throughput claim"
+    ]
+  },
+  "review": {
+    "date": "2026-10-27",
+    "reviewer": "/root/r33_security_review",
+    "scope": "Authorized independent read-only source review; no edits, tests, workers, cloud or secrets",
+    "final": "No remaining actionable security or correctness findings in inspected changes",
+    "remediations": [
+      "Recheck eligible lease after waiting for tenant lock",
+      "Retry unrelated generation contention",
+      "Atomic initial migration transaction",
+      "Reject libpq URI/conninfo/host-address/service overrides",
+      "Retry bounded SQL lock and statement timeouts",
+      "Allow queued exhaustion after policy ceiling reduction",
+      "Retain immutable key identity and checkpoint references before pruning",
+      "Reject reviewed direct credential/data overprivilege at login preflight"
+    ],
+    "limits": [
+      "Source review is not a production penetration test",
+      "Archive capacity fails closed",
+      "Archived retries require fresh selection",
+      "Capability role still enforces worker RPC boundary"
+    ]
+  },
+  "experiments": {
+    "date": "2026-10-27",
+    "preserved": [
+      {
+        "reports": [
+          "r33-native-trial.json",
+          "r33-native-trial2.json",
+          "r33-native-trial3.json"
+        ],
+        "issue": "Psql null/boolean JSON transport parsing",
+        "resolution": "to_jsonb serialization, no financial engine change"
+      },
+      {
+        "reports": [
+          "r33-native-trial4.json"
+        ],
+        "issue": "Timezone fixture/credential timestamp identity mismatch",
+        "resolution": "Canonical UTC synthetic seed and instant comparison; exact engine identity guard preserved"
+      },
+      {
+        "reports": [
+          "r33-native-trial5.json",
+          "r33-native-trial6.json",
+          "r33-native-final.json"
+        ],
+        "issue": "Earlier passing qualification slices",
+        "resolution": "Later final dedicated-login test adds ACL preflight and retains all-three-migration checks"
+      },
+      {
+        "reports": [
+          "r33-managed-trial.json"
+        ],
+        "issue": "PostgreSQL 17 automatic postgres membership allowed ADMIN but not SET role",
+        "resolution": "Temporary separate postgres-granted SET membership, removed exactly after qualification"
+      },
+      {
+        "reports": [
+          "r33-cloud-trial-cleanup.json",
+          "r33-managed-trial2.json"
+        ],
+        "issue": "Initial synthetic jobs left unfinished by failed transport",
+        "resolution": "Explicit scoped cancellation retained; second managed workflow passed"
+      },
+      {
+        "reports": [
+          "r33-api-restore-timeout.json",
+          "r33-restoration-service-trial.json",
+          "r33-api-runtime-settings.json",
+          "r33-access-final.json"
+        ],
+        "issue": "Config push restoration HTTP 500 saved desired settings but runtime stayed exposed; config diff then showed no changes",
+        "resolution": "No role override existed. NOTIFY alone insufficient. Reapply temporary schema list then restore succeeded, actual REST 406/PGRST106 and exact membership verified"
+      },
+      {
+        "reports": [
+          "r33-workers-trial.json",
+          "r33-fairness-final.json"
+        ],
+        "issue": "First lease sampler ran after commit and observed zero; shared method description on fairness-only report is broader than actual mode",
+        "resolution": "Final sampler runs immediately after claim: observed two active, one/tenant. fairnessOnly=true and empty samples describe actual mode. Source wording corrected without altering measurements"
+      },
+      {
+        "reports": [
+          "r33-browser-interrupted.txt",
+          "r33-browser-interrupted-stderr.txt"
+        ],
+        "issue": "Browser run interrupted across workspace/session switch",
+        "resolution": "Partial output retained, full suite restarted from repository"
+      }
+    ],
+    "redBeforeGreen": [
+      "Lowered retry ceiling originally stalled queued exhaustion",
+      "Prune originally lost key-to-job/results reference",
+      "Connection override and SQL timeout cases added with fixes"
+    ],
+    "otherObservedFailures": [
+      "Initial static checks identified unknown test query count/unused helper and were fixed before final checks",
+      "Anonymous restoration probe returned 401/42501; privileged limit-zero probe exposed stale runtime 200",
+      "Invalid db query --sql flag rejected before query execution; corrected to versioned --file",
+      "Draft phase report contained only zero bytes after failed patch/session transition; rebuilt and all source/evidence checked for null bytes"
+    ],
+    "unresolved": [
+      "Historical image timeout cause unconfirmed",
+      "Pre-beta public signup/provisioning auth.users permission issue remains outside this job implementation",
+      "Hosted runtime, elapsed JWT and production qualification remain incomplete"
+    ]
+  },
+  "secretScan": {
+    "at": "2026-10-27T13:35:09.716Z",
+    "files": 132,
+    "knownValueCount": 6,
+    "matchedFiles": 0,
+    "nullTextFiles": 0,
+    "temporaryCopiesRemoved": [
+      "dev-b-keys.json",
+      "cloud-identities.json"
+    ],
+    "scope": "Changed phase deliverables and built assets; exact current lab keys/passwords and JWT/secret-key patterns. No values printed. User CLI authentication and environment configuration untouched."
+  },
+  "remaining": [
+    "Bounded one-shot worker: later invocation needed for future-due retries",
+    "Existing global generation can require regenerating earlier checkpoint proposals",
+    "Hot failed metadata required for retry; archived failures require fresh selection; finite archive backpressure",
+    "Mandatory pre-beta signup/provisioning/email confirmation blocker",
+    "Elapsed JWT expiry, hosted runtime, least-privilege managed login and pooled/retained load qualification",
+    "Current production backup/restoration/dependency/canary/rollback plans and explicit rollout authorization"
+  ],
+  "financialDomainChanges": "",
+  "sourceFiles": [
+    {
+      "path": ".env.example",
+      "sha256": "1bf7d01baa1b61cea53aca6f173cd3dc977bd05af4bc83d781f2cc60b150c695",
+      "normalizedLfSha256": "1bf7d01baa1b61cea53aca6f173cd3dc977bd05af4bc83d781f2cc60b150c695"
+    },
+    {
+      "path": "benchmarks/r325/application.test.ts",
+      "sha256": "20635ac3e50e6543e2eb25b1a5b774e9bef50741572898c9397a4b4c4ee2a45e",
+      "normalizedLfSha256": "20635ac3e50e6543e2eb25b1a5b774e9bef50741572898c9397a4b4c4ee2a45e"
+    },
+    {
+      "path": "benchmarks/r33/api-exposure.before.toml",
+      "sha256": "7671e0d9be7c836ddf46b24544d18e9dd115f5558b0cf7255e15249bd080c7d1",
+      "normalizedLfSha256": "7671e0d9be7c836ddf46b24544d18e9dd115f5558b0cf7255e15249bd080c7d1"
+    },
+    {
+      "path": "benchmarks/r33/api-exposure.during.toml",
+      "sha256": "52b264a41b86c471966c5503bbc14ccaa4d2c6ed57fa6ca97a4f75e8d6f9b22a",
+      "normalizedLfSha256": "52b264a41b86c471966c5503bbc14ccaa4d2c6ed57fa6ca97a4f75e8d6f9b22a"
+    },
+    {
+      "path": "benchmarks/r33/api-reload.sql",
+      "sha256": "0057211de6532342d0289ce8fa1067b3e92ddc398103ec00baf96a1344b6669b",
+      "normalizedLfSha256": "0057211de6532342d0289ce8fa1067b3e92ddc398103ec00baf96a1344b6669b"
+    },
+    {
+      "path": "benchmarks/r33/api-runtime-settings.sql",
+      "sha256": "e80b3f502bc25fa7161c45a976ad40b05a8291c7144fe38e41ebd12c330ba480",
+      "normalizedLfSha256": "e80b3f502bc25fa7161c45a976ad40b05a8291c7144fe38e41ebd12c330ba480"
+    },
+    {
+      "path": "benchmarks/r33/cancel-unfinished-trial.sql",
+      "sha256": "633ba12f6610abdb1f5ddd269a0367811d69fb58ba68f9edf4b7b01b66f13e05",
+      "normalizedLfSha256": "b0f6a144b92d7d9b508a6280e747857ec46098828eccd404ce02d1fc290dab98"
+    },
+    {
+      "path": "benchmarks/r33/cloud.config.ts",
+      "sha256": "5dceae44ca5ac86e6ee55bf10873b16a248a81f7e98bb3b48f983852ce18829b",
+      "normalizedLfSha256": "5dceae44ca5ac86e6ee55bf10873b16a248a81f7e98bb3b48f983852ce18829b"
+    },
+    {
+      "path": "benchmarks/r33/cloud.test.ts",
+      "sha256": "c277f3f517c7a855b750559c51ab297768b8c0b29d97e9799f9508bd38f5b2aa",
+      "normalizedLfSha256": "c277f3f517c7a855b750559c51ab297768b8c0b29d97e9799f9508bd38f5b2aa"
+    },
+    {
+      "path": "benchmarks/r33/manifest.json",
+      "sha256": "5e9a0c7a2d6a9a0b51c4b1a55d781492cd29472850a0805d52762f69d499e4c1",
+      "normalizedLfSha256": "5e9a0c7a2d6a9a0b51c4b1a55d781492cd29472850a0805d52762f69d499e4c1"
+    },
+    {
+      "path": "benchmarks/r33/post-qualification.sql",
+      "sha256": "c00e319755da1e503f98a2de34b5fada817fdaed4e85877853cfcb9f6dbe3e7c",
+      "normalizedLfSha256": "c00e319755da1e503f98a2de34b5fada817fdaed4e85877853cfcb9f6dbe3e7c"
+    },
+    {
+      "path": "benchmarks/r33/retained-job-receipts-patch.sql",
+      "sha256": "58ff42966d7d8210f689fd3432333d2d26f9572fd5cf1f353ab1968b4e6893d0",
+      "normalizedLfSha256": "1d581906fc83ec7ef9f8498a1b1f516f95297936942560ca84bdbc1651d6b7bf"
+    },
+    {
+      "path": "benchmarks/r33/retry-policy-patch.sql",
+      "sha256": "47902862e413bea5c1aea517a95988891aac273ae90dd3e0bb72f998b9b7c424",
+      "normalizedLfSha256": "47902862e413bea5c1aea517a95988891aac273ae90dd3e0bb72f998b9b7c424"
+    },
+    {
+      "path": "benchmarks/r33/stage.generated.sql",
+      "sha256": "732782bed319d73330b6bc8f3d03e2acea62852de6ccbc254ca352cd7a1c95e1",
+      "normalizedLfSha256": "abab7940addfe3cc282b19da2cc1affeac0a1f867da9675e071337fb7c871273"
+    },
+    {
+      "path": "benchmarks/r33/worker-role-before.sql",
+      "sha256": "7cf4245cf38c6824d0017bba9944cd576520ab39487c6a7e6442abe138fa1360",
+      "normalizedLfSha256": "efa2ca045c0f5a20ef018edde4258be1272b9f6127e7c2d1841fa84d9ee06441"
+    },
+    {
+      "path": "benchmarks/r33/worker-role-during.sql",
+      "sha256": "a50083266b5b8c84672c735a370154e42c7cda7dcd902553501482b3f250bf19",
+      "normalizedLfSha256": "46361cc54a5090c0b2ae5965b6aaf4aa20e1785f8d013f4cd33ed75c6dab03eb"
+    },
+    {
+      "path": "benchmarks/r33/worker-role-restore.sql",
+      "sha256": "48235c4260d0f0dfb2df73c6c95610a47a3835a02e2c616604b21f33ca29296e",
+      "normalizedLfSha256": "1e1c6900c447d458df4875c29d691c0d26b02bb9c291a5795e451c327a8fccaf"
+    },
+    {
+      "path": "scripts/benchmark-r33-workers.ts",
+      "sha256": "5a9468e6c107d6b4bc4fd026c07eee992d9c97b7ec7255a1a98e3d88d346c86a",
+      "normalizedLfSha256": "5a9468e6c107d6b4bc4fd026c07eee992d9c97b7ec7255a1a98e3d88d346c86a"
+    },
+    {
+      "path": "scripts/finalize-r33-evidence.ts",
+      "sha256": "5c859bee12a2f7a8dc78d0714a5512354ebd63ba2f6675cd7f2608ff4be5f1c3",
+      "normalizedLfSha256": "5c859bee12a2f7a8dc78d0714a5512354ebd63ba2f6675cd7f2608ff4be5f1c3"
+    },
+    {
+      "path": "scripts/fixtures/r33-qualification.ts",
+      "sha256": "863bb1adb4e5350a6c2cee1a850797982c36b47d1bab7f15623629974a3ec763",
+      "normalizedLfSha256": "863bb1adb4e5350a6c2cee1a850797982c36b47d1bab7f15623629974a3ec763"
+    },
+    {
+      "path": "scripts/prepare-r33-stage.ts",
+      "sha256": "19400feaa2f89c3bd000dae75d82e217cb10b46af773e8fb1c4719ff7befc3ac",
+      "normalizedLfSha256": "19400feaa2f89c3bd000dae75d82e217cb10b46af773e8fb1c4719ff7befc3ac"
+    },
+    {
+      "path": "scripts/run-r33-cloud-qualification.ps1",
+      "sha256": "d3044f511131360008f400311e806f7a03d51e5b3cff00c4f94b2b31d1d327ec",
+      "normalizedLfSha256": "d3044f511131360008f400311e806f7a03d51e5b3cff00c4f94b2b31d1d327ec"
+    },
+    {
+      "path": "scripts/run-r33-worker.ts",
+      "sha256": "d0d3ec39fc8ba7ffaaee97cbce8379f8aed325c2aaa19b16ef07ad254ac15452",
+      "normalizedLfSha256": "d0d3ec39fc8ba7ffaaee97cbce8379f8aed325c2aaa19b16ef07ad254ac15452"
+    },
+    {
+      "path": "scripts/verify-r33-cloud-restoration.ts",
+      "sha256": "adf05638d30184ac134642137c2eff46d633aed8bfe460c252537de03bd6b731",
+      "normalizedLfSha256": "adf05638d30184ac134642137c2eff46d633aed8bfe460c252537de03bd6b731"
+    },
+    {
+      "path": "scripts/verify-r33-native.ts",
+      "sha256": "79855218f2d263b71790f38c9a453492f53f3d99f76867883ff804c589ba9621",
+      "normalizedLfSha256": "79855218f2d263b71790f38c9a453492f53f3d99f76867883ff804c589ba9621"
+    },
+    {
+      "path": "scripts/verify-r33-secrets.ts",
+      "sha256": "a68b854c889204f2092f165b16209bdc7b2f961c60cdea4351f6cc3b5d14c062",
+      "normalizedLfSha256": "a68b854c889204f2092f165b16209bdc7b2f961c60cdea4351f6cc3b5d14c062"
+    },
+    {
+      "path": "scripts/verify-r33-stage-local.ts",
+      "sha256": "6ce7f5d4efe1bf3cb3616688f5a2162c8a37dff1100a0bc73650df3e74f334f7",
+      "normalizedLfSha256": "6ce7f5d4efe1bf3cb3616688f5a2162c8a37dff1100a0bc73650df3e74f334f7"
+    },
+    {
+      "path": "server/live.ts",
+      "sha256": "9c9d40cc1189be9f127468bc2f2ed54f4019c8bcbf2f1aeefdc642f886f98724",
+      "normalizedLfSha256": "9c9d40cc1189be9f127468bc2f2ed54f4019c8bcbf2f1aeefdc642f886f98724"
+    },
+    {
+      "path": "server/recommendation-jobs.ts",
+      "sha256": "7e2089032582a1d0a5f61156ca8ef70f66d787d8c728385214aa942062c5e229",
+      "normalizedLfSha256": "7e2089032582a1d0a5f61156ca8ef70f66d787d8c728385214aa942062c5e229"
+    },
+    {
+      "path": "server/recommendation-worker-runtime.ts",
+      "sha256": "07647a200c9f876ae083eaebb91626f1478ecfeda4f27f5c1c9b4214c7173476",
+      "normalizedLfSha256": "07647a200c9f876ae083eaebb91626f1478ecfeda4f27f5c1c9b4214c7173476"
+    },
+    {
+      "path": "server/recommendation-worker.ts",
+      "sha256": "3a8c7a967d46b9105b8f1bfbfb9f4cfc3ec3400708f1a130e3fa496515335388",
+      "normalizedLfSha256": "3a8c7a967d46b9105b8f1bfbfb9f4cfc3ec3400708f1a130e3fa496515335388"
+    },
+    {
+      "path": "src/components/RecommendationJobs.tsx",
+      "sha256": "6d7d29f142f168c89413f70c8156be77c912ac778ddd22d4e9e04711b4d2af13",
+      "normalizedLfSha256": "6d7d29f142f168c89413f70c8156be77c912ac778ddd22d4e9e04711b4d2af13"
+    },
+    {
+      "path": "src/pages/AutomationWorkspace.tsx",
+      "sha256": "ab878355d2b4ff69b4270a5b55a11906e0398e70895d6f5073e8aa6d22727718",
+      "normalizedLfSha256": "ab878355d2b4ff69b4270a5b55a11906e0398e70895d6f5073e8aa6d22727718"
+    },
+    {
+      "path": "supabase/migrations/20261027074907_automation_r33_recommendation_jobs.sql",
+      "sha256": "07009befb8432c276d5ecaf93d3af2a8db51c4f76ea910076daab30cd22ff262",
+      "normalizedLfSha256": "07009befb8432c276d5ecaf93d3af2a8db51c4f76ea910076daab30cd22ff262"
+    },
+    {
+      "path": "supabase/migrations/20261027083913_automation_r33_retry_policy_guard.sql",
+      "sha256": "ada3c43e3a920bb6a4c3fa9f135a26a16a3112aef7620c6bc04703cbd57a900e",
+      "normalizedLfSha256": "ada3c43e3a920bb6a4c3fa9f135a26a16a3112aef7620c6bc04703cbd57a900e"
+    },
+    {
+      "path": "supabase/migrations/20261027085251_automation_r33_retained_job_receipts.sql",
+      "sha256": "19f8eda1b9cce4ea1f024937e8bd155570de7388269da898d54d49d4d0cb8bb1",
+      "normalizedLfSha256": "9d654762390cc39d40c99a515c25ff5662ea4e65d92bc5d4cbda7141e705e6b3"
+    },
+    {
+      "path": "supabase/rollback/r33_recommendation_jobs.sql",
+      "sha256": "3a358124fc057359269ba08cae3d8ba5c7c29586c112c7bdb87963f351c6761f",
+      "normalizedLfSha256": "3a358124fc057359269ba08cae3d8ba5c7c29586c112c7bdb87963f351c6761f"
+    },
+    {
+      "path": "supabase/rollback/r33_retry_policy_guard.sql",
+      "sha256": "cecd55e36a5437ba47276350d99a500d6d1711557b1b8d326835478e78da0078",
+      "normalizedLfSha256": "cecd55e36a5437ba47276350d99a500d6d1711557b1b8d326835478e78da0078"
+    },
+    {
+      "path": "tests/automation-v3-http.test.ts",
+      "sha256": "1a568a3bc590f98f1395f73844a9bc4d0a6db4ad3436960de2b941b1716e63cc",
+      "normalizedLfSha256": "1a568a3bc590f98f1395f73844a9bc4d0a6db4ad3436960de2b941b1716e63cc"
+    },
+    {
+      "path": "tests/e2e/recommendation-jobs.spec.ts",
+      "sha256": "428c2b7e6f823037f5da0039bed7f30be3fe65fa5d103525fef6190032f997ee",
+      "normalizedLfSha256": "428c2b7e6f823037f5da0039bed7f30be3fe65fa5d103525fef6190032f997ee"
+    },
+    {
+      "path": "tests/fixtures/r3-application.ts",
+      "sha256": "3163881bf24c4bcc6d2a180f74b1d4dd759addf4bfb6a3af08e66f6d13c13839",
+      "normalizedLfSha256": "3163881bf24c4bcc6d2a180f74b1d4dd759addf4bfb6a3af08e66f6d13c13839"
+    },
+    {
+      "path": "tests/recommendation-jobs.test.ts",
+      "sha256": "99ae79372445739781a0eda12c8d177274f2068aaf6884b1b4fa9765f3e34b64",
+      "normalizedLfSha256": "99ae79372445739781a0eda12c8d177274f2068aaf6884b1b4fa9765f3e34b64"
+    },
+    {
+      "path": "tests/recommendation-worker-startup.test.ts",
+      "sha256": "fcc747f658770a38641d8b7853654a47d1aeca2948ca350d89334219fa851086",
+      "normalizedLfSha256": "fcc747f658770a38641d8b7853654a47d1aeca2948ca350d89334219fa851086"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "reports/r33-access-final.json",
+      "sha256": "ceaf38e917d8a02c94b3880c572b4e00c324ab4ae959c2f674ed87e500e7eaee",
+      "normalizedLfSha256": "ceaf38e917d8a02c94b3880c572b4e00c324ab4ae959c2f674ed87e500e7eaee"
+    },
+    {
+      "path": "reports/r33-access.json",
+      "sha256": "a58397201ffc524aa381282879f7c3611e660757d11a9316bb048f2ea3fd0105",
+      "normalizedLfSha256": "a58397201ffc524aa381282879f7c3611e660757d11a9316bb048f2ea3fd0105"
+    },
+    {
+      "path": "reports/r33-api-restore-timeout.json",
+      "sha256": "0095aa1e7ccac6788a30cabbe3decbd99211d644f80822bd00e356a65ea4267f",
+      "normalizedLfSha256": "1d0b051eaed299e434a0ae00ff2fb90183dafb10b2693a096083d943c188f7ba"
+    },
+    {
+      "path": "reports/r33-api-runtime-settings.json",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "normalizedLfSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "reports/r33-application-baseline.json",
+      "sha256": "be9bf40b0f7a602652d6acf6421f3e604ce823c0f229ff76bf2f3fe9a1e8e4c8",
+      "normalizedLfSha256": "be9bf40b0f7a602652d6acf6421f3e604ce823c0f229ff76bf2f3fe9a1e8e4c8"
+    },
+    {
+      "path": "reports/r33-application-optimized.json",
+      "sha256": "5c3064663d7e6f1d3500134c19c1fcc7f064cc3f515fe8b08243a2370a37b091",
+      "normalizedLfSha256": "5c3064663d7e6f1d3500134c19c1fcc7f064cc3f515fe8b08243a2370a37b091"
+    },
+    {
+      "path": "reports/r33-baseline-tests.json",
+      "sha256": "1f85b8ee9fb5c786ea1ecf234f42fcd1708a4e8097ed34969f8470e00d41c750",
+      "normalizedLfSha256": "1f85b8ee9fb5c786ea1ecf234f42fcd1708a4e8097ed34969f8470e00d41c750"
+    },
+    {
+      "path": "reports/r33-browser-complete-output.txt",
+      "sha256": "8992684611baf60c7442fe9622e9a8dec6ea7799ee14b06d621f704451f0bcbe",
+      "normalizedLfSha256": "f35b5c6a4b8ca2e5d45af30e397eea3d02ee14adabf4bc58741e559339141b56"
+    },
+    {
+      "path": "reports/r33-browser-interrupted-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalizedLfSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reports/r33-browser-interrupted.txt",
+      "sha256": "fd008e19d001958c99a6256bb51e862e25a7f907543fbad2c0b4568b6539a7b8",
+      "normalizedLfSha256": "12cec3e842db6c2859083aae49a4aa13ba43b2de2441c8cb8296fc4fe27c00fb"
+    },
+    {
+      "path": "reports/r33-build-checkpoint.txt",
+      "sha256": "0a02e59360f02bb378176f18a83701a7332de348015e05544fcd4cd68aebfa6c",
+      "normalizedLfSha256": "4d4266076f22c26ee0b04d8cdcc3c940973c4fc22cb15bd99284c4798bbb1969"
+    },
+    {
+      "path": "reports/r33-built-smoke.json",
+      "sha256": "e42b4898dcb42988ed6ec0fafc46182d2046a377043993e5b6ab8eb6f571d919",
+      "normalizedLfSha256": "e42b4898dcb42988ed6ec0fafc46182d2046a377043993e5b6ab8eb6f571d919"
+    },
+    {
+      "path": "reports/r33-cloud-trial-cleanup.json",
+      "sha256": "f152e8e19fbeaec4c30d3dcf5779d5104588bd421688faf081c96bf05b3c8c2c",
+      "normalizedLfSha256": "a0248ef0cdd967c66b38f031d5954e136bf5a11785714fe96be95c175521d3ff"
+    },
+    {
+      "path": "reports/r33-experiments.json",
+      "sha256": "5948c598c86cdef75eadc0a2db879736fd98d139949af01f666dd5dba58078ba",
+      "normalizedLfSha256": "b9a4fcf099ee8172e230047fae85e26f0eab162d45a282518bd115b35888192c"
+    },
+    {
+      "path": "reports/r33-fairness-final.json",
+      "sha256": "e3d5e31fff82a7546891085c8f411538393c31b532a08095d5b32144c88f99c1",
+      "normalizedLfSha256": "e3d5e31fff82a7546891085c8f411538393c31b532a08095d5b32144c88f99c1"
+    },
+    {
+      "path": "reports/r33-final-audit.json",
+      "sha256": "bf2cae10d360e894ab2a3fcb6c9157a21a078369f9d182efdb54397af6362b13",
+      "normalizedLfSha256": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32"
+    },
+    {
+      "path": "reports/r33-final-browser-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalizedLfSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reports/r33-final-browser.json",
+      "sha256": "7b14140115210b78ade9773998e77e4bb308812b5211bc5784f906becc048cb6",
+      "normalizedLfSha256": "7b14140115210b78ade9773998e77e4bb308812b5211bc5784f906becc048cb6"
+    },
+    {
+      "path": "reports/r33-final-build.txt",
+      "sha256": "b03abe2f18f4a5dbe4cb6de696a481fb3edbb3a4aa0825f9b2f8c069b1130163",
+      "normalizedLfSha256": "bcdd7f402149ad12cbc8ef280037bc2b6c12dbb7d78df25dd00508e4e23ca531"
+    },
+    {
+      "path": "reports/r33-final-tests.json",
+      "sha256": "eacf0f53381ae650b5651d8d486d6403c21a1299eed278e59d17671a119c78a5",
+      "normalizedLfSha256": "eacf0f53381ae650b5651d8d486d6403c21a1299eed278e59d17671a119c78a5"
+    },
+    {
+      "path": "reports/r33-managed-final.json",
+      "sha256": "266ac6f17b2ca63e5c19e5c2589270b96423728d58c3f5512dbcdbb91bb2dd1d",
+      "normalizedLfSha256": "266ac6f17b2ca63e5c19e5c2589270b96423728d58c3f5512dbcdbb91bb2dd1d"
+    },
+    {
+      "path": "reports/r33-managed-trial.json",
+      "sha256": "3b42fd4c74fa09e8659ee8e42b9294b28e04c736c3e0f8d24ed92322b5ca5c60",
+      "normalizedLfSha256": "3b42fd4c74fa09e8659ee8e42b9294b28e04c736c3e0f8d24ed92322b5ca5c60"
+    },
+    {
+      "path": "reports/r33-managed-trial2.json",
+      "sha256": "f5386d6adfebf2a83519f3574994cd8e8b819806989c120a84f861927eaeaa9b",
+      "normalizedLfSha256": "f5386d6adfebf2a83519f3574994cd8e8b819806989c120a84f861927eaeaa9b"
+    },
+    {
+      "path": "reports/r33-native-final.json",
+      "sha256": "fe705d96049bff438f7ad83d4d0ba7ee2bbce079c5912d0c60e0065fcd74d09b",
+      "normalizedLfSha256": "fe705d96049bff438f7ad83d4d0ba7ee2bbce079c5912d0c60e0065fcd74d09b"
+    },
+    {
+      "path": "reports/r33-native-login-final.json",
+      "sha256": "5c504f7d68e332c26077998493a2f0771ed586d078b2a518422929baee7192a0",
+      "normalizedLfSha256": "5c504f7d68e332c26077998493a2f0771ed586d078b2a518422929baee7192a0"
+    },
+    {
+      "path": "reports/r33-native-trial.json",
+      "sha256": "d29f07dac03bebe3fd1bed3ab9dfdc2dced67d41a0dba71bae55d4280590c368",
+      "normalizedLfSha256": "d29f07dac03bebe3fd1bed3ab9dfdc2dced67d41a0dba71bae55d4280590c368"
+    },
+    {
+      "path": "reports/r33-native-trial2.json",
+      "sha256": "397884c0708691e5bb569dfb8faa487d28c83f22e8fc2e1e2130e57e5e95c7a4",
+      "normalizedLfSha256": "397884c0708691e5bb569dfb8faa487d28c83f22e8fc2e1e2130e57e5e95c7a4"
+    },
+    {
+      "path": "reports/r33-native-trial3.json",
+      "sha256": "e8bed1ae9dc56c7a64a1babcdd934c387c8e64f3d12870c433936201b051b752",
+      "normalizedLfSha256": "e8bed1ae9dc56c7a64a1babcdd934c387c8e64f3d12870c433936201b051b752"
+    },
+    {
+      "path": "reports/r33-native-trial4.json",
+      "sha256": "0c86bf9e434471e30b4bbe6e8e9d627955aecb3de6b98f68ee47ce42a785e0d2",
+      "normalizedLfSha256": "0c86bf9e434471e30b4bbe6e8e9d627955aecb3de6b98f68ee47ce42a785e0d2"
+    },
+    {
+      "path": "reports/r33-native-trial5.json",
+      "sha256": "92d767b9f657356c986d5c714e1af15086ec2ee37ae5d0dd85c04a385733f276",
+      "normalizedLfSha256": "92d767b9f657356c986d5c714e1af15086ec2ee37ae5d0dd85c04a385733f276"
+    },
+    {
+      "path": "reports/r33-native-trial6.json",
+      "sha256": "8f4d2f1c7f83eb0a3968b2d0b1dcd34522b9903f1605519223d872c5f057ed66",
+      "normalizedLfSha256": "8f4d2f1c7f83eb0a3968b2d0b1dcd34522b9903f1605519223d872c5f057ed66"
+    },
+    {
+      "path": "reports/r33-restoration-check-trial.json",
+      "sha256": "c9ac807d724010d8b202edaa3054c3b3948e6197d17c33ca1cfdd30fb6ec1698",
+      "normalizedLfSha256": "c9ac807d724010d8b202edaa3054c3b3948e6197d17c33ca1cfdd30fb6ec1698"
+    },
+    {
+      "path": "reports/r33-restoration-service-trial.json",
+      "sha256": "14a42eec3716391fe89ece89a0b4bf885fbf300862572e3d0285bae75cff2b45",
+      "normalizedLfSha256": "14a42eec3716391fe89ece89a0b4bf885fbf300862572e3d0285bae75cff2b45"
+    },
+    {
+      "path": "reports/r33-secret-scan.json",
+      "sha256": "609f376fa59cbbb9aeb2137667907740f1a33d6db45d3c8d8842f6d05b0c21f4",
+      "normalizedLfSha256": "609f376fa59cbbb9aeb2137667907740f1a33d6db45d3c8d8842f6d05b0c21f4"
+    },
+    {
+      "path": "reports/r33-security-review.json",
+      "sha256": "28ac90cc1de2ce7dfc5fc413591157645ab84fb58472413910ccd83fdcd32249",
+      "normalizedLfSha256": "2af6981afc7b817213bb0c1c39e3cb5f0dbf20c5238512db39dca40b6625181b"
+    },
+    {
+      "path": "reports/r33-stage-final.json",
+      "sha256": "a8e3c9fd7f0fe5d15373f9849000f0d8b07f86fb7b6cedfd001c01430053b670",
+      "normalizedLfSha256": "a8e3c9fd7f0fe5d15373f9849000f0d8b07f86fb7b6cedfd001c01430053b670"
+    },
+    {
+      "path": "reports/r33-stage-local.json",
+      "sha256": "9a488738f2325853105d186f3bdf9c580b66f40b796252ac3efca2587743dc2d",
+      "normalizedLfSha256": "9a488738f2325853105d186f3bdf9c580b66f40b796252ac3efca2587743dc2d"
+    },
+    {
+      "path": "reports/r33-worker-focused.json",
+      "sha256": "828961585801c7cf28e4b13d2cd4a6a288ec60f7c8a0b3601eaff837b0da3ef3",
+      "normalizedLfSha256": "828961585801c7cf28e4b13d2cd4a6a288ec60f7c8a0b3601eaff837b0da3ef3"
+    },
+    {
+      "path": "reports/r33-worker-role-after.json",
+      "sha256": "ebbb59cbcf4eae56ea933043fdb87f0f4ca4eb8d44c82b7a6eaba4551f4dbea9",
+      "normalizedLfSha256": "d3556e4a217a8801caca2b7937cf33f76db7aa1973e86d0de9574087ae2029f8"
+    },
+    {
+      "path": "reports/r33-worker-role-before.json",
+      "sha256": "ebbb59cbcf4eae56ea933043fdb87f0f4ca4eb8d44c82b7a6eaba4551f4dbea9",
+      "normalizedLfSha256": "d3556e4a217a8801caca2b7937cf33f76db7aa1973e86d0de9574087ae2029f8"
+    },
+    {
+      "path": "reports/r33-worker-role-during.json",
+      "sha256": "d1aad7e5c8b094835c0b28a3d662aa3086fe17e44d3677b92a531b244bbb1598",
+      "normalizedLfSha256": "c8d75ca632e0a74cee391e389fa2d630307ef44e153907890b3b2c570f251653"
+    },
+    {
+      "path": "reports/r33-workers-trial.json",
+      "sha256": "d4eb7118ca2486dfc11e17f9f5b4972ceb775db2d211151a4a0c80086101ddcd",
+      "normalizedLfSha256": "d4eb7118ca2486dfc11e17f9f5b4972ceb775db2d211151a4a0c80086101ddcd"
+    }
+  ],
+  "hashMethod": "sha256 is actual workspace bytes; normalizedLfSha256 is canonical UTF-8 LF for Git blob comparison. Manifest excludes itself and documentation commit. sourceHead is preceding qualification source commit.",
+  "artifactValidation": {
+    "initialStageAndPatchHashesVerified": true,
+    "committedSourceHashesVerified": true,
+    "localDocumentReferencesVerified": true,
+    "browserJsonExtractedWithoutChangingResults": "Raw complete stdout retained in reports/r33-browser-complete-output.txt",
+    "rawLogWhitespace": "Build and interrupted/complete npm stdout preserve original trailing whitespace and blank lines; excluded only those raw .txt files from diff whitespace check"
+  }
+}

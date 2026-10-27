@@ -1,0 +1,4 @@
+
+> ledgerboard@1.0.0 test:e2e
+> playwright test --reporter=json
+

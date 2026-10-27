@@ -1,5 +1,15 @@
 # Test results — updated 27 October 2026
 
+## R3.3 durable recommendation processing — 27 October 2026
+
+Final browser **65 passed** (360.09 seconds), zero unexpected/flaky/skipped. TypeScript/lint/build pass; audit **0 vulnerabilities**; worker-free six-route built smoke passes with zero browser errors. Evidence source commit: 69ec42a72eb186c0e930fab914956e381a8b9df3. The following documentation commit records the manifest.
+
+Final evidence: `reports/r33-verification.json`; methods/limits: [R3.3 report](SELLERPIECE_R3_3_DURABLE_PROCESSING.md). Baseline **434 tests / 65 files**; final **468 / 67 passed**, zero failures/skips (134.58 seconds). Focused SQL/runtime/HTTP **42 passed**. Existing financial/PPC/listing/Auth/image assertions, timeouts and screenshot tolerances remain intact; historical intermittent image-timeout cause remains unconfirmed.
+
+Native PostgreSQL 17.11 passes all-three-migration concurrent claims, stale fences, heartbeat race, backend termination before/after commit, stop/cancel races, four-global/one-per-tenant bounds with five eligible tenants, dedicated-login runtime and overprivileged-login denial. Retained key/status/results and drained rollback preserve normalized history/receipts; clusters stopped. Managed Dev B **11 groups passed**, real Auth/PostgREST plus local complete app/built browser, two populated tenants per run and prior experiments retained. Manifest records final browser/static/build/audit/smoke.
+
+Matched local first screen: 100 **339.63→366.77 ms**, 5,000 **717.10→724.27 ms**; identity bytes unchanged. Five worker profiles process 100 selected products at each 100/500/1,000/5,000/7,500 catalog size. Separate full fairness sweep and corrected lease sampling retained. No production throughput/peak-memory claim. Independent final read-only review has no actionable findings. Initial adapter/timezone, SET-role and restoration-probe failures remain recorded. Core/production/provider gates untouched, all flags default off; pre-beta signup/provisioning and other production limits remain.
+
 ## R3.2.6 current qualification — 27 October 2026
 
 The CLI 403 blocker is resolved after authorized lab-account login. Actual managed Auth/PostgREST/application recovery passed in a new Dev B schema, with two independently populated synthetic tenants. Temporary API exposure was restored (REST 406/PGRST106); old experiments remain. Core application data/configuration, Dev A, production deployment/activation and provider gates were untouched. R3 remains default-off. No Amazon writes, PPC spend, paid application AI or R3.3 workers.

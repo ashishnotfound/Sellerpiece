@@ -1,5 +1,19 @@
 # SellerPiece development handoff
 
+## R3.3 durable recommendation processing — 27 October 2026
+
+Final browser **65 passed** (360.09 seconds), zero unexpected/flaky/skipped. TypeScript/lint/build pass; audit **0 vulnerabilities**; worker-free six-route built smoke passes with zero browser errors. Evidence source commit: 69ec42a72eb186c0e930fab914956e381a8b9df3. The following documentation commit records the manifest.
+
+R3.3 implements scoped durable database jobs, leased/fenced bounded checkpoints, safe interruption/retry/dead letter, cancellation/stop, retained result references and a lazy Background jobs UI. Start with [the R3.3 report](../SELLERPIECE_R3_3_DURABLE_PROCESSING.md) and `reports/r33-verification.json`; later sections are historical. Reuse R1/R3 machinery and preserve manual approval. Recommendation audit rows do not authorize execution.
+
+Baseline **434/65**; final automated **468 tests / 67 files passed**, focused **42 passed**. Native PostgreSQL 17.11 passes independent races, backend termination before/after commit, four-global/one-per-tenant capacity, actual dedicated-login runtime, overprivileged-login rejection, retention and drained rollback. Managed Dev B passes **11 groups**, with actual Auth/PostgREST, populated tenants and restricted SQL capabilities through a local worker-free app/built browser. Full browser/static/build/audit/smoke and exact commits/hashes are in the manifest. Historical failures remain separate.
+
+Core application data/configuration, Dev A and previous experiments were untouched. No production deployment/activation, Amazon/provider writes, PPC spending, paid application AI or fourth database. All three flags default off. The explicit development runner is bounded and exits when no immediately claimable work exists; future retries need another invocation. Do not start server/index.ts/npm start/npm run server for smoke checks: it starts the unrelated bulk worker. Native clusters stopped; temporary exposure/SET-role grants restored and raw qualification key/password copies removed.
+
+Independent final review has no remaining actionable issues after renewal-race, retry/timeout, connection override, atomic DDL, lower-ceiling and retention fixes. Selection <=7,500/checkpoint <=25; one lease/tenant, four global; 20 queued, 1,000 hot rows/tenant, finite archived registrations. Independent batches retain prior commits on cancellation. Pruned failed jobs need fresh selection; existing generation guards may require regenerating earlier proposals after later checkpoints.
+
+Matched local 100/5,000 comparisons preserve prior loading gains with small absolute regressions: first screen 340→367 / 717→724 ms; unchanged 78 KB / 2.372 MB payloads. Five-size worker profiles and full 7,500-versus-100 fairness are local driver measurements, not managed/production capacity. Read precise sampling limits. Production stays unqualified: mandatory pre-beta signup/provisioning/email confirmation, elapsed JWT, hosted/pooled load, worker/retention operations and current production backup/canary/rollback remain. R3.4/deployment require separate scope/authorization. Unrelated `.agents/` and `skills-lock.json` remain preserved/untracked.
+
 ## R3.2.6 current qualification — 27 October 2026
 
 The CLI 403 blocker is resolved after authorized lab-account login. Actual managed Auth/PostgREST/application recovery passed in a new Dev B schema, with two independently populated synthetic tenants. Temporary API exposure was restored (REST 406/PGRST106); old experiments remain. Core application data/configuration, Dev A, production deployment/activation and provider gates were untouched. R3 remains default-off. No Amazon writes, PPC spend, paid application AI or R3.3 workers.

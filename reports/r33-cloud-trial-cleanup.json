@@ -1,0 +1,44 @@
+[
+  {
+    "progress": {
+      "attempts": 0,
+      "checkpointCount": 0,
+      "createdAt": "2026-10-27T08:27:45.492884+00:00",
+      "failure": null,
+      "failures": 0,
+      "held": 0,
+      "id": "cda33aad-0692-4fc9-88de-c372e762babe",
+      "lastEvent": null,
+      "logicalId": "cda33aad-0692-4fc9-88de-c372e762babe",
+      "processed": 0,
+      "receipt": null,
+      "recommended": 0,
+      "retryOf": null,
+      "semantics": "independent_batches",
+      "state": "cancelled",
+      "total": 30,
+      "updatedAt": "2026-10-27T08:31:01.014945+00:00"
+    }
+  },
+  {
+    "progress": {
+      "attempts": 0,
+      "checkpointCount": 0,
+      "createdAt": "2026-10-27T08:27:46.34119+00:00",
+      "failure": null,
+      "failures": 0,
+      "held": 0,
+      "id": "cb2411b2-25b4-4027-a2cd-7bf62572824e",
+      "lastEvent": null,
+      "logicalId": "cb2411b2-25b4-4027-a2cd-7bf62572824e",
+      "processed": 0,
+      "receipt": null,
+      "recommended": 0,
+      "retryOf": null,
+      "semantics": "independent_batches",
+      "state": "cancelled",
+      "total": 1,
+      "updatedAt": "2026-10-27T08:31:01.03181+00:00"
+    }
+  }
+]
