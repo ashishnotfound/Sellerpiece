@@ -1,0 +1,5333 @@
+{
+  "at": "2026-10-26T16:31:43.656Z",
+  "fixtureClock": "2026-10-13T10:00:00Z",
+  "label": "optimized",
+  "scope": "Complete createApp middleware/live router/load/authentication code with synthetic session and Supabase SDK transport; actual PGlite SQL/RLS, built real Chromium UI. No managed Auth/PostgREST/cloud/workers. PGlite serializes SQL and is not production pool throughput.",
+  "method": "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. Baseline old built assets and full snapshot; optimized current assets/bootstrap/durable prepare+resume. Query/RPC counts are protocol calls, not internal SQL.",
+  "results": [
+    {
+      "count": 100,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 200,
+        "modelHistory": 100,
+        "observations": 200,
+        "proposals": 100
+      },
+      "loads": [
+        {
+          "ms": 50.204899999999725,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "sampledRss": 853454848,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 46.04599999999937,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 93000,
+            "system": 15000
+          },
+          "sampledRss": 853684224,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 43.71630000000005,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 853270528,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 45.31989999999951,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "sampledRss": 853463040,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 43.09549999999945,
+          "bytes": 78106,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 853602304,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 40.17739999999958,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 853803008,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 40.61700000000019,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 854310912,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 42.115499999999884,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "sampledRss": 854958080,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 38.91160000000036,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 854990848,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 38.639899999999216,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 94000,
+            "system": 0
+          },
+          "sampledRss": 855371776,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 78.53529999999955,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 856059904,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 79.9368000000004,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 856559616,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 74.80360000000019,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 93000,
+              "system": 0
+            },
+            "sampledRss": 856649728,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 76.4992000000002,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 93000,
+              "system": 0
+            },
+            "sampledRss": 857067520,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 75.76000000000022,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 79000,
+              "system": 0
+            },
+            "sampledRss": 857190400,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 77.26440000000002,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 79000,
+              "system": 0
+            },
+            "sampledRss": 857718784,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 80.44619999999941,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 857808896,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 81.92709999999988,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 858292224,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 76.98629999999957,
+            "bytes": 78106,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 858370048,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 78.85040000000026,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 858861568,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1237.2977,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 447.247493,
+              "status": 200,
+              "end": 447.284829,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 447.33499,
+              "status": 200,
+              "end": 447.487901,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 447.335606,
+              "status": 200,
+              "end": 447.379694,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 447.335826,
+              "status": 200,
+              "end": 447.424127,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 447.336,
+              "status": 200,
+              "end": 447.37811,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 447.336181,
+              "status": 200,
+              "end": 447.415323,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 447.336321,
+              "status": 200,
+              "end": 447.379129,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 447.528426,
+              "status": 200,
+              "end": 447.535325,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 447.528747,
+              "status": 200,
+              "end": 447.537851,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 447.543871,
+              "status": 200,
+              "end": 447.60923,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 447.543989,
+              "status": 200,
+              "end": 447.608448,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 447.559577,
+              "status": 200,
+              "end": 447.606427,
+              "encodedBytes": 79210
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 447.63889,
+              "status": 200,
+              "end": 447.684324,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 447.67187,
+              "status": 200,
+              "end": 447.682914,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 447.687877,
+              "status": 200,
+              "end": 447.799761,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 447.688933,
+              "status": 200,
+              "end": 447.754971,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 447.689273,
+              "status": 200,
+              "end": 447.835278,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 448.017316,
+              "status": 200,
+              "end": 448.034654,
+              "encodedBytes": 39019
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 448.608198,
+              "status": 200,
+              "end": 448.624216,
+              "encodedBytes": 39028
+            }
+          ],
+          "productsMs": 69.05580000000009,
+          "nextPageMs": 90.73070000000007,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.064496
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.144155
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.346172
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7676968
+            }
+          ]
+        },
+        {
+          "overviewMs": 1077.6626000000015,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 448.732462,
+              "status": 200,
+              "end": 448.737976,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 448.789446,
+              "status": 200,
+              "end": 448.807926,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 448.789683,
+              "status": 200,
+              "end": 448.805338,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 448.789767,
+              "status": 200,
+              "end": 448.809,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 448.78984,
+              "status": 200,
+              "end": 448.809402,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 448.790025,
+              "status": 200,
+              "end": 448.809737,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 448.790111,
+              "status": 200,
+              "end": 448.810153,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 448.860613,
+              "status": 200,
+              "end": 448.882232,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 448.860777,
+              "status": 200,
+              "end": 448.8834,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/config",
+              "start": 448.875282,
+              "status": 200,
+              "end": 448.881198,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 448.875709,
+              "status": 200,
+              "end": 448.884461,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 448.882697,
+              "status": 200,
+              "end": 448.93887,
+              "encodedBytes": 79210
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 448.968654,
+              "status": 200,
+              "end": 448.99961,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 448.999023,
+              "status": 200,
+              "end": 449.010951,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 449.015706,
+              "status": 200,
+              "end": 449.027383,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 449.01681,
+              "status": 200,
+              "end": 449.025973,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 449.016993,
+              "status": 200,
+              "end": 449.027285,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 449.353554,
+              "status": 200,
+              "end": 449.367099,
+              "encodedBytes": 39019
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 449.943092,
+              "status": 200,
+              "end": 449.958565,
+              "encodedBytes": 39028
+            }
+          ],
+          "productsMs": 67.8171999999995,
+          "nextPageMs": 98.59839999999895,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.063988
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.141537
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.331513
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7816288
+            }
+          ]
+        },
+        {
+          "overviewMs": 1069.3000999999986,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 450.056568,
+              "status": 200,
+              "end": 450.062498,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 450.117274,
+              "status": 200,
+              "end": 450.13587,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 450.117528,
+              "status": 200,
+              "end": 450.133012,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 450.117615,
+              "status": 200,
+              "end": 450.136004,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 450.11769,
+              "status": 200,
+              "end": 450.134344,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 450.117771,
+              "status": 200,
+              "end": 450.137301,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 450.117854,
+              "status": 200,
+              "end": 450.137185,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 450.193445,
+              "status": 200,
+              "end": 450.196961,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 450.193771,
+              "status": 200,
+              "end": 450.198646,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 450.194451,
+              "status": 200,
+              "end": 450.269672,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 450.194595,
+              "status": 200,
+              "end": 450.268911,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 450.211142,
+              "status": 200,
+              "end": 450.264119,
+              "encodedBytes": 79210
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 450.295634,
+              "status": 200,
+              "end": 450.336213,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 450.323102,
+              "status": 200,
+              "end": 450.335141,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 450.339859,
+              "status": 200,
+              "end": 450.350742,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 450.341065,
+              "status": 200,
+              "end": 450.34968,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 450.341265,
+              "status": 200,
+              "end": 450.349866,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 450.685528,
+              "status": 200,
+              "end": 450.700902,
+              "encodedBytes": 39019
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 451.255288,
+              "status": 200,
+              "end": 451.268154,
+              "encodedBytes": 39028
+            }
+          ],
+          "productsMs": 67.85950000000048,
+          "nextPageMs": 88.9940000000006,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.061522
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.140708
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.320193
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7696976
+            }
+          ]
+        },
+        {
+          "overviewMs": 1074.9802999999993,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 451.358464,
+              "status": 200,
+              "end": 451.364033,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 451.423112,
+              "status": 200,
+              "end": 451.442225,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 451.423375,
+              "status": 200,
+              "end": 451.440279,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 451.423463,
+              "status": 200,
+              "end": 451.442945,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 451.423555,
+              "status": 200,
+              "end": 451.442105,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 451.423627,
+              "status": 200,
+              "end": 451.443821,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 451.423863,
+              "status": 200,
+              "end": 451.443728,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 451.488239,
+              "status": 200,
+              "end": 451.50916,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 451.488357,
+              "status": 200,
+              "end": 451.51313,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/config",
+              "start": 451.502315,
+              "status": 200,
+              "end": 451.510254,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 451.502628,
+              "status": 200,
+              "end": 451.51195,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 451.52392,
+              "status": 200,
+              "end": 451.570128,
+              "encodedBytes": 79210
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 451.598424,
+              "status": 200,
+              "end": 451.634253,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 451.622717,
+              "status": 200,
+              "end": 451.631903,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 451.636539,
+              "status": 200,
+              "end": 451.645613,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 451.637608,
+              "status": 200,
+              "end": 451.646063,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 451.637802,
+              "status": 200,
+              "end": 451.646831,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 451.975864,
+              "status": 200,
+              "end": 451.988634,
+              "encodedBytes": 39019
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 452.525985,
+              "status": 200,
+              "end": 452.538722,
+              "encodedBytes": 39028
+            }
+          ],
+          "productsMs": 58.98269999999866,
+          "nextPageMs": 58.65649999999914,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.059251
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.131373
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.309684
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9608096
+            }
+          ]
+        },
+        {
+          "overviewMs": 1054.0414,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 452.630577,
+              "status": 200,
+              "end": 452.636862,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 452.686222,
+              "status": 200,
+              "end": 452.703991,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 452.686545,
+              "status": 200,
+              "end": 452.70249,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 452.686623,
+              "status": 200,
+              "end": 452.704118,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 452.686878,
+              "status": 200,
+              "end": 452.705359,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 452.686986,
+              "status": 200,
+              "end": 452.705434,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 452.68708,
+              "status": 200,
+              "end": 452.706536,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 452.745341,
+              "status": 200,
+              "end": 452.748418,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 452.74581,
+              "status": 200,
+              "end": 452.750468,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 452.757794,
+              "status": 200,
+              "end": 452.820325,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 452.757901,
+              "status": 200,
+              "end": 452.819924,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 452.772451,
+              "status": 200,
+              "end": 452.815767,
+              "encodedBytes": 79210
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 452.845337,
+              "status": 200,
+              "end": 452.882094,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 452.870749,
+              "status": 200,
+              "end": 452.880789,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 452.885746,
+              "status": 200,
+              "end": 452.895716,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 452.886698,
+              "status": 200,
+              "end": 452.895106,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 452.886887,
+              "status": 200,
+              "end": 452.8966,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 453.226191,
+              "status": 200,
+              "end": 453.238906,
+              "encodedBytes": 39019
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 453.775403,
+              "status": 200,
+              "end": 453.78795,
+              "encodedBytes": 39028
+            }
+          ],
+          "productsMs": 57.49409999999989,
+          "nextPageMs": 58.65009999999893,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.056331
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.128463
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.302024
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 7713568
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 25.516900000000533,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 873627648,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 42.161700000000565,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 63000,
+            "system": 16000
+          },
+          "sampledRss": 875122688,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.021099999999933,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 31000
+          },
+          "sampledRss": 873234432,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 19.083200000000943,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 873762816,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 19.454799999999523,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 875397120,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 20.2479000000003,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 878628864,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.48949999999968,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 881422336,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 21.947799999999916,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 46000,
+            "system": 0
+          },
+          "sampledRss": 882225152,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 21.918900000000576,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 883019776,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.995499999999083,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 883929088,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 23.838399999998728,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 881397760,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.2528999999995,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 881618944,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.400299999999334,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 882339840,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.939300000000003,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 883593216,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.877999999998792,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 884514816,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 7.26549999999952,
+          "bytes": 19966,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 881401856,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.064000000000306,
+          "bytes": 20241,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 881688576,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 8.043299999999363,
+          "bytes": 20516,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 882900992,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.6141999999999825,
+          "bytes": 20791,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 883666944,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.101699999999255,
+          "bytes": 21066,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 884531200,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 1000,
+        "modelHistory": 500,
+        "observations": 1000,
+        "proposals": 500
+      },
+      "loads": [
+        {
+          "ms": 56.25239999999758,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 597049344,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 54.25210000000152,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 597188608,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 56.94120000000112,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 598216704,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 52.3208999999988,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 598286336,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 54.60070000000269,
+          "bytes": 263706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 599687168,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 39.32630000000063,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 600145920,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 38.578199999999924,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 600154112,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 36.879000000000815,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 600154112,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 36.54789999999775,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 600154112,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 37.11709999999948,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 600154112,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 86.01659999999902,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 94000,
+              "system": 0
+            },
+            "sampledRss": 600485888,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 88.53609999999753,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 600555520,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 86.32200000000012,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 600637440,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 88.9314000000013,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 600715264,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 86.21789999999964,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 93000,
+              "system": 0
+            },
+            "sampledRss": 600793088,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 88.65240000000267,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 93000,
+              "system": 0
+            },
+            "sampledRss": 600793088,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 86.931700000001,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 600944640,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 89.27859999999782,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 601006080,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 85.75890000000072,
+            "bytes": 263706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 78000,
+              "system": 0
+            },
+            "sampledRss": 601100288,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 88.134399999999,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 601161728,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1027.4037000000026,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 459.813021,
+              "status": 200,
+              "end": 459.82093,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 459.868884,
+              "status": 200,
+              "end": 459.887996,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 459.869279,
+              "status": 200,
+              "end": 459.885139,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 459.869363,
+              "status": 200,
+              "end": 459.888172,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 459.869662,
+              "status": 200,
+              "end": 459.888111,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 459.869762,
+              "status": 200,
+              "end": 459.88669,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 459.869853,
+              "status": 200,
+              "end": 459.887086,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 459.931042,
+              "status": 200,
+              "end": 459.934264,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 459.931371,
+              "status": 200,
+              "end": 459.936443,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 459.942446,
+              "status": 200,
+              "end": 459.962496,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 459.942562,
+              "status": 200,
+              "end": 459.962026,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 459.958088,
+              "status": 200,
+              "end": 460.019732,
+              "encodedBytes": 264811
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 460.048723,
+              "status": 200,
+              "end": 460.058998,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 460.052905,
+              "status": 200,
+              "end": 460.082408,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 460.086311,
+              "status": 200,
+              "end": 460.096152,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 460.087577,
+              "status": 200,
+              "end": 460.096625,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 460.087863,
+              "status": 200,
+              "end": 460.097377,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 460.422293,
+              "status": 200,
+              "end": 460.437045,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 460.980073,
+              "status": 200,
+              "end": 460.994805,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 77.81429999999818,
+          "nextPageMs": 96.98099999999977,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.061782
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.167291
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.34883
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10310632
+            }
+          ]
+        },
+        {
+          "overviewMs": 1053.165399999998,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 461.094685,
+              "status": 200,
+              "end": 461.100429,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 461.149127,
+              "status": 200,
+              "end": 461.165846,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 461.149669,
+              "status": 200,
+              "end": 461.165307,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 461.149831,
+              "status": 200,
+              "end": 461.167976,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 461.149924,
+              "status": 200,
+              "end": 461.167001,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 461.150012,
+              "status": 200,
+              "end": 461.168057,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 461.150087,
+              "status": 200,
+              "end": 461.168983,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 461.208266,
+              "status": 200,
+              "end": 461.210877,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 461.208568,
+              "status": 200,
+              "end": 461.212794,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 461.220095,
+              "status": 200,
+              "end": 461.294274,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 461.220205,
+              "status": 200,
+              "end": 461.29507,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 461.233782,
+              "status": 200,
+              "end": 461.292573,
+              "encodedBytes": 264811
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 461.32326,
+              "status": 200,
+              "end": 461.358909,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 461.348254,
+              "status": 200,
+              "end": 461.357491,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 461.362074,
+              "status": 200,
+              "end": 461.372676,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 461.363019,
+              "status": 200,
+              "end": 461.371272,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 461.363196,
+              "status": 200,
+              "end": 461.372577,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 461.691913,
+              "status": 200,
+              "end": 461.705847,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 462.264184,
+              "status": 200,
+              "end": 462.279567,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 68.19750000000204,
+          "nextPageMs": 88.21630000000005,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.056145
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.16693
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.343835
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10222560
+            }
+          ]
+        },
+        {
+          "overviewMs": 1108.2738999999965,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 462.390044,
+              "status": 200,
+              "end": 462.395599,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 462.444862,
+              "status": 200,
+              "end": 462.461661,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 462.4451,
+              "status": 200,
+              "end": 462.460227,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 462.445185,
+              "status": 200,
+              "end": 462.462978,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 462.44526,
+              "status": 200,
+              "end": 462.463338,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 462.445333,
+              "status": 200,
+              "end": 462.464587,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 462.445416,
+              "status": 200,
+              "end": 462.46512,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 462.521152,
+              "status": 200,
+              "end": 462.524163,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 462.521467,
+              "status": 200,
+              "end": 462.525838,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 462.522185,
+              "status": 200,
+              "end": 462.543721,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 462.522301,
+              "status": 200,
+              "end": 462.646048,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 462.539163,
+              "status": 200,
+              "end": 462.607019,
+              "encodedBytes": 264811
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 462.63847,
+              "status": 200,
+              "end": 462.656723,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 462.652189,
+              "status": 200,
+              "end": 462.684117,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 462.704794,
+              "status": 200,
+              "end": 462.714064,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 462.706032,
+              "status": 200,
+              "end": 462.715096,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 462.70625,
+              "status": 200,
+              "end": 462.715209,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 463.052789,
+              "status": 200,
+              "end": 463.069344,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 463.630865,
+              "status": 200,
+              "end": 463.647093,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 72.39090000000215,
+          "nextPageMs": 97.8804999999993,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.073445
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.179169
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.379506
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10258128
+            }
+          ]
+        },
+        {
+          "overviewMs": 1081.3664000000026,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 463.743611,
+              "status": 200,
+              "end": 463.748853,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 463.801267,
+              "status": 200,
+              "end": 463.818018,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 463.801659,
+              "status": 200,
+              "end": 463.817943,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 463.801771,
+              "status": 200,
+              "end": 463.819903,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 463.801852,
+              "status": 200,
+              "end": 463.819956,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 463.801931,
+              "status": 200,
+              "end": 463.819837,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 463.802007,
+              "status": 200,
+              "end": 463.819712,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 463.872014,
+              "status": 200,
+              "end": 463.875142,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 463.872338,
+              "status": 200,
+              "end": 463.876976,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 463.873056,
+              "status": 200,
+              "end": 463.892392,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 463.873161,
+              "status": 200,
+              "end": 463.893229,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 463.889465,
+              "status": 200,
+              "end": 463.960196,
+              "encodedBytes": 264811
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 463.99018,
+              "status": 200,
+              "end": 463.999414,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 463.995053,
+              "status": 200,
+              "end": 464.024278,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 464.026354,
+              "status": 200,
+              "end": 464.036004,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 464.027644,
+              "status": 200,
+              "end": 464.036433,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 464.027996,
+              "status": 200,
+              "end": 464.038766,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 464.359531,
+              "status": 200,
+              "end": 464.374034,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 464.947427,
+              "status": 200,
+              "end": 464.962775,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 76.90590000000157,
+          "nextPageMs": 83.21870000000126,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.062
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.176158
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.357419
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10203052
+            }
+          ]
+        },
+        {
+          "overviewMs": 1012.7052000000003,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 465.06566,
+              "status": 200,
+              "end": 465.071372,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 465.124061,
+              "status": 200,
+              "end": 465.140677,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 465.124302,
+              "status": 200,
+              "end": 465.138875,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 465.124394,
+              "status": 200,
+              "end": 465.140803,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 465.124472,
+              "status": 200,
+              "end": 465.142505,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 465.124542,
+              "status": 200,
+              "end": 465.143436,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 465.124615,
+              "status": 200,
+              "end": 465.143335,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 465.195963,
+              "status": 200,
+              "end": 465.216701,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 465.196116,
+              "status": 200,
+              "end": 465.219986,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/config",
+              "start": 465.210796,
+              "status": 200,
+              "end": 465.216452,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 465.211482,
+              "status": 200,
+              "end": 465.218591,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 465.221182,
+              "status": 200,
+              "end": 465.288165,
+              "encodedBytes": 264811
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 465.319069,
+              "status": 200,
+              "end": 465.359474,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 465.343605,
+              "status": 200,
+              "end": 465.35667,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 465.361298,
+              "status": 200,
+              "end": 465.371091,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 465.36248,
+              "status": 200,
+              "end": 465.371594,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 465.362668,
+              "status": 200,
+              "end": 465.372761,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 465.705011,
+              "status": 200,
+              "end": 465.720207,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 466.210407,
+              "status": 200,
+              "end": 466.225836,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 71.05449999999837,
+          "nextPageMs": 96.66280000000188,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.063213
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.174342
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.352232
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 10246768
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 20.038100000001577,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 583168000,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 20.23109999999724,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 583225344,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.921299999998155,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 583233536,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 18.33599999999933,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 583249920,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.802899999998772,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 583524352,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 22.677299999999377,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 584167424,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.26459999999861,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 584732672,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.137699999999313,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 585723904,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.3125,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 586227712,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 22.592099999998027,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 586412032,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 24.373199999998178,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 584724480,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.749900000002526,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 585027584,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 49.75920000000042,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 172000,
+            "system": 0
+          },
+          "sampledRss": 586149888,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.994699999999284,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 586276864,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 26.29529999999795,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 587673600,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 7.177299999999377,
+          "bytes": 19966,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 584724480,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.043599999997241,
+          "bytes": 20241,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 585027584,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.9288999999989755,
+          "bytes": 20516,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 586158080,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 6.843800000002375,
+          "bytes": 20791,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 586276864,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.278200000000652,
+          "bytes": 21066,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 587673600,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 2000,
+        "modelHistory": 1000,
+        "observations": 2000,
+        "proposals": 1000
+      },
+      "loads": [
+        {
+          "ms": 75.93549999999959,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 636125184,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 73.57489999999962,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 638889984,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 75.26410000000033,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "sampledRss": 640503808,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 73.85199999999895,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 110000,
+            "system": 0
+          },
+          "sampledRss": 640524288,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 70.80750000000262,
+          "bytes": 495706,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledRss": 640663552,
+          "protocolQueries": 17,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 37.409099999997125,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 641298432,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 39.77370000000519,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 641409024,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 37.505599999996775,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 641409024,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 36.71010000000388,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 641409024,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 35.89329999999609,
+          "bytes": 78118,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 641409024,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 109.6472999999969,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 642015232,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 112.05069999999978,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 642019328,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 106.53349999999773,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 642183168,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 109.19019999999728,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 642183168,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 106.11009999999806,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 642596864,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 108.52360000000044,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 109000,
+              "system": 0
+            },
+            "sampledRss": 642600960,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 105.7193999999945,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 643178496,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 108.19610000000102,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 110000,
+              "system": 0
+            },
+            "sampledRss": 643194880,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 106.70409999999538,
+            "bytes": 495706,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 156000,
+              "system": 0
+            },
+            "sampledRss": 644227072,
+            "protocolQueries": 17,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 109.04649999999674,
+            "bytes": 78118,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 156000,
+              "system": 0
+            },
+            "sampledRss": 644231168,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 1052.5997999999963,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 473.897554,
+              "status": 200,
+              "end": 473.905289,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 473.954469,
+              "status": 200,
+              "end": 473.971953,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 473.955063,
+              "status": 200,
+              "end": 473.970969,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 473.955193,
+              "status": 200,
+              "end": 473.972687,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 473.955392,
+              "status": 200,
+              "end": 473.973125,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 473.955555,
+              "status": 200,
+              "end": 473.973806,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 473.955669,
+              "status": 200,
+              "end": 473.973695,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 474.024605,
+              "status": 200,
+              "end": 474.028017,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 474.02493,
+              "status": 200,
+              "end": 474.030046,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 474.026016,
+              "status": 200,
+              "end": 474.048309,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 474.026107,
+              "status": 200,
+              "end": 474.049468,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 474.045062,
+              "status": 200,
+              "end": 474.125145,
+              "encodedBytes": 496811
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 474.155768,
+              "status": 200,
+              "end": 474.164166,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 474.167745,
+              "status": 200,
+              "end": 474.197822,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 474.194049,
+              "status": 200,
+              "end": 474.202968,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 474.195374,
+              "status": 200,
+              "end": 474.203524,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 474.195599,
+              "status": 200,
+              "end": 474.204256,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 474.53083,
+              "status": 200,
+              "end": 474.547213,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 475.069441,
+              "status": 200,
+              "end": 475.08537,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 73.66779999999562,
+          "nextPageMs": 88.11959999999817,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.061156
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.20104
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.389052
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9666768
+            }
+          ]
+        },
+        {
+          "overviewMs": 1090.9877000000051,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 475.187067,
+              "status": 200,
+              "end": 475.192567,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 475.241342,
+              "status": 200,
+              "end": 475.258028,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 475.241595,
+              "status": 200,
+              "end": 475.257163,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 475.241697,
+              "status": 200,
+              "end": 475.259408,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 475.241833,
+              "status": 200,
+              "end": 475.259477,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 475.242032,
+              "status": 200,
+              "end": 475.259531,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 475.242235,
+              "status": 200,
+              "end": 475.260637,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 475.309219,
+              "status": 200,
+              "end": 475.312219,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 475.309533,
+              "status": 200,
+              "end": 475.314291,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 475.310282,
+              "status": 200,
+              "end": 475.330267,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 475.31044,
+              "status": 200,
+              "end": 475.40913,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 475.326646,
+              "status": 200,
+              "end": 475.407298,
+              "encodedBytes": 496811
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 475.436381,
+              "status": 200,
+              "end": 475.462577,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 475.473827,
+              "status": 200,
+              "end": 475.48187,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 475.486463,
+              "status": 200,
+              "end": 475.496025,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 475.487432,
+              "status": 200,
+              "end": 475.49719,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 475.487607,
+              "status": 200,
+              "end": 475.497306,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 475.830939,
+              "status": 200,
+              "end": 475.846169,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 476.397217,
+              "status": 200,
+              "end": 476.413755,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 77.09939999999915,
+          "nextPageMs": 85.83340000000317,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.059127
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.19538
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.378806
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9705032
+            }
+          ]
+        },
+        {
+          "overviewMs": 1029.2028000000064,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 476.514586,
+              "status": 200,
+              "end": 476.520351,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 476.568161,
+              "status": 200,
+              "end": 476.584233,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 476.568578,
+              "status": 200,
+              "end": 476.583613,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 476.568667,
+              "status": 200,
+              "end": 476.586179,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 476.568745,
+              "status": 200,
+              "end": 476.586302,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 476.56905,
+              "status": 200,
+              "end": 476.586247,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 476.569139,
+              "status": 200,
+              "end": 476.58606,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 476.639116,
+              "status": 200,
+              "end": 476.6421,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 476.639431,
+              "status": 200,
+              "end": 476.644168,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 476.640198,
+              "status": 200,
+              "end": 476.660937,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 476.640303,
+              "status": 200,
+              "end": 476.741949,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 476.656432,
+              "status": 200,
+              "end": 476.738201,
+              "encodedBytes": 496811
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 476.768804,
+              "status": 200,
+              "end": 476.794561,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 476.794615,
+              "status": 200,
+              "end": 476.803607,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 476.812032,
+              "status": 200,
+              "end": 476.822501,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 476.813021,
+              "status": 200,
+              "end": 476.822916,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 476.813193,
+              "status": 200,
+              "end": 476.823869,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 477.162337,
+              "status": 200,
+              "end": 477.176627,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 477.668517,
+              "status": 200,
+              "end": 477.686259,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 77.94870000000083,
+          "nextPageMs": 91.11209999999846,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.058842
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.199686
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.380342
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9682260
+            }
+          ]
+        },
+        {
+          "overviewMs": 1052.845500000003,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 477.787751,
+              "status": 200,
+              "end": 477.793275,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 477.843763,
+              "status": 200,
+              "end": 477.859985,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 477.844013,
+              "status": 200,
+              "end": 477.861059,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 477.84411,
+              "status": 200,
+              "end": 477.859039,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 477.844189,
+              "status": 200,
+              "end": 477.860759,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 477.844447,
+              "status": 200,
+              "end": 477.861394,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 477.844608,
+              "status": 200,
+              "end": 477.861829,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 477.912329,
+              "status": 200,
+              "end": 477.93284,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 477.912461,
+              "status": 200,
+              "end": 477.932504,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/config",
+              "start": 477.926383,
+              "status": 200,
+              "end": 477.932834,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 477.926964,
+              "status": 200,
+              "end": 477.9356,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 477.935509,
+              "status": 200,
+              "end": 478.014785,
+              "encodedBytes": 496811
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 478.045533,
+              "status": 200,
+              "end": 478.053994,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 478.050532,
+              "status": 200,
+              "end": 478.078869,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 478.077039,
+              "status": 200,
+              "end": 478.087131,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 478.078369,
+              "status": 200,
+              "end": 478.087606,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 478.078586,
+              "status": 200,
+              "end": 478.088528,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 478.426918,
+              "status": 200,
+              "end": 478.44201,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 478.969735,
+              "status": 200,
+              "end": 478.985098,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 81.65380000000005,
+          "nextPageMs": 90.58649999999761,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.058498
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.206561
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.382088
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 11284464
+            }
+          ]
+        },
+        {
+          "overviewMs": 1046.2135999999955,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 479.089155,
+              "status": 200,
+              "end": 479.094446,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 479.141647,
+              "status": 200,
+              "end": 479.158705,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 479.142033,
+              "status": 200,
+              "end": 479.156826,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 479.142172,
+              "status": 200,
+              "end": 479.15816,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 479.142312,
+              "status": 200,
+              "end": 479.160423,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 479.142392,
+              "status": 200,
+              "end": 479.160492,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 479.14248,
+              "status": 200,
+              "end": 479.160308,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 479.208678,
+              "status": 200,
+              "end": 479.228003,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 479.208802,
+              "status": 200,
+              "end": 479.229645,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/config",
+              "start": 479.222501,
+              "status": 200,
+              "end": 479.227953,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 479.223429,
+              "status": 200,
+              "end": 479.23045,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 479.231059,
+              "status": 200,
+              "end": 479.309855,
+              "encodedBytes": 496811
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 479.339674,
+              "status": 200,
+              "end": 479.347296,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 479.352118,
+              "status": 200,
+              "end": 479.360973,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 479.353051,
+              "status": 200,
+              "end": 479.362175,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 479.353312,
+              "status": 200,
+              "end": 479.362297,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 479.3576,
+              "status": 200,
+              "end": 479.386046,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 479.69102,
+              "status": 200,
+              "end": 479.707256,
+              "encodedBytes": 39082
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 480.252574,
+              "status": 200,
+              "end": 480.269858,
+              "encodedBytes": 39118
+            }
+          ],
+          "productsMs": 69.1195000000007,
+          "nextPageMs": 91.16250000000582,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.058758
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.199887
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.379307
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 9647968
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 20.0824999999968,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 649052160,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.94779999999446,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 649703424,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 20.047700000002806,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 651677696,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.803100000004633,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 651714560,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.940199999997276,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 653107200,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 23.625800000001618,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 657149952,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.423399999999674,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 658296832,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.8695000000007,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 662077440,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.668000000005122,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 663015424,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.59780000000319,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 665382912,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 24.339499999994587,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 657461248,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.69380000000092,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 660107264,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 25.305400000004738,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 662818816,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 23.811399999998685,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 663879680,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 24.228500000004715,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 666689536,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 7.005700000001525,
+          "bytes": 19966,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 657461248,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.492500000000291,
+          "bytes": 20241,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 660107264,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 7.440699999999197,
+          "bytes": 20516,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 662867968,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 6.912400000001071,
+          "bytes": 20791,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 663879680,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 6.912700000000768,
+          "bytes": 21066,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 666759168,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    },
+    {
+      "count": 5000,
+      "otherTenantListings": 100,
+      "retained": {
+        "executions": 10000,
+        "proposals": 5000,
+        "observations": 10000,
+        "modelHistory": 5000
+      },
+      "loads": [
+        {
+          "ms": 275.338499999998,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 250000,
+            "system": 16000
+          },
+          "sampledRss": 1092788224,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 257.48309999999765,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 250000,
+            "system": 16000
+          },
+          "sampledRss": 1097785344,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 246.33980000000156,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 297000,
+            "system": 0
+          },
+          "sampledRss": 1116409856,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 243.15350000000035,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 250000,
+            "system": 0
+          },
+          "sampledRss": 1128034304,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 242.0434000000023,
+          "bytes": 2372286,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 250000,
+            "system": 0
+          },
+          "sampledRss": 1130831872,
+          "protocolQueries": 21,
+          "protocolRpcs": 3
+        }
+      ],
+      "soloOther": [
+        {
+          "ms": 39.59839999999531,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1132093440,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 37.202699999994365,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1135620096,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 35.18340000000171,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 1135620096,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 36.138999999995576,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 46000,
+            "system": 0
+          },
+          "sampledRss": 1136025600,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        },
+        {
+          "ms": 36.568099999996775,
+          "bytes": 78148,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 1136025600,
+          "protocolQueries": 16,
+          "protocolRpcs": 3
+        }
+      ],
+      "concurrent": [
+        {
+          "large": {
+            "ms": 277.9708000000028,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 282000,
+              "system": 0
+            },
+            "sampledRss": 1150443520,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 275.99490000000515,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 282000,
+              "system": 0
+            },
+            "sampledRss": 1145692160,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 281.6713000000018,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 281000,
+              "system": 0
+            },
+            "sampledRss": 1159159808,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 279.8409000000029,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 281000,
+              "system": 0
+            },
+            "sampledRss": 1154408448,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 280.40409999999974,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 266000,
+              "system": 0
+            },
+            "sampledRss": 1169006592,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 278.56879999999364,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 266000,
+              "system": 0
+            },
+            "sampledRss": 1164255232,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 286.0227999999988,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 282000,
+              "system": 15000
+            },
+            "sampledRss": 1175760896,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 284.19830000000366,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 282000,
+              "system": 15000
+            },
+            "sampledRss": 1171009536,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        },
+        {
+          "large": {
+            "ms": 278.78310000000056,
+            "bytes": 2372286,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 281000,
+              "system": 0
+            },
+            "sampledRss": 1182552064,
+            "protocolQueries": 21,
+            "protocolRpcs": 3
+          },
+          "small": {
+            "ms": 276.90720000000147,
+            "bytes": 78148,
+            "contentEncoding": "identity",
+            "cpuMicros": {
+              "user": 281000,
+              "system": 0
+            },
+            "sampledRss": 1177800704,
+            "protocolQueries": 16,
+            "protocolRpcs": 3
+          }
+        }
+      ],
+      "ui": [
+        {
+          "overviewMs": 893.0019000000029,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 503.041912,
+              "status": 200,
+              "end": 503.050097,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 503.097293,
+              "status": 200,
+              "end": 503.11359,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 503.097638,
+              "status": 200,
+              "end": 503.112899,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 503.09783,
+              "status": 200,
+              "end": 503.115315,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 503.097936,
+              "status": 200,
+              "end": 503.115377,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 503.098024,
+              "status": 200,
+              "end": 503.115431,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 503.098107,
+              "status": 200,
+              "end": 503.115158,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 503.166768,
+              "status": 200,
+              "end": 503.170138,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 503.167147,
+              "status": 200,
+              "end": 503.172215,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 503.168048,
+              "status": 200,
+              "end": 503.188709,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 503.16814,
+              "status": 200,
+              "end": 503.18878,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 503.185583,
+              "status": 200,
+              "end": 503.450559,
+              "encodedBytes": 2373393
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 503.499344,
+              "status": 200,
+              "end": 503.527928,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 503.52826,
+              "status": 200,
+              "end": 503.536874,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 503.542119,
+              "status": 200,
+              "end": 503.551802,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 503.543162,
+              "status": 200,
+              "end": 503.552232,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 503.543435,
+              "status": 200,
+              "end": 503.553252,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 503.935283,
+              "status": 200,
+              "end": 503.960345,
+              "encodedBytes": 39136
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 504.411978,
+              "status": 200,
+              "end": 504.43883,
+              "encodedBytes": 39208
+            }
+          ],
+          "productsMs": 366.95700000000215,
+          "nextPageMs": 209.17799999999988,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.061128
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.605238
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.817005
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 26259800
+            }
+          ]
+        },
+        {
+          "overviewMs": 1239.9883999999947,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 504.647011,
+              "status": 200,
+              "end": 504.65276,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 504.701924,
+              "status": 200,
+              "end": 504.720843,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 504.702474,
+              "status": 200,
+              "end": 504.718576,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 504.702587,
+              "status": 200,
+              "end": 504.719675,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 504.702683,
+              "status": 200,
+              "end": 504.719748,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 504.702852,
+              "status": 200,
+              "end": 504.721722,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 504.703007,
+              "status": 200,
+              "end": 504.722238,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 504.772517,
+              "status": 200,
+              "end": 504.775416,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 504.772866,
+              "status": 200,
+              "end": 504.77722,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 504.773637,
+              "status": 200,
+              "end": 504.794336,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 504.773732,
+              "status": 200,
+              "end": 504.794731,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 504.794371,
+              "status": 200,
+              "end": 505.061081,
+              "encodedBytes": 2373393
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 505.110251,
+              "status": 200,
+              "end": 505.119415,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 505.115289,
+              "status": 200,
+              "end": 505.140535,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 505.142506,
+              "status": 200,
+              "end": 505.152414,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 505.143641,
+              "status": 200,
+              "end": 505.153587,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 505.143886,
+              "status": 200,
+              "end": 505.153697,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 505.532344,
+              "status": 200,
+              "end": 505.55546,
+              "encodedBytes": 39136
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 506.243104,
+              "status": 200,
+              "end": 506.266839,
+              "encodedBytes": 39208
+            }
+          ],
+          "productsMs": 241.44479999999749,
+          "nextPageMs": 201.47320000000764,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.054804
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.58939
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.789758
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 26220736
+            }
+          ]
+        },
+        {
+          "overviewMs": 1222.6358999999939,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 506.41437,
+              "status": 200,
+              "end": 506.419672,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 506.470019,
+              "status": 200,
+              "end": 506.486799,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 506.470263,
+              "status": 200,
+              "end": 506.484836,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 506.470361,
+              "status": 200,
+              "end": 506.488504,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 506.470433,
+              "status": 200,
+              "end": 506.488563,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 506.470525,
+              "status": 200,
+              "end": 506.488617,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 506.470757,
+              "status": 200,
+              "end": 506.48839,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 506.540823,
+              "status": 200,
+              "end": 506.561853,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 506.540958,
+              "status": 200,
+              "end": 506.565412,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/config",
+              "start": 506.554561,
+              "status": 200,
+              "end": 506.560483,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 506.5549,
+              "status": 200,
+              "end": 506.562819,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 506.5621,
+              "status": 200,
+              "end": 506.826193,
+              "encodedBytes": 2373393
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 506.873022,
+              "status": 200,
+              "end": 506.881901,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 506.878116,
+              "status": 200,
+              "end": 506.906362,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 506.908795,
+              "status": 200,
+              "end": 506.918123,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 506.909842,
+              "status": 200,
+              "end": 506.918575,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 506.910068,
+              "status": 200,
+              "end": 506.919527,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 507.301777,
+              "status": 200,
+              "end": 507.324526,
+              "encodedBytes": 39136
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 507.994008,
+              "status": 200,
+              "end": 508.028363,
+              "encodedBytes": 39208
+            }
+          ],
+          "productsMs": 241.75440000000526,
+          "nextPageMs": 216.29559999999765,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.058984
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.596611
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.794389
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 26481752
+            }
+          ]
+        },
+        {
+          "overviewMs": 1253.9501000000018,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 508.179733,
+              "status": 200,
+              "end": 508.186452,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 508.237442,
+              "status": 200,
+              "end": 508.253937,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 508.237807,
+              "status": 200,
+              "end": 508.253033,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 508.237884,
+              "status": 200,
+              "end": 508.254049,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 508.237964,
+              "status": 200,
+              "end": 508.255781,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 508.238087,
+              "status": 200,
+              "end": 508.255837,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 508.238212,
+              "status": 200,
+              "end": 508.255675,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 508.305598,
+              "status": 200,
+              "end": 508.308577,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 508.305938,
+              "status": 200,
+              "end": 508.310481,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 508.306658,
+              "status": 200,
+              "end": 508.326111,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 508.30676,
+              "status": 200,
+              "end": 508.326746,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 508.323029,
+              "status": 200,
+              "end": 508.586646,
+              "encodedBytes": 2373393
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 508.645968,
+              "status": 200,
+              "end": 508.654647,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 508.650442,
+              "status": 200,
+              "end": 508.679705,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 508.676938,
+              "status": 200,
+              "end": 508.687204,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 508.678211,
+              "status": 200,
+              "end": 508.68656,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 508.678499,
+              "status": 200,
+              "end": 508.688044,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 509.066065,
+              "status": 200,
+              "end": 509.097794,
+              "encodedBytes": 39136
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 509.795444,
+              "status": 200,
+              "end": 509.82889,
+              "encodedBytes": 39208
+            }
+          ],
+          "productsMs": 243.19289999999455,
+          "nextPageMs": 215.1261000000086,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.056979
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.602337
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.801365
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 26317956
+            }
+          ]
+        },
+        {
+          "overviewMs": 1240.5971999999892,
+          "networkTrace": [
+            {
+              "path": "/",
+              "start": 509.974364,
+              "status": 200,
+              "end": 509.97966,
+              "encodedBytes": 1813
+            },
+            {
+              "path": "/assets/index-B-HdcnxX.js",
+              "start": 510.028307,
+              "status": 200,
+              "end": 510.046314,
+              "encodedBytes": 335445
+            },
+            {
+              "path": "/assets/rolldown-runtime-C0FnF6B9.js",
+              "start": 510.02872,
+              "status": 200,
+              "end": 510.044404,
+              "encodedBytes": 2344
+            },
+            {
+              "path": "/assets/jsx-runtime-D3F0h15I.js",
+              "start": 510.028877,
+              "status": 200,
+              "end": 510.047153,
+              "encodedBytes": 9297
+            },
+            {
+              "path": "/assets/download-C-xYi5LR.js",
+              "start": 510.029177,
+              "status": 200,
+              "end": 510.047526,
+              "encodedBytes": 4398
+            },
+            {
+              "path": "/assets/api-t2ILuZr0.js",
+              "start": 510.029269,
+              "status": 200,
+              "end": 510.048233,
+              "encodedBytes": 9266
+            },
+            {
+              "path": "/assets/index-f_Ma0cVP.css",
+              "start": 510.029379,
+              "status": 200,
+              "end": 510.049806,
+              "encodedBytes": 34597
+            },
+            {
+              "path": "/api/config",
+              "start": 510.099468,
+              "status": 200,
+              "end": 510.102671,
+              "encodedBytes": 121
+            },
+            {
+              "path": "/api/visitors/config",
+              "start": 510.099787,
+              "status": 200,
+              "end": 510.104685,
+              "encodedBytes": 1115
+            },
+            {
+              "path": "/assets/open-sans-latin-700-normal-CceUhp2e.woff2",
+              "start": 510.10071,
+              "status": 200,
+              "end": 510.122278,
+              "encodedBytes": 19239
+            },
+            {
+              "path": "/assets/open-sans-latin-400-normal-Bk63H6sG.woff2",
+              "start": 510.100827,
+              "status": 200,
+              "end": 510.377934,
+              "encodedBytes": 19675
+            },
+            {
+              "path": "/api/live/workspace",
+              "start": 510.117044,
+              "status": 200,
+              "end": 510.381341,
+              "encodedBytes": 2373393
+            },
+            {
+              "path": "/assets/open-sans-latin-600-normal-Cp4N6AwT.woff2",
+              "start": 510.433968,
+              "status": 200,
+              "end": 510.467406,
+              "encodedBytes": 19655
+            },
+            {
+              "path": "/api/live/automation/v3/operations",
+              "start": 510.456139,
+              "status": 200,
+              "end": 510.466461,
+              "encodedBytes": 1098
+            },
+            {
+              "path": "/assets/AutomationWorkspace-tdSsW_jg.js",
+              "start": 510.471152,
+              "status": 200,
+              "end": 510.480045,
+              "encodedBytes": 90124
+            },
+            {
+              "path": "/assets/repricer-CNgai1XA.js",
+              "start": 510.472086,
+              "status": 200,
+              "end": 510.480475,
+              "encodedBytes": 26223
+            },
+            {
+              "path": "/assets/schemas-eiNm5J5O.js",
+              "start": 510.472256,
+              "status": 200,
+              "end": 510.481153,
+              "encodedBytes": 91277
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 510.862799,
+              "status": 200,
+              "end": 510.895557,
+              "encodedBytes": 39136
+            },
+            {
+              "path": "/api/live/automation/v3/details",
+              "start": 511.578545,
+              "status": 200,
+              "end": 511.610962,
+              "encodedBytes": 39208
+            }
+          ],
+          "productsMs": 245.4988000000012,
+          "nextPageMs": 214.01499999999942,
+          "network": [],
+          "metrics": [
+            {
+              "name": "Nodes",
+              "value": 1636
+            },
+            {
+              "name": "LayoutDuration",
+              "value": 0.060795
+            },
+            {
+              "name": "ScriptDuration",
+              "value": 0.592332
+            },
+            {
+              "name": "TaskDuration",
+              "value": 0.796414
+            },
+            {
+              "name": "JSHeapUsedSize",
+              "value": 26251532
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "ms": 21.975800000000163,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1143967744,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.832699999999022,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1151102976,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.586200000005192,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 15000,
+            "system": 0
+          },
+          "sampledRss": 1153871872,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 20.83169999999518,
+          "bytes": 467,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1158889472,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 17.978699999992386,
+          "bytes": 471,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 0,
+            "system": 0
+          },
+          "sampledRss": 1161658368,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "recommendations": [
+        {
+          "ms": 32.26929999999993,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 1167609856,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 71.55479999999807,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 125000,
+            "system": 15000
+          },
+          "sampledRss": 1116848128,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 36.24689999999828,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1132113920,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 32.15110000000277,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1147310080,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 33.92940000000817,
+          "bytes": 2372,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1163161600,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "approvals": [
+        {
+          "ms": 73.75990000000456,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 203000,
+            "system": 0
+          },
+          "sampledRss": 1116844032,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 33.42740000000049,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledRss": 1129013248,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 33.60340000000724,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1142546432,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 36.246200000008685,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1157869568,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        },
+        {
+          "ms": 35.40270000000601,
+          "bytes": 2846,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 31000,
+            "system": 0
+          },
+          "sampledRss": 1165824000,
+          "protocolQueries": 4,
+          "protocolRpcs": 5
+        }
+      ],
+      "history": [
+        {
+          "ms": 12.67709999998624,
+          "bytes": 20449,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 32000,
+            "system": 0
+          },
+          "sampledRss": 1116844032,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 12.709099999992759,
+          "bytes": 20708,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1129013248,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 12.8521999999939,
+          "bytes": 20967,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1142546432,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 12.61030000000028,
+          "bytes": 21226,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1153101824,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        },
+        {
+          "ms": 13.080900000000838,
+          "bytes": 21485,
+          "contentEncoding": "identity",
+          "cpuMicros": {
+            "user": 16000,
+            "system": 0
+          },
+          "sampledRss": 1165824000,
+          "protocolQueries": 2,
+          "protocolRpcs": 1
+        }
+      ]
+    }
+  ]
+}

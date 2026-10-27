@@ -42,6 +42,9 @@ const legacy = process.env.R325_PROFILE === "baseline",
   label = legacy ? "baseline" : "optimized";
 const results: unknown[] = [];
 const reportLabel = process.env.R325_RUN ?? label;
+const assetDirectory =
+  process.env.R325_ASSETS ?? (legacy ? ".testdata/r325-baseline-dist" : "dist");
+const reportPrefix = process.env.R325_REPORT_PREFIX ?? "r325-application";
 it("profiles complete application HTTP and built UI with retained histories and shared populated tenants", async () => {
   const runAt = new Date().toISOString();
   vi.stubEnv("APP_MODE", "live");
@@ -105,19 +108,9 @@ it("profiles complete application HTTP and built UI with retained histories and 
       app.use(
         createApp(new FixtureStore(path.join(directory, "workspace.json"))),
       );
-      app.use(
-        express.static(
-          path.resolve(legacy ? ".testdata/r325-baseline-dist" : "dist"),
-        ),
-      );
+      app.use(express.static(path.resolve(assetDirectory)));
       app.get(/^(?!\/api\/).*/, (_req, res) =>
-        res.sendFile(
-          path.resolve(
-            legacy
-              ? ".testdata/r325-baseline-dist/index.html"
-              : "dist/index.html",
-          ),
-        ),
+        res.sendFile(path.resolve(path.join(assetDirectory, "index.html"))),
       );
       const server = app.listen(0, "127.0.0.1");
       await new Promise<void>((r) => server.once("listening", r));
@@ -222,6 +215,34 @@ it("profiles complete application HTTP and built UI with retained histories and 
           page.on("pageerror", (e) => errors.push(e.message));
           const cdp = await context.newCDPSession(page);
           await cdp.send("Performance.enable");
+          await cdp.send("Network.enable");
+          const networkTrace = new Map<
+            string,
+            {
+              path: string;
+              start: number;
+              end?: number;
+              status?: number;
+              encodedBytes?: number;
+            }
+          >();
+          cdp.on("Network.requestWillBeSent", (e) => {
+            networkTrace.set(e.requestId, {
+              path: new URL(e.request.url).pathname,
+              start: e.timestamp,
+            });
+          });
+          cdp.on("Network.responseReceived", (e) => {
+            const item = networkTrace.get(e.requestId);
+            if (item) item.status = e.response.status;
+          });
+          cdp.on("Network.loadingFinished", (e) => {
+            const item = networkTrace.get(e.requestId);
+            if (item) {
+              item.end = e.timestamp;
+              item.encodedBytes = e.encodedDataLength;
+            }
+          });
           const firstDetails = legacy
             ? undefined
             : page.waitForResponse(
@@ -289,11 +310,14 @@ it("profiles complete application HTTP and built UI with retained histories and 
                 decodedBodySize: (e as PerformanceResourceTiming)
                   .decodedBodySize,
                 duration: e.duration,
+                startTime: e.startTime,
+                responseEnd: (e as PerformanceResourceTiming).responseEnd,
               })),
           );
           expect(errors).toEqual([]);
           ui.push({
             overviewMs,
+            networkTrace: [...networkTrace.values()],
             productsMs,
             nextPageMs,
             network,
@@ -519,16 +543,21 @@ it("profiles complete application HTTP and built UI with retained histories and 
           history,
         });
         await writeFile(
-          `reports/r325-application-${reportLabel}.json`,
+          `reports/${reportPrefix}-${reportLabel}.json`,
           JSON.stringify(
             {
               at: runAt,
               fixtureClock: "2026-10-13T10:00:00Z",
               label,
+              reportLabel,
+              assetDirectory,
+              loadContract: legacy
+                ? "full snapshot/direct actions"
+                : "bootstrap/durable prepare+resume",
               scope:
                 "Complete createApp middleware/live router/load/authentication code with synthetic session and Supabase SDK transport; actual PGlite SQL/RLS, built real Chromium UI. No managed Auth/PostgREST/cloud/workers. PGlite serializes SQL and is not production pool throughput.",
               method:
-                "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. Baseline old built assets and full snapshot; optimized current assets/bootstrap/durable prepare+resume. Query/RPC counts are protocol calls, not internal SQL.",
+                "Each size: one discarded HTTP/action warmup, five samples; five fresh browser contexts. Actual identity HTTP bytes, CDP network/cumulative durations and sampled heap/RSS; no peak-memory/p95 claims. assetDirectory and loadContract identify the selected UI and backend transport independently. Query/RPC counts are protocol calls, not internal SQL. Clock-controlled page ResourceTiming may be empty; use networkTrace for browser requests.",
               results,
             },
             null,

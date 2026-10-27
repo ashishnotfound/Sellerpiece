@@ -296,6 +296,15 @@ test("emergency stop remains visible while recovery checking is stalled", async 
   page,
 }) => {
   const f = await r3Application();
+  let moduleRequested = false;
+  page.on("request", (r) => {
+    if (
+      /\/AutomationWorkspace(?:\.tsx|-[^/]+\.js)/.test(
+        new URL(r.url()).pathname,
+      )
+    )
+      moduleRequested = true;
+  });
   let release!: () => void;
   const wait = new Promise<void>((r) => {
     release = r;
@@ -308,6 +317,13 @@ test("emergency stop remains visible while recovery checking is stalled", async 
     });
     await page.clock.setFixedTime(new Date("2026-10-13T10:00:00Z"));
     await page.goto("/#Repricer");
+    await expect.poll(() => moduleRequested, { timeout: 1500 }).toBe(true);
+    await expect(
+      page.getByRole("button", { name: "Safety controls", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Products", exact: true }),
+    ).toHaveCount(0);
     const stop = page.getByRole("button", {
       name: "Emergency stop all",
       exact: true,

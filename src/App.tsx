@@ -52,11 +52,11 @@ const LocalBulkBuilder = lazy(() =>
 const Research = lazy(() =>
   import("./pages/Research").then((m) => ({ default: m.Research })),
 );
-const AutomationWorkspace = lazy(() =>
+const loadAutomationWorkspace = () =>
   import("./pages/AutomationWorkspace").then((m) => ({
     default: m.AutomationWorkspace,
-  })),
-);
+  }));
+const AutomationWorkspace = lazy(loadAutomationWorkspace);
 const nav = [
   { name: "Dashboard", icon: LayoutDashboard, group: "ANALYTICS" },
   { name: "Products", icon: Package },
@@ -119,6 +119,24 @@ export default function App() {
       : "Dashboard",
   );
   const [view, setView] = useState<DashboardView>("Tiles");
+  const [automationModule, setAutomationModule] = useState<Awaited<
+    ReturnType<typeof loadAutomationWorkspace>
+  > | null>(null);
+  useEffect(() => {
+    if (!["Repricer", "PPC Manager", "PPC Automation"].includes(page)) return;
+    let current = true;
+    // Load code during reconciliation; the editing workspace still mounts only
+    // after the existing authority/recovery gates below have cleared.
+    void loadAutomationWorkspace()
+      .then((module) => {
+        if (current) setAutomationModule(module);
+      })
+      .catch(() => {}); // The normal lazy boundary retains import error handling.
+    return () => {
+      current = false;
+    };
+  }, [page]);
+  const AutomationPage = automationModule?.default ?? AutomationWorkspace;
   const listingPage =
     page === "Listing Manager" ||
     page === "Create Listing" ||
@@ -313,7 +331,7 @@ export default function App() {
             <Suspense
               fallback={<p role="status">Loading automation workspace…</p>}
             >
-              <AutomationWorkspace key={page} page={page} />
+              <AutomationPage key={page} page={page} />
             </Suspense>
           ) : page === "Expenses" ? (
             <Expenses />
