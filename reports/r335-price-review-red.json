@@ -1,0 +1,187 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "E:\\sellerboard\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/recommendation-operations.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "E:\\sellerboard\\playwright.config.ts",
+    "rootDir": "E:/sellerboard/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "E:/sellerboard/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "E:/sellerboard/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "E:\\sellerboard\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "E:\\sellerboard\\tests\\e2e",
+        "snapshotDir": "E:\\sellerboard\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5174",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "recommendation-operations.spec.ts",
+      "file": "recommendation-operations.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "job results show checkpoint staleness, explicitly regenerate and record an individual review without price execution",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11568,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first()\nExpected substring: \u001b[32m\"Current proposal: ₹100.00 → ₹90.00 (INR)\"\u001b[39m\nReceived string:    \u001b[31m\"audit-15 · current · Current manual review checks pass; approval revalidates again. Live execution remains disabled.Regenerate this listingRecord individual approvalReject current recommendation\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <li>…</li>\u001b[22m\n\u001b[2m       - unexpected value \"audit-15 · current · Current manual review checks pass; approval revalidates again. Live execution remains disabled.Regenerate this listingRecord individual approvalReject current recommendation\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first()\nExpected substring: \u001b[32m\"Current proposal: ₹100.00 → ₹90.00 (INR)\"\u001b[39m\nReceived string:    \u001b[31m\"audit-15 · current · Current manual review checks pass; approval revalidates again. Live execution remains disabled.Regenerate this listingRecord individual approvalReject current recommendation\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <li>…</li>\u001b[22m\n\u001b[2m       - unexpected value \"audit-15 · current · Current manual review checks pass; approval revalidates again. Live execution remains disabled.Regenerate this listingRecord individual approvalReject current recommendation\"\u001b[22m\n\n    at E:\\sellerboard\\tests\\e2e\\recommendation-operations.spec.ts:142:25",
+                    "location": {
+                      "file": "E:\\sellerboard\\tests\\e2e\\recommendation-operations.spec.ts",
+                      "column": 25,
+                      "line": 142
+                    },
+                    "snippet": "  140 |     ).rows[0].data;\n  141 |     const currency = proposal.decision!.binding.currency;\n> 142 |     await expect(first).toContainText(\n      |                         ^\n  143 |       `Current proposal: ${money(Number(proposal.before), currency)} → ${money(Number(proposal.after), currency)} (${currency})`,\n  144 |     );\n  145 |     await expect(first).toContainText(proposal.reason);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "E:\\sellerboard\\tests\\e2e\\recommendation-operations.spec.ts",
+                        "column": 25,
+                        "line": 142
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first()\nExpected substring: \u001b[32m\"Current proposal: ₹100.00 → ₹90.00 (INR)\"\u001b[39m\nReceived string:    \u001b[31m\"audit-15 · current · Current manual review checks pass; approval revalidates again. Live execution remains disabled.Regenerate this listingRecord individual approvalReject current recommendation\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first() with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Background recommendation jobs' }).getByRole('region', { name: 'Current recommendation review' }).getByRole('listitem').first()\u001b[22m\n\u001b[2m    14 × locator resolved to <li>…</li>\u001b[22m\n\u001b[2m       - unexpected value \"audit-15 · current · Current manual review checks pass; approval revalidates again. Live execution remains disabled.Regenerate this listingRecord individual approvalReject current recommendation\"\u001b[22m\n\n\n  140 |     ).rows[0].data;\n  141 |     const currency = proposal.decision!.binding.currency;\n> 142 |     await expect(first).toContainText(\n      |                         ^\n  143 |       `Current proposal: ${money(Number(proposal.before), currency)} → ${money(Number(proposal.after), currency)} (${currency})`,\n  144 |     );\n  145 |     await expect(first).toContainText(proposal.reason);\n    at E:\\sellerboard\\tests\\e2e\\recommendation-operations.spec.ts:142:25"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-27T14:55:22.261Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "E:\\sellerboard\\test-results\\recommendation-operations--f85d6-iew-without-price-execution\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "E:\\sellerboard\\test-results\\recommendation-operations--f85d6-iew-without-price-execution\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "E:\\sellerboard\\tests\\e2e\\recommendation-operations.spec.ts",
+                    "column": 25,
+                    "line": 142
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "42f6cf04013a1db821d6-327968bbece374a5b5be",
+          "file": "recommendation-operations.spec.ts",
+          "line": 12,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-27T14:55:00.316Z",
+    "duration": 34309.491,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

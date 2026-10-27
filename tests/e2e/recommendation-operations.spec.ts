@@ -8,6 +8,7 @@ import {
   regenerateJobResult,
 } from "../../server/recommendation-review";
 import { saveNormalizedAction } from "../../server/automation-v3-actions";
+import { money } from "../../src/domain/finance";
 test("job results show checkpoint staleness, explicitly regenerate and record an individual review without price execution", async ({
   page,
 }) => {
@@ -131,6 +132,19 @@ test("job results show checkpoint staleness, explicitly regenerate and record an
       .getByRole("button", { name: "Regenerate this listing", exact: true })
       .click();
     await expect(first).toContainText(selectedProduct + " · current");
+    const proposal = (
+      await f.db.query<{
+        data: import("../../src/domain/automation-types").Proposal;
+      }>(
+        "select data from automation_v3_records where kind='proposals' and entity_id=$1 order by (data->>'revision')::int desc limit 1",
+        [selectedProduct],
+      )
+    ).rows[0].data;
+    const currency = proposal.decision!.binding!.currency;
+    await expect(first).toContainText(
+      `Current proposal: ${money(Number(proposal.before), currency)} → ${money(Number(proposal.after), currency)} (${currency})`,
+    );
+    await expect(first).toContainText(proposal.reason);
     await first
       .getByRole("button", { name: "Record individual approval", exact: true })
       .click();

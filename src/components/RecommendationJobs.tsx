@@ -3,6 +3,7 @@ import { request } from "../api";
 import { useWorkspace } from "../context";
 import type { JobProgress } from "../../server/recommendation-worker";
 import type { JobReview } from "../../server/recommendation-review";
+import { money } from "../domain/finance";
 
 const endpoint = "/api/live/automation/v3/jobs";
 export function RecommendationJobs({ selected }: { selected: string[] }) {
@@ -448,6 +449,29 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
                 {review.rows.map((row) => (
                   <li key={row.savedProposalId}>
                     {row.productId} · {row.assessment} · {row.reason}
+                    {row.current && (
+                      <p>
+                        {row.current.decision?.binding?.currency ? (
+                          <>
+                            Current proposal:{" "}
+                            {money(
+                              row.current.before,
+                              row.current.decision.binding.currency,
+                            )}{" "}
+                            →{" "}
+                            {money(
+                              row.current.after,
+                              row.current.decision.binding.currency,
+                            )}{" "}
+                            ({row.current.decision.binding.currency})
+                          </>
+                        ) : (
+                          "Current proposal currency unavailable"
+                        )}
+                        {" · "}
+                        {row.current.reason}
+                      </p>
+                    )}
                     <button
                       className="button"
                       disabled={pending || busy || stopping}
@@ -463,7 +487,8 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
                             pending ||
                             busy ||
                             stopping ||
-                            row.assessment !== "current"
+                            row.assessment !== "current" ||
+                            !row.current.decision?.binding?.currency
                           }
                           onClick={() => void decide(row, true)}
                         >
