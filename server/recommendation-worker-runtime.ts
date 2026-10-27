@@ -2,6 +2,11 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import type { Rpc } from "./automation-v3-repository";
 import { processRecommendationChunk } from "./recommendation-worker";
+import {
+  residentPolicy,
+  runResidentLoop,
+  type ResidentEvent,
+} from "./recommendation-resident";
 
 /** Explicit developer invocation only. No dotenv or worker import side effects. */
 export function workerDevelopmentConfig(env: NodeJS.ProcessEnv) {
@@ -56,8 +61,11 @@ export function workerDevelopmentConfig(env: NodeJS.ProcessEnv) {
 export async function runDevelopmentWorker(
   env: NodeJS.ProcessEnv,
   signal: AbortSignal,
+  options: { resident?: boolean; emit?: (event: ResidentEvent) => void } = {},
 ) {
   const config = workerDevelopmentConfig(env);
+  const policy = options.resident ? residentPolicy(env) : null;
+  if (signal.aborted) return;
   const sql = (query: string): Promise<string> =>
     new Promise((resolve, reject) => {
       const child = spawn(
@@ -168,11 +176,35 @@ export async function runDevelopmentWorker(
     return (value === "" ? null : JSON.parse(value)) as T;
   };
   const lanes = Array.from({ length: config.concurrency }, () => randomUUID());
-  await Promise.all(
+  const shutdown = new AbortController();
+  const stop = () => shutdown.abort();
+  signal.addEventListener("abort", stop, { once: true });
+  if (signal.aborted) stop();
+  const outcomes = await Promise.allSettled(
     lanes.map(async (owner) => {
-      for (let n = 0; n < config.turns && !signal.aborted; n++)
-        if ((await processRecommendationChunk(rpc, owner, signal)) === null)
-          break;
+      try {
+        if (policy)
+          return await runResidentLoop(
+            (id, s) => processRecommendationChunk(rpc, id, s),
+            owner,
+            shutdown.signal,
+            policy,
+            { emit: options.emit },
+          );
+        for (let n = 0; n < config.turns && !shutdown.signal.aborted; n++)
+          if (
+            (await processRecommendationChunk(rpc, owner, shutdown.signal)) ===
+            null
+          )
+            break;
+      } catch (error) {
+        stop();
+        throw error;
+      }
     }),
   );
+  signal.removeEventListener("abort", stop);
+  const failure = outcomes.find((x) => x.status === "rejected");
+  if (failure?.status === "rejected") throw failure.reason;
+  return outcomes.map((x) => (x.status === "fulfilled" ? x.value : undefined));
 }
