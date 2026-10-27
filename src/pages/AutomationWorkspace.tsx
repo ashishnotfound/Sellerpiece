@@ -38,6 +38,11 @@ import {
   type FormField,
 } from "../components/AutomationForm";
 type Page = "Repricer" | "PPC Manager" | "PPC Automation";
+const RecommendationJobs = lazy(() =>
+  import("../components/RecommendationJobs").then((m) => ({
+    default: m.RecommendationJobs,
+  })),
+);
 const PpcPerformanceChart = lazy(() =>
   import("../components/PpcPerformanceChart").then((m) => ({
     default: m.PpcPerformanceChart,
@@ -835,7 +840,15 @@ export function AutomationWorkspace({ page }: { page: Page }) {
   }
   const tabs =
     page === "Repricer"
-      ? ["Overview", "Products", "Rules", "History", "Settings", "Approvals"]
+      ? [
+          "Overview",
+          "Products",
+          "Rules",
+          "History",
+          "Settings",
+          "Approvals",
+          ...(workspace.automationV3 ? ["Background jobs"] : []),
+        ]
       : page === "PPC Manager"
         ? [
             "Overview",
@@ -1219,6 +1232,13 @@ export function AutomationWorkspace({ page }: { page: Page }) {
               authorized accounts.
             </p>
           </div>
+        ) : tab === "Background jobs" ? (
+          <Suspense fallback={<p role="status">Loading jobs…</p>}>
+            <RecommendationJobs
+              key={workspace.tenantId + workspace.automationV3?.actorId}
+              selected={selected}
+            />
+          </Suspense>
         ) : tab === "Approvals" ? (
           <>
             {approvalHistory.busy && (

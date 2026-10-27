@@ -409,17 +409,15 @@ liveRouter.get("/automation/v3/jobs", async (req, res) => {
 liveRouter.post("/automation/v3/jobs", async (req, res) => {
   const id = identity(res),
     input = recommendationSubmission.parse(req.body);
-  res
-    .status(201)
-    .json(
-      await automationRpc()("recommendation_job_submit", {
-        p_tenant: id.tenantId,
-        p_actor: id.userId,
-        p_key: input.key,
-        p_products: input.productIds,
-        p_semantics: input.semantics,
-      }),
-    );
+  res.status(201).json(
+    await automationRpc()("recommendation_job_submit", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_key: input.key,
+      p_products: input.productIds,
+      p_semantics: input.semantics,
+    }),
+  );
 });
 liveRouter.get("/automation/v3/jobs/:id", async (req, res) => {
   const id = identity(res),
@@ -432,6 +430,24 @@ liveRouter.get("/automation/v3/jobs/:id", async (req, res) => {
     }),
   );
 });
+liveRouter.get("/automation/v3/jobs/:id/results", async (req, res) => {
+  const id = identity(res),
+    job = z.uuid().parse(req.params.id),
+    q = z
+      .object({
+        checkpoint: z.coerce.number().int().min(0).max(7499).default(0),
+      })
+      .strict()
+      .parse(req.query);
+  res.json(
+    await automationRpc()("recommendation_job_results", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_id: job,
+      p_checkpoint: q.checkpoint,
+    }),
+  );
+});
 liveRouter.post("/automation/v3/jobs/:id/cancel", async (req, res) => {
   const id = identity(res),
     job = z.uuid().parse(req.params.id);
@@ -441,6 +457,19 @@ liveRouter.post("/automation/v3/jobs/:id/cancel", async (req, res) => {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_id: job,
+    }),
+  );
+});
+liveRouter.post("/automation/v3/jobs/:id/retry", async (req, res) => {
+  const id = identity(res),
+    job = z.uuid().parse(req.params.id),
+    input = z.object({ key: z.uuid() }).strict().parse(req.body);
+  res.json(
+    await automationRpc()("recommendation_job_retry", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_id: job,
+      p_key: input.key,
     }),
   );
 });

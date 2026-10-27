@@ -83,6 +83,13 @@ it("gates durable jobs off by default and derives submission/status/cancel scope
       "utf8",
     ),
   );
+  for (const file of [
+    "20261027083913_automation_r33_retry_policy_guard.sql",
+    "20261027085251_automation_r33_retained_job_receipts.sql",
+  ])
+    await persisted.db.exec(
+      await readFile("supabase/migrations/" + file, "utf8"),
+    );
   process.env.SELLERPIECE_R33_ENABLED = "true";
   state.role = "owner";
   state.rpc.mockImplementation(
