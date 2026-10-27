@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
+import { readFile } from "node:fs/promises";
 const state = vi.hoisted(() => ({ role: "owner", rpc: vi.fn() }));
 vi.mock("../server/supabase", async () => {
   const real =
@@ -71,6 +72,53 @@ const send = (input: unknown = body, origin?: string) =>
     },
     body: JSON.stringify(input),
   });
+it("gates durable jobs off by default and derives submission/status/cancel scope from the session", async () => {
+  const endpoint = url + "/api/live/automation/v3/jobs";
+  process.env.SELLERPIECE_R3_ENABLED = "true";
+  delete process.env.SELLERPIECE_R33_ENABLED;
+  expect((await fetch(endpoint)).status).toBe(404);
+  await persisted.db.exec(
+    await readFile(
+      "supabase/migrations/20261027074907_automation_r33_recommendation_jobs.sql",
+      "utf8",
+    ),
+  );
+  process.env.SELLERPIECE_R33_ENABLED = "true";
+  state.role = "owner";
+  state.rpc.mockImplementation(
+    async (name: string, args: Record<string, unknown>) => ({
+      data: await persisted.rpc(name, args),
+      error: null,
+    }),
+  );
+  const post = (suffix: string, input: unknown) =>
+    fetch(endpoint + suffix, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Expected-Actor": persisted.user,
+      },
+      body: JSON.stringify(input),
+    });
+  const input = {
+    key: crypto.randomUUID(),
+    productIds: ["audit-0"],
+    semantics: "independent_batches",
+  };
+  expect((await post("", { ...input, tenantId: "foreign" })).status).toBe(400);
+  const created = await post("", input);
+  expect(created.status).toBe(201);
+  const job = await created.json();
+  expect(job.state).toBe("queued");
+  expect((await (await fetch(endpoint + "/" + job.id)).json()).id).toBe(job.id);
+  state.role = "viewer";
+  expect((await post("/" + job.id + "/cancel", {})).status).toBe(403);
+  state.role = "owner";
+  expect((await (await post("/" + job.id + "/cancel", {})).json()).state).toBe(
+    "cancelled",
+  );
+  delete process.env.SELLERPIECE_R33_ENABLED;
+});
 it("prepares, discovers, resumes and cancels durable requests without exposing bodies", async () => {
   await persisted.db.exec("begin");
   try {

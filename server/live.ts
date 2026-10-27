@@ -38,6 +38,7 @@ import {
 } from "./automation-v325-operations";
 import { normalizedActive } from "./automation-authority";
 import { reprice } from "../src/domain/repricer";
+import { recommendationSubmission } from "./recommendation-jobs";
 import {
   saveNormalizedAction,
   normalizedActionRequest,
@@ -382,6 +383,66 @@ liveRouter.get("/automation/v3/history", async (req, res) => {
       status: 503,
     });
   res.set("Cache-Control", "no-store").json(result.data);
+});
+liveRouter.use("/automation/v3/jobs", (_req, res, next) => {
+  if (
+    process.env.SELLERPIECE_R3_ENABLED !== "true" ||
+    process.env.SELLERPIECE_R33_ENABLED !== "true"
+  )
+    return res
+      .status(404)
+      .json({ error: "Background recommendations are not enabled" });
+  res.set("Cache-Control", "no-store");
+  next();
+});
+liveRouter.get("/automation/v3/jobs", async (req, res) => {
+  z.object({}).strict().parse(req.query);
+  const id = identity(res);
+  res.json(
+    await automationRpc()("recommendation_job_status", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_id: null,
+    }),
+  );
+});
+liveRouter.post("/automation/v3/jobs", async (req, res) => {
+  const id = identity(res),
+    input = recommendationSubmission.parse(req.body);
+  res
+    .status(201)
+    .json(
+      await automationRpc()("recommendation_job_submit", {
+        p_tenant: id.tenantId,
+        p_actor: id.userId,
+        p_key: input.key,
+        p_products: input.productIds,
+        p_semantics: input.semantics,
+      }),
+    );
+});
+liveRouter.get("/automation/v3/jobs/:id", async (req, res) => {
+  const id = identity(res),
+    job = z.uuid().parse(req.params.id);
+  res.json(
+    await automationRpc()("recommendation_job_status", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_id: job,
+    }),
+  );
+});
+liveRouter.post("/automation/v3/jobs/:id/cancel", async (req, res) => {
+  const id = identity(res),
+    job = z.uuid().parse(req.params.id);
+  z.object({}).strict().parse(req.body);
+  res.json(
+    await automationRpc()("recommendation_job_cancel", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+      p_id: job,
+    }),
+  );
 });
 liveRouter.use("/automation/v3/operations", (_req, res, next) => {
   if (process.env.SELLERPIECE_R3_ENABLED !== "true")
