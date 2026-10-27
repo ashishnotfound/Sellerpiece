@@ -39,6 +39,12 @@ import {
 import { normalizedActive } from "./automation-authority";
 import { reprice } from "../src/domain/repricer";
 import { recommendationSubmission } from "./recommendation-jobs";
+import { reviewJobResults, regenerateJobResult } from "./recommendation-review";
+import {
+  diagnosticCategory,
+  recordJobDiagnostic,
+  jobDiagnostics,
+} from "./recommendation-diagnostics";
 import {
   saveNormalizedAction,
   normalizedActionRequest,
@@ -61,6 +67,44 @@ function automationRpc(): Rpc {
   };
 }
 export const liveRouter = express.Router();
+function jobRpc(id: Identity): Rpc {
+  const rpc = automationRpc();
+  return async <T>(name: string, args: Record<string, unknown>) => {
+    const start = performance.now();
+    try {
+      const result = await rpc<T>(name, args);
+      recordJobDiagnostic(id.tenantId, undefined, performance.now() - start);
+      return result;
+    } catch (error) {
+      const category = diagnosticCategory(error);
+      recordJobDiagnostic(id.tenantId, category, performance.now() - start);
+      console.warn(
+        JSON.stringify({
+          event: "recommendation_request_rejected",
+          entryPoint: "authenticated_api",
+          correlationId: randomUUID(),
+          tenantId: id.tenantId,
+          category,
+        }),
+      );
+      throw Object.assign(
+        new Error("Recommendation request rejected (" + category + ")"),
+        {
+          status:
+            category === "authorization"
+              ? 403
+              : category === "infrastructure"
+                ? 503
+                : category === "invalid_request"
+                  ? (error as { status?: number }).status === 409
+                    ? 409
+                    : 400
+                  : 409,
+        },
+      );
+    }
+  };
+}
 liveRouter.use((req, res, next) => {
   if (process.env.APP_MODE !== "live")
     return res.status(404).json({ error: "Live mode is disabled" });
@@ -399,18 +443,39 @@ liveRouter.get("/automation/v3/jobs", async (req, res) => {
   z.object({}).strict().parse(req.query);
   const id = identity(res);
   res.json(
-    await automationRpc()("recommendation_job_status", {
+    await jobRpc(id)("recommendation_job_status", {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_id: null,
     }),
   );
 });
+liveRouter.get("/automation/v3/jobs/operations", async (req, res) => {
+  z.object({}).strict().parse(req.query);
+  const id = identity(res);
+  res.json({
+    durable: await jobRpc(id)("recommendation_job_operations", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+    }),
+    processLocal: jobDiagnostics(id.tenantId),
+  });
+});
+liveRouter.post("/automation/v3/jobs/maintenance", async (req, res) => {
+  z.object({}).strict().parse(req.body);
+  const id = identity(res);
+  res.json({
+    archived: await jobRpc(id)("recommendation_job_prune", {
+      p_tenant: id.tenantId,
+      p_actor: id.userId,
+    }),
+  });
+});
 liveRouter.post("/automation/v3/jobs", async (req, res) => {
   const id = identity(res),
     input = recommendationSubmission.parse(req.body);
   res.status(201).json(
-    await automationRpc()("recommendation_job_submit", {
+    await jobRpc(id)("recommendation_job_submit", {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_key: input.key,
@@ -423,7 +488,7 @@ liveRouter.get("/automation/v3/jobs/:id", async (req, res) => {
   const id = identity(res),
     job = z.uuid().parse(req.params.id);
   res.json(
-    await automationRpc()("recommendation_job_status", {
+    await jobRpc(id)("recommendation_job_status", {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_id: job,
@@ -440,7 +505,7 @@ liveRouter.get("/automation/v3/jobs/:id/results", async (req, res) => {
       .strict()
       .parse(req.query);
   res.json(
-    await automationRpc()("recommendation_job_results", {
+    await jobRpc(id)("recommendation_job_results", {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_id: job,
@@ -448,12 +513,54 @@ liveRouter.get("/automation/v3/jobs/:id/results", async (req, res) => {
     }),
   );
 });
+liveRouter.get("/automation/v3/jobs/:id/review", async (req, res) => {
+  const id = identity(res),
+    job = z.uuid().parse(req.params.id),
+    q = z
+      .object({
+        checkpoint: z.coerce.number().int().min(0).max(7499).default(0),
+      })
+      .strict()
+      .parse(req.query);
+  res.json(
+    await reviewJobResults(
+      jobRpc(id),
+      id.tenantId,
+      id.userId,
+      job,
+      q.checkpoint,
+    ),
+  );
+});
+liveRouter.post("/automation/v3/jobs/:id/regenerate", async (req, res) => {
+  const id = identity(res),
+    job = z.uuid().parse(req.params.id),
+    q = z
+      .object({
+        checkpoint: z.number().int().min(0).max(7499),
+        proposalId: z.uuid(),
+        eventId: z.uuid(),
+      })
+      .strict()
+      .parse(req.body);
+  res.json(
+    await regenerateJobResult(
+      jobRpc(id),
+      id.tenantId,
+      id.userId,
+      job,
+      q.checkpoint,
+      q.proposalId,
+      q.eventId,
+    ),
+  );
+});
 liveRouter.post("/automation/v3/jobs/:id/cancel", async (req, res) => {
   const id = identity(res),
     job = z.uuid().parse(req.params.id);
   z.object({}).strict().parse(req.body);
   res.json(
-    await automationRpc()("recommendation_job_cancel", {
+    await jobRpc(id)("recommendation_job_cancel", {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_id: job,
@@ -465,7 +572,7 @@ liveRouter.post("/automation/v3/jobs/:id/retry", async (req, res) => {
     job = z.uuid().parse(req.params.id),
     input = z.object({ key: z.uuid() }).strict().parse(req.body);
   res.json(
-    await automationRpc()("recommendation_job_retry", {
+    await jobRpc(id)("recommendation_job_retry", {
       p_tenant: id.tenantId,
       p_actor: id.userId,
       p_id: job,

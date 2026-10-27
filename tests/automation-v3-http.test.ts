@@ -21,6 +21,7 @@ vi.mock("../server/supabase", async () => {
 });
 import { liveRouter } from "../server/live";
 import { r3Application } from "./fixtures/r3-application";
+import { processRecommendationChunk } from "../server/recommendation-worker";
 let persisted: Awaited<ReturnType<typeof r3Application>>;
 beforeAll(async () => {
   persisted = await r3Application();
@@ -124,6 +125,66 @@ it("gates durable jobs off by default and derives submission/status/cancel scope
   expect((await (await post("/" + job.id + "/cancel", {})).json()).state).toBe(
     "cancelled",
   );
+  await persisted.db.exec(
+    await readFile(
+      "supabase/migrations/20261027135757_automation_r335_operations.sql",
+      "utf8",
+    ),
+  );
+  const operations = await fetch(endpoint + "/operations");
+  expect(operations.status).toBe(200);
+  expect((await operations.json()).durable.cancelled).toBe(1);
+  expect((await fetch(endpoint + "/operations?tenantId=foreign")).status).toBe(
+    400,
+  );
+  expect(
+    (await post("/maintenance", { arbitraryTable: "products" })).status,
+  ).toBe(400);
+  state.role = "viewer";
+  expect((await post("/maintenance", {})).status).toBe(403);
+  state.role = "owner";
+  expect((await post("/maintenance", {})).status).toBe(200);
+  await persisted.db.exec("begin");
+  try {
+    const complete = await (
+      await post("", { ...input, key: crypto.randomUUID() })
+    ).json();
+    await processRecommendationChunk(persisted.rpc, crypto.randomUUID());
+    const saved = await (
+      await fetch(endpoint + "/" + complete.id + "/results?checkpoint=0")
+    ).json();
+    const proposalId = saved.receipt.changes.find(
+      (c: { kind: string }) => c.kind === "proposals",
+    ).data.id;
+    expect(
+      (await fetch(endpoint + "/" + complete.id + "/review?checkpoint=0"))
+        .status,
+    ).toBe(200);
+    const regenerate = {
+      checkpoint: 0,
+      proposalId,
+      eventId: crypto.randomUUID(),
+    };
+    state.role = "viewer";
+    expect(
+      (await post("/" + complete.id + "/regenerate", regenerate)).status,
+    ).toBe(403);
+    state.role = "owner";
+    expect(
+      (
+        await post("/" + complete.id + "/regenerate", {
+          ...regenerate,
+          tenantId: "foreign",
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await post("/" + complete.id + "/regenerate", regenerate)).status,
+    ).toBe(200);
+  } finally {
+    state.role = "owner";
+    await persisted.db.exec("rollback");
+  }
   delete process.env.SELLERPIECE_R33_ENABLED;
 });
 it("prepares, discovers, resumes and cancels durable requests without exposing bodies", async () => {
