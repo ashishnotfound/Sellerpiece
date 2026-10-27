@@ -23,11 +23,13 @@ export type JobProgress = {
   failure: string | null;
   receipt: string | null;
   lastEvent: string | null;
+  checkpointCount: number;
 };
 type Claim = { id: string; tenant: string; owner: string; fence: number };
 export function recommendationFailure(error: unknown) {
   const e = error as { code?: string; message?: string };
-  if (/^(40001|40P01)$/.test(e.code ?? "")) return "contention";
+  if (/^(40001|40P01|55P03|57014)$/.test(e.code ?? "")) return "contention";
+  if (e.message === "Decision inputs changed; reload") return "contention";
   if (/^(08|ECONN|ETIMEDOUT)/.test(e.code ?? "") || error instanceof TypeError)
     return "transient";
   if (/emergency stop/i.test(e.message ?? "")) return "stopped";
