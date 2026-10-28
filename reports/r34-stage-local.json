@@ -1,0 +1,5 @@
+{
+  "at": "2026-10-28T09:10:09.796Z",
+  "passed": true,
+  "scope": "Atomic public installation, real trigger definition with synthetic Auth, denied foreign signup, allowed provisioning, R34 rollback retains account. Embedded PostgreSQL, not managed Auth."
+}

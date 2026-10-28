@@ -1,0 +1,38 @@
+{
+  "at": "2026-10-28T13:25:36.694Z",
+  "scope": "Derived sanitized summary of preserved private CLI logs; no bypass credentials copied",
+  "attempts": [
+    {
+      "sourceLog": "deploy-initial.log",
+      "url": "https://sellerpiece-staging-hq10rs410-reyostore9-9227s-projects.vercel.app",
+      "result": "build_failed",
+      "reason": "Implicit first target production; qualification helper type errors. Never READY."
+    },
+    {
+      "sourceLog": "deploy-preview2.log",
+      "url": "https://sellerpiece-staging-nu98g5281-reyostore9-9227s-projects.vercel.app",
+      "result": "blocked",
+      "reason": "Explicit Preview blocked until owner GitHub connection/commit-author admission was resolved."
+    },
+    {
+      "sourceLog": "deploy-preview3.log",
+      "url": "https://sellerpiece-staging-772r9uogz-reyostore9-9227s-projects.vercel.app",
+      "result": "build_failed",
+      "reason": "Qualification scripts imported excluded test fixtures; payload exclusions corrected."
+    },
+    {
+      "sourceLog": "deploy-preview4.log",
+      "url": "https://sellerpiece-staging-nq9r3kkif-reyostore9-9227s-projects.vercel.app",
+      "result": "runtime_failed",
+      "reason": "Preview built READY but API failed ERR_MODULE_NOT_FOUND on extensionless ESM imports; explicit bundle fixed it."
+    },
+    {
+      "sourceLog": "deploy-preview5.log",
+      "url": "https://sellerpiece-staging-38bmujskp-reyostore9-9227s-projects.vercel.app",
+      "result": "passed",
+      "reason": "Explicit Preview READY; compiled application health and actual hosted synthetic workflows passed."
+    }
+  ],
+  "successfulProductionDeployments": 0,
+  "productionPromotions": 0
+}

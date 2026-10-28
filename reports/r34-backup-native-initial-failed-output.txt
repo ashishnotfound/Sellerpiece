@@ -1,0 +1,28 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'f00816e4-8748-4eb9-98ca-74b46d68cd94\r\n' +
++   '{"session_id":"f00816e4-8748-4eb9-98ca-74b46d68cd94"}\r\n' +
+- 'f00816e4-8748-4eb9-98ca-74b46d68cd94\n' +
+-   '{"session_id":"f00816e4-8748-4eb9-98ca-74b46d68cd94"}\n' +
+    '1'
+
+    at <anonymous> (E:\sellerboard\scripts\verify-r34-backup-native.ts:36:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'f00816e4-8748-4eb9-98ca-74b46d68cd94\r\n' +
+    '{"session_id":"f00816e4-8748-4eb9-98ca-74b46d68cd94"}\r\n' +
+    '1',
+  expected: 'f00816e4-8748-4eb9-98ca-74b46d68cd94\n' +
+    '{"session_id":"f00816e4-8748-4eb9-98ca-74b46d68cd94"}\n' +
+    '1',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.7.0

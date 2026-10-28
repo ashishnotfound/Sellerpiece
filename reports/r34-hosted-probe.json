@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-28T09:47:33.021Z",
+  "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "title": "Ledgerboard · Seller analytics"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "cacheControl": "no-store",
+      "apiHealth": "{\"status\":\"ok\",\"mode\":\"live\"}"
+    },
+    {
+      "path": "/api/config",
+      "status": 200,
+      "cacheControl": "no-store",
+      "configuration": {
+        "mode": "live",
+        "staging": true,
+        "supabaseUrl": "https://cmveqcqjfhwlpcgwqhks.supabase.co"
+      }
+    },
+    {
+      "path": "unauthenticated",
+      "status": 302,
+      "redirectOrigin": "https://vercel.com"
+    }
+  ]
+}

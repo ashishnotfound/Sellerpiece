@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-28T09:55:32.634Z",
+  "passed": true,
+  "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "catalogSize": 100,
+  "otherPopulatedTenant": true,
+  "discardedWarmups": 1,
+  "samples": 5,
+  "http": [
+    {
+      "ms": 430.3622000000005,
+      "bytes": 36847
+    },
+    {
+      "ms": 830.0532000000003,
+      "bytes": 36847
+    },
+    {
+      "ms": 386.3116999999984,
+      "bytes": 36847
+    },
+    {
+      "ms": 478.5725000000002,
+      "bytes": 36847
+    },
+    {
+      "ms": 499.115600000001,
+      "bytes": 36847
+    }
+  ],
+  "firstScreenMs": [
+    1417.4908000000005,
+    1330.3235999999997,
+    1897.0228000000006,
+    1276.211299999999,
+    1262.6365999999998
+  ],
+  "httpMedianMs": 478.5725000000002,
+  "firstScreenMedianMs": 1330.3235999999997,
+  "scope": "Actual protected Vercel Preview and real managed services. Complete identity-body transfer, sequential warm HTTP and fresh browser contexts; first screen starts after login. No production throughput, long soak or memory-peak claim."
+}

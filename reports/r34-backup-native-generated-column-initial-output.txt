@@ -1,0 +1,24 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: psql:<stdin>:1: ERROR:  cannot insert a non-DEFAULT value into column "sku"
+
+DETAIL:  Column "sku" is a generated column.
+
+
+
+3 !== 0
+
+    at Object.sql (E:\sellerboard\scripts\fixtures\native-database.ts:78:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (E:\sellerboard\scripts\verify-r34-backup-native.ts:76:7) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.7.0

@@ -1,5 +1,19 @@
 # SellerPiece development handoff
 
+## R3.4 protected first contact — 28 October 2026
+
+Start with [R3.4 readiness](../SELLERPIECE_R3_4_FIRST_TESTER_READINESS.md), `reports/r34-verification.json`, [first-tester guide](FIRST_TESTER_GUIDE.md) and [deployment guide](VERCEL_STAGING_DEPLOYMENT.md). The prior phase sections below are historical. **NOT YET READY — BLOCKERS REMAIN:** the protected full-stack Preview and bounded engineering checks pass; genuine owner signup/inbox/confirmation/onboarding acceptance is pending. The owner deferred testing. Never substitute synthetic accounts or a profile row for owner acceptance.
+
+Private GitHub `ashishnotfound/Sellerpiece`, branch `staging/r3.4`. Protected alias: https://sellerpiece-r34-private-reyostore9.vercel.app. Existing project `sellerpiece-staging`, team `reyostore9-9227s-projects` (`team_iNcQ5N0Y2shi0LXRT5QH9lB9`). Keep Standard Protection on. Explicit Preview only: automatic Git deployments are disabled; Git production-branch metadata currently names staging/r3.4. No production promotion. Node24 Express ESM bundle exports createApp without listen/daemon startup. Never start server/index/npm start/npm run server for a handoff.
+
+Dev B only (`cmveqcqjfhwlpcgwqhks`), public/private staging schemas; prior named lab experiments preserved. Real signup trigger and service fallback repaired without broadening managed Auth grants. Database admission and final Preview server allowlist retain only `sellerlayer@gmail.com`; synthetic qualification users' access was revoked, their data retained. Core and Dev A untouched; no Amazon writes, PPC spend or paid AI. R3/R33/resident/provider gates remain off; dispatcher/bulk background execution and platform administration explicitly unavailable. Amazon integration is not qualified.
+
+Retained engineering evidence: **509 tests / 74 files**, **67 browser tests**, zero failures/flaky/skips; static/build pass and audit0. Managed6groups and complete managed/hosted app5groups pass. Actual elapsed JWT expiry beyond documented30s skew returns401, hosted cookie refresh200; Dev B lifetime restored3600. Actual populated backup:81tables/145rows,93FKchecks0violations, generated columns recomputed, orphan detector exercised, concurrency/rollback pass. Local private backup digest rechecked; no Auth secrets/Storage/infrastructure or activated-R3 sequence recovery claim.
+
+Hosted100products median HTTP479ms /dashboard1.33s after login. Local five-size comparison covers100–7500; repeated5000first-screen regression664→747ms and reverse816→855ms remains unresolved. Workloads differ; no production capacity claim. Leaked-password protection remains disabled; SMTP/longer hosted/pooled load/multi-instance rate limits/worker supervision and production backup/canary remain limitations. Preserve failed attempts and historical image-timeout uncertainty.
+
+Runtime qualified commit `51f6237b2e18b091c362688c6f941938133d44c7`; finalized qualification tools `5e5885f9a834b33b4701b763290d31784784d49f`; the following evidence commit records source/evidence hashes and is deployed/verified separately. This finalization validates existing evidence and repeats typecheck/lint/secret/read-only hosted checks; it does not claim fresh full regression or cloud mutation reruns. Do not rerun mutating qualification scripts to prepare a handoff: synthetic access is deliberately revoked. Unrelated `.agents/` and `skills-lock.json` remain untouched/untracked.
+
 ## R3.3.5 resident workers and operations — 28 October 2026
 
 Start with [the operations report](../SELLERPIECE_R3_3_5_OPERATIONS.md) and `reports/r335-verification.json`. The sections below are historical. Final automated **501 tests / 72 files pass** (baseline468/67); current static/build/audit pass with zero vulnerabilities. Final browser **66 passed** (362.45 seconds), zero unexpected/flaky/skipped; worker-free six-route built smoke passes with zero browser errors.

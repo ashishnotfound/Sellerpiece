@@ -1,0 +1,21 @@
+{
+  "status": "pending",
+  "ownerEmail": "sellerlayer@gmail.com",
+  "stagingUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "testedAt": null,
+  "timezone": null,
+  "browserAndDevice": null,
+  "checks": {
+    "vercelAccess": null,
+    "signupSubmitted": null,
+    "confirmationEmailArrived": null,
+    "sameBrowserConfirmationSucceeded": null,
+    "onboardingCompleted": null,
+    "ownWorkspaceOpened": null,
+    "reloadSucceeded": null,
+    "logoutThenLoginSucceeded": null
+  },
+  "nonSecretErrorSummary": null,
+  "engineerCorrelatedStagingEvidence": null,
+  "instructions": "Record actual owner observations and correlate staging evidence before acceptance. Null is untested. Never record passwords, email links, tokens, cookies or personal seller records. Synthetic admin-created accounts do not satisfy this gate."
+}

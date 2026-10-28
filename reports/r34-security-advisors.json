@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-28T09:40:53Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "advisors": [
+    {
+      "name": "rls_enabled_no_policy",
+      "level": "INFO",
+      "count": 54,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+    },
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ],
+  "assessment": "No ERROR-level advisor. RLS-enabled/no-policy tables intentionally deny browser access and retain service-only capabilities; no policies broadened. Leaked-password protection remains disabled and is a limitation, not a passed check."
+}

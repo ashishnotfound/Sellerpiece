@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-28T09:25:26.601Z",
+  "passed": true,
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "backup": {
+    "file": ".testdata/r34-backups/staging-application.json",
+    "bytes": 224295,
+    "sha256": "1f87b7c3883b0fabdb31450b5a135002b453eb369141a9c165b5029f1b2b789a",
+    "tableCount": 81,
+    "rowCount": 18,
+    "actualCatalogColumns": 521,
+    "actualFunctionDefinitions": 106
+  },
+  "checks": [
+    "Actual populated managed application rows exported outside database",
+    "Every public/private table restored and compared exactly in independent native clone",
+    "Restored independent tenant RLS read",
+    "Eight concurrent service provisioning calls produce one workspace/audit",
+    "Nonexistent Auth UUID rolls transaction back",
+    "R34 rollback preserves restored products"
+  ],
+  "limits": [
+    "Logical application backup, synthetic Auth IDs reconstructed; no managed Auth secrets, Storage objects or full infrastructure disaster recovery",
+    "Schema reconstructed from versioned migrations; actual catalog included in backup",
+    "Not a Core/production backup"
+  ]
+}

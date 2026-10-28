@@ -1,0 +1,42 @@
+[
+  {
+    "size": 100,
+    "beforeScreenMs": 367.0,
+    "afterScreenMs": 369.0,
+    "beforeHTTPms": 70.0,
+    "afterHTTPms": 54.0,
+    "bytes": 78106
+  },
+  {
+    "size": 500,
+    "beforeScreenMs": 435.0,
+    "afterScreenMs": 428.0,
+    "beforeHTTPms": 72.0,
+    "afterHTTPms": 68.0,
+    "bytes": 263706
+  },
+  {
+    "size": 1000,
+    "beforeScreenMs": 637.0,
+    "afterScreenMs": 454.0,
+    "beforeHTTPms": 101.0,
+    "afterHTTPms": 88.0,
+    "bytes": 495706
+  },
+  {
+    "size": 5000,
+    "beforeScreenMs": 664.0,
+    "afterScreenMs": 747.0,
+    "beforeHTTPms": 256.0,
+    "afterHTTPms": 301.0,
+    "bytes": 2372286
+  },
+  {
+    "size": 7500,
+    "beforeScreenMs": 967.0,
+    "afterScreenMs": 926.0,
+    "beforeHTTPms": 401.0,
+    "afterHTTPms": 398.0,
+    "bytes": 3544786
+  }
+]

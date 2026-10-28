@@ -1,0 +1,1 @@
+Actual hosted elapsed expiry/refresh passed; original Auth configuration restored

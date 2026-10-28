@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-28T13:25:36.695Z",
+  "kind": "Source review, independent agent plus root finalization review; tests executed separately",
+  "resolved": [
+    {
+      "finding": "Revoked admission must affect direct REST and existing JWTs",
+      "resolution": "Current Auth email admission enforced in active-session/RLS function; retained red/green and managed REST tests"
+    },
+    {
+      "finding": "Internal dispatch must be unavailable even with machine credential",
+      "resolution": "Startup rejects DISPATCH_SECRET and route explicitly503; retained valid-credential denial tests"
+    },
+    {
+      "finding": "Expiry check must account for actual PostgREST clock skew",
+      "resolution": "Official30-second allowance documented; actual exp+35 bearer401 and hosted refresh200"
+    },
+    {
+      "finding": "Trigger-disabled restore needs independent referential checks and stable snapshot",
+      "resolution": "Repeatable-read export;93FKchecks0violations plus injected orphan detected/removed; generated columns recomputed and row multisets matched"
+    }
+  ],
+  "independentFinalActionableFindings": 0,
+  "independentScope": "Staging admission/dispatcher/platform guard, ESM packaging and revised backup helper. Read-only source review; no independent cloud rerun.",
+  "finalizationScope": "Root reviewed read-only deployment checker, docs, retained reports and references. Owner acceptance remains pending."
+}

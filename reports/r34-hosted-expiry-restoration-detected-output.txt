@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Investigate a non-default expiry before altering configuration
+
+60 !== 3600
+
+    at <anonymous> (E:\sellerboard\scripts\verify-r34-hosted-expiry.ts:31:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 60,
+  expected: 3600,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.7.0

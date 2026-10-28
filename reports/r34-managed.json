@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-28T09:15:37.941Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "passed": true,
+  "checks": [
+    "Global Auth trigger rejects foreign signup, even through admin API",
+    "Two real managed Auth users provision independently via trigger; service fallback is idempotent without Auth grants",
+    "Populated independent tenants: direct REST reads isolated and foreign writes denied",
+    "Already-issued JWT loses direct REST access immediately after allowlist removal and Auth email change",
+    "Real refresh token rotation",
+    "Logout invalidates RLS access for still-unexpired access token"
+  ],
+  "scope": "Actual managed Auth/PostgREST; admin-created synthetic accounts exercise real provisioning trigger. Does not prove public signup email delivery or hosted Vercel."
+}

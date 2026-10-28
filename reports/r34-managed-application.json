@@ -1,0 +1,136 @@
+{
+  "at": "2026-10-28T09:36:37.071Z",
+  "passed": true,
+  "scope": "Local worker-free createApp/built Chromium through real managed Dev B services; not hosted Vercel",
+  "base": "isolated-loopback",
+  "checks": [
+    "Real application password login, encrypted HttpOnly cookies, account/onboarding persistence, two independent populated workspaces and forged workspace denial",
+    "Persistent product COGS/effective date/stock edit, integer-minor-unit cash receipt idempotency, mismatched currency rejection and saved profitability report",
+    "Managed listing draft save/reload; publishing, administration and both worker paths blocked",
+    "Built Chromium UI signs in against real managed Auth and survives navigation/reload across seven modules without browser runtime errors",
+    "Application logout invalidates replayed encrypted cookie"
+  ],
+  "timings": [
+    {
+      "path": "/api/auth/login",
+      "ms": 399.2862,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 261.28620000000046,
+      "status": 200
+    },
+    {
+      "path": "/api/account/onboarding",
+      "ms": 305.2988999999998,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 570.6473999999998,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 137.40369999999984,
+      "status": 403
+    },
+    {
+      "path": "/api/auth/login",
+      "ms": 184.66110000000026,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 166.90899999999965,
+      "status": 200
+    },
+    {
+      "path": "/api/account/onboarding",
+      "ms": 281.7029999999995,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 474.59479999999985,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 145.42349999999988,
+      "status": 403
+    },
+    {
+      "path": "/api/live/products/r34-synthetic",
+      "ms": 955.0072,
+      "status": 200
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 603.4534000000003,
+      "status": 201
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 589.1368000000002,
+      "status": 200
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 127.86399999999958,
+      "status": 400
+    },
+    {
+      "path": "/api/live/saved-reports",
+      "ms": 543.9261999999999,
+      "status": 201
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 464.4574999999986,
+      "status": 200
+    },
+    {
+      "path": "/api/listings",
+      "ms": 225.3205999999991,
+      "status": 201
+    },
+    {
+      "path": "/api/listings/1dcba5b3-cb9c-4172-bb92-c7d6db3c9e5c",
+      "ms": 304.22969999999987,
+      "status": 200
+    },
+    {
+      "path": "/api/listings/1dcba5b3-cb9c-4172-bb92-c7d6db3c9e5c/publish",
+      "ms": 205.85059999999976,
+      "status": 423
+    },
+    {
+      "path": "/api/admin/status",
+      "ms": 2.8510999999998603,
+      "status": 403
+    },
+    {
+      "path": "/api/internal/dispatch",
+      "ms": 5.658999999999651,
+      "status": 503
+    },
+    {
+      "path": "/api/bulk-listings/d1617b49-9288-4dc9-b4f6-aba270b0165f/run",
+      "ms": 131.46690000000126,
+      "status": 503
+    },
+    {
+      "path": "/api/auth/logout",
+      "ms": 102.45200000000114,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 48.956200000000536,
+      "status": 401
+    }
+  ],
+  "ownerSignupEmailProven": false
+}

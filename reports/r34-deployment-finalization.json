@@ -1,0 +1,61 @@
+{
+  "at": "2026-10-28T13:17:57.110Z",
+  "passed": true,
+  "scope": "Read-only protected Preview and Git metadata verification; no owner acceptance inferred",
+  "project": {
+    "id": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+    "name": "sellerpiece-staging",
+    "teamId": "team_iNcQ5N0Y2shi0LXRT5QH9lB9",
+    "team": "reyostore9-9227s-projects",
+    "nodeVersion": "24.x",
+    "protection": "prod_deployment_urls_and_all_previews",
+    "gitProductionBranch": "staging/r3.4"
+  },
+  "deployment": {
+    "id": "dpl_56Kp1xd9jLU8LHfWkVJzEVw4FRnz",
+    "url": "https://sellerpiece-staging-38bmujskp-reyostore9-9227s-projects.vercel.app",
+    "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+    "readyState": "READY",
+    "apiTarget": null,
+    "gitSha": "51f6237b2e18b091c362688c6f941938133d44c7",
+    "branch": "staging/r3.4",
+    "gitDirty": "1",
+    "environment": "preview",
+    "environmentEvidence": "Explicit Preview CLI target plus successful server startup guard requiring VERCEL_ENV=preview"
+  },
+  "checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/config",
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "status": 401
+    },
+    {
+      "path": "/api/live/workspace",
+      "status": 401
+    },
+    {
+      "path": "/api/admin/status",
+      "status": 403
+    },
+    {
+      "path": "/api/auth/login foreign admission",
+      "status": 403
+    }
+  ],
+  "unauthenticated": {
+    "status": 302,
+    "redirectOrigin": "https://vercel.com"
+  },
+  "ownerAcceptance": "pending"
+}

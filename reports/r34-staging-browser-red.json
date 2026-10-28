@@ -1,0 +1,187 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "E:\\sellerboard\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/staging.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "E:\\sellerboard\\playwright.config.ts",
+    "rootDir": "E:/sellerboard/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "E:/sellerboard/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "E:/sellerboard/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "E:\\sellerboard\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "E:\\sellerboard\\tests\\e2e",
+        "snapshotDir": "E:\\sellerboard\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5174",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "staging.spec.ts",
+      "file": "staging.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "private staging clearly identifies unavailable resident workers without pretending jobs run",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5835,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status').filter({ hasText: 'Private staging' })\nExpected substring: \u001b[32m\"Background recommendation and bulk workers are unavailable\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('status').filter({ hasText: 'Private staging' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'Private staging' })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status').filter({ hasText: 'Private staging' })\nExpected substring: \u001b[32m\"Background recommendation and bulk workers are unavailable\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('status').filter({ hasText: 'Private staging' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'Private staging' })\u001b[22m\n\n    at E:\\sellerboard\\tests\\e2e\\staging.spec.ts:5:78",
+                    "location": {
+                      "file": "E:\\sellerboard\\tests\\e2e\\staging.spec.ts",
+                      "column": 78,
+                      "line": 5
+                    },
+                    "snippet": "  3 |   await page.route(\"**/api/config\", route => route.fulfill({json:{mode:\"fixture\",supabaseUrl:null,publishableKey:null,staging:true}}));\n  4 |   await page.goto(\"/\");\n> 5 |   await expect(page.getByRole(\"status\").filter({hasText:\"Private staging\"})).toContainText(\"Background recommendation and bulk workers are unavailable\");\n    |                                                                              ^\n  6 | });\n  7 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "E:\\sellerboard\\tests\\e2e\\staging.spec.ts",
+                        "column": 78,
+                        "line": 5
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status').filter({ hasText: 'Private staging' })\nExpected substring: \u001b[32m\"Background recommendation and bulk workers are unavailable\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" getByRole('status').filter({ hasText: 'Private staging' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'Private staging' })\u001b[22m\n\n\n  3 |   await page.route(\"**/api/config\", route => route.fulfill({json:{mode:\"fixture\",supabaseUrl:null,publishableKey:null,staging:true}}));\n  4 |   await page.goto(\"/\");\n> 5 |   await expect(page.getByRole(\"status\").filter({hasText:\"Private staging\"})).toContainText(\"Background recommendation and bulk workers are unavailable\");\n    |                                                                              ^\n  6 | });\n  7 |\n    at E:\\sellerboard\\tests\\e2e\\staging.spec.ts:5:78"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T08:53:19.255Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "E:\\sellerboard\\test-results\\staging-private-staging-cl-81fc0-without-pretending-jobs-run\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "E:\\sellerboard\\test-results\\staging-private-staging-cl-81fc0-without-pretending-jobs-run\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "E:\\sellerboard\\tests\\e2e\\staging.spec.ts",
+                    "column": 78,
+                    "line": 5
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3adf166548af3c2233d4-c7c4fbf34e83a7b0b7b4",
+          "file": "staging.spec.ts",
+          "line": 2,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T08:53:13.322Z",
+    "duration": 12331.528,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

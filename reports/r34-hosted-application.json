@@ -1,0 +1,136 @@
+{
+  "at": "2026-10-28T09:48:17.297Z",
+  "passed": true,
+  "scope": "Actual protected hosted application and managed services",
+  "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "checks": [
+    "Real application password login, encrypted HttpOnly cookies, account/onboarding persistence, two independent populated workspaces and forged workspace denial",
+    "Persistent product COGS/effective date/stock edit, integer-minor-unit cash receipt idempotency, mismatched currency rejection and saved profitability report",
+    "Managed listing draft save/reload; publishing, administration and both worker paths blocked",
+    "Built Chromium UI signs in against real managed Auth and survives navigation/reload across seven modules without browser runtime errors",
+    "Application logout invalidates replayed encrypted cookie"
+  ],
+  "timings": [
+    {
+      "path": "/api/auth/login",
+      "ms": 629.4953999999998,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 291.7993000000006,
+      "status": 200
+    },
+    {
+      "path": "/api/account/onboarding",
+      "ms": 539.1336000000001,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 707.6963999999989,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 154.2486000000008,
+      "status": 403
+    },
+    {
+      "path": "/api/auth/login",
+      "ms": 255.58110000000124,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 145.8189000000002,
+      "status": 200
+    },
+    {
+      "path": "/api/account/onboarding",
+      "ms": 239.07680000000073,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 461.78700000000026,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 154.17079999999987,
+      "status": 403
+    },
+    {
+      "path": "/api/live/products/r34-synthetic",
+      "ms": 522.6069000000007,
+      "status": 200
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 519.6661999999997,
+      "status": 201
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 480.26770000000033,
+      "status": 200
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 137.4958999999999,
+      "status": 400
+    },
+    {
+      "path": "/api/live/saved-reports",
+      "ms": 421.6409999999996,
+      "status": 201
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 347.7082999999984,
+      "status": 200
+    },
+    {
+      "path": "/api/listings",
+      "ms": 215.65319999999883,
+      "status": 201
+    },
+    {
+      "path": "/api/listings/edaef765-7950-4ffc-8f08-0c80af88ebc7",
+      "ms": 189.82330000000002,
+      "status": 200
+    },
+    {
+      "path": "/api/listings/edaef765-7950-4ffc-8f08-0c80af88ebc7/publish",
+      "ms": 173.4328000000005,
+      "status": 423
+    },
+    {
+      "path": "/api/admin/status",
+      "ms": 46.17079999999987,
+      "status": 403
+    },
+    {
+      "path": "/api/internal/dispatch",
+      "ms": 50.3153999999995,
+      "status": 503
+    },
+    {
+      "path": "/api/bulk-listings/b5003dd0-5920-4eb6-a3a7-aa928fa857d4/run",
+      "ms": 138.76499999999942,
+      "status": 503
+    },
+    {
+      "path": "/api/auth/logout",
+      "ms": 196.26410000000033,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 90.22090000000026,
+      "status": 401
+    }
+  ],
+  "ownerSignupEmailProven": false
+}

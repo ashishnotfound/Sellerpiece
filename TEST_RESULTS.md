@@ -1,5 +1,17 @@
 # Test results — updated 28 October 2026
 
+## R3.4 protected first contact — 28 October 2026
+
+Retained qualification: **509 automated tests / 74 files passed**, zero failures/pending; **67 browser tests passed**, zero unexpected/flaky/skipped. TypeScript/lint/frontend+serverless build pass; audit0. Existing financial/PPC/listing/Auth assertions, timeouts and screenshot tolerances remain. Historical intermittent image timeout has no confirmed permanent cause. Raw failed and successful R3.4 reports are retained; `reports/r34-verification.json` records authoritative selections and hashes.
+
+Managed Auth/REST6groups and complete managed application5groups passed; actual protected Vercel application5groups passed login/onboarding, independent populated tenants, forged workspace denial, COGS/effective-date/stock edit, cash replay/currency checks, report/draft persistence, guarded execution, browser navigation/reload and logout. Actual expiry test: expired bearer401 beyond documented30s skew, hosted cookie recovery200, Secure/HttpOnly, default3600s lifetime explicitly restored and verified. These synthetic accounts do not prove owner signup or email delivery; Gate4 remains pending.
+
+Native PostgreSQL17.11 restored the actual repeatable-read Dev B application snapshot:81tables/145rows, exact row multisets,93FKchecks/0violations, injected missing Auth reference detected/removed, eight concurrent fallback calls deduplicated, invalid-user rollback and R3.4 rollback retain data. Minimal Auth reference metadata reconstructed; Auth secrets/sessions, Storage, infrastructure and activated-R3 sequence recovery remain outside this check. Backup digest revalidated in finalization without rerunning cloud mutations.
+
+Local retained-history100/500/1000/5000/7500 first screen before→after:367→369 /435→428 /637→454 /664→747 /967→926ms. Reverse100/5000:401→392 /816→855ms. The repeated5000regression remains; payloads unchanged. Hosted100product median HTTP479ms/firstscreen1.33s after login, five samples/one discarded warmup, temporary rows removed. No broad hosted load/throughput or peak-memory claim.
+
+Finalization repeats full-repository typecheck/lint, staged/history/exact-value secret scans and read-only protected deployment/SHA/API checks; it validates retained full-suite evidence rather than claiming those suites reran. R3/R33/workers/Amazon/paidAI gates off; leaked-password protection warning and operational gaps retained. Owner acceptance is recorded separately using [the first-tester guide](docs/FIRST_TESTER_GUIDE.md). See [R3.4 readiness](SELLERPIECE_R3_4_FIRST_TESTER_READINESS.md).
+
 ## R3.3.5 resident workers and operations — 28 October 2026
 
 Fresh baseline **468 tests / 67 files**; final **501 tests / 72 files passed**, zero failures/pending (154.11 seconds). Final browser **66 passed** (362.45 seconds), zero unexpected/flaky/skipped; worker-free six-route built smoke passes with zero browser errors. Current TypeScript/lint/build pass; audit **0 vulnerabilities**. Existing assertions, image timeouts and screenshot tolerances remain unchanged; historical image-timeout cause remains unconfirmed. Evidence: `reports/r335-verification.json`; [methods and limits](SELLERPIECE_R3_3_5_OPERATIONS.md).

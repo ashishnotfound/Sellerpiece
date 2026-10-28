@@ -1,0 +1,105 @@
+{
+  "at": "2026-10-28T09:35:58.793Z",
+  "checks": [
+    "Real application password login, encrypted HttpOnly cookies, account/onboarding persistence, two independent populated workspaces and forged workspace denial",
+    "Persistent product COGS/effective date/stock edit, integer-minor-unit cash receipt idempotency, mismatched currency rejection and saved profitability report"
+  ],
+  "timings": [
+    {
+      "path": "/api/auth/login",
+      "ms": 536.5892999999996,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 280.4351999999999,
+      "status": 200
+    },
+    {
+      "path": "/api/account/onboarding",
+      "ms": 249.64339999999993,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 558.2319000000007,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 129.03420000000006,
+      "status": 403
+    },
+    {
+      "path": "/api/auth/login",
+      "ms": 175.8133000000007,
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "ms": 126.5596000000005,
+      "status": 200
+    },
+    {
+      "path": "/api/account/onboarding",
+      "ms": 198.54730000000018,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 441.6149999999998,
+      "status": 200
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 114.1266999999998,
+      "status": 403
+    },
+    {
+      "path": "/api/live/products/r34-synthetic",
+      "ms": 556.742400000001,
+      "status": 200
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 535.8639000000003,
+      "status": 201
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 552.1706000000013,
+      "status": 200
+    },
+    {
+      "path": "/api/live/cash-entries",
+      "ms": 125.40939999999864,
+      "status": 400
+    },
+    {
+      "path": "/api/live/saved-reports",
+      "ms": 481.96639999999934,
+      "status": 201
+    },
+    {
+      "path": "/api/live/workspace",
+      "ms": 389.114599999999,
+      "status": 200
+    },
+    {
+      "path": "/api/listings",
+      "ms": 187.7448000000004,
+      "status": 201
+    },
+    {
+      "path": "/api/listings/454bea02-7cad-4c6e-83fd-248fdf02bcc8",
+      "ms": 204.96559999999954,
+      "status": 200
+    },
+    {
+      "path": "/api/listings/454bea02-7cad-4c6e-83fd-248fdf02bcc8/publish",
+      "ms": 160.8093000000008,
+      "status": 400
+    }
+  ],
+  "error": "Expected values to be strictly equal:\n\n400 !== 423\n"
+}

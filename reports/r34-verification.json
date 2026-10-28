@@ -1,0 +1,810 @@
+{
+  "at": "2026-10-28T13:25:36.854Z",
+  "phase": "R3.4",
+  "status": "NOT YET READY — BLOCKERS REMAIN",
+  "publication": {
+    "repository": "https://github.com/ashishnotfound/Sellerpiece",
+    "private": true,
+    "branch": "staging/r3.4",
+    "baseline": "a83821ae405928c84a6710d848eb67afc4438610",
+    "runtimeQualifiedHead": "51f6237b2e18b091c362688c6f941938133d44c7",
+    "qualifiedSourceHead": "5e5885f9a834b33b4701b763290d31784784d49f",
+    "method": "Following evidence commit is self-excluded. Final branch HEAD must be pushed, deployed explicitly to Preview from clean source, then compared with GitHub and Vercel metadata. Exact final SHA is recorded in the completion response and external deployment metadata."
+  },
+  "deployment": {
+    "id": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+    "name": "sellerpiece-staging",
+    "teamId": "team_iNcQ5N0Y2shi0LXRT5QH9lB9",
+    "team": "reyostore9-9227s-projects",
+    "nodeVersion": "24.x",
+    "protection": {
+      "status": 302,
+      "redirectOrigin": "https://vercel.com"
+    },
+    "gitProductionBranch": "staging/r3.4",
+    "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+    "verifiedBeforeEvidenceCommit": {
+      "id": "dpl_56Kp1xd9jLU8LHfWkVJzEVw4FRnz",
+      "url": "https://sellerpiece-staging-38bmujskp-reyostore9-9227s-projects.vercel.app",
+      "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+      "readyState": "READY",
+      "apiTarget": null,
+      "gitSha": "51f6237b2e18b091c362688c6f941938133d44c7",
+      "branch": "staging/r3.4",
+      "gitDirty": "1",
+      "environment": "preview",
+      "environmentEvidence": "Explicit Preview CLI target plus successful server startup guard requiring VERCEL_ENV=preview"
+    },
+    "checks": [
+      {
+        "path": "/",
+        "status": 200
+      },
+      {
+        "path": "/api/health",
+        "status": 200
+      },
+      {
+        "path": "/api/config",
+        "status": 200
+      },
+      {
+        "path": "/api/account/session",
+        "status": 401
+      },
+      {
+        "path": "/api/live/workspace",
+        "status": 401
+      },
+      {
+        "path": "/api/admin/status",
+        "status": 403
+      },
+      {
+        "path": "/api/auth/login foreign admission",
+        "status": 403
+      }
+    ],
+    "finalCheckCommand": "npx tsx scripts/verify-r34-deployment.ts <final-pushed-SHA> <private-output-path>"
+  },
+  "gates": {
+    "gate1": {
+      "status": "passed",
+      "scope": "Recorded engineering correctness; limitations disclosed"
+    },
+    "gate2": {
+      "status": "verified",
+      "scope": "Private publication; final evidence commit SHA compared after publication"
+    },
+    "gate3": {
+      "status": "verified",
+      "scope": "Protected full-stack Preview; final commit checked after publication"
+    },
+    "gate4": {
+      "status": "pending",
+      "scope": "Actual owner signup, inbox delivery, confirmation, onboarding and first use"
+    },
+    "gate5": {
+      "status": "partial",
+      "scope": "Bounded hosted synthetic app/session/100-product tests pass; larger/longer operations unqualified"
+    },
+    "gate6": {
+      "status": "not_authorized",
+      "scope": "Production separate and unqualified"
+    }
+  },
+  "ownerAcceptance": {
+    "status": "pending",
+    "email": "sellerlayer@gmail.com",
+    "actualOwnerEmailDeliveryProven": false,
+    "actualOwnerFirstUseProven": false,
+    "template": "reports/r34-owner-acceptance.template.json",
+    "instructions": "docs/FIRST_TESTER_GUIDE.md",
+    "rule": "Require genuine owner observations plus correlated staging account/confirmation/onboarding evidence. Synthetic admin-created users do not satisfy owner acceptance."
+  },
+  "engineering": {
+    "automated": {
+      "passed": 509,
+      "files": 74,
+      "failed": 0,
+      "pending": 0,
+      "artifact": "reports/r34-unit-release.json"
+    },
+    "browser": {
+      "startTime": "2026-10-28T09:18:22.859Z",
+      "duration": 359906.399,
+      "expected": 67,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0,
+      "artifact": "reports/r34-browser-final.json"
+    },
+    "managed": {
+      "groups": 6,
+      "artifact": "reports/r34-managed.json"
+    },
+    "completeManagedApplication": {
+      "groups": 5,
+      "artifact": "reports/r34-managed-application.json"
+    },
+    "hostedApplication": {
+      "groups": 5,
+      "artifact": "reports/r34-hosted-application.json"
+    },
+    "elapsedExpiry": {
+      "at": "2026-10-28T09:59:33.386Z",
+      "passed": true,
+      "project": "cmveqcqjfhwlpcgwqhks",
+      "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+      "scope": "Actual hosted encrypted cookie and managed Auth; real wall-clock expiry, no fake clocks or manually seeded Auth sessions",
+      "originalLifetimeSeconds": 3600,
+      "temporaryLifetimeSeconds": 60,
+      "configurationRestoredBeforeWait": true,
+      "expiredBearerStatus": 401,
+      "hostedRecoveryStatus": 200,
+      "refreshedLifetimeSeconds": 3600,
+      "secureHttpOnlyCookie": true,
+      "logoutStatus": 200
+    },
+    "backup": {
+      "at": "2026-10-28T10:07:41.824Z",
+      "passed": true,
+      "project": "cmveqcqjfhwlpcgwqhks",
+      "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+      "backup": {
+        "file": ".testdata/r34-backups/staging-application.json",
+        "bytes": 259666,
+        "sha256": "78f4d2474b47f8d9aba399de2f220d3abafd844dc07d0a82c609b99a1662eb10",
+        "tableCount": 81,
+        "rowCount": 145,
+        "actualCatalogColumns": 521,
+        "actualFunctionDefinitions": 106,
+        "authReferences": 2,
+        "verifiedForeignKeys": 93,
+        "foreignKeyViolations": 0,
+        "snapshotIsolation": "repeatable read"
+      },
+      "checks": [
+        "Actual populated managed application rows exported outside database",
+        "Every public/private table restored and compared exactly in independent native clone",
+        "Every application FK checked against restored rows, including Auth references; injected orphan detected and removed",
+        "Restored independent tenant RLS read",
+        "Eight concurrent service provisioning calls produce one workspace/audit",
+        "Nonexistent Auth UUID rolls transaction back",
+        "R34 rollback preserves restored products"
+      ],
+      "limits": [
+        "Logical application backup, minimal referenced Auth identity/email-confirmation metadata reconstructed; no managed Auth secrets, Storage objects or full infrastructure disaster recovery",
+        "Schema reconstructed from versioned migrations; actual catalog included in backup",
+        "Not a Core/production backup"
+      ]
+    },
+    "securityAdvisors": "reports/r34-security-advisors.json",
+    "audit": {
+      "vulnerabilities": 0,
+      "artifact": "reports/r34-audit.json"
+    },
+    "finalization": {
+      "fullRegressionsRerun": false,
+      "cloudMutationsRerun": false,
+      "currentTypecheckLintPassed": true,
+      "readOnlyHostedChecksPassed": true,
+      "backupDigestRevalidated": true
+    }
+  },
+  "performance": {
+    "local": "reports/r34-performance-summary.json",
+    "reverseOrder": {
+      "firstScreenMs": {
+        "products100": {
+          "before": 401,
+          "after": 392
+        },
+        "products5000": {
+          "before": 816,
+          "after": 855
+        }
+      }
+    },
+    "hosted": {
+      "catalogSize": 100,
+      "samples": 5,
+      "discardedWarmups": 1,
+      "httpMedianMs": 478.5725000000002,
+      "firstScreenMedianMs": 1330.3235999999997,
+      "artifact": "reports/r34-hosted-performance.json"
+    },
+    "limits": [
+      "Repeated5000-product local asset regression unresolved",
+      "Both local sides use current synthetic SDK/embedded SQL/backend; cause not isolated",
+      "Hosted inactive-R3 workload differs from local retained-history workload",
+      "No production throughput/savings, long-soak or peak-memory claim"
+    ]
+  },
+  "boundaries": {
+    "supabaseProject": "cmveqcqjfhwlpcgwqhks",
+    "organization": "qqtqilrwtopzovnsgock",
+    "coreDataOrConfigAccessed": false,
+    "devAModified": false,
+    "previousLabSchemasPreserved": true,
+    "newSupabaseProject": false,
+    "amazonIntegrationAvailable": false,
+    "amazonWrites": false,
+    "ppcSpending": false,
+    "paidApplicationAI": false,
+    "successfulProductionDeployment": false,
+    "productionPromotion": false,
+    "workersAvailable": false,
+    "repricerActivation": false,
+    "ownerOnlyAdmissionConfigured": true,
+    "syntheticAdmissionRevoked": true
+  },
+  "remaining": [
+    "Owner end-to-end signup/email/first-use acceptance",
+    "Leaked-password protection remains disabled; SMTP delivery limitations",
+    "Larger hosted/pooled loads, longer soak and multi-instance rate limits",
+    "Hosted resident-worker operations unavailable and unauthorized",
+    "Amazon/provider-backed acceptance unavailable",
+    "Repeated5000-product performance regression unresolved",
+    "Current Core/production backup, Storage/Auth/infrastructure recovery and production readiness not qualified"
+  ],
+  "review": "reports/r34-review.json",
+  "secretScan": {
+    "history": "reports/r34-history-secret-scan.json",
+    "exactValues": "reports/r34-artifact-secret-scan.json",
+    "method": "PinnedGitleaks all-history/staged plus exact known secret comparisons; exact historical digest false-positive fingerprints only"
+  },
+  "sourceFiles": [
+    {
+      "path": ".env.example",
+      "sha256": "42d2486abe50930a7bea09f2c1458de842056418d16a72a4328ef36b93ccbc61"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "59ba4af8406edf32fecf5c2cb9eb243b1bc8cfef6e5950f04ad662688ae0aff2"
+    },
+    {
+      "path": ".gitleaksignore",
+      "sha256": "2f3cc83bb320559dface6bdbadb53a4e271328b482f7692e3bda324fdd668409"
+    },
+    {
+      "path": ".vercelignore",
+      "sha256": "50048f5a0e14e4ffba2219f89c90b097e6427ebe3bae1c7c5854e777bd0761ac"
+    },
+    {
+      "path": "api/index.mjs",
+      "sha256": "abc6ce24a76a40b104e28415949ad65ac246b27aefb3bbc61759e54f284ddbb7"
+    },
+    {
+      "path": "benchmarks/r34/stage-manifest.json",
+      "sha256": "8500d9ffe6e1f877abb53248cce804a3a581ea5c0750aaa3d0fed1fafb320ddf"
+    },
+    {
+      "path": "benchmarks/r34/stage.generated.sql",
+      "sha256": "60b4d8538b8af5db69600fb0ea6e4833ae2cac67df636bcc05514e837b2897d7"
+    },
+    {
+      "path": "eslint.config.js",
+      "sha256": "df5b0111a1f941a0c5ad42c8cbbb7be5180a2d1077782018c999b861d30c2de2"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "c5524da3c2318f09135b6e3f81aba058a81d72998e1c39b941d614d487e16d11"
+    },
+    {
+      "path": "package.json",
+      "sha256": "2362ca70a86d33717eaeff3dd857504fbe3fe18caabe0b8a229d9afd90a9d699"
+    },
+    {
+      "path": "scripts/fixtures/r34-restore-integrity.ts",
+      "sha256": "97d407a20273147d481b3356b68d178c02be103d5f412009c337b1d4a29c4322"
+    },
+    {
+      "path": "scripts/prepare-r34-stage.ts",
+      "sha256": "871c2bc6129067602ed31ce4e8c375a98205b4560ffda983e1149653b0e4c4ad"
+    },
+    {
+      "path": "scripts/profile-r34-hosted.ts",
+      "sha256": "9652e1c275230c540781796b3f7eba9ab3393b420fa12bca19e10bd15a517511"
+    },
+    {
+      "path": "scripts/verify-r34-application.ts",
+      "sha256": "26038dab3c3856c7b3161954f39c91d586a023e9e15f1b4de73935cffd37f96e"
+    },
+    {
+      "path": "scripts/verify-r34-backup-native.ts",
+      "sha256": "287476cd6d373e746edf0ea13b6902cd6ef20d1c0c452faee805b17686448abe"
+    },
+    {
+      "path": "scripts/verify-r34-deployment.ts",
+      "sha256": "ad6a129098e0655ac918847a08a219efcb98b95ae39aa6a2af5d97fd6cacb900"
+    },
+    {
+      "path": "scripts/verify-r34-hosted-expiry.ts",
+      "sha256": "27e96b9bf3f48568205de662f83254c3a11da271168c2af87d03186dbfa241a7"
+    },
+    {
+      "path": "scripts/verify-r34-managed.ts",
+      "sha256": "d49890b8bd67fa06e45c2cf8647e0cfe17e0122460ace609bb5c07f3048eb5f8"
+    },
+    {
+      "path": "scripts/verify-r34-secrets.ts",
+      "sha256": "22c760a68a8caa84cb89ecc61d04f2bbbb3bcd39696dd9ea94cefab69f7a2ad7"
+    },
+    {
+      "path": "scripts/verify-r34-stage-local.ts",
+      "sha256": "23d69c6848586ecf709bdeff013c926a196de6f05e4eb7e2b713fd353169a287"
+    },
+    {
+      "path": "server/accounts.ts",
+      "sha256": "ffdffb168c040c2826173adb8b965830dd03a8c9596ab780ee2be8d21e39c8d1"
+    },
+    {
+      "path": "server/app.ts",
+      "sha256": "e5625cdd155ec582a7e8dc4fda0f8f1860b0c6bd37421ba38590068e1055c204"
+    },
+    {
+      "path": "server/bulk.ts",
+      "sha256": "d95255e55428fcee6a25f0ace89cddb0dfcfbf4b5d3a13357c738894b82ebd2f"
+    },
+    {
+      "path": "server/dispatch.ts",
+      "sha256": "bd1f218bdd61c475a448bbcb9826ba78173533b4a85dd89fc98131e90a9a92d2"
+    },
+    {
+      "path": "server/platform-auth.ts",
+      "sha256": "19412efdd098b8bc8433e3a0cfbad971f24c94100c5959282b873ac5b2f23609"
+    },
+    {
+      "path": "server/serverless.ts",
+      "sha256": "9d3da47f2a5c0fba3d4a5d34777463f2568fb408797ebe1671442f06c1ad294d"
+    },
+    {
+      "path": "server/sessions.ts",
+      "sha256": "2f164f45e2a74301a36d5376132d2d9f33c2fd3a06496ff8df5b2f7942168f36"
+    },
+    {
+      "path": "server/staging.ts",
+      "sha256": "8bca719c2c2e3e4ed5a7ad16bfea5a66cf677baa695feae004b641d90f8a3b2f"
+    },
+    {
+      "path": "server/supabase.ts",
+      "sha256": "70fae4a2361fad6db8822c4aa27af1b03489c0083a1d20ad43360e26287f2312"
+    },
+    {
+      "path": "src/App.tsx",
+      "sha256": "5144fb8bbf0da635b925ab34ef071fd87583160842c724703c64f6ecabd77a70"
+    },
+    {
+      "path": "src/api.ts",
+      "sha256": "e48eea3edc6af98e73563dc26cb1f076ce48447e8f703909d2e78d1c3c4db948"
+    },
+    {
+      "path": "supabase/migrations/20261028084213_automation_r34_account_provisioning.sql",
+      "sha256": "2a7a8fa20c0905e3826b9a7decc3dca000071b3d801612cf6821831f93a015a6"
+    },
+    {
+      "path": "supabase/migrations/20261028084700_staging_r34_access_policy.sql",
+      "sha256": "eeec2ccae585f177307789764d42da3e11e8923a312c70d3209942209742c0b9"
+    },
+    {
+      "path": "supabase/rollback/r34_account_provisioning.sql",
+      "sha256": "64a9365bfad72237a735094dca14e2a499686003a3b55fb015f82b999f42319b"
+    },
+    {
+      "path": "supabase/rollback/r34_staging_access_policy.sql",
+      "sha256": "64e62197c6bfe55803c3a715fa9300c5b80fa622f17c219bca6d0f10781f000a"
+    },
+    {
+      "path": "tests/database.test.ts",
+      "sha256": "b9b33ee25c2a708980a2be1a10785f4243347efbb7b6d5ec93542cd6e4944657"
+    },
+    {
+      "path": "tests/e2e/staging.spec.ts",
+      "sha256": "5913b1ffe254f832fa1c4fb4b95f9f82a0e951ac490ce52bb87d94dfc3e2e2a9"
+    },
+    {
+      "path": "tests/staging-http.test.ts",
+      "sha256": "14663bcef94d87767088dc7ada4039a1cd6aee7c3a671337470c049d0b1cf61f"
+    },
+    {
+      "path": "tests/staging.test.ts",
+      "sha256": "f2b7ba045546804ede613ec1c479eed96404b929563e8858fbf9de130b1c6220"
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "a18dd6f226503732e04725b3aed4a753ca88cfbda10750b52049cd791482926f"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "path": "SELLERPIECE_R3_4_FIRST_TESTER_READINESS.md",
+      "sha256": "969cf863c2913ee296b806433fbf26feedabae5e2c34755ba1e85b22eca1cbc7"
+    },
+    {
+      "path": "TEST_RESULTS.md",
+      "sha256": "a9a4c6def98cc8086fb3e83e87154cb565a2cd07da922d88daaa6d44a3bb3091"
+    },
+    {
+      "path": "docs/DEVELOPMENT_HANDOFF.md",
+      "sha256": "e8bd52c060ff6169394aaa993688c32c232352eb41b6db2bf58324cdccd51b7a"
+    },
+    {
+      "path": "docs/FIRST_TESTER_GUIDE.md",
+      "sha256": "8ebb928f0b11d1557e1aa81ed00bdf6739194cb0e8d757813ecfbcaf5e397158"
+    },
+    {
+      "path": "docs/VERCEL_STAGING_DEPLOYMENT.md",
+      "sha256": "a237aa7bfa94c44f36c0807ce0d1b6a1cd83ee207e69fad2cd894c1b2eb84477"
+    },
+    {
+      "path": "reports/r34-access-final-focused-output.txt",
+      "sha256": "f911df3894bd105d0ef06a6291edbca82e0fe07d51c54c62824b0ff393c5367f"
+    },
+    {
+      "path": "reports/r34-access-final-focused.json",
+      "sha256": "f35de2033674544aa36e01b31ed1fafa4e461f85aa0275f4d058da92015469dc"
+    },
+    {
+      "path": "reports/r34-access-final-focused2-output.txt",
+      "sha256": "7ee45e3b2b0126c6412f8b80209473e09a251dc7e3cd7809b95b90567a06094b"
+    },
+    {
+      "path": "reports/r34-access-final-focused2.json",
+      "sha256": "607e28ae6bc9608b08667cf8f7a259b2cd555a8c4aa3b0577309710d8bd06762"
+    },
+    {
+      "path": "reports/r34-access-focused-output.txt",
+      "sha256": "be6867125ca6aeb653116080fdd407371692cc9b5aebfe7d9b96e83ba7778c82"
+    },
+    {
+      "path": "reports/r34-access-focused.json",
+      "sha256": "b46c0e0daf071b4083ce367801f6c7a93b9fc286d2ec729eba0ef0ce79c12b7a"
+    },
+    {
+      "path": "reports/r34-application-r335-assets-output.txt",
+      "sha256": "c3b96e185f67980a1b5b0b33a659d12987bd2e320e85a7e613d730a093422140"
+    },
+    {
+      "path": "reports/r34-application-r335-assets-reverse-output.txt",
+      "sha256": "0a8b78a742e0408d4e82242344d8e3e2924f6b9748a30606239954c863992225"
+    },
+    {
+      "path": "reports/r34-application-r335-assets-reverse.json",
+      "sha256": "e0f1adbc07551aa0818fd79e2ae2ecbf5eaf971fa72d35bc99e01660b02ac02f"
+    },
+    {
+      "path": "reports/r34-application-r335-assets.json",
+      "sha256": "c39d8adb14bec23d1e2f9d634fa1c0010ab8105f428685bc4b7663e8b86d1e6f"
+    },
+    {
+      "path": "reports/r34-application-r34-assets-output.txt",
+      "sha256": "92459c4de4cbe85ef2f2eca4eca68f9a8aec2969e1acf495aa7d6a28ffb33634"
+    },
+    {
+      "path": "reports/r34-application-r34-assets-reverse-output.txt",
+      "sha256": "59e1ad2639111b5765a17eb646df9967e6a7ece8e5170d49409e6420b9f7b878"
+    },
+    {
+      "path": "reports/r34-application-r34-assets-reverse.json",
+      "sha256": "f47e8155443a422d5a9889458fd7c91da3fadc46f8ab4566bfcb021365cadc29"
+    },
+    {
+      "path": "reports/r34-application-r34-assets.json",
+      "sha256": "f9f5c84356c34900fa6ed068e1e0b27d225eafa1cd6bbdab4c176876bd4303a8"
+    },
+    {
+      "path": "reports/r34-artifact-secret-scan.json",
+      "sha256": "64ad9376f08f384ec63ef225f717bbd230f974bd9f93291622b54df137e37e10"
+    },
+    {
+      "path": "reports/r34-audit.json",
+      "sha256": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32"
+    },
+    {
+      "path": "reports/r34-backup-native-before-final.json",
+      "sha256": "4af1c251d73367c3e3b35035d2de9a03e5be3f32b2e27aed75f39a39e5769b15"
+    },
+    {
+      "path": "reports/r34-backup-native-collation-initial-output.txt",
+      "sha256": "6293edaa840f02779f72926935f78e28f73bea1f9baa33a3831822855bcb610f"
+    },
+    {
+      "path": "reports/r34-backup-native-final-output.txt",
+      "sha256": "8a224a17029cc38b26b674746b634a59302b6289d0912026aa891a963d26264e"
+    },
+    {
+      "path": "reports/r34-backup-native-generated-column-initial-output.txt",
+      "sha256": "8f1ac2a43d6caa2b5b4cd5bb558d4f76c1e21dea90d9315a1ec0959da541f974"
+    },
+    {
+      "path": "reports/r34-backup-native-initial-failed-output.txt",
+      "sha256": "386665a9c308e6f8a088917324e4a09be82b18df9fffc53aec245dabe9a8a848"
+    },
+    {
+      "path": "reports/r34-backup-native-output.txt",
+      "sha256": "8a224a17029cc38b26b674746b634a59302b6289d0912026aa891a963d26264e"
+    },
+    {
+      "path": "reports/r34-backup-native.json",
+      "sha256": "60770fa2ac978f82a117b5d9bf505bae6f9c19640aafc39515ceddc8b88fa583"
+    },
+    {
+      "path": "reports/r34-browser-final-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reports/r34-browser-final.json",
+      "sha256": "5340a3e07d00ec5bc1b10f86b67fd840a77fc292286421c0ad3a98ad23bf2425"
+    },
+    {
+      "path": "reports/r34-browser-summary.json",
+      "sha256": "3e0dea1b3cc8ca8c89ee21f43711c5da2b3c619f5727266de8553b46581e8705"
+    },
+    {
+      "path": "reports/r34-build-output.txt",
+      "sha256": "586ca1c1d58665d1775df90da7de22086ba40df937564ece9a769960d5b2eac7"
+    },
+    {
+      "path": "reports/r34-deployment-attempts.json",
+      "sha256": "00c5f48f48ac1f785d5978423ff0e2a8f2ed32d39cb7555b00d00c36b514735e"
+    },
+    {
+      "path": "reports/r34-deployment-finalization.json",
+      "sha256": "ba9700edf816c9819ad275de3237187ecd719299634012a34c60ca80d220ae5c"
+    },
+    {
+      "path": "reports/r34-dev-b-before.json",
+      "sha256": "cc922a1d0bf841b6f8882f9ea0fc76084d1ad179034a3154f599efe3d0dbcef3"
+    },
+    {
+      "path": "reports/r34-dev-b-final-access.json",
+      "sha256": "dfebdefee2445219ef621431c097a4db3e543dea2a4fc8d4d8d253592e90655a"
+    },
+    {
+      "path": "reports/r34-finalization-history-secret-scan.json",
+      "sha256": "350f8119dc295a8c74416e2b50e0e3bee588ae41ffac3d69ee1c11fa620d613f"
+    },
+    {
+      "path": "reports/r34-finalization-lint-output.txt",
+      "sha256": "730246ea18bf8cf9ad041ee3156a3ae1dcc5c493b66daccb4546d5ea05074da3"
+    },
+    {
+      "path": "reports/r34-finalization-typecheck-output.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reports/r34-history-secret-scan.json",
+      "sha256": "b215728e3bc7e57bb05c20d65cfddd111d6567a9c70388ff76d219dc0b7fd25b"
+    },
+    {
+      "path": "reports/r34-hosted-application-output.txt",
+      "sha256": "f2593dabf4b1d02fa45884fddae372970db2a7bcfc263219736d7f193760e781"
+    },
+    {
+      "path": "reports/r34-hosted-application.json",
+      "sha256": "21be5374787dab8efc23f32926ca704eba5497b400bbfcdb119ccc0a35ec8851"
+    },
+    {
+      "path": "reports/r34-hosted-expiry-clock-skew-initial-output.txt",
+      "sha256": "bbcfc73568c41bb6157805774896f1dce10813f88a954be22973bf0a4ae89f31"
+    },
+    {
+      "path": "reports/r34-hosted-expiry-initial-failed-output.txt",
+      "sha256": "3b9b8f82e081a5edd4c9a6d196c5351e1033dcb1cd60839c8ac1b06002b6e9c9"
+    },
+    {
+      "path": "reports/r34-hosted-expiry-output.txt",
+      "sha256": "76ea95043d297e22e4068dc3927d6049d6e2ad84b08773b5af110fe0917a5e30"
+    },
+    {
+      "path": "reports/r34-hosted-expiry-propagation-failed-output.txt",
+      "sha256": "49977d2dd54d9662c83b55d61a08301816aaf8aeb41d9dd39ec872da9a5bc5e7"
+    },
+    {
+      "path": "reports/r34-hosted-expiry-restoration-detected-output.txt",
+      "sha256": "4329d5046bd863a28f974003054161ca779b52e27e5b702a6d257b89e7ae4119"
+    },
+    {
+      "path": "reports/r34-hosted-expiry.json",
+      "sha256": "acfaa8ad2952d6a73944744a29e87645a13b8b6b553052058a45d12228a48ab7"
+    },
+    {
+      "path": "reports/r34-hosted-performance-output.txt",
+      "sha256": "5812eb9756da3fdbaab480521460fbebf278f5c7ee4fa34d477a9641a67da89c"
+    },
+    {
+      "path": "reports/r34-hosted-performance.json",
+      "sha256": "001bac3396b17a59dd36bf6d116d222bbba5f13cf012f95af874f2040a25f3ed"
+    },
+    {
+      "path": "reports/r34-hosted-probe.json",
+      "sha256": "1467a9c99c69d5063737e31a4e674eee264e1d1881e8b357fd7e6a1b48972100"
+    },
+    {
+      "path": "reports/r34-lint-final-output.txt",
+      "sha256": "730246ea18bf8cf9ad041ee3156a3ae1dcc5c493b66daccb4546d5ea05074da3"
+    },
+    {
+      "path": "reports/r34-managed-application-failed.json",
+      "sha256": "6da026cf0e376b205201106fe38f8d4e2ae22a0fff59b126adb2f06315a4048e"
+    },
+    {
+      "path": "reports/r34-managed-application-initial-failed-output.txt",
+      "sha256": "e4651bddd030215d6380fa43cd2a862fa32c6773cc589d59f47e7af6386d7d4f"
+    },
+    {
+      "path": "reports/r34-managed-application-initial-failed.json",
+      "sha256": "6da026cf0e376b205201106fe38f8d4e2ae22a0fff59b126adb2f06315a4048e"
+    },
+    {
+      "path": "reports/r34-managed-application-output.txt",
+      "sha256": "63daca4e3d8b997be030e8b7b02bb37a9f7e2c5e9235661d29bebdb4bcb644bb"
+    },
+    {
+      "path": "reports/r34-managed-application.json",
+      "sha256": "d4e7d0509450c86dd931f0951493b32de56c26d6aab72c2818707e287e70d681"
+    },
+    {
+      "path": "reports/r34-managed-output.txt",
+      "sha256": "fd2a4f07673095dfc042ce457bf2b10aaf71c8e7fb910be5781de7649c43b63c"
+    },
+    {
+      "path": "reports/r34-managed.json",
+      "sha256": "b530e5a19cddd595767104e9acde2cd10f596cadff566a9dfca85934bf6025f6"
+    },
+    {
+      "path": "reports/r34-origin-green-output.txt",
+      "sha256": "8acd8897c2126938248258f90bbd0719a556fc3e15fbdcd969843c51198120dd"
+    },
+    {
+      "path": "reports/r34-origin-green.json",
+      "sha256": "9ba2f2b1b006aaaef0dfc742c08f579ad2677dc02e4d9a25b0e0abc9e868ebbd"
+    },
+    {
+      "path": "reports/r34-origin-red-output.txt",
+      "sha256": "ce0e0a07e3d18bff215210aed7462e5a354fa9aea96ac51c583b3d87ba7a4f9b"
+    },
+    {
+      "path": "reports/r34-origin-red.json",
+      "sha256": "6e95658c866e980db3475d852ef7f5720cae8df907ce53895350e23f566d75ca"
+    },
+    {
+      "path": "reports/r34-owner-acceptance.template.json",
+      "sha256": "8ee3b5787369185bd9e36f569318a61a2032b8dd6049b427ad1a50b3df4d0a67"
+    },
+    {
+      "path": "reports/r34-performance-summary.json",
+      "sha256": "d69212e026dee82d7f2f3ba4491ab056772ebd6c2a5a7d10c0c4c225f30ffe23"
+    },
+    {
+      "path": "reports/r34-provisioning-green-output.txt",
+      "sha256": "d76d2dc6e84f5b3029736bec77d2ecd253c4fc49ae48e7b7c7df6aa83f8189be"
+    },
+    {
+      "path": "reports/r34-provisioning-green.json",
+      "sha256": "bd3efbefdf1f41388819b81751fc00f2f5f1c8cd2534b8a9749641766c9c616f"
+    },
+    {
+      "path": "reports/r34-provisioning-red-output.txt",
+      "sha256": "5902cdb24b346d80b42e544b22e768e929785ae6bf57dc54008028a258065556"
+    },
+    {
+      "path": "reports/r34-provisioning-red.json",
+      "sha256": "45dde0efc1e1da2d346f292dd0c79c58000d73439ee7cd5b2cd63bc557ad9ab8"
+    },
+    {
+      "path": "reports/r34-review-dispatch-red-output.txt",
+      "sha256": "b562ec463c852241b2f09c01a6172619aa952e8fc9f444370db28e103e41978e"
+    },
+    {
+      "path": "reports/r34-review-dispatch-red.json",
+      "sha256": "4ecab80772aaaa7d51a71f99acb4dbead5b0386013cd24e2b2b06eb0ebb9e7f5"
+    },
+    {
+      "path": "reports/r34-review-fixes-green-output.txt",
+      "sha256": "c14764d0e3653cb8224fe5b97d4e8a9faab893945c6e07ba644f7af6660c9a22"
+    },
+    {
+      "path": "reports/r34-review-fixes-green.json",
+      "sha256": "d193305ed9c3ae004ba62ae8c335e223f28121e84ffe89e954a48630de3895ea"
+    },
+    {
+      "path": "reports/r34-review-revocation-red-output.txt",
+      "sha256": "bb284735346f06f0393abae0b059d496cef07bab45e44a0dcece152022ea3b9b"
+    },
+    {
+      "path": "reports/r34-review-revocation-red.json",
+      "sha256": "507e391d6c98b83aec648b5277eedde2dd1fafd62f265fdc367c8d6f93fd5c6a"
+    },
+    {
+      "path": "reports/r34-review.json",
+      "sha256": "74c03436210477ddac77a2c3189c039d5d4a65b3843200890ccce0ac8e223beb"
+    },
+    {
+      "path": "reports/r34-security-advisors.json",
+      "sha256": "524146571f7c3f5d475120e783e46e27be1a93438f8139c4dc6044d019797a06"
+    },
+    {
+      "path": "reports/r34-serverless-build-output.txt",
+      "sha256": "0f691cf693b9df2c1b6a61911bf52bc3bf210c98d098af8ddb003f56fbfdd5cb"
+    },
+    {
+      "path": "reports/r34-serverless-bundle.json",
+      "sha256": "92a78702d1f2b4537a8624d49b4a6215aaa45b86673e7f7d7cd943f4bab92438"
+    },
+    {
+      "path": "reports/r34-signup-policy-red-output.txt",
+      "sha256": "9eb540ac8eac84e94f2ead43768f92e2b35c0d5311b585a4a95cb8b3a0eb5e20"
+    },
+    {
+      "path": "reports/r34-signup-policy-red.json",
+      "sha256": "55ccea5b768f95a2348c04b2f5190536209b4457636d09135fb2bf99e11ae746"
+    },
+    {
+      "path": "reports/r34-stage-local.json",
+      "sha256": "c465313dc4f56764a4eb997bf942357b088fbe0579ebe3b0209aaddf82390f8d"
+    },
+    {
+      "path": "reports/r34-staging-browser-green.json",
+      "sha256": "f4327e1513bcc7e947566757750a025ab58448484aa8ccfb8942f05a37bb6bb8"
+    },
+    {
+      "path": "reports/r34-staging-browser-green2.json",
+      "sha256": "a2880fb31f9edde5418dbe7934a8f7460cac9b80f5284dc2e40411f7cc2a8938"
+    },
+    {
+      "path": "reports/r34-staging-browser-red.json",
+      "sha256": "df556cf37bb462eca08e7a9cdb9acd6036902dc4a0ad4a829819508a6937d191"
+    },
+    {
+      "path": "reports/r34-staging-green-output.txt",
+      "sha256": "11c2ed7024a6a90a0da3628bad3c56db282b127b011b3badd573f2aa2388089d"
+    },
+    {
+      "path": "reports/r34-staging-green.json",
+      "sha256": "a9458093ecf87e9f533d850ce96abac36275e12aa6df1829abc87916e3a4e923"
+    },
+    {
+      "path": "reports/r34-staging-http-red-output.txt",
+      "sha256": "7ae5609b60f815c3ca75215c1abd132112bd8701038f2db6d38bd1dc5ec524a3"
+    },
+    {
+      "path": "reports/r34-staging-http-red.json",
+      "sha256": "4b8189c4cb3fb4636e52a84624fe6047ed5190b24452ff5afb8317c517fdbf46"
+    },
+    {
+      "path": "reports/r34-staging-red-output.txt",
+      "sha256": "91cae93e8385dd7b04b18b6eb6f83f5a2d50b6c467354ddc0191c78549638284"
+    },
+    {
+      "path": "reports/r34-staging-red.json",
+      "sha256": "9613ed3371cf926e7f485169356a6419e2e656d9ca86f0b1ec0af0effb33de63"
+    },
+    {
+      "path": "reports/r34-typecheck-final-output.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reports/r34-unit-final-output.txt",
+      "sha256": "924a3e1622fedadcd7a86b37a37f7735372efa81a4b6ef07bbc50aa677186b4c"
+    },
+    {
+      "path": "reports/r34-unit-final.json",
+      "sha256": "63202ab49223fa9d08ca11c394bff13ce9b431de3c2e4da10528f76bc19fd716"
+    },
+    {
+      "path": "reports/r34-unit-release-output.txt",
+      "sha256": "93bf705bc5e7f22ace05a25b066d33aa2be88e72c9e4b9dbb7eb32f04bce8633"
+    },
+    {
+      "path": "reports/r34-unit-release.json",
+      "sha256": "fe078e48f2962e88b5c46b07c82a803947aa80a3a5fc186aaf5ea98676ccd6e6"
+    },
+    {
+      "path": "tasks/todo.md",
+      "sha256": "8623c847e7c50d06d89af06f078c9da21c74dc503c29686acc5c6804c5e95072"
+    }
+  ],
+  "hashMethod": "SHA256 of UTF-8 text with CRLF normalized to LF; no other normalization. Manifest excludes itself and its following evidence commit. Historical artifacts retained, not rewritten to imply fresh runs."
+}

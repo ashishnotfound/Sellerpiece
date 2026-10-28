@@ -87,12 +87,14 @@ R2 development verification delivered; production migration/cutover, deployed di
 ## R3.4 private first contact — 28 October 2026
 
 - [x] Verify R335 HEAD/tree, private empty GitHub/write identity, Vercel team and authorized Dev B.
-- [ ] Provisioning regression/migration + native/managed signup tests.
-- [ ] Staging access/runtime/worker unavailability controls and focused security/browser tests.
-- [ ] Reviewed Dev B staging schema/config and account flow.
-- [ ] History/current-source secret scan and private staging branch push/remote SHA verification.
-- [ ] Protected dedicated Vercel Preview with secure isolated environment and actual HTTPS/API verification.
-- [ ] Hosted authenticated persistent module workflows and owner confirmation.
-- [ ] Profiling, matched performance and full regression/security/recovery checks.
-- [ ] Actual backup/clone restoration and migration failure/rollback.
-- [ ] Required report/manifest/first-tester/deployment guides, final push/deployment SHA and gates.
+- [x] Provisioning regression/migration + native/managed trigger tests; owner email acceptance separate.
+- [x] Staging access/runtime/worker unavailability controls and focused security/browser tests.
+- [x] Reviewed Dev B staging schema/config and synthetic account flow.
+- [x] History/current-source secret scan and private staging branch push/remote SHA verification.
+- [x] Protected dedicated Vercel Preview with secure isolated environment and actual HTTPS/API verification.
+- [x] Hosted synthetic authenticated persistent module workflows.
+- [ ] Genuine owner signup, inbox delivery, email confirmation, onboarding and first-use acceptance.
+- [x] Profiling, matched performance and recorded regression/security/recovery checks; limits disclosed.
+- [x] Actual backup/clone restoration and invalid-user/additive rollback.
+- [x] Required report/manifest/first-tester/deployment guides; final evidence commit pushed and Preview verified separately.
+- [ ] Production/longer hosted operational qualification remains separate and unauthorized.

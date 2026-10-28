@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-28T09:59:33.386Z",
+  "passed": true,
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "scope": "Actual hosted encrypted cookie and managed Auth; real wall-clock expiry, no fake clocks or manually seeded Auth sessions",
+  "originalLifetimeSeconds": 3600,
+  "temporaryLifetimeSeconds": 60,
+  "configurationRestoredBeforeWait": true,
+  "expiredBearerStatus": 401,
+  "hostedRecoveryStatus": 200,
+  "refreshedLifetimeSeconds": 3600,
+  "secureHttpOnlyCookie": true,
+  "logoutStatus": 200
+}
