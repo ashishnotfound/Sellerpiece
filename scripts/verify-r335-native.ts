@@ -116,6 +116,8 @@ try {
       observed: ResidentEvent[] = [];
     let action: Promise<void> | undefined;
     let resumedId = "";
+    let faultStarted = 0;
+    let completionAfterFaultMs = 0;
     await runDevelopmentWorker(env, control.signal, {
       resident: true,
       emit: (e) => {
@@ -128,6 +130,7 @@ try {
               ),
               "0",
             );
+            faultStarted = performance.now();
             if (fault === "connection_loss")
               await db.sql(
                 "select pg_terminate_backend(pid) from pg_stat_activity where application_name='r335-resident';",
@@ -137,8 +140,10 @@ try {
           })();
           action.catch(() => control.abort());
         }
-        if (e.event === "resident_turn" && e.state === "completed")
+        if (e.event === "resident_turn" && e.state === "completed") {
+          completionAfterFaultMs = performance.now() - faultStarted;
           control.abort();
+        }
       },
     });
     await action;
@@ -160,6 +165,9 @@ try {
       resumed: true,
       connections: transport?.connections,
       noRemainingSessions: true,
+      faultToCompletedMs: completionAfterFaultMs,
+      timingScope:
+        "Fault injection through new 30-product job completion, including restart/submission/polling/computation; not isolated network reconnect latency",
     };
   }
   const stop = new AbortController();

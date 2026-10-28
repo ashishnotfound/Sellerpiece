@@ -250,9 +250,9 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
       results.id +
       ":" +
       row.savedProposalId;
-    const eventId = sessionStorage.getItem(storageKey) ?? crypto.randomUUID();
-    sessionStorage.setItem(storageKey, eventId);
     try {
+      const eventId = sessionStorage.getItem(storageKey) ?? crypto.randomUUID();
+      sessionStorage.setItem(storageKey, eventId);
       if (
         await save("automation/job-regenerate", {
           jobId: results.id,
@@ -264,6 +264,8 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
         sessionStorage.removeItem(storageKey);
         await checkCurrent();
       }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Regeneration could not start");
     } finally {
       setPending(false);
     }

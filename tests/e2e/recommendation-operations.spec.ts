@@ -128,6 +128,29 @@ test("job results show checkpoint staleness, explicitly regenerate and record an
     await expect(first).toContainText("stale");
     const selectedProduct = (await first.innerText()).split(" · ")[0];
     expect(selectedProduct).toMatch(/^audit-\d+$/);
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith("sellerpiece:job-regeneration:")) {
+          Storage.prototype.setItem = original;
+          throw new DOMException(
+            "Synthetic storage unavailable",
+            "QuotaExceededError",
+          );
+        }
+        original.call(this, key, value);
+      };
+    });
+    await first
+      .getByRole("button", { name: "Regenerate this listing", exact: true })
+      .click();
+    await expect(panel).toContainText("Synthetic storage unavailable");
+    await expect(
+      first.getByRole("button", {
+        name: "Regenerate this listing",
+        exact: true,
+      }),
+    ).toBeEnabled();
     await first
       .getByRole("button", { name: "Regenerate this listing", exact: true })
       .click();
