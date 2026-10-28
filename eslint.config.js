@@ -4,6 +4,7 @@ export default ts.config(
   {
     ignores: [
       "dist/**",
+      "dist-server/**",
       "node_modules/**",
       // Separately installed skills contain vendor examples, not app source.
       ".agents/**",

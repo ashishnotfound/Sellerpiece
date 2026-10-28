@@ -60,7 +60,10 @@ if (!hosted) {
 const extra: Record<string, string> = {};
 if (hosted) {
   const development = parse(await readFile(".env.local", "utf8"));
-  assert.ok(development.VERCEL_OIDC_TOKEN, "Refresh this project's local Vercel OIDC credential");
+  assert.ok(
+    development.VERCEL_OIDC_TOKEN,
+    "Refresh this project's local Vercel OIDC credential",
+  );
   extra["x-vercel-trusted-oidc-idp-token"] = development.VERCEL_OIDC_TOKEN;
 }
 const browser = await chromium.launch();

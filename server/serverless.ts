@@ -1,5 +1,5 @@
-import { createApp } from "../server/app";
-import { initializeServerlessStaging } from "../server/staging";
+import { createApp } from "./app";
+import { initializeServerlessStaging } from "./staging";
 // Dedicated Node entrypoint: no listen(), filesystem fixture writes or daemon startup.
 if (process.env.APP_MODE !== "live")
   throw new Error(
