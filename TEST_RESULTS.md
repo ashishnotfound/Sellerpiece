@@ -1,4 +1,16 @@
-# Test results — updated 27 October 2026
+# Test results — updated 28 October 2026
+
+## R3.3.5 resident workers and operations — 28 October 2026
+
+Fresh baseline **468 tests / 67 files**; final **501 tests / 72 files passed**, zero failures/pending (154.11 seconds). Final browser **66 passed** (362.45 seconds), zero unexpected/flaky/skipped; worker-free six-route built smoke passes with zero browser errors. Current TypeScript/lint/build pass; audit **0 vulnerabilities**. Existing assertions, image timeouts and screenshot tolerances remain unchanged; historical image-timeout cause remains unconfirmed. Evidence: `reports/r335-verification.json`; [methods and limits](SELLERPIECE_R3_3_5_OPERATIONS.md).
+
+Native PostgreSQL 17.11 passes restricted persistent login, reconnect/database restart, idle future retry, cooperative shutdown, independent claim/renewal/stop/cancel races, stale fences, checkpoint preservation, capacity and additive/full rollback. Timed fault-to-new-job completion: **990 ms** connection termination / **7,774 ms** disposable restart, including submission/polling/computation. Clusters stopped. Managed Dev B **14 groups pass** actual Auth/PostgREST/SQL with local worker-free app/built browser; worker Management API transport uses restricted SQL role, not a dedicated hosted psql login. Namespace exposure and temporary SET grant restored exactly; earlier experiments preserved.
+
+Five-size retained-history native profiles: 100-product medians **2.68–3.37 s spawn / 0.70–1.07 s persistent**, five samples each. Full 7,500 plus four 100 sellers completes with four-global/one-tenant sampled maxima; all small sellers finish first. Two-minute idle:16polls/77ms parent CPU; sampled memory is not peak or long-soak proof. Spawn stays default. Matched app payloads unchanged **78,106 / 2,372,286 bytes**. Initial 5,000 first screen **702.3→827.6 ms**; reverse-order follow-up **731.6→781.0 ms**. These measured regressions remain unresolved; raw runs and small interaction regressions are retained.
+
+Independent source-review approval amount/currency finding and self-review storage-failure pending-state bug were reproduced and fixed with focused browser assertions. Conservative global generation remains; explicit exact-listing regeneration may stale another proposal. Provider/Amazon writes remain disabled. No Core application/configuration access, Dev A change, new project, production deployment/activation, PPC spend or paid application AI. Mandatory pre-beta signup/provisioning/email confirmation and hosted/production operational qualification remain blockers.
+
+Verified qualification source commit: 78363af14c816eeb8247e73127f73e8b0c680c96. The following documentation commit records the manifest; the manifest excludes itself and this documentation commit.
 
 ## R3.3 durable recommendation processing — 27 October 2026
 

@@ -1,5 +1,21 @@
 # SellerPiece development handoff
 
+## R3.3.5 resident workers and operations — 28 October 2026
+
+Start with [the operations report](../SELLERPIECE_R3_3_5_OPERATIONS.md) and `reports/r335-verification.json`. The sections below are historical. Final automated **501 tests / 72 files pass** (baseline468/67); current static/build/audit pass with zero vulnerabilities. Final browser **66 passed** (362.45 seconds), zero unexpected/flaky/skipped; worker-free six-route built smoke passes with zero browser errors.
+
+Dedicated supervised development command `npx tsx scripts/run-r335-worker.ts` adds explicit resident activation, adaptive500ms–10s idle polling and finite lifetime (default1h). It reuses existing database claims/fences/checkpoints/retry eligibility/fairness; future retries are discovered while idle. Optional persistent restricted psql sessions reconnect/reverify identity; spawn remains default. No integration with app/server/index/bulk/deployment startup. Keep R3/R33/worker/resident/provider flags off. SQL calls/shutdown are bounded and cooperative; no power-loss or hosted-process guarantee.
+
+Jobs UI provides saved/current/stale review, explicit exact-listing durable regeneration and individual authoritative approval/rejection with current old/new price, currency and reason. Global generation is deliberately preserved; regenerating one listing can stale others. Scoped ID-only tab/review restoration survives save remount. Intent-storage failure fails closed with visible error and clears pending state. Scoped durable operations and bounded process-local diagnostics stay distinct. Explicit acknowledged prune archives <=100 terminal metadata rows older than30days; receipts/history stay immutable, archived failed retry needs fresh selection, finite archive backpressure stays.
+
+Additive `20261027135757_automation_r335_operations.sql` adds timing/summary/index only; apply `supabase/rollback/r335_operations.sql` before full R3.3 rollback. Native17.11 passes actual restricted login, DB restart/reconnect, future retry, races/fencing/stop/cancel, four-global/one-tenant, retention/rollback. Managed Dev B14groups pass real services with local worker-free app/browser; managed worker uses Management API restricted-role transactions, NOT qualified hosted/dedicated remote psql login. Exposure/temporary role grant restored exactly, prior experiments retained. No Core data/configuration access, Dev A changes or production actions.
+
+Local retained-history worker medians100products:2.68–3.37s spawn /0.70–1.07s persistent across100/500/1000/5000/7500catalogs. Full7500+four100 fairness and two-minute idle pass within sampled scope. Current app keeps78KB/2.372MB initial bytes, but matched5000first-screen regressions remain:702→828ms initial,732→781ms reverse-order. See all raw timings, memory/SQL-count limits and failures in the report; no production capacity/savings claim.
+
+Production remains unqualified: mandatory pre-beta signup/provisioning/email confirmation, elapsed JWT beyond refresh-path coverage, hosted/pooled load, supervised operations/alerts/retention/longer soak and current production backup/restore/canary/rollback. R3.4 needs separate scope/authorization. No Amazon/provider writes, publishing, PPC spend, paid application AI or deployment. Do not use npm start/npm run server for smoke: server/index starts the unrelated bulk worker. Unrelated `.agents/` and `skills-lock.json` remain preserved/untracked.
+
+Verified qualification source commit: 78363af14c816eeb8247e73127f73e8b0c680c96. The following documentation commit records the manifest; the manifest excludes itself and this documentation commit.
+
 ## R3.3 durable recommendation processing — 27 October 2026
 
 Final browser **65 passed** (360.09 seconds), zero unexpected/flaky/skipped. TypeScript/lint/build pass; audit **0 vulnerabilities**; worker-free six-route built smoke passes with zero browser errors. Evidence source commit: 69ec42a72eb186c0e930fab914956e381a8b9df3. The following documentation commit records the manifest.
