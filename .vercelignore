@@ -11,6 +11,7 @@ data
 reports
 tests
 benchmarks
+scripts
 tasks
 skills-lock.json
 playwright-report

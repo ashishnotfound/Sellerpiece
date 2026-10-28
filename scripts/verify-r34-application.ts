@@ -11,6 +11,7 @@ import { FixtureStore } from "../server/store";
 import { createFixture } from "../src/domain/fixtures";
 import { blankListing } from "../server/bulk-import";
 import type { Workspace } from "../src/domain/types";
+import { parse } from "dotenv";
 const env = JSON.parse(
   await readFile(".testdata/r34-secrets/staging-env.json", "utf8"),
 ) as Record<string, string>;
@@ -57,10 +58,11 @@ if (!hosted) {
   process.env.APP_URL = base;
 }
 const extra: Record<string, string> = {};
-if (process.env.R34_BYPASS_FILE)
-  extra["x-vercel-protection-bypass"] = (
-    await readFile(process.env.R34_BYPASS_FILE, "utf8")
-  ).trim();
+if (hosted) {
+  const development = parse(await readFile(".env.local", "utf8"));
+  assert.ok(development.VERCEL_OIDC_TOKEN, "Refresh this project's local Vercel OIDC credential");
+  extra["x-vercel-trusted-oidc-idp-token"] = development.VERCEL_OIDC_TOKEN;
+}
 const browser = await chromium.launch();
 try {
   const cookies: string[] = [];
