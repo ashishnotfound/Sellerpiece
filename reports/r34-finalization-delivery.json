@@ -1,0 +1,86 @@
+{
+  "at": "2026-10-28T13:42:09.771Z",
+  "passed": true,
+  "scope": "Authenticated Vercel CLI HTTP and deployment metadata; no owner signup, account login or DB qualification rerun",
+  "transport": "Vercel CLI existing authenticated protection bypass; no protection/Trusted Sources changes",
+  "deployment": {
+    "id": "dpl_6pTsKaLCahRHB8dZhF8nBy6isaWQ",
+    "url": "https://sellerpiece-staging-cz89j4jor-reyostore9-9227s-projects.vercel.app",
+    "checkedUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+    "gitSha": "670f4061162dcb5dd5d76f7cb2d8b35c7b63e692",
+    "gitSource": {
+      "type": "github",
+      "repoId": 1436806834,
+      "ref": "staging/r3.4",
+      "sha": "670f4061162dcb5dd5d76f7cb2d8b35c7b63e692"
+    },
+    "target": "staging",
+    "readyState": "READY",
+    "environment": "preview",
+    "environmentEvidence": "Non-production target and successful server startup guard requiring VERCEL_ENV=preview"
+  },
+  "checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/config",
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "status": 401
+    },
+    {
+      "path": "/api/live/workspace",
+      "status": 401
+    },
+    {
+      "path": "/api/admin/status",
+      "status": 403
+    },
+    {
+      "path": "/api/auth/login foreign admission",
+      "status": 403,
+      "noSessionIssued": true
+    },
+    {
+      "path": "/api/auth/login revoked synthetic tester",
+      "status": 403,
+      "noSessionIssued": true
+    }
+  ],
+  "unauthenticated": {
+    "status": 302,
+    "redirectOrigin": "https://vercel.com"
+  },
+  "ownerAcceptance": "pending",
+  "oidcLimitation": "Local development OIDC header returns TRUSTED_SOURCES_ENVIRONMENT_MISMATCH for this legacy staging API target; CLI authentication works.",
+  "verifiedBeforeReceiptCommit": true,
+  "attempts": [
+    {
+      "transport": "Clean CLI upload",
+      "gitSha": "670f4061162dcb5dd5d76f7cb2d8b35c7b63e692",
+      "result": "BLOCKED",
+      "reason": "The deployment was blocked because the commit author doesn’t have permission to create deployments for this project."
+    },
+    {
+      "transport": "Git source REST request",
+      "result": "rejected_without_deployment",
+      "reason": "target preview is not accepted by current API; documented legacy non-production target staging used instead"
+    },
+    {
+      "transport": "Existing configured GitHub connection, exact pushed SHA",
+      "gitSha": "670f4061162dcb5dd5d76f7cb2d8b35c7b63e692",
+      "result": "READY",
+      "apiTarget": "staging"
+    }
+  ],
+  "identityAndProtectionUnchanged": true,
+  "applicationFeaturesChangedDuringFinalization": false
+}

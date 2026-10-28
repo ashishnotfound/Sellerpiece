@@ -14,6 +14,8 @@ The first implicit CLI attempt selected production and failed before becoming re
 
 Initial connector permissions, Git connection/commit-author admission, strict helper typings, deployment payload exclusions and Node ESM resolution were resolved. Failed results remain retained. The final entry bundles internal imports into `dist-server/staging.mjs`; `api/index.mjs` exports the application without starting `server/index.ts` or a daemon.
 
+Finalization delivery of the evidence commit was verified through the existing GitHub source connection after a clean CLI upload was blocked on author admission. The API uses its documented legacy non-production `staging` target; actual healthy startup requires `VERCEL_ENV=preview`. Local OIDC probing of this target receives `TRUSTED_SOURCES_ENVIRONMENT_MISMATCH`; authenticated Vercel CLI HTTP checks pass without a Trusted Sources/protection change. This automation limitation remains recorded rather than silently declaring the OIDC probe passed. `reports/r34-finalization-delivery.json` records the verified commit before its own delivery-receipt commit; final HEAD is checked again externally after that commit.
+
 ## Engineering evidence
 
 | Verification | Result and practical boundary |

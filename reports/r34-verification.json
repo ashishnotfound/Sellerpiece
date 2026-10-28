@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-28T13:25:36.854Z",
+  "at": "2026-10-28T13:42:40.117Z",
   "phase": "R3.4",
   "status": "NOT YET READY — BLOCKERS REMAIN",
   "publication": {
@@ -65,7 +65,23 @@
         "status": 403
       }
     ],
-    "finalCheckCommand": "npx tsx scripts/verify-r34-deployment.ts <final-pushed-SHA> <private-output-path>"
+    "finalCheckCommand": "npx --yes vercel@65.5.0 curl https://sellerpiece-r34-private-reyostore9.vercel.app/api/health --scope reyostore9-9227s-projects; inspect Git SHA through scoped deployment API",
+    "deliveryVerifiedBeforeReceiptCommit": {
+      "id": "dpl_6pTsKaLCahRHB8dZhF8nBy6isaWQ",
+      "url": "https://sellerpiece-staging-cz89j4jor-reyostore9-9227s-projects.vercel.app",
+      "checkedUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+      "gitSha": "670f4061162dcb5dd5d76f7cb2d8b35c7b63e692",
+      "gitSource": {
+        "type": "github",
+        "repoId": 1436806834,
+        "ref": "staging/r3.4",
+        "sha": "670f4061162dcb5dd5d76f7cb2d8b35c7b63e692"
+      },
+      "target": "staging",
+      "readyState": "READY",
+      "environment": "preview",
+      "environmentEvidence": "Non-production target and successful server startup guard requiring VERCEL_ENV=preview"
+    }
   },
   "gates": {
     "gate1": {
@@ -246,7 +262,8 @@
     "Hosted resident-worker operations unavailable and unauthorized",
     "Amazon/provider-backed acceptance unavailable",
     "Repeated5000-product performance regression unresolved",
-    "Current Core/production backup, Storage/Auth/infrastructure recovery and production readiness not qualified"
+    "Current Core/production backup, Storage/Auth/infrastructure recovery and production readiness not qualified",
+    "Local development OIDC probe does not support this legacy staging target; authenticated Vercel CLI HTTP inspection works"
   ],
   "review": "reports/r34-review.json",
   "secretScan": {
@@ -418,16 +435,8 @@
   ],
   "evidenceFiles": [
     {
-      "path": "SELLERPIECE_R3_4_FIRST_TESTER_READINESS.md",
-      "sha256": "969cf863c2913ee296b806433fbf26feedabae5e2c34755ba1e85b22eca1cbc7"
-    },
-    {
-      "path": "TEST_RESULTS.md",
-      "sha256": "a9a4c6def98cc8086fb3e83e87154cb565a2cd07da922d88daaa6d44a3bb3091"
-    },
-    {
       "path": "docs/DEVELOPMENT_HANDOFF.md",
-      "sha256": "e8bd52c060ff6169394aaa993688c32c232352eb41b6db2bf58324cdccd51b7a"
+      "sha256": "3c42c6880599c93dca85effdcb2dd76dda1c786a1fbde09a9dc634c603a10221"
     },
     {
       "path": "docs/FIRST_TESTER_GUIDE.md",
@@ -435,7 +444,7 @@
     },
     {
       "path": "docs/VERCEL_STAGING_DEPLOYMENT.md",
-      "sha256": "a237aa7bfa94c44f36c0807ce0d1b6a1cd83ee207e69fad2cd894c1b2eb84477"
+      "sha256": "538f6d67c5c137cc8cd509d24c05edf2c1a79f5a14dbffab321ab65e6f7f99ce"
     },
     {
       "path": "reports/r34-access-final-focused-output.txt",
@@ -560,6 +569,10 @@
     {
       "path": "reports/r34-dev-b-final-access.json",
       "sha256": "dfebdefee2445219ef621431c097a4db3e543dea2a4fc8d4d8d253592e90655a"
+    },
+    {
+      "path": "reports/r34-finalization-delivery.json",
+      "sha256": "2e8a7ee92785580bab57489567d5f9c814422f524c075dd5bbdebbbd07f8d561"
     },
     {
       "path": "reports/r34-finalization-history-secret-scan.json",
@@ -802,9 +815,29 @@
       "sha256": "fe078e48f2962e88b5c46b07c82a803947aa80a3a5fc186aaf5ea98676ccd6e6"
     },
     {
+      "path": "SELLERPIECE_R3_4_FIRST_TESTER_READINESS.md",
+      "sha256": "d54fd58d8e5b2a238b9de123700c60571914c43726215a21016a1f1c46e94aed"
+    },
+    {
       "path": "tasks/todo.md",
       "sha256": "8623c847e7c50d06d89af06f078c9da21c74dc503c29686acc5c6804c5e95072"
+    },
+    {
+      "path": "TEST_RESULTS.md",
+      "sha256": "a9a4c6def98cc8086fb3e83e87154cb565a2cd07da922d88daaa6d44a3bb3091"
     }
   ],
-  "hashMethod": "SHA256 of UTF-8 text with CRLF normalized to LF; no other normalization. Manifest excludes itself and its following evidence commit. Historical artifacts retained, not rewritten to imply fresh runs."
+  "hashMethod": "SHA256 of UTF-8 text with CRLF normalized to LF; no other normalization. Manifest excludes itself and its following evidence commit. Historical artifacts retained, not rewritten to imply fresh runs.",
+  "finalizationDelivery": {
+    "artifact": "reports/r34-finalization-delivery.json",
+    "checks": 8,
+    "unauthenticated": {
+      "status": 302,
+      "redirectOrigin": "https://vercel.com"
+    },
+    "ownerAcceptance": "pending",
+    "localOidcProbe": "TRUSTED_SOURCES_ENVIRONMENT_MISMATCH; current legacy API target checked with authenticated Vercel CLI instead",
+    "trustedSourcesOrProtectionChanged": false,
+    "finalReceiptCommitSelfExcluded": true
+  }
 }
