@@ -1,5 +1,5 @@
 /** Dev B only. Managed Auth creates users through the real global signup trigger. */
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -17,9 +17,15 @@ const service = createClient(url, serviceKey, {
 const users: { id: string; tenant: string; email: string; password: string }[] =
   [];
 const checks: string[] = [];
-const ok = <T>(r: { data: T; error: { message: string } | null }): T => {
+const ok = <R extends { error: { message: string } | null }>(
+  r: R,
+): R extends { data: infer D } ? NonNullable<D> : undefined => {
   if (r.error) throw Error(r.error.message);
-  return r.data;
+  if ("data" in r && r.data === null)
+    throw Error("Missing managed response data");
+  return ("data" in r ? r.data : undefined) as R extends { data: infer D }
+    ? NonNullable<D>
+    : undefined;
 };
 async function sql(query: string) {
   await writeFile(".testdata/r34-secrets/managed-query.sql", query);
@@ -59,6 +65,7 @@ try {
         email_confirm: true,
       }),
     );
+    assert.ok(created.user);
     const id = created.user.id;
     const profile = ok(
       await service
@@ -84,7 +91,7 @@ try {
   checks.push(
     "Two real managed Auth users provision independently via trigger; service fallback is idempotent without Auth grants",
   );
-  const clients = [];
+  const clients: SupabaseClient[] = [];
   for (const user of users) {
     const c = createClient(url, publicKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -101,19 +108,15 @@ try {
       [user.id],
     );
     ok(
-      await c
-        .from("products")
-        .insert({
-          tenant_id: user.tenant,
-          id: "r34-synthetic",
-          marketplace: "IN",
-          currency: "INR",
-          data: {
-            name: user.email.startsWith("r34-a")
-              ? "Synthetic A"
-              : "Synthetic B",
-          },
-        }),
+      await c.from("products").insert({
+        tenant_id: user.tenant,
+        id: "r34-synthetic",
+        marketplace: "IN",
+        currency: "INR",
+        data: {
+          name: user.email.startsWith("r34-a") ? "Synthetic A" : "Synthetic B",
+        },
+      }),
     );
     clients.push(c);
   }
@@ -123,15 +126,13 @@ try {
     assert.equal(own[0].tenant_id, users[i].tenant);
     assert.ok(
       (
-        await clients[i]
-          .from("products")
-          .insert({
-            tenant_id: users[1 - i].tenant,
-            id: "foreign",
-            marketplace: "IN",
-            currency: "INR",
-            data: {},
-          })
+        await clients[i].from("products").insert({
+          tenant_id: users[1 - i].tenant,
+          id: "foreign",
+          marketplace: "IN",
+          currency: "INR",
+          data: {},
+        })
       ).error,
     );
   }
