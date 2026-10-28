@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-27T14:44:24.862Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "organization": "qqtqilrwtopzovnsgock",
+  "apiExposureRestored": true,
+  "restStatus": 406,
+  "restCode": "PGRST106",
+  "roleRestoredExactly": true,
+  "originalRoleMembership": [
+    {
+      "admin_option": true,
+      "grantor": "supabase_admin",
+      "inherit_option": false,
+      "member": "postgres",
+      "role": "sellerpiece_recommendation_worker",
+      "set_option": false
+    }
+  ],
+  "state": {
+    "authenticatedCanSubmit": false,
+    "jobRls": true,
+    "jobs": {
+      "cancelled": 1,
+      "completed": 7
+    },
+    "retainedSubmissions": 1,
+    "retainedTerminals": 1,
+    "schema": "sellerpiece_r335_20261027",
+    "tenants": 4,
+    "workerCanReadJobs": false
+  },
+  "coreDataOrConfigAccessed": false
+}

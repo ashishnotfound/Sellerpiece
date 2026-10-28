@@ -1,0 +1,3387 @@
+{
+  "at": "2026-10-27T14:57:01.451Z",
+  "version": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "scope": "Disposable PostgreSQL, synthetic retained histories, actual restricted login. No managed Auth/PostgREST/production.",
+  "method": "For each transport/catalog: one discarded 100-product warmup then five 100-product jobs. Each transport uses a separate populated tenant with identical fixture/history protocol. Full 7500+four100 multi-tenant sweeps are separate single observations. Wall time includes startup, RPC, computation and shutdown. CPU/RSS are parent samples excluding PostgreSQL/psql child CPU, not total peaks. PG calls include enqueue and one profiling lookup plus nested statements; client SQL request attempts are separate. Run alone.",
+  "profiles": [
+    {
+      "transport": "spawn",
+      "catalogProducts": 100,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 200,
+        "modelHistory": 100,
+        "observations": 200,
+        "proposals": 100
+      },
+      "samples": [
+        {
+          "completionMs": 2553.625799999998,
+          "lifecycleMs": 2553.8881,
+          "firstClaimIncludingStartupMs": 286.16319999999905,
+          "rpcMs": {
+            "claim": [
+              208.95010000000184,
+              102.85770000000048,
+              91.89380000000165,
+              94.26699999999983
+            ],
+            "context": [
+              208.68019999999888,
+              161.1327999999994,
+              186.13070000000153,
+              312.3224000000009
+            ],
+            "heartbeat": [
+              101.8073000000004,
+              92.93839999999909,
+              93.40880000000107,
+              110.60559999999896
+            ],
+            "checkpoint": [
+              182.7491000000009,
+              148.4452999999994,
+              144.98869999999806,
+              174.3863999999994
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 140000,
+            "system": 78000
+          },
+          "sampledParentRss": 111353856,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 292.833,
+          "claimedLeaseWallMs": 1975
+        },
+        {
+          "completionMs": 2816.1841999999997,
+          "lifecycleMs": 2816.484400000001,
+          "firstClaimIncludingStartupMs": 274.76790000000256,
+          "rpcMs": {
+            "claim": [
+              201.70790000000125,
+              109.90789999999834,
+              196.98069999999643,
+              86.70230000000083
+            ],
+            "context": [
+              211.57560000000012,
+              253.52419999999984,
+              198.96930000000066,
+              179.9953999999998
+            ],
+            "heartbeat": [
+              99.25590000000011,
+              132.1421999999984,
+              95.03159999999843,
+              203.60770000000048
+            ],
+            "checkpoint": [
+              188.0100999999995,
+              189.09029999999984,
+              171.32009999999718,
+              163.6972999999998
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 110000,
+            "system": 31000
+          },
+          "sampledParentRss": 124764160,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 281.657,
+          "claimedLeaseWallMs": 2143
+        },
+        {
+          "completionMs": 2421.8650000000016,
+          "lifecycleMs": 2422.1036999999997,
+          "firstClaimIncludingStartupMs": 168.67529999999897,
+          "rpcMs": {
+            "claim": [
+              95.23129999999946,
+              86.65759999999864,
+              80.53610000000117,
+              89.4380999999994
+            ],
+            "context": [
+              220.80969999999797,
+              197.96909999999843,
+              202.1153000000013,
+              205.59119999999893
+            ],
+            "heartbeat": [
+              89.83060000000114,
+              85.89110000000073,
+              106.47070000000167,
+              208.93929999999818
+            ],
+            "checkpoint": [
+              171.67079999999987,
+              149.14739999999802,
+              160.47429999999804,
+              141.83979999999792
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 125000,
+            "system": 0
+          },
+          "sampledParentRss": 126119936,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 177.151,
+          "claimedLeaseWallMs": 1992
+        },
+        {
+          "completionMs": 2759.737699999998,
+          "lifecycleMs": 2760.144699999997,
+          "firstClaimIncludingStartupMs": 209.2068999999974,
+          "rpcMs": {
+            "claim": [
+              124.37449999999808,
+              95.18630000000121,
+              91.12299999999959,
+              99.0902999999962
+            ],
+            "context": [
+              354.2956000000049,
+              210.45150000000285,
+              220.98599999999715,
+              332.43019999999524
+            ],
+            "heartbeat": [
+              101.27330000000075,
+              94.63940000000002,
+              94.80310000000463,
+              99.36849999999686
+            ],
+            "checkpoint": [
+              205.8764999999985,
+              159.08559999999852,
+              177.7158000000054,
+              150.44199999999546
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 125000,
+            "system": 94000
+          },
+          "sampledParentRss": 123686912,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 216.553,
+          "claimedLeaseWallMs": 2261
+        },
+        {
+          "completionMs": 2678.4133999999976,
+          "lifecycleMs": 2678.5653999999995,
+          "firstClaimIncludingStartupMs": 183.206299999998,
+          "rpcMs": {
+            "claim": [
+              104.86750000000029,
+              83.20950000000448,
+              94.76849999999831,
+              104.18619999999646
+            ],
+            "context": [
+              243.72099999999773,
+              201.71860000000015,
+              223.50250000000233,
+              270.03639999999723
+            ],
+            "heartbeat": [
+              91.70580000000336,
+              101.70580000000336,
+              101.50730000000476,
+              101.26440000000002
+            ],
+            "checkpoint": [
+              180.53100000000268,
+              171.66289999999572,
+              170.03369999999995,
+              289.43629999999393
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 141000,
+            "system": 47000
+          },
+          "sampledParentRss": 133214208,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 190.074,
+          "claimedLeaseWallMs": 2210
+        }
+      ]
+    },
+    {
+      "transport": "persistent",
+      "catalogProducts": 100,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 200,
+        "modelHistory": 100,
+        "observations": 200,
+        "proposals": 100
+      },
+      "samples": [
+        {
+          "completionMs": 652.4210000000021,
+          "lifecycleMs": 656.5025000000023,
+          "firstClaimIncludingStartupMs": 99.09279999999853,
+          "rpcMs": {
+            "claim": [
+              25.276700000002165,
+              2.119800000000396,
+              2.231899999998859,
+              2.4798999999984517
+            ],
+            "context": [
+              131.08209999999963,
+              66.29260000000068,
+              62.30449999999837,
+              59.778400000002875
+            ],
+            "heartbeat": [
+              4.401899999997113,
+              3.805400000004738,
+              2.2915999999968335,
+              2.348200000000361
+            ],
+            "checkpoint": [
+              75.22149999999965,
+              31.13850000000093,
+              30.285499999998137,
+              29.233899999999267
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 140000,
+            "system": 16000
+          },
+          "sampledParentRss": 157560832,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 108.844,
+          "claimedLeaseWallMs": 543
+        },
+        {
+          "completionMs": 686.091800000002,
+          "lifecycleMs": 690.2930999999953,
+          "firstClaimIncludingStartupMs": 95.85839999999735,
+          "rpcMs": {
+            "claim": [
+              25.242200000000594,
+              2.4055000000007567,
+              2.6379999999990105,
+              2.5190999999977066
+            ],
+            "context": [
+              118.42499999999563,
+              68.11189999999624,
+              79.72839999999997,
+              73.3773000000001
+            ],
+            "heartbeat": [
+              5.759500000000116,
+              2.585800000000745,
+              2.4279999999998836,
+              2.301899999998568
+            ],
+            "checkpoint": [
+              84.63210000000254,
+              37.40860000000248,
+              30.610099999998056,
+              30.00890000000072
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 94000,
+            "system": 15000
+          },
+          "sampledParentRss": 162529280,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 106.058,
+          "claimedLeaseWallMs": 580
+        },
+        {
+          "completionMs": 697.2294000000038,
+          "lifecycleMs": 700.9996000000028,
+          "firstClaimIncludingStartupMs": 92.34530000000086,
+          "rpcMs": {
+            "claim": [
+              22.05689999999595,
+              2.0777999999991152,
+              2.1054000000003725,
+              2.4367999999958556
+            ],
+            "context": [
+              126.21420000000217,
+              83.99949999999808,
+              79.19189999999799,
+              81.54839999999967
+            ],
+            "heartbeat": [
+              5.57499999999709,
+              2.1700999999957276,
+              2.2572999999974854,
+              1.7534000000014203
+            ],
+            "checkpoint": [
+              72.31130000000121,
+              30.12829999999667,
+              31.751600000003236,
+              32.032899999998335
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledParentRss": 168202240,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 103.535,
+          "claimedLeaseWallMs": 597
+        },
+        {
+          "completionMs": 839.3214000000007,
+          "lifecycleMs": 843.0599000000002,
+          "firstClaimIncludingStartupMs": 106.26180000000022,
+          "rpcMs": {
+            "claim": [
+              26.200199999999313,
+              2.1251999999949476,
+              2.3266999999977998,
+              2.1863000000012107
+            ],
+            "context": [
+              149.67489999999816,
+              94.47499999999854,
+              111.66619999999966,
+              119.36480000000302
+            ],
+            "heartbeat": [
+              4.002800000002026,
+              2.309000000001106,
+              2.145199999999022,
+              1.8323999999993248
+            ],
+            "checkpoint": [
+              79.87139999999636,
+              33.42629999999917,
+              36.60570000000007,
+              34.628600000003644
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 94000,
+            "system": 15000
+          },
+          "sampledParentRss": 182833152,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 119.53,
+          "claimedLeaseWallMs": 725
+        },
+        {
+          "completionMs": 1165.5540000000037,
+          "lifecycleMs": 1170.1977000000043,
+          "firstClaimIncludingStartupMs": 107.29710000000341,
+          "rpcMs": {
+            "claim": [
+              27.894100000004983,
+              2.199800000002142,
+              2.110899999999674,
+              1.9769999999989523
+            ],
+            "context": [
+              163.53880000000208,
+              119.25129999999626,
+              112.05709999999817,
+              99.46620000000257
+            ],
+            "heartbeat": [
+              5.044099999999162,
+              2.804199999998673,
+              2.0403999999980442,
+              2.422100000003411
+            ],
+            "checkpoint": [
+              92.04809999999998,
+              40.20309999999881,
+              34.97030000000086,
+              323.4869000000035
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 63000,
+            "system": 46000
+          },
+          "sampledParentRss": 194236416,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 117.881,
+          "claimedLeaseWallMs": 764
+        }
+      ]
+    },
+    {
+      "transport": "spawn",
+      "catalogProducts": 500,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 1000,
+        "modelHistory": 500,
+        "observations": 1000,
+        "proposals": 500
+      },
+      "samples": [
+        {
+          "completionMs": 2615.502099999998,
+          "lifecycleMs": 2615.614099999999,
+          "firstClaimIncludingStartupMs": 174.22119999999995,
+          "rpcMs": {
+            "claim": [
+              99.12000000000262,
+              85.1079000000027,
+              80.369200000001,
+              84.42599999999948
+            ],
+            "context": [
+              186.4216000000015,
+              169.96189999999478,
+              283.42550000000483,
+              171.74349999999686
+            ],
+            "heartbeat": [
+              86.8611000000019,
+              91.36700000000565,
+              208.19150000000081,
+              91.70309999999881
+            ],
+            "checkpoint": [
+              287.45810000000347,
+              148.19580000000133,
+              153.45380000000296,
+              263.35920000000624
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 94000,
+            "system": 32000
+          },
+          "sampledParentRss": 102154240,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 179.267,
+          "claimedLeaseWallMs": 2190
+        },
+        {
+          "completionMs": 2371.2940000000017,
+          "lifecycleMs": 2371.4784,
+          "firstClaimIncludingStartupMs": 284.5543000000034,
+          "rpcMs": {
+            "claim": [
+              96.89710000000196,
+              84.00190000000293,
+              85.54150000000664,
+              83.04400000000169
+            ],
+            "context": [
+              200.47839999999997,
+              176.67399999999907,
+              216.8061000000016,
+              179.6041999999943
+            ],
+            "heartbeat": [
+              90.09040000000095,
+              92.67320000000473,
+              89.51550000000134,
+              88.20780000000377
+            ],
+            "checkpoint": [
+              190.47209999999905,
+              156.04430000000139,
+              152.99840000000404,
+              147.06910000000062
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 109000,
+            "system": 15000
+          },
+          "sampledParentRss": 107835392,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 291.53,
+          "claimedLeaseWallMs": 1835
+        },
+        {
+          "completionMs": 2766.732299999996,
+          "lifecycleMs": 2766.849399999999,
+          "firstClaimIncludingStartupMs": 268.1425999999992,
+          "rpcMs": {
+            "claim": [
+              195.69540000000416,
+              86.25890000000072,
+              200.43179999999847,
+              86.318299999999
+            ],
+            "context": [
+              322.7879999999932,
+              308.3035000000018,
+              208.6166000000012,
+              202.71119999999792
+            ],
+            "heartbeat": [
+              91.82180000000517,
+              92.28980000000593,
+              93.03149999999732,
+              91.08099999999831
+            ],
+            "checkpoint": [
+              184.5564000000013,
+              160.37099999999919,
+              158.34049999999843,
+              152.63780000000406
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 125000,
+            "system": 31000
+          },
+          "sampledParentRss": 121524224,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 275.26,
+          "claimedLeaseWallMs": 2123
+        },
+        {
+          "completionMs": 2909.0085999999937,
+          "lifecycleMs": 2909.183299999997,
+          "firstClaimIncludingStartupMs": 168.3130999999994,
+          "rpcMs": {
+            "claim": [
+              94.0544000000009,
+              201.0176999999967,
+              91.14710000000196,
+              87.73109999998996
+            ],
+            "context": [
+              228.8758999999991,
+              198.75740000000224,
+              219.02880000000005,
+              324.0420000000013
+            ],
+            "heartbeat": [
+              129.40449999999691,
+              206.24599999999919,
+              96.04899999999907,
+              218.53790000001027
+            ],
+            "checkpoint": [
+              187.77419999999984,
+              172.48799999999756,
+              165.0734999999986,
+              154.32050000000163
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 156000,
+            "system": 0
+          },
+          "sampledParentRss": 126468096,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 173.843,
+          "claimedLeaseWallMs": 2357
+        },
+        {
+          "completionMs": 2733.853600000002,
+          "lifecycleMs": 2733.946800000005,
+          "firstClaimIncludingStartupMs": 278.0633999999991,
+          "rpcMs": {
+            "claim": [
+              198.4158999999927,
+              109.43529999999737,
+              95.05240000000049,
+              87.82860000000801
+            ],
+            "context": [
+              239.07800000000861,
+              229.77679999999236,
+              233.16100000000733,
+              219.25779999999213
+            ],
+            "heartbeat": [
+              102.66119999998773,
+              208.80449999999837,
+              94.98059999999532,
+              93.54059999999299
+            ],
+            "checkpoint": [
+              173.10890000000654,
+              165.12720000000263,
+              183.91720000001078,
+              152.79069999999774
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 110000,
+            "system": 47000
+          },
+          "sampledParentRss": 133361664,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 286.174,
+          "claimedLeaseWallMs": 2190
+        }
+      ]
+    },
+    {
+      "transport": "persistent",
+      "catalogProducts": 500,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 1000,
+        "proposals": 500,
+        "observations": 1000,
+        "modelHistory": 500
+      },
+      "samples": [
+        {
+          "completionMs": 678.3168000000005,
+          "lifecycleMs": 682.8493999999919,
+          "firstClaimIncludingStartupMs": 100.45079999999143,
+          "rpcMs": {
+            "claim": [
+              24.403899999990244,
+              2.236799999998766,
+              2.470000000001164,
+              2.5267000000021653
+            ],
+            "context": [
+              123.40520000000834,
+              68.65890000000945,
+              63.100600000005215,
+              69.45029999999679
+            ],
+            "heartbeat": [
+              4.253700000001118,
+              2.426999999996042,
+              7.665000000008149,
+              1.9709000000002561
+            ],
+            "checkpoint": [
+              77.89900000000489,
+              27.262599999987287,
+              30.30570000001171,
+              31.39560000000347
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 141000,
+            "system": 0
+          },
+          "sampledParentRss": 97280000,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 110.35,
+          "claimedLeaseWallMs": 570
+        },
+        {
+          "completionMs": 725.9818999999989,
+          "lifecycleMs": 730.1416999999929,
+          "firstClaimIncludingStartupMs": 98.8701000000001,
+          "rpcMs": {
+            "claim": [
+              25.52159999999276,
+              2.0958000000100583,
+              2.685800000006566,
+              2.3836999999912223
+            ],
+            "context": [
+              133.15610000000743,
+              82.29940000000352,
+              78.60950000000594,
+              83.221000000005
+            ],
+            "heartbeat": [
+              5.000899999999092,
+              2.3733999999967637,
+              2.1010999999998603,
+              3.0305999999982305
+            ],
+            "checkpoint": [
+              83.96469999999681,
+              30.19220000000496,
+              26.59550000001036,
+              32.974500000011176
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 78000,
+            "system": 0
+          },
+          "sampledParentRss": 107626496,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 109.247,
+          "claimedLeaseWallMs": 616
+        },
+        {
+          "completionMs": 884.8933000000106,
+          "lifecycleMs": 890.6212000000087,
+          "firstClaimIncludingStartupMs": 209.40950000000885,
+          "rpcMs": {
+            "claim": [
+              28.183199999999488,
+              2.7127000000036787,
+              2.549200000008568,
+              3.0512999999918975
+            ],
+            "context": [
+              130.28010000000359,
+              97.44929999999295,
+              90.63269999998738,
+              92.30810000000929
+            ],
+            "heartbeat": [
+              3.949800000002142,
+              2.143900000010035,
+              2.154099999999744,
+              1.9864999999990687
+            ],
+            "checkpoint": [
+              83.45869999998831,
+              30.16939999999886,
+              29.96480000000156,
+              32.0118000000075
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 109000,
+            "system": 0
+          },
+          "sampledParentRss": 112672768,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 221.962,
+          "claimedLeaseWallMs": 664
+        },
+        {
+          "completionMs": 818.4937000000064,
+          "lifecycleMs": 822.6820000000007,
+          "firstClaimIncludingStartupMs": 107.3631999999925,
+          "rpcMs": {
+            "claim": [
+              28.39409999999043,
+              2.467499999998836,
+              2.934500000003027,
+              2.2793000000092434
+            ],
+            "context": [
+              153.45750000000407,
+              100.99020000000019,
+              103.11990000000515,
+              101.09420000000682
+            ],
+            "heartbeat": [
+              4.524599999989732,
+              2.452399999994668,
+              2.047600000005332,
+              2.087100000004284
+            ],
+            "checkpoint": [
+              81.4771999999939,
+              28.94869999999355,
+              28.690300000002026,
+              31.3694000000105
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 94000,
+            "system": 15000
+          },
+          "sampledParentRss": 138481664,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 119.331,
+          "claimedLeaseWallMs": 699
+        },
+        {
+          "completionMs": 855.9573000000091,
+          "lifecycleMs": 859.9700000000012,
+          "firstClaimIncludingStartupMs": 94.13869999999588,
+          "rpcMs": {
+            "claim": [
+              26.141399999993155,
+              1.8989999999903375,
+              2.2682999999960884,
+              2.089300000006915
+            ],
+            "context": [
+              170.61759999999776,
+              117.07450000000244,
+              115.55139999999665,
+              112.12800000001153
+            ],
+            "heartbeat": [
+              4.990799999999581,
+              2.069099999993341,
+              1.970500000010361,
+              2.505799999998999
+            ],
+            "checkpoint": [
+              76.98679999999877,
+              29.147299999996903,
+              30.602700000003097,
+              26.870100000000093
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 110000,
+            "system": 0
+          },
+          "sampledParentRss": 145616896,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 103.741,
+          "claimedLeaseWallMs": 754
+        }
+      ]
+    },
+    {
+      "transport": "spawn",
+      "catalogProducts": 1000,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 2000,
+        "modelHistory": 1000,
+        "observations": 2000,
+        "proposals": 1000
+      },
+      "samples": [
+        {
+          "completionMs": 2898.181099999987,
+          "lifecycleMs": 2898.340299999996,
+          "firstClaimIncludingStartupMs": 281.2766999999876,
+          "rpcMs": {
+            "claim": [
+              204.1137000000017,
+              81.33690000000934,
+              122.357600000003,
+              199.8015000000014
+            ],
+            "context": [
+              214.7994999999937,
+              177.62800000001153,
+              213.08860000000277,
+              188.83259999999427
+            ],
+            "heartbeat": [
+              103.53549999999814,
+              92.47920000000158,
+              88.56059999999707,
+              92.74770000000717
+            ],
+            "checkpoint": [
+              178.8173999999999,
+              408.19520000000193,
+              144.13370000000577,
+              259.7299999999959
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 172000,
+            "system": 15000
+          },
+          "sampledParentRss": 123580416,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 287.951,
+          "claimedLeaseWallMs": 1951
+        },
+        {
+          "completionMs": 2651.8717999999935,
+          "lifecycleMs": 2652.017300000007,
+          "firstClaimIncludingStartupMs": 305.73829999999725,
+          "rpcMs": {
+            "claim": [
+              220.8738000000012,
+              211.73549999999523,
+              88.59560000000056,
+              189.13999999999942
+            ],
+            "context": [
+              215.86710000000312,
+              213.62949999999546,
+              182.26690000000235,
+              213.35929999999644
+            ],
+            "heartbeat": [
+              88.6875,
+              90.00759999999718,
+              90.44150000000081,
+              89.41809999999532
+            ],
+            "checkpoint": [
+              183.12309999999707,
+              147.23319999998785,
+              142.36470000000554,
+              145.49559999999474
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 78000,
+            "system": 15000
+          },
+          "sampledParentRss": 139788288,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 325.392,
+          "claimedLeaseWallMs": 1855
+        },
+        {
+          "completionMs": 2702.8108999999968,
+          "lifecycleMs": 2703.0167999999976,
+          "firstClaimIncludingStartupMs": 205.1241000000009,
+          "rpcMs": {
+            "claim": [
+              123.96499999999651,
+              194.16599999999744,
+              190.6701999999932,
+              83.74800000000687
+            ],
+            "context": [
+              211.9094999999943,
+              216.20509999999194,
+              205.5158999999985,
+              208.07700000000477
+            ],
+            "heartbeat": [
+              98.64119999999821,
+              96.41150000000198,
+              88.44710000000487,
+              203.8853999999992
+            ],
+            "checkpoint": [
+              186.3764000000083,
+              150.80229999999574,
+              149.04980000000796,
+              162.2256999999954
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 94000,
+            "system": 0
+          },
+          "sampledParentRss": 150372352,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 214.16,
+          "claimedLeaseWallMs": 2031
+        },
+        {
+          "completionMs": 2753.668399999995,
+          "lifecycleMs": 2753.9305999999924,
+          "firstClaimIncludingStartupMs": 170.14599999999336,
+          "rpcMs": {
+            "claim": [
+              97.71189999999478,
+              84.58419999999751,
+              88.85680000000866,
+              198.80590000000666
+            ],
+            "context": [
+              248.68469999999797,
+              330.6671999999962,
+              217.415599999993,
+              253.70560000000114
+            ],
+            "heartbeat": [
+              86.8472000000038,
+              92.66790000000037,
+              89.9542999999976,
+              94.35099999999511
+            ],
+            "checkpoint": [
+              178.28050000000803,
+              143.9016999999876,
+              153.04090000000724,
+              257.5268000000069
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 78000,
+            "system": 47000
+          },
+          "sampledParentRss": 150372352,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 176.199,
+          "claimedLeaseWallMs": 2210
+        },
+        {
+          "completionMs": 3052.507999999987,
+          "lifecycleMs": 3052.7936999999947,
+          "firstClaimIncludingStartupMs": 167.68559999999707,
+          "rpcMs": {
+            "claim": [
+              96.96719999999914,
+              225.38890000000538,
+              190.5411000000022,
+              93.6591000000044
+            ],
+            "context": [
+              234.27939999999944,
+              303.01639999999315,
+              326.2430999999924,
+              206.58800000000338
+            ],
+            "heartbeat": [
+              87.2392000000109,
+              211.92119999999704,
+              96.86509999999544,
+              205.04989999999816
+            ],
+            "checkpoint": [
+              170.84530000000086,
+              152.8417000000045,
+              174.15929999999935,
+              145.09240000000864
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 141000,
+            "system": 16000
+          },
+          "sampledParentRss": 150937600,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 172.552,
+          "claimedLeaseWallMs": 2404
+        }
+      ]
+    },
+    {
+      "transport": "persistent",
+      "catalogProducts": 1000,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 2000,
+        "modelHistory": 1000,
+        "observations": 2000,
+        "proposals": 1000
+      },
+      "samples": [
+        {
+          "completionMs": 638.046399999992,
+          "lifecycleMs": 641.8960999999981,
+          "firstClaimIncludingStartupMs": 94.58150000000023,
+          "rpcMs": {
+            "claim": [
+              24.969599999996717,
+              2.2523999999975786,
+              2.7361000000091735,
+              2.679199999998673
+            ],
+            "context": [
+              113.6585999999952,
+              70.66459999998915,
+              70.6933999999892,
+              65.51440000000002
+            ],
+            "heartbeat": [
+              4.843900000007125,
+              2.4391000000032363,
+              2.3315999999904307,
+              1.9399000000121305
+            ],
+            "checkpoint": [
+              77.64500000000407,
+              27.216599999999744,
+              27.706400000010035,
+              27.25669999999809
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 16000
+          },
+          "sampledParentRss": 166207488,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 103.188,
+          "claimedLeaseWallMs": 532
+        },
+        {
+          "completionMs": 1416.617499999993,
+          "lifecycleMs": 1462.9242999999988,
+          "firstClaimIncludingStartupMs": 98.11269999999786,
+          "rpcMs": {
+            "claim": [
+              27.851000000009662,
+              2.1736999999993714,
+              2.0311000000074273,
+              8.246200000008685
+            ],
+            "context": [
+              222.5100000000093,
+              98.27749999999651,
+              200.05449999999837,
+              241.65119999999297
+            ],
+            "heartbeat": [
+              3.8641000000061467,
+              2.161999999996624,
+              7.210099999996601,
+              5.122799999997369
+            ],
+            "checkpoint": [
+              348.64830000000075,
+              34.7042999999976,
+              50.36939999999595,
+              32.95709999999963
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 110000,
+            "system": 0
+          },
+          "sampledParentRss": 168390656,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 161.637,
+          "claimedLeaseWallMs": 1048
+        },
+        {
+          "completionMs": 779.5766000000003,
+          "lifecycleMs": 794.2750999999989,
+          "firstClaimIncludingStartupMs": 96.26360000000568,
+          "rpcMs": {
+            "claim": [
+              23.749499999990803,
+              1.885099999999511,
+              3.032599999991362,
+              2.561100000006263
+            ],
+            "context": [
+              146.52730000000156,
+              96.3573000000033,
+              86.17660000000615,
+              88.9594999999972
+            ],
+            "heartbeat": [
+              4.100099999996019,
+              2.717800000013085,
+              2.5516999999963446,
+              1.8592999999964377
+            ],
+            "checkpoint": [
+              75.92229999999108,
+              30.075499999991735,
+              30.298399999999674,
+              38.66829999999027
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 109000,
+            "system": 0
+          },
+          "sampledParentRss": 176787456,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 106.396,
+          "claimedLeaseWallMs": 671
+        },
+        {
+          "completionMs": 824.9579999999987,
+          "lifecycleMs": 828.745900000009,
+          "firstClaimIncludingStartupMs": 98.77660000001197,
+          "rpcMs": {
+            "claim": [
+              27.167399999991176,
+              2.474999999991269,
+              2.226599999994505,
+              2.780299999998533
+            ],
+            "context": [
+              167.29950000000827,
+              128.12140000000363,
+              95.56659999999101,
+              94.67850000000908
+            ],
+            "heartbeat": [
+              4.162700000000768,
+              2.196700000000419,
+              2.3589000000065425,
+              2.810799999992014
+            ],
+            "checkpoint": [
+              78.00909999999567,
+              29.106399999989662,
+              26.59230000000389,
+              31.492599999997765
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledParentRss": 181645312,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 116.561,
+          "claimedLeaseWallMs": 719
+        },
+        {
+          "completionMs": 985.892599999992,
+          "lifecycleMs": 989.9766999999993,
+          "firstClaimIncludingStartupMs": 217.3000999999931,
+          "rpcMs": {
+            "claim": [
+              31.368700000006356,
+              2.004799999995157,
+              2.157999999995809,
+              2.7114999999903375
+            ],
+            "context": [
+              176.3472000000038,
+              116.0457000000024,
+              110.02029999998922,
+              113.68129999999655
+            ],
+            "heartbeat": [
+              5.204200000007404,
+              2.782600000005914,
+              2.3693999999959487,
+              2.8139999999984866
+            ],
+            "checkpoint": [
+              85.68929999999818,
+              29.636800000007497,
+              27.92410000000382,
+              27.636599999997998
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 109000,
+            "system": 0
+          },
+          "sampledParentRss": 192405504,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 230.292,
+          "claimedLeaseWallMs": 759
+        }
+      ]
+    },
+    {
+      "transport": "spawn",
+      "catalogProducts": 5000,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 10000,
+        "modelHistory": 5000,
+        "observations": 10000,
+        "proposals": 5000
+      },
+      "samples": [
+        {
+          "completionMs": 3313.0768999999855,
+          "lifecycleMs": 3313.1793999999936,
+          "firstClaimIncludingStartupMs": 284.2829999999958,
+          "rpcMs": {
+            "claim": [
+              203.5185000000056,
+              88.84479999999166,
+              194.01149999999325,
+              199.95679999998538
+            ],
+            "context": [
+              244.29759999999078,
+              333.72260000000824,
+              231.30520000000251,
+              236.18909999998868
+            ],
+            "heartbeat": [
+              195.35920000000624,
+              190.58989999999176,
+              90.33329999999842,
+              226.99559999999474
+            ],
+            "checkpoint": [
+              189.12779999998747,
+              147.82730000000447,
+              256.7643000000098,
+              156.31770000001416
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 63000,
+            "system": 0
+          },
+          "sampledParentRss": 184532992,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 294.172,
+          "claimedLeaseWallMs": 2543
+        },
+        {
+          "completionMs": 3314.0395000000135,
+          "lifecycleMs": 3314.221900000004,
+          "firstClaimIncludingStartupMs": 276.7402000000002,
+          "rpcMs": {
+            "claim": [
+              95.77569999999832,
+              89.49719999998342,
+              97.96730000001844,
+              112.20840000000317
+            ],
+            "context": [
+              265.47730000002775,
+              249.9266999999818,
+              381.2498000000196,
+              350.3889999999956
+            ],
+            "heartbeat": [
+              231.87049999999,
+              208.3751999999804,
+              107.17510000002221,
+              105.0685999999987
+            ],
+            "checkpoint": [
+              187.91869999998016,
+              193.68659999998636,
+              150.38000000000466,
+              252.08419999998296
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 78000,
+            "system": 15000
+          },
+          "sampledParentRss": 187977728,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 281.136,
+          "claimedLeaseWallMs": 2755
+        },
+        {
+          "completionMs": 3430.752999999997,
+          "lifecycleMs": 3430.9312999999966,
+          "firstClaimIncludingStartupMs": 384.8403999999864,
+          "rpcMs": {
+            "claim": [
+              209.37910000002012,
+              198.0457999999926,
+              199.14650000000256,
+              81.3234999999986
+            ],
+            "context": [
+              299.4010000000126,
+              242.21830000000773,
+              379.4956999999995,
+              249.05220000000554
+            ],
+            "heartbeat": [
+              103.74180000001797,
+              90.06949999998324,
+              198.52480000001378,
+              95.11170000000857
+            ],
+            "checkpoint": [
+              302.844700000016,
+              257.1548999999941,
+              145.18940000000293,
+              148.92459999999846
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 47000,
+            "system": 31000
+          },
+          "sampledParentRss": 188723200,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 392.615,
+          "claimedLeaseWallMs": 2568
+        },
+        {
+          "completionMs": 3111.006400000013,
+          "lifecycleMs": 3111.140000000014,
+          "firstClaimIncludingStartupMs": 173.99160000000848,
+          "rpcMs": {
+            "claim": [
+              99.17459999999846,
+              186.4781999999832,
+              81.37469999998575,
+              83.43599999998696
+            ],
+            "context": [
+              288.94310000000405,
+              268.0400999999838,
+              256.81479999999283,
+              355.53549999999814
+            ],
+            "heartbeat": [
+              101.1184999999823,
+              195.03790000002482,
+              207.07180000000517,
+              206.23110000000452
+            ],
+            "checkpoint": [
+              175.6193000000203,
+              178.35550000000512,
+              154.51540000000386,
+              145.59440000000177
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 16000
+          },
+          "sampledParentRss": 168845312,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 180.823,
+          "claimedLeaseWallMs": 2584
+        },
+        {
+          "completionMs": 3104.318800000008,
+          "lifecycleMs": 3104.5162000000128,
+          "firstClaimIncludingStartupMs": 273.16969999999856,
+          "rpcMs": {
+            "claim": [
+              200.24739999999292,
+              81.5167000000074,
+              86.5162999999884,
+              83.33050000001094
+            ],
+            "context": [
+              293.9029000000155,
+              375.65710000001127,
+              255.14939999999478,
+              288.01660000000265
+            ],
+            "heartbeat": [
+              100.15450000000419,
+              197.97469999999157,
+              88.71749999999884,
+              90.19779999999446
+            ],
+            "checkpoint": [
+              168.24559999999474,
+              259.0480000000098,
+              144.75680000000284,
+              257.83699999999953
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 156000,
+            "system": 15000
+          },
+          "sampledParentRss": 170643456,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 281.718,
+          "claimedLeaseWallMs": 2578
+        }
+      ]
+    },
+    {
+      "transport": "persistent",
+      "catalogProducts": 5000,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 10000,
+        "modelHistory": 5000,
+        "observations": 10000,
+        "proposals": 5000
+      },
+      "samples": [
+        {
+          "completionMs": 730.2764000000025,
+          "lifecycleMs": 734.2684000000008,
+          "firstClaimIncludingStartupMs": 105.52880000000005,
+          "rpcMs": {
+            "claim": [
+              29.342900000017835,
+              2.008700000005774,
+              1.9531999999890104,
+              2.0249999999941792
+            ],
+            "context": [
+              153.9421999999904,
+              79.8464999999851,
+              77.96379999999772,
+              81.54860000000917
+            ],
+            "heartbeat": [
+              4.9746999999915715,
+              4.6582999999809545,
+              6.566200000001118,
+              5.895099999994272
+            ],
+            "checkpoint": [
+              81.32629999998608,
+              29.419099999999162,
+              26.20429999998305,
+              26.20930000001681
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 15000
+          },
+          "sampledParentRss": 193056768,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 117.545,
+          "claimedLeaseWallMs": 617
+        },
+        {
+          "completionMs": 811.3411999999953,
+          "lifecycleMs": 815.1953999999969,
+          "firstClaimIncludingStartupMs": 107.42970000000787,
+          "rpcMs": {
+            "claim": [
+              35.66339999999036,
+              2.2615999999979977,
+              2.119799999985844,
+              2.0499999999883585
+            ],
+            "context": [
+              161.85989999998128,
+              98.62159999998403,
+              92.9311999999918,
+              91.99460000000545
+            ],
+            "heartbeat": [
+              6.814500000007683,
+              2.002700000011828,
+              2.7409999999799766,
+              2.2788000000000466
+            ],
+            "checkpoint": [
+              84.83230000000913,
+              28.411099999997532,
+              39.33279999997467,
+              35.16149999998743
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 47000,
+            "system": 16000
+          },
+          "sampledParentRss": 199827456,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 105.311,
+          "claimedLeaseWallMs": 707
+        },
+        {
+          "completionMs": 1210.6555000000226,
+          "lifecycleMs": 1322.7813000000024,
+          "firstClaimIncludingStartupMs": 212.5566000000108,
+          "rpcMs": {
+            "claim": [
+              27.580900000000838,
+              1.8555000000051223,
+              2.7494999999762513,
+              2.1142999999865424
+            ],
+            "context": [
+              174.8478999999934,
+              107.03870000000461,
+              127.24060000001919,
+              287.3793000000005
+            ],
+            "heartbeat": [
+              5.469600000011269,
+              2.3473999999987427,
+              2.1724000000103842,
+              38.5451999999932
+            ],
+            "checkpoint": [
+              82.69709999999031,
+              33.98099999999977,
+              29.92280000000028,
+              47.98039999997127
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 63000,
+            "system": 16000
+          },
+          "sampledParentRss": 209010688,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 227.728,
+          "claimedLeaseWallMs": 970
+        },
+        {
+          "completionMs": 1017.7312000000093,
+          "lifecycleMs": 1021.3306000000157,
+          "firstClaimIncludingStartupMs": 223.40630000000237,
+          "rpcMs": {
+            "claim": [
+              28.332200000004377,
+              2.105999999999767,
+              3.297999999980675,
+              2.1664999999920838
+            ],
+            "context": [
+              188.2679000000062,
+              116.45179999998072,
+              110.14669999998296,
+              128.83929999999236
+            ],
+            "heartbeat": [
+              4.586899999994785,
+              2.6283999999868684,
+              2.054099999979371,
+              1.8853999999992084
+            ],
+            "checkpoint": [
+              76.66639999998733,
+              30.034400000004098,
+              31.434399999998277,
+              29.832699999999022
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 31000
+          },
+          "sampledParentRss": 222642176,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 233.427,
+          "claimedLeaseWallMs": 786
+        },
+        {
+          "completionMs": 939.4582999999984,
+          "lifecycleMs": 943.7283999999927,
+          "firstClaimIncludingStartupMs": 115.28549999999814,
+          "rpcMs": {
+            "claim": [
+              25.979600000020582,
+              1.9218000000109896,
+              2.737599999993108,
+              2.5608999999822117
+            ],
+            "context": [
+              197.6487999999954,
+              130.18950000000768,
+              127.12979999999516,
+              118.59070000000065
+            ],
+            "heartbeat": [
+              4.257599999982631,
+              2.727500000008149,
+              2.4438000000081956,
+              2.3401000000012573
+            ],
+            "checkpoint": [
+              86.92919999998412,
+              28.519799999980023,
+              30.728799999982584,
+              27.2326999999932
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 125000,
+            "system": 32000
+          },
+          "sampledParentRss": 231030784,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 125.673,
+          "claimedLeaseWallMs": 814
+        }
+      ]
+    },
+    {
+      "transport": "spawn",
+      "catalogProducts": 7500,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 15000,
+        "modelHistory": 7500,
+        "observations": 15000,
+        "proposals": 7500
+      },
+      "samples": [
+        {
+          "completionMs": 3289.0438999999897,
+          "lifecycleMs": 3289.146299999993,
+          "firstClaimIncludingStartupMs": 293.2974000000104,
+          "rpcMs": {
+            "claim": [
+              103.41240000000107,
+              189.1921999999904,
+              92.70900000000256,
+              93.23629999998957
+            ],
+            "context": [
+              305.2480000000214,
+              250.9814999999944,
+              247.20689999999013,
+              366.95920000001206
+            ],
+            "heartbeat": [
+              106.45979999998235,
+              121.63289999999688,
+              89.69839999999385,
+              108.3301999999967
+            ],
+            "checkpoint": [
+              202.66419999999925,
+              318.33580000000075,
+              278.66849999999977,
+              176.19879999998375
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 109000,
+            "system": 31000
+          },
+          "sampledParentRss": 205881344,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 299.265,
+          "claimedLeaseWallMs": 2620
+        },
+        {
+          "completionMs": 3514.217499999999,
+          "lifecycleMs": 3514.324899999978,
+          "firstClaimIncludingStartupMs": 202.78469999998924,
+          "rpcMs": {
+            "claim": [
+              119.20980000001146,
+              197.57680000000983,
+              90.55319999999483,
+              198.56070000000182
+            ],
+            "context": [
+              273.31810000000405,
+              284.7728000000061,
+              352.7695999999996,
+              266.6214999999793
+            ],
+            "heartbeat": [
+              220.33660000000964,
+              205.6652999999933,
+              215.59639999998035,
+              90.96700000000419
+            ],
+            "checkpoint": [
+              271.2030000000086,
+              194.50399999998626,
+              225.50580000001355,
+              171.10680000000866
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 110000,
+            "system": 31000
+          },
+          "sampledParentRss": 191516672,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 210.631,
+          "claimedLeaseWallMs": 2824
+        },
+        {
+          "completionMs": 3373.5342999999993,
+          "lifecycleMs": 3373.709099999978,
+          "firstClaimIncludingStartupMs": 196.72319999997853,
+          "rpcMs": {
+            "claim": [
+              122.99700000000303,
+              189.12799999999697,
+              201.79909999997471,
+              194.47119999999995
+            ],
+            "context": [
+              421.4305999999924,
+              286.387000000017,
+              274.8783000000112,
+              278.7183999999834
+            ],
+            "heartbeat": [
+              126.08199999999488,
+              94.33280000000377,
+              199.92559999998775,
+              99.44670000000042
+            ],
+            "checkpoint": [
+              202.10020000001532,
+              213.74760000000242,
+              170.8576999999932,
+              167.82210000001942
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 125000,
+            "system": 47000
+          },
+          "sampledParentRss": 192679936,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 205.488,
+          "claimedLeaseWallMs": 2572
+        },
+        {
+          "completionMs": 3804.2962999999872,
+          "lifecycleMs": 3804.43789999999,
+          "firstClaimIncludingStartupMs": 285.4386999999988,
+          "rpcMs": {
+            "claim": [
+              202.21950000000652,
+              87.5059000000183,
+              124.52979999998934,
+              88.75359999999637
+            ],
+            "context": [
+              398.75339999998687,
+              582.2921999999962,
+              367.0033000000112,
+              298.9400000000023
+            ],
+            "heartbeat": [
+              98.7382000000216,
+              199.57850000000326,
+              215.3000999999931,
+              103.26540000000386
+            ],
+            "checkpoint": [
+              192.73690000001807,
+              222.76410000000033,
+              184.79290000000037,
+              294.5961000000243
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 110000,
+            "system": 15000
+          },
+          "sampledParentRss": 159989760,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 293.409,
+          "claimedLeaseWallMs": 3222
+        },
+        {
+          "completionMs": 3160.116700000013,
+          "lifecycleMs": 3160.333899999998,
+          "firstClaimIncludingStartupMs": 215.44039999999222,
+          "rpcMs": {
+            "claim": [
+              115.81620000000112,
+              97.5346000000136,
+              199.58659999998054,
+              90.5854999999865
+            ],
+            "context": [
+              346.0860999999859,
+              323.7439000000013,
+              291.84249999999884,
+              281.4848999999813
+            ],
+            "heartbeat": [
+              113.148600000015,
+              92.0179000000062,
+              92.09419999999227,
+              91.1142000000109
+            ],
+            "checkpoint": [
+              234.58069999999134,
+              166.78109999999288,
+              288.4305999999924,
+              172.6298999999999
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "spawn",
+            "connections": 17,
+            "processStarts": 17,
+            "queries": 17,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 125000,
+            "system": 47000
+          },
+          "sampledParentRss": 161411072,
+          "pgStatementCalls": 1456,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 224.493,
+          "claimedLeaseWallMs": 2557
+        }
+      ]
+    },
+    {
+      "transport": "persistent",
+      "catalogProducts": 7500,
+      "processedPerSample": 100,
+      "retained": {
+        "executions": 15000,
+        "modelHistory": 7500,
+        "observations": 15000,
+        "proposals": 7500
+      },
+      "samples": [
+        {
+          "completionMs": 862.8689000000013,
+          "lifecycleMs": 866.3589999999967,
+          "firstClaimIncludingStartupMs": 99.4721000000136,
+          "rpcMs": {
+            "claim": [
+              24.776799999992363,
+              2.6334999999962747,
+              3.1508000000030734,
+              3.1347999999998137
+            ],
+            "context": [
+              182.77580000000307,
+              98.20179999998072,
+              101.5166999999783,
+              115.39809999999125
+            ],
+            "heartbeat": [
+              4.473100000002887,
+              2.613100000016857,
+              2.1693000000086613,
+              1.706899999990128
+            ],
+            "checkpoint": [
+              110.99110000004293,
+              31.09460000001127,
+              33.16580000001704,
+              28.47990000003483
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 47000,
+            "system": 0
+          },
+          "sampledParentRss": 209567744,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 111.928,
+          "claimedLeaseWallMs": 750
+        },
+        {
+          "completionMs": 1074.8328999999794,
+          "lifecycleMs": 1079.2784000000102,
+          "firstClaimIncludingStartupMs": 217.4545999999973,
+          "rpcMs": {
+            "claim": [
+              31.626900000032037,
+              2.143500000005588,
+              4.367800000007264,
+              2.3139000000082888
+            ],
+            "context": [
+              207.65469999995548,
+              119.60619999998016,
+              112.13140000001295,
+              134.68190000002505
+            ],
+            "heartbeat": [
+              6.245799999975134,
+              10.335499999986496,
+              2.3660999999847263,
+              1.79570000001695
+            ],
+            "checkpoint": [
+              98.7601999999606,
+              34.46590000001015,
+              40.99940000002971,
+              31.0451999999932
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 62000,
+            "system": 0
+          },
+          "sampledParentRss": 202211328,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 228.811,
+          "claimedLeaseWallMs": 843
+        },
+        {
+          "completionMs": 1016.6585999999661,
+          "lifecycleMs": 1020.9559000000008,
+          "firstClaimIncludingStartupMs": 119.50519999995595,
+          "rpcMs": {
+            "claim": [
+              29.995500000019092,
+              2.92349999997532,
+              3.6071999999694526,
+              3.365300000004936
+            ],
+            "context": [
+              226.8171999999904,
+              130.43560000002617,
+              122.24749999999767,
+              138.95999999996275
+            ],
+            "heartbeat": [
+              5.190599999972619,
+              2.5350000000325963,
+              3.5929000000469387,
+              8.147899999981746
+            ],
+            "checkpoint": [
+              95.40420000004815,
+              32.26260000001639,
+              36.17119999998249,
+              33.3291999999783
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 78000,
+            "system": 16000
+          },
+          "sampledParentRss": 210874368,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 138.291,
+          "claimedLeaseWallMs": 887
+        },
+        {
+          "completionMs": 1159.8715000000084,
+          "lifecycleMs": 1164.1542999999947,
+          "firstClaimIncludingStartupMs": 231.66220000002068,
+          "rpcMs": {
+            "claim": [
+              31.088900000031572,
+              2.304599999974016,
+              1.996999999973923,
+              2.5472999999765307
+            ],
+            "context": [
+              232.6294999999809,
+              140.20370000001276,
+              130.74640000000363,
+              133.86350000003586
+            ],
+            "heartbeat": [
+              7.503900000010617,
+              1.946300000010524,
+              2.3092000000178814,
+              17.165099999983795
+            ],
+            "checkpoint": [
+              108.8855999999796,
+              31.70120000001043,
+              31.583400000003166,
+              29.37719999998808
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 31000,
+            "system": 15000
+          },
+          "sampledParentRss": 224350208,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 247.872,
+          "claimedLeaseWallMs": 919
+        },
+        {
+          "completionMs": 1079.896000000008,
+          "lifecycleMs": 1084.156500000041,
+          "firstClaimIncludingStartupMs": 111.4089999999851,
+          "rpcMs": {
+            "claim": [
+              29.399399999994785,
+              2.6739999999990687,
+              2.648799999966286,
+              3.1221999999834225
+            ],
+            "context": [
+              236.7942000000039,
+              148.78049999999348,
+              149.57549999997718,
+              162.5114000000176
+            ],
+            "heartbeat": [
+              4.017200000002049,
+              2.7858000000123866,
+              1.7453000000095926,
+              2.408199999947101
+            ],
+            "checkpoint": [
+              92.76780000003055,
+              31.776499999978114,
+              34.555799999972805,
+              31.818499999993946
+            ],
+            "fail": []
+          },
+          "transportStats": {
+            "event": "worker_transport",
+            "owner": "development",
+            "transport": "persistent",
+            "connections": 1,
+            "processStarts": 1,
+            "queries": 18,
+            "failureCategories": {
+              "infrastructure": 0,
+              "authorization": 0,
+              "stale_inputs": 0,
+              "contention": 0,
+              "invalid_request": 0,
+              "capacity": 0,
+              "lease": 0,
+              "stopped": 0,
+              "cancelled": 0
+            }
+          },
+          "parentCpuMicros": {
+            "user": 78000,
+            "system": 31000
+          },
+          "sampledParentRss": 230002688,
+          "pgStatementCalls": 1457,
+          "state": "completed",
+          "processed": 100,
+          "queueWaitMs": 126.663,
+          "claimedLeaseWallMs": 956
+        }
+      ]
+    }
+  ],
+  "fairness": [
+    {
+      "transport": "spawn",
+      "lanes": 4,
+      "products": [
+        7500,
+        100,
+        100,
+        100,
+        100
+      ],
+      "completionMs": [
+        229876.403,
+        4603.557299999986,
+        4780.508999999962,
+        4820.41949999996,
+        5220.2171999999555
+      ],
+      "lifecycleMs": 230220.5149,
+      "sampledMaximumActive": 4,
+      "sampledMaximumPerTenant": 1,
+      "transportStats": {
+        "event": "worker_transport",
+        "owner": "development",
+        "transport": "spawn",
+        "connections": 1370,
+        "processStarts": 1370,
+        "queries": 1370,
+        "failureCategories": {
+          "infrastructure": 0,
+          "authorization": 0,
+          "stale_inputs": 0,
+          "contention": 0,
+          "invalid_request": 0,
+          "capacity": 0,
+          "lease": 0,
+          "stopped": 0,
+          "cancelled": 0
+        }
+      },
+      "parentCpuMicros": {
+        "user": 6484000,
+        "system": 2718000
+      },
+      "sampledParentRss": 203210752,
+      "method": "One concurrent full sweep; lease sampling every250ms adds SQL/spawn overhead, parent resources include sampler. Not peak/global capacity proof."
+    },
+    {
+      "transport": "persistent",
+      "lanes": 4,
+      "products": [
+        7500,
+        100,
+        100,
+        100,
+        100
+      ],
+      "completionMs": [
+        50427.124700000044,
+        1195.4278000000631,
+        1246.784200000111,
+        1358.3363000000827,
+        1332.6852000000654
+      ],
+      "lifecycleMs": 50518.70380000002,
+      "sampledMaximumActive": 4,
+      "sampledMaximumPerTenant": 1,
+      "transportStats": {
+        "event": "worker_transport",
+        "owner": "development",
+        "transport": "persistent",
+        "connections": 4,
+        "processStarts": 4,
+        "queries": 1296,
+        "failureCategories": {
+          "infrastructure": 0,
+          "authorization": 0,
+          "stale_inputs": 0,
+          "contention": 0,
+          "invalid_request": 0,
+          "capacity": 0,
+          "lease": 0,
+          "stopped": 0,
+          "cancelled": 0
+        }
+      },
+      "parentCpuMicros": {
+        "user": 3813000,
+        "system": 500000
+      },
+      "sampledParentRss": 203714560,
+      "method": "One concurrent full sweep; lease sampling every250ms adds SQL/spawn overhead, parent resources include sampler. Not peak/global capacity proof."
+    }
+  ],
+  "idleSoak": {
+    "durationMs": 120109.78879999998,
+    "parentCpuMicros": {
+      "user": 62000,
+      "system": 15000
+    },
+    "idlePolls": 16,
+    "samples": [
+      {
+        "ms": 113.0219999999972,
+        "rss": 175804416,
+        "heap": 60871888
+      },
+      {
+        "ms": 620.8835999999428,
+        "rss": 175804416,
+        "heap": 60886032
+      },
+      {
+        "ms": 1626.2617999999784,
+        "rss": 175804416,
+        "heap": 60901784
+      },
+      {
+        "ms": 3635.5708999999333,
+        "rss": 175804416,
+        "heap": 60915360
+      },
+      {
+        "ms": 7640.380999999936,
+        "rss": 175808512,
+        "heap": 60929328
+      },
+      {
+        "ms": 15655.608600000036,
+        "rss": 175808512,
+        "heap": 60943168
+      },
+      {
+        "ms": 25664.67830000003,
+        "rss": 175808512,
+        "heap": 60956872
+      },
+      {
+        "ms": 35677.289299999946,
+        "rss": 175763456,
+        "heap": 60970520
+      },
+      {
+        "ms": 45687.266399999964,
+        "rss": 175763456,
+        "heap": 60984168
+      },
+      {
+        "ms": 55691.084599999944,
+        "rss": 175763456,
+        "heap": 60997816
+      },
+      {
+        "ms": 65696.96459999995,
+        "rss": 92164096,
+        "heap": 14925344
+      },
+      {
+        "ms": 75702.18609999993,
+        "rss": 92192768,
+        "heap": 14939400
+      },
+      {
+        "ms": 85717.85739999998,
+        "rss": 92258304,
+        "heap": 14953400
+      },
+      {
+        "ms": 95725.61119999993,
+        "rss": 92307456,
+        "heap": 14967400
+      },
+      {
+        "ms": 105727.38469999994,
+        "rss": 92307456,
+        "heap": 14981400
+      },
+      {
+        "ms": 115735.67249999999,
+        "rss": 92311552,
+        "heap": 14995768
+      }
+    ],
+    "stats": [
+      {
+        "turns": 0,
+        "completed": 0,
+        "failed": 0,
+        "idlePolls": 16,
+        "infrastructureErrors": 0,
+        "contentionErrors": 0,
+        "sleptMs": 119967.01130000001,
+        "elapsedMs": 120013.13789999997
+      }
+    ],
+    "scope": "Two-minute explicit idle run after extended fairness workloads. Parent samples only; no claim of multi-hour/hosted soak."
+  },
+  "status": "passed",
+  "clusterStopped": true
+}

@@ -1,0 +1,21 @@
+{
+  "recordedAt": "2026-10-28T08:15:28.670Z",
+  "scope": "Built Vite assets + createApp fixture middleware; no background worker or cloud/provider call",
+  "routes": [
+    "Dashboard",
+    "Repricer",
+    "PPC Manager",
+    "PPC Automation",
+    "Cashflow",
+    "Reports"
+  ],
+  "health": {
+    "status": "ok",
+    "mode": "fixture"
+  },
+  "browserErrors": [],
+  "limits": [
+    "Does not qualify normalized managed Auth/PostgREST or cloud performance"
+  ],
+  "passed": true
+}

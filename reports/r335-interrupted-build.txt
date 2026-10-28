@@ -1,0 +1,6 @@
+
+> ledgerboard@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...

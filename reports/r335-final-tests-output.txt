@@ -1,0 +1,5 @@
+
+> ledgerboard@1.0.0 test
+> vitest run --maxWorkers=1 --reporter=json --outputFile=reports/r335-final-tests.json
+
+JSON report written to E:/sellerboard/reports/r335-final-tests.json

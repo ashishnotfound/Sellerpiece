@@ -1,0 +1,9 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:26:13
+   Duration  80.62s (tests 66%, import 32%, transform 2%)
+

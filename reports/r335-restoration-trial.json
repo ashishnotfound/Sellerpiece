@@ -1,0 +1,37 @@
+{
+  "same": true,
+  "role": [
+    {
+      "admin_option": true,
+      "grantor": "supabase_admin",
+      "inherit_option": false,
+      "member": "postgres",
+      "role": "sellerpiece_recommendation_worker",
+      "set_option": false
+    }
+  ],
+  "before": [
+    {
+      "admin_option": true,
+      "grantor": "supabase_admin",
+      "inherit_option": false,
+      "member": "postgres",
+      "role": "sellerpiece_recommendation_worker",
+      "set_option": false
+    }
+  ],
+  "restStatus": 406,
+  "restCode": "PGRST106",
+  "state": {
+    "authenticatedCanSubmit": false,
+    "jobRls": true,
+    "jobs": {
+      "completed": 4
+    },
+    "retainedSubmissions": 0,
+    "retainedTerminals": 0,
+    "schema": "sellerpiece_r335_20261027",
+    "tenants": 2,
+    "workerCanReadJobs": false
+  }
+}

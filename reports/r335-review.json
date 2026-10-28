@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-27",
+  "reviewer": "independent gpt-6.1-terra source review",
+  "scope": "Read-only resident/psql/runtime, operations SQL/API, review/regeneration, context and job UI source. Reviewer did not execute tests or access live infrastructure.",
+  "requiredFindings": [
+    {
+      "issue": "Approval controls omitted current existing/proposed price and currency",
+      "resolution": "Display current before/after amounts using binding currency and current reason; missing currency disables approval",
+      "red": "reports/r335-price-review-red.json",
+      "green": "reports/r335-price-review-green.json",
+      "commit": "181838e543abd327211beeb6c60bbf01fd3cc0b5"
+    }
+  ],
+  "remainingRequiredFindings": 0,
+  "executedQualificationIsSeparate": true,
+  "selfReviewFollowup": {
+    "issue": "Browser storage exception left regeneration pending",
+    "resolution": "Catch intent storage failure, display error, release pending in finally; safe retry",
+    "red": "reports/r335-storage-red.json",
+    "intermediateFailed": "reports/r335-storage-green.json",
+    "green": "reports/r335-storage-green2.json",
+    "commit": "2a09e28796c113f1cebdc1b88a5a5f25652c968f",
+    "at": "2026-10-28"
+  }
+}

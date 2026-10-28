@@ -1,0 +1,10 @@
+[
+  {
+    "admin_option": true,
+    "grantor": "supabase_admin",
+    "inherit_option": false,
+    "member": "postgres",
+    "role": "sellerpiece_recommendation_worker",
+    "set_option": false
+  }
+]
