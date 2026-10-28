@@ -143,6 +143,8 @@ function Root() {
           path === "/app"
         )
           window.location.replace("/onboarding");
+        if (user.onboarding_completed && path === "/onboarding")
+          window.location.replace("/app");
       })
       .catch((e: Error) => setError(e.message));
   }, [path, protectedPage]);

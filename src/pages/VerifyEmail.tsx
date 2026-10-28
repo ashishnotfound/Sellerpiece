@@ -1,4 +1,10 @@
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { MailCheck, ShieldCheck, ArrowRight } from "lucide-react";
 import { request } from "../api";
 import { SiteFrame } from "./PublicSite";
@@ -32,7 +38,8 @@ export function VerifyEmail() {
     return () => clearInterval(timer);
   }, []);
   const remaining = Math.max(0, Math.ceil((nextAllowed - now) / 1000));
-  async function verify() {
+  const started = useRef(false);
+  const verify = useCallback(async () => {
     setBusy(true);
     setError("");
     try {
@@ -71,7 +78,12 @@ export function VerifyEmail() {
     } finally {
       setBusy(false);
     }
-  }
+  }, [code, link, token]);
+  useEffect(() => {
+    if (!hasLink || started.current) return;
+    started.current = true;
+    void verify();
+  }, [hasLink, verify]);
   async function resend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -125,7 +137,7 @@ export function VerifyEmail() {
           </h1>
           <p>
             {hasLink && !consumed
-              ? "Confirm this one-time link to securely continue to your workspace."
+              ? "Verifying your email and opening your workspace…"
               : "Open the verification link sent to your email. Check your spam folder too. Once verified, you can set up your workspace."}
           </p>
           {hasLink && !consumed && (

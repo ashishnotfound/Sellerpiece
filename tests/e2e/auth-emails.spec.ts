@@ -54,7 +54,7 @@ test("signup opens the branded inbox screen and resend observes cooldown", async
   ).toEqual([]);
 });
 
-test("verification waits for user action and handles an expired or previously used link", async ({
+test("verification starts automatically once and handles an expired or previously used link", async ({
   page,
 }) => {
   let calls = 0;
@@ -72,8 +72,6 @@ test("verification waits for user action and handles an expired or previously us
     "/verify-email?token_hash=synthetic-browser-only-hash&type=email",
   );
   await expect(page).toHaveURL(/\/verify-email$/);
-  expect(calls).toBe(0);
-  await page.getByRole("button", { name: "Verify email", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(
     "invalid, expired or already used",
   );
@@ -113,7 +111,6 @@ test("verification follows the server-selected onboarding destination", async ({
   await page.goto(
     "/verify-email?token_hash=synthetic-browser-only-hash&type=email",
   );
-  await page.getByRole("button", { name: "Verify email", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Make this workspace yours" }),
   ).toBeVisible();
