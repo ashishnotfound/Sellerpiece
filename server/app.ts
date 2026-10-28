@@ -36,6 +36,10 @@ export function createApp(
 ) {
   const app = express();
   app.disable("x-powered-by");
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   app.use(observeRequests);
   app.use(
     helmet({
@@ -73,6 +77,7 @@ export function createApp(
       mode: process.env.APP_MODE === "live" ? "live" : "fixture",
       supabaseUrl: process.env.SUPABASE_URL ?? null,
       publishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? null,
+      ...(process.env.SELLERPIECE_STAGING === "true" ? { staging: true } : {}),
     }),
   );
   app.use("/api/auth", authRouter);

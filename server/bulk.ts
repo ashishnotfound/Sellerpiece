@@ -58,6 +58,18 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
   const router = express.Router(),
     listingLocal = new ListingFileStore(listingFile);
   router.use(sameOrigin);
+  const stagingWorkerGuard: express.RequestHandler = (req, res, next) => {
+    if (
+      process.env.SELLERPIECE_STAGING === "true" &&
+      req.method === "POST" &&
+      /^\/[^/]+\/(validate|run|resume|submit|retry-failed)$/.test(req.path)
+    )
+      return res.status(503).json({
+        error:
+          "Background bulk processing is unavailable in private staging. Use Local Bulk Builder and draft saves; Amazon publishing remains disabled.",
+      });
+    next();
+  };
   router.use(async (req, res, next) => {
     try {
       res.set("Cache-Control", "no-store");
@@ -78,6 +90,7 @@ export function createBulkRouter(local: BulkLocal, listingFile: string) {
       next(e);
     }
   });
+  router.use(stagingWorkerGuard);
   const repo = (res: express.Response) => res.locals.bulk as BulkRepository;
   const listings = (res: express.Response) =>
     res.locals.listings as ListingRepository;

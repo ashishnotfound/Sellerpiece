@@ -30,6 +30,12 @@ export function createDispatchRouter(file: string) {
     }),
   );
   router.post("/", async (req, res) => {
+    if (process.env.SELLERPIECE_STAGING === "true")
+      return res
+        .status(503)
+        .json({
+          error: "Background dispatch is unavailable in private staging",
+        });
     if (
       req.headers.origin ||
       !validMachineSecret(

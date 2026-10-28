@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { sessionAccessToken } from "./sessions";
 import { authenticatedActivity } from "./platform-observability";
 import { loadAutomationAuthority } from "./automation-authority";
+import { assertStagingEmail } from "./staging";
 import type {
   Workspace,
   Product,
@@ -54,6 +55,7 @@ export async function authenticate(
       new Error("Verify your email before opening your workspace."),
       { status: 403 },
     );
+  assertStagingEmail(data.user.email);
   const profile = await client
     .from("account_profiles")
     .select("approval,default_workspace")

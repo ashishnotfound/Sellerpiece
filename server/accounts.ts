@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
+import { assertStagingEmail } from "./staging";
 import { sessionAccessToken, sameOrigin } from "./sessions";
 import { authenticate, requireWriter, serviceClient } from "./supabase";
 export const accountRouter = express.Router();
@@ -24,12 +25,11 @@ accountRouter.get("/session", async (req, res) => {
   if (user.error || !user.data.user)
     return res.status(401).json({ error: "Sign in again" });
   if (!user.data.user.email_confirmed_at)
-    return res
-      .status(403)
-      .json({
-        error: "Verify your email before opening your workspace.",
-        code: "EMAIL_UNVERIFIED",
-      });
+    return res.status(403).json({
+      error: "Verify your email before opening your workspace.",
+      code: "EMAIL_UNVERIFIED",
+    });
+  assertStagingEmail(user.data.user.email);
   const profile = await client
     .from("account_profiles")
     .select("full_name,approval,default_workspace,onboarding_completed")

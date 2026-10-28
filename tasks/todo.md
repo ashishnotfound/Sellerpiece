@@ -83,3 +83,16 @@ R2 development verification delivered; production migration/cutover, deployed di
 - [ ] R3 application slice: bounded repository/API/individual inspection and bulk updates, clear conflicts and histories, no legacy dual writer.
 - [ ] R3 recommendations: bounded per-SKU context and financially equivalent differential tests; durable deduplication/leases/retry/checkpoint/stop preparation.
 - [ ] R3 evidence: comparable calculation/local/cloud/HTTP benchmarks, full regressions/build/lint/audit/smoke and review, final reports and commits.
+
+## R3.4 private first contact — 28 October 2026
+
+- [x] Verify R335 HEAD/tree, private empty GitHub/write identity, Vercel team and authorized Dev B.
+- [ ] Provisioning regression/migration + native/managed signup tests.
+- [ ] Staging access/runtime/worker unavailability controls and focused security/browser tests.
+- [ ] Reviewed Dev B staging schema/config and account flow.
+- [ ] History/current-source secret scan and private staging branch push/remote SHA verification.
+- [ ] Protected dedicated Vercel Preview with secure isolated environment and actual HTTPS/API verification.
+- [ ] Hosted authenticated persistent module workflows and owner confirmation.
+- [ ] Profiling, matched performance and full regression/security/recovery checks.
+- [ ] Actual backup/clone restoration and migration failure/rollback.
+- [ ] Required report/manifest/first-tester/deployment guides, final push/deployment SHA and gates.

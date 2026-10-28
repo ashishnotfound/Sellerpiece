@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { useWorkspace } from "./context";
+import { config } from "./api";
 import { Filters } from "./components/Filters";
 import { ProductsTable } from "./components/ProductsTable";
 import { Modal } from "./components/Shared";
@@ -276,6 +277,13 @@ export default function App() {
           </div>
         </header>
         <main id="main">
+          {config.staging && (
+            <p role="status" className="notice">
+              Private staging · Background recommendation and bulk workers are
+              unavailable. Manual recommendations, local bulk creation and draft
+              saves remain available. Amazon writes and paid AI are disabled.
+            </p>
+          )}
           {!listingPage && <Filters />}
           {listingPage ? (
             <Suspense

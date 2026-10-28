@@ -205,6 +205,7 @@ export async function saveNormalizedEdit(
   }
 }
 export type AppConfig = {
+  staging?: boolean;
   mode: "fixture" | "live";
   supabaseUrl: string | null;
   publishableKey: string | null;

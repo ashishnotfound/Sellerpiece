@@ -38,6 +38,107 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("enforces private staging signup in the Auth trigger without metadata-based access", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec(
+        "update private.staging_access_policy set enabled=true; insert into private.staging_allowed_emails(email) values('owner@example.test'); savepoint denied_signup",
+      );
+      await expect(
+        db.query(
+          "insert into auth.users(id,email) values($1,'foreign@example.test')",
+          [randomUUID()],
+        ),
+      ).rejects.toThrow(/Private staging/);
+      await db.exec("rollback to savepoint denied_signup");
+      const user = randomUUID();
+      await db.query(
+        "insert into auth.users(id,email) values($1,'owner@example.test')",
+        [user],
+      );
+      expect(
+        (
+          await db.query("select * from account_profiles where user_id=$1", [
+            user,
+          ])
+        ).rows,
+      ).toHaveLength(1);
+      await db.query("insert into auth.sessions(id,user_id) values($1,$1)", [
+        user,
+      ]);
+      expect(
+        (await asUser(user, "select * from account_profiles")).rows,
+      ).toHaveLength(1);
+      await db.exec(
+        "delete from private.staging_allowed_emails where email='owner@example.test'",
+      );
+      expect(
+        (await asUser(user, "select * from account_profiles")).rows,
+      ).toHaveLength(0);
+      await db.exec(
+        "insert into private.staging_allowed_emails(email) values('owner@example.test')",
+      );
+      await db.query(
+        "update auth.users set email='foreign@example.test' where id=$1",
+        [user],
+      );
+      expect(
+        (await asUser(user, "select * from account_profiles")).rows,
+      ).toHaveLength(0);
+      expect(
+        (
+          await db.query<{ allowed: boolean }>(
+            "select has_table_privilege('authenticated','private.staging_allowed_emails','SELECT') as allowed",
+          )
+        ).rows[0].allowed,
+      ).toBe(false);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("repairs missing signup provisioning as service role without managed Auth table privileges", async () => {
+    const user = randomUUID();
+    expect(
+      (
+        await db.query<{ allowed: boolean }>(
+          "select has_table_privilege('service_role','auth.users','SELECT') as allowed",
+        )
+      ).rows[0].allowed,
+    ).toBe(false);
+    await db.exec("begin");
+    try {
+      await db.exec(
+        "alter table auth.users disable trigger ledgerboard_new_account",
+      );
+      await db.query("insert into auth.users(id) values($1)", [user]);
+      await db.exec(
+        "alter table auth.users enable trigger ledgerboard_new_account; set local role service_role",
+      );
+      const first = await db.query<{ id: string }>(
+        "select ensure_seller_account($1,'Recovered seller') as id",
+        [user],
+      );
+      const second = await db.query<{ id: string }>(
+        "select ensure_seller_account($1,'Changed name') as id",
+        [user],
+      );
+      expect(second.rows[0].id).toBe(first.rows[0].id);
+      expect(
+        (await db.query("select * from memberships where user_id=$1", [user]))
+          .rows,
+      ).toHaveLength(1);
+      expect(
+        (
+          await db.query(
+            "select * from audit_logs where actor_id=$1 and action='account_provisioned'",
+            [user],
+          )
+        ).rows,
+      ).toHaveLength(1);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   it("atomically accepts mass rows once, retains edited drafts on replay and denies cross-tenant media", async () => {
     const userA = randomUUID(),
       tenantA = randomUUID();

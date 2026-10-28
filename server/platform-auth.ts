@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { sessionAccessToken, parseSession } from "./sessions";
 import { serviceClient } from "./supabase";
 import { platformEvent } from "./platform-observability";
+import { assertStagingEmail } from "./staging";
 export type PlatformIdentity = { userId: string; aal: "aal1" | "aal2" };
 export function requireStrongOwner(identity: PlatformIdentity, owner: boolean) {
   if (!owner)
@@ -21,6 +22,11 @@ export async function platformSession(
   req: Request,
   res: Response,
 ): Promise<PlatformIdentity> {
+  if (process.env.SELLERPIECE_STAGING === "true")
+    throw Object.assign(
+      Error("Private staging platform administration is unavailable"),
+      { status: 403 },
+    );
   if (process.env.APP_MODE !== "live")
     throw Object.assign(
       Error("Platform administration requires a verified live account"),
@@ -35,6 +41,7 @@ export async function platformSession(
     user = await client.auth.getUser(token);
   if (user.error || !user.data.user?.email_confirmed_at)
     throw Object.assign(Error("Verified sign-in required"), { status: 401 });
+  assertStagingEmail(user.data.user.email);
   const claims = JSON.parse(
     Buffer.from(token.split(".")[1], "base64url").toString(),
   ) as { session_id?: string; aal?: string };

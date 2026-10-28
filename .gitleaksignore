@@ -1,0 +1,6 @@
+# Exact reviewed false positives: historical source/report SHA-256 map entries, not credentials.
+a6b67ede5225e5c6c7912d06844729fd20fe6248:reports/r326-verification.json:generic-api-key:791
+a6b67ede5225e5c6c7912d06844729fd20fe6248:reports/r326-verification.json:generic-api-key:814
+e217fd47c742a68767ba0fa2b85287e941f2fe46:reports/r325-verification.json:generic-api-key:401
+3f395f74afe2f6be1451396a70384a235c7f3a6a:reports/r325-recovery-checkpoint.json:generic-api-key:44
+b05ba5f1db1b7013457b5ef3305be4a7a04f7868:reports/r31-verification.json:generic-api-key:274

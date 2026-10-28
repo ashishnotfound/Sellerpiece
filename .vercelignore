@@ -1,0 +1,17 @@
+.testdata
+.agents
+.env
+.env.*
+.envrc
+.git
+node_modules
+dist
+backups
+data
+reports
+tests
+benchmarks
+tasks
+skills-lock.json
+playwright-report
+test-results

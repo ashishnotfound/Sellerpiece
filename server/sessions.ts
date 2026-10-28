@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 import { createHash } from "node:crypto";
 import { decryptToken, encryptToken } from "./crypto";
 import { platformEvent, visitorHash } from "./platform-observability";
+import { assertStagingEmail } from "./staging";
 const cookieName = "ledgerboard_session";
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -216,6 +217,7 @@ authRouter.post("/login", async (req, res) => {
     .object({ email: z.email(), password: z.string().min(1).max(512) })
     .strict()
     .parse(req.body);
+  assertStagingEmail(credentials.email);
   if (!/^[a-f\d]{64}$/i.test(process.env.TOKEN_ENCRYPTION_KEY ?? ""))
     return res
       .status(503)
@@ -244,6 +246,7 @@ authRouter.post("/login", async (req, res) => {
       error: "Verify your email before signing in.",
       code: "EMAIL_UNVERIFIED",
     });
+  assertStagingEmail(data.user.email);
   writeSession(res, {
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
@@ -267,6 +270,7 @@ authRouter.post("/signup", async (req, res) => {
     })
     .strict()
     .parse(req.body);
+  assertStagingEmail(input.email);
   const flow = pkceClient(req, res);
   const { data, error } = await flow.client.auth.signUp({
     email: input.email,
@@ -342,6 +346,7 @@ authRouter.post(
   }),
   async (req, res) => {
     const { email } = resendInput.parse(req.body);
+    assertStagingEmail(email);
     const { error } = await publicClient().auth.resend({
       type: "signup",
       email,
@@ -373,6 +378,7 @@ authRouter.post(
 );
 authRouter.post("/forgot-password", async (req, res) => {
   const { email } = z.object({ email: z.email() }).strict().parse(req.body);
+  assertStagingEmail(email);
   const flow = pkceClient(req, res);
   const { error } = await flow.client.auth.resetPasswordForEmail(email, {
     redirectTo: `${process.env.APP_URL}/reset-password`,
@@ -413,6 +419,7 @@ authRouter.post("/confirm", async (req, res) => {
     return res.status(403).json({
       error: "Email confirmation is required before opening your workspace.",
     });
+  assertStagingEmail(data.user.email);
   writeSession(res, {
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
@@ -455,6 +462,7 @@ authRouter.post("/exchange", async (req, res) => {
     return res.status(403).json({
       error: "Email confirmation is required before opening your workspace.",
     });
+  assertStagingEmail(data.user.email);
   // SDK returns this from the server-held verifier suffix, not URL input.
   const recovery =
     (data as typeof data & { redirectType?: string }).redirectType ===
