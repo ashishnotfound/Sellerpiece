@@ -2,6 +2,7 @@ import { it, expect, vi, afterEach } from "vitest";
 import {
   assertStagingEmail,
   validateServerlessStaging,
+  initializeServerlessStaging,
 } from "../server/staging";
 afterEach(() => vi.unstubAllEnvs());
 it("keeps legacy behavior outside staging and rejects missing/foreign staging identities", () => {
@@ -31,6 +32,27 @@ it("fails closed for Core, production targets, missing configuration or active w
     SUPABASE_PUBLISHABLE_KEY: "configured",
   };
   expect(() => validateServerlessStaging(safe)).not.toThrow();
+  const generated = {
+    ...safe,
+    APP_URL: "",
+    VERCEL_BRANCH_URL: "actual-branch.vercel.app",
+  };
+  initializeServerlessStaging(generated);
+  expect(generated.APP_URL).toBe("https://actual-branch.vercel.app");
+  for (const host of [
+    "foreign.example",
+    "actual.vercel.app/extra",
+    "actual.vercel.app@evil.example",
+    "actual.vercel.app:443",
+    "https://actual.vercel.app",
+  ])
+    expect(() =>
+      initializeServerlessStaging({
+        ...safe,
+        APP_URL: "",
+        VERCEL_BRANCH_URL: host,
+      }),
+    ).toThrow();
   for (const patch of [
     { SUPABASE_URL: "https://owrztiubkhgfnsyiczzi.supabase.co" },
     { VERCEL_ENV: "production" },

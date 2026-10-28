@@ -14,6 +14,17 @@ export function assertStagingEmail(email: string | undefined) {
       { status: 403 },
     );
 }
+/** Vercel supplies the stable branch hostname; never derive callbacks from request headers. */
+export function initializeServerlessStaging(
+  env: NodeJS.ProcessEnv = process.env,
+) {
+  if (!env.APP_URL && env.VERCEL_BRANCH_URL) {
+    if (!/^[a-z\d-]+\.vercel\.app$/i.test(env.VERCEL_BRANCH_URL))
+      throw new Error("Invalid Vercel branch origin");
+    env.APP_URL = "https://" + env.VERCEL_BRANCH_URL;
+  }
+  validateServerlessStaging(env);
+}
 export function validateServerlessStaging(
   env: NodeJS.ProcessEnv = process.env,
 ) {
