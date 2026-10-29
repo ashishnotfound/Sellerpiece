@@ -11,6 +11,33 @@ const w = createFixture(),
     search: "",
   };
 describe("report source data", () => {
+  it("marks Amazon profitability and forecasts unavailable when imported sources are incomplete", () => {
+    const imported = createFixture();
+    imported.products[0].amazonObservedAt = "2026-10-29T00:00:00Z";
+    imported.products[0].amazonMissing = ["cost", "stock"];
+    const report = buildReport(imported, filter, "products", [
+      "sales",
+      "netProfit",
+      "margin",
+    ]);
+    expect(report.scope).toContain("provisional Amazon");
+    expect(report.rows[0][4]).toBeNull();
+    expect(report.rows[0][5]).toBeNull();
+    expect(
+      buildReport(imported, filter, "products", ["cogs"]).rows[0][3],
+    ).toBeNull();
+    expect(
+      buildReport(imported, filter, "profit")
+        .rows.flat()
+        .some((x) => typeof x === "number"),
+    ).toBe(false);
+    const inventory = buildReport(imported, filter, "inventory");
+    expect(
+      inventory.rows[0]
+        .slice(1, 6)
+        .every((x) => x === null || x === "Unavailable"),
+    ).toBe(true);
+  });
   it("uses active filters and respects percentage units and missing ratios", () => {
     const r = buildReport(
       w,

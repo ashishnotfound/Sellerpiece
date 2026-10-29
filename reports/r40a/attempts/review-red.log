@@ -1,0 +1,67 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/reports.test.ts (4 tests | 1 failed) 498ms
+   ❯ report source data (4)
+     × marks Amazon profitability and forecasts unavailable when imported sources are incomplete 133ms
+ ❯ tests/amazon-read-page.test.ts (4 tests | 1 failed) 24ms
+   × does not overwrite current catalog prices or titles from historical orders 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/amazon-read-page.test.ts > does not overwrite current catalog prices or titles from historical orders
+AssertionError: expected [ { id: 'IN:sku', sku: 'sku', …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "amazonObservedAt": "2026-10-29T08:05:03.488Z",
++     "asin": "B000000001",
++     "existingOnly": true,
++     "id": "IN:sku",
++     "price": 100,
++     "sku": "sku",
++   },
++ ]
+
+ ❯ tests/amazon-read-page.test.ts:109:24
+    107|  const page=await readAmazonPage({get:async()=>({data,requestId:null,i…
+    108|  expect(page.orders[0].sales).toBe(200);
+    109|  expect(page.products).toEqual([]);
+       |                        ^
+    110| });
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/reports.test.ts > report source data > marks Amazon profitability and forecasts unavailable when imported sources are incomplete
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/reports.test.ts:26:92
+     24|     expect(report.rows[0][4]).toBeNull();
+     25|     expect(report.rows[0][5]).toBeNull();
+     26|     expect(buildReport(imported,filter,"profit").rows.flat().some(x=>t…
+       |                                                                                            ^
+     27|     const inventory=buildReport(imported,filter,"inventory");
+     28|     expect(inventory.rows[0].slice(1,6).every(x=>x===null||x==="Unavai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 47 passed (49)
+   Start at  13:34:56
+   Duration  6.56s (tests 70%, import 26%, transform 3%)
+
+    Isolate  3 workers spawned · ~198ms startup each (spawn + environment, per file)
+             at least ~395ms faster with isolate: false — reuses workers across files instead of one per file
+

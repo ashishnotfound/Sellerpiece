@@ -414,6 +414,47 @@ export function Listings({ page }: { page: string }) {
     );
   return (
     <section className="listing-shell" aria-label="Listing workspace">
+      {workspace.products.some((p) => p.amazonObservedAt) && (
+        <section className="panel" aria-label="Imported Amazon catalog">
+          <h2>Imported Amazon listings · read-only</h2>
+          <p>
+            These observations are separate from editable listing drafts.
+            Publishing remains disabled.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>ASIN</th>
+                <th>Title</th>
+                <th>Observed</th>
+                <th>Missing data</th>
+              </tr>
+            </thead>
+            <tbody>
+              {workspace.products
+                .filter((p) => p.amazonObservedAt)
+                .slice(0, 100)
+                .map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.sku}</td>
+                    <td>{p.asin}</td>
+                    <td>{p.name}</td>
+                    <td>{new Date(p.amazonObservedAt!).toLocaleString()}</td>
+                    <td>
+                      {p.amazonMissing?.join(", ") ||
+                        "Review source completeness"}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <p>
+            Showing up to 100 observations; use Products for the complete loaded
+            catalog.
+          </p>
+        </section>
+      )}
       <div className="listing-intro">
         <div>
           <p className="listing-eyebrow">CATALOG WORKSPACE</p>

@@ -1,4 +1,12 @@
-# Test results — updated 28 October 2026
+# Test results — updated 29 October 2026
+
+## R4.0A owner access and private Amazon reads — 29 October 2026
+
+Current automated regression: **534 tests / 79 files passed**, zero failures/pending, 159.98 seconds. Full browser regression: **72 passed**, 5.9 minutes, zero failed/flaky/skipped. TypeScript/lint/frontend+serverless build pass; dependency audit0. Installed-SDK protocol checks cover durable encrypted signup/resend verifiers persisted before mail dispatch, fresh-browser exchange, flow-specific/legacy verifier lookup, atomic replay, code/identity mismatch, recovery rejection and persistence failure without email dispatch. Browser qualification and delivery selections are recorded in `reports/r40a-verification.json`; historical R3.4 results below remain their original snapshot. The browser log retains expected negative-input error-boundary messages and Windows file-watcher EBUSY warnings while evidence files were copied; no global console-clean claim.
+
+Managed Dev B PostgreSQL17.11 applied additive read-import and confirmation-capsule migrations. Independent populated SQL tenants, pagination/lease/retry fences, atomic failed pages, manual protection/COGS preservation, cancellation/drained rollback, capsule expiry/replay and service-only grants pass. Capsule checks also execute as `service_role`; all synthetic qualification data rolls back. No Core or prior experiment changes. The owner attested original inbox delivery, but its link required manual login: corrected real new-account onboarding, actual owner persistence/expiry and independent populated hosted tenants remain pending. No authorized live Amazon request/import has succeeded; credentials are absent.
+
+Failed runs remain evidence: a full automated run concurrent with browser tests hit the unchanged 5-second retained-history timeout (523 pass/1 fail). Its isolated unchanged rerun passed in3.72s; contention is an inference, not a proven cause or permanent fix. A later new test submitted a null SDK flow ID (533 pass/1 fail); the harness now explicitly exercises the generated namespaced slot, followed by the complete534-pass run. No existing assertions, timeouts or screenshot tolerances were weakened. Historical image-timeout cause remains unconfirmed. The repeated5000-product first-screen regression, leaked-password protection warning and hosted operational/load gaps remain unresolved. See [R4.0A report](SELLERPIECE_R4_0A.md) and [owner guide](docs/R40A_OWNER_AND_AMAZON_GUIDE.md). Acceptance is pending; do not begin R4.0B.
 
 ## R3.4 protected first contact — 28 October 2026
 

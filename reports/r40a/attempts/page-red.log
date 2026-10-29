@@ -1,0 +1,24 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/amazon-read-page.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/amazon-read-page.test.ts [ tests/amazon-read-page.test.ts ]
+Error: Cannot find module '../server/amazon-read-page' imported from E:/sellerboard/tests/amazon-read-page.test.ts
+ ❯ tests/amazon-read-page.test.ts:2:1
+      1| import { expect, it } from "vitest";
+      2| import { readAmazonPage } from "../server/amazon-read-page";
+       | ^
+      3| const run={id:"job",tenant_id:"tenant",binding:{sellerId:"OWNERSELLER"…
+      4| it("imports listings without orders and marks unsupported values missi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:23:06
+   Duration  295ms (worker 97%, environment 3%)
+

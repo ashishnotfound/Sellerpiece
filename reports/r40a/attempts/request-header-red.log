@@ -1,0 +1,26 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/amazon-private.test.ts (4 tests | 1 failed) 50ms
+   × only permits fixed SP-API GET endpoints, never caller URLs or marketplace writes 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/amazon-private.test.ts > only permits fixed SP-API GET endpoints, never caller URLs or marketplace writes
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/amazon-private.test.ts:74:58
+     72|   expect(url.origin).toBe("https://sellingpartnerapi-eu.amazon.com");
+     73|   expect(options.method).toBe("GET");
+     74|   expect(new Headers(options.headers).get("x-amz-date")).toMatch(/^\d{…
+       |                                                          ^
+     75| });
+     76| it("returns retry eligibility without sleeping or leaking provider res…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:59:44
+   Duration  482ms (import 63%, tests 18%, transform 16%, worker 2%)
+

@@ -1,0 +1,113 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+stderr | tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > rejects mismatched code/reference and burns the reference on failed exchange
+{"event":"platform_telemetry_unavailable","component":"app"}
+
+stderr | tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > rejects a confirmed identity different from the signup email
+{"event":"platform_telemetry_unavailable","component":"app"}
+
+stderr | tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > rejects recovery state even if the encrypted storage is corrupted by a privileged writer
+{"event":"platform_telemetry_unavailable","component":"app"}
+
+stderr | tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > also persists resend verifiers before email dispatch
+{"event":"platform_telemetry_unavailable","component":"app"}
+
+stderr | tests/signup-flow-http.test.ts
+{"event":"platform_telemetry_unavailable","component":"app"}
+
+ ❯ tests/signup-flow-http.test.ts (6 tests | 5 failed) 224ms
+   ❯ default-email signup exchange in a fresh browser (6)
+     × persists before sending and opens onboarding with no initiating cookie, once 104ms
+     × rejects mismatched code/reference and burns the reference on failed exchange 16ms
+     × rejects a confirmed identity different from the signup email 12ms
+     × rejects recovery state even if the encrypted storage is corrupted by a privileged writer 10ms
+     × also persists resend verifiers before email dispatch 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > persists before sending and opens onboarding with no initiating cookie, once
+AssertionError: expected 400 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 400
+
+ ❯ signup tests/signup-flow-http.test.ts:45:166
+
+ ❯ tests/signup-flow-http.test.ts:48:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > rejects mismatched code/reference and burns the reference on failed exchange
+AssertionError: expected 400 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 400
+
+ ❯ signup tests/signup-flow-http.test.ts:45:166
+
+ ❯ tests/signup-flow-http.test.ts:61:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > rejects a confirmed identity different from the signup email
+AssertionError: expected 400 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 400
+
+ ❯ signup tests/signup-flow-http.test.ts:45:166
+
+ ❯ tests/signup-flow-http.test.ts:67:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > rejects recovery state even if the encrypted storage is corrupted by a privileged writer
+AssertionError: expected 400 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 400
+
+ ❯ signup tests/signup-flow-http.test.ts:45:166
+
+ ❯ tests/signup-flow-http.test.ts:72:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > also persists resend verifiers before email dispatch
+AssertionError: expected 400 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 400
+
+ ❯ tests/signup-flow-http.test.ts:79:104
+     77|   });
+     78|   it("also persists resend verifiers before email dispatch",async()=>{
+     79|     const result=await post("resend-verification",{email:"owner@exampl…
+       |                                                                                                        ^
+     80|     const emailFlow=new URL(redirect).searchParams.get("email_flow");
+     81|     expect((await post("exchange",{code:"valid-test-code-123456",email…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  14:25:02
+   Duration  2.61s (import 77%, transform 13%, tests 9%)
+

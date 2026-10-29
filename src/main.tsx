@@ -14,6 +14,7 @@ import "./styles.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { createFixture } from "./domain/fixtures";
 import { VerifyEmail } from "./pages/VerifyEmail";
+import { OwnerAmazonConnection } from "./components/OwnerAmazonConnection";
 import {
   PublicSite,
   AuthPage,
@@ -129,7 +130,12 @@ function WorkspaceRoot() {
 }
 function Root() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const protectedPage = ["/app", "/onboarding", "/account"].includes(path);
+  const protectedPage = [
+    "/app",
+    "/onboarding",
+    "/account",
+    "/connect-amazon",
+  ].includes(path);
   const [account, setAccount] = useState<Account | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -140,7 +146,7 @@ function Root() {
         if (
           user.approval === "approved" &&
           !user.onboarding_completed &&
-          path === "/app"
+          ["/app", "/connect-amazon"].includes(path)
         )
           window.location.replace("/onboarding");
         if (user.onboarding_completed && path === "/onboarding")
@@ -197,6 +203,17 @@ function Root() {
             >
               Log out
             </button>
+          </section>
+        </SiteFrame>
+      );
+    if (path === "/connect-amazon")
+      return (
+        <SiteFrame>
+          <section className="site-copy">
+            <OwnerAmazonConnection />
+            <a className="site-button" href="/app">
+              Skip for now — open dashboard
+            </a>
           </section>
         </SiteFrame>
       );

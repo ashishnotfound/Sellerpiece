@@ -6,6 +6,11 @@ import { createHash } from "node:crypto";
 import { decryptToken, encryptToken } from "./crypto";
 import { platformEvent, visitorHash } from "./platform-observability";
 import { assertStagingEmail } from "./staging";
+import {
+  confirmationEmailHash,
+  consumeSignupFlow,
+  createSignupFlow,
+} from "./signup-flow";
 const cookieName = "ledgerboard_session";
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -33,15 +38,20 @@ async function accountDestination(accessToken: string, userId: string) {
     ? "/onboarding"
     : "/app";
 }
-function pkceClient(req: Request, res: Response) {
-  let entries: Record<string, string> = {};
+function pkceClient(
+  req: Request,
+  res: Response,
+  supplied?: Record<string, string>,
+  persist?: (entries: Record<string, string>) => Promise<void>,
+) {
+  let entries: Record<string, string> = supplied ?? {};
   const raw = req.headers.cookie
     ?.split(";")
     .map((v) => v.trim())
     .find((v) => v.startsWith("ledgerboard_verifier="))
     ?.slice("ledgerboard_verifier=".length);
   try {
-    if (raw)
+    if (raw && supplied === undefined)
       entries = z
         .record(z.string(), z.string())
         .parse(
@@ -84,8 +94,19 @@ function pkceClient(req: Request, res: Response) {
         detectSessionInUrl: false,
         storage: {
           getItem: (key) => entries[key] ?? null,
-          setItem: (key, value) => {
-            if (key.endsWith("-code-verifier")) entries[key] = value;
+          setItem: async (key, value) => {
+            if (key.endsWith("-code-verifier")) {
+              entries[key] = value;
+              // Supabase awaits this before dispatching the confirmation email.
+              if (persist && !key.endsWith("-flows-code-verifier"))
+                await persist(
+                  Object.fromEntries(
+                    Object.entries(entries).filter(
+                      ([name]) => !name.endsWith("-flows-code-verifier"),
+                    ),
+                  ),
+                );
+            }
           },
           removeItem: (key) => {
             delete entries[key];
@@ -271,16 +292,17 @@ authRouter.post("/signup", async (req, res) => {
     .strict()
     .parse(req.body);
   assertStagingEmail(input.email);
-  const flow = pkceClient(req, res);
+  const durable = createSignupFlow(input.email);
+  const flow = pkceClient(req, res, durable ? {} : undefined, durable?.persist);
   const { data, error } = await flow.client.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       data: { full_name: input.fullName },
-      emailRedirectTo: `${process.env.APP_URL}/verify-email`,
+      emailRedirectTo: `${process.env.APP_URL}/verify-email${durable ? `?email_flow=${durable.reference}` : ""}`,
     },
   });
-  flow.save();
+  if (!durable) flow.save();
   if (error)
     return res.status(400).json({
       error:
@@ -347,11 +369,21 @@ authRouter.post(
   async (req, res) => {
     const { email } = resendInput.parse(req.body);
     assertStagingEmail(email);
-    const { error } = await publicClient().auth.resend({
+    const durable = createSignupFlow(email);
+    const flow = pkceClient(
+      req,
+      res,
+      durable ? {} : undefined,
+      durable?.persist,
+    );
+    const { error } = await flow.client.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: `${process.env.APP_URL}/verify-email` },
+      options: {
+        emailRedirectTo: `${process.env.APP_URL}/verify-email${durable ? `?email_flow=${durable.reference}` : ""}`,
+      },
     });
+    if (!durable) flow.save();
     if (
       error &&
       ["over_email_send_rate_limit", "over_request_rate_limit"].includes(
@@ -437,9 +469,13 @@ authRouter.post("/confirm", async (req, res) => {
   });
 });
 authRouter.post("/exchange", async (req, res) => {
-  const { code, flowId } = z
+  const { code, flowId, emailFlow } = z
     .object({
       code: z.string().min(16).max(512),
+      emailFlow: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional(),
       flowId: z
         .string()
         .regex(/^[a-f0-9]{32}$/)
@@ -447,12 +483,22 @@ authRouter.post("/exchange", async (req, res) => {
     })
     .strict()
     .parse(req.body);
-  const flow = pkceClient(req, res);
+  // Consume before exchange: concurrent/replayed links cannot obtain a session.
+  // A failed exchange burns this flow; request a fresh email or sign in again.
+  const stored = emailFlow ? await consumeSignupFlow(emailFlow) : null;
+  if (emailFlow && !stored)
+    return res
+      .status(400)
+      .json({
+        error:
+          "This confirmation link has expired or was already used. Request a new email or sign in.",
+      });
+  const flow = pkceClient(req, res, stored?.entries);
   const { data, error } = await flow.client.auth.exchangeCodeForSession(
     code,
     flowId ? { flowId } : undefined,
   );
-  flow.save();
+  if (!stored) flow.save();
   if (error || !data.session)
     return res.status(400).json({
       error:
@@ -467,6 +513,15 @@ authRouter.post("/exchange", async (req, res) => {
   const recovery =
     (data as typeof data & { redirectType?: string }).redirectType ===
     "recovery";
+  if (
+    stored &&
+    (recovery ||
+      !data.user.email ||
+      confirmationEmailHash(data.user.email) !== stored.emailHash)
+  )
+    return res
+      .status(403)
+      .json({ error: "Confirmation identity does not match this signup." });
   writeSession(res, {
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,

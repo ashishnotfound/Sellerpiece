@@ -25,6 +25,8 @@ export type FinancialEvent = {
   source: string;
 };
 export type Product = {
+  amazonMissing?: string[];
+  amazonObservedAt?: string;
   repricerInputRevision?: number;
   id: string;
   sku: string;
@@ -52,8 +54,8 @@ export type Order = {
   units: number;
   sales: number;
   status: "Shipped" | "Pending" | "Refunded" | "Cancelled";
-  fulfillment: "FBA" | "Easy Ship" | "FBM";
-  payment: "Prepaid" | "COD";
+  fulfillment: "FBA" | "Easy Ship" | "FBM" | "Unknown";
+  payment: "Prepaid" | "COD" | "Unknown";
 };
 export type Expense = {
   id: string;
@@ -125,6 +127,7 @@ export type Workspace = {
   dismissedAlerts: string[];
   updatedAt: string | null;
   quality?: {
+    amazonReadImports?: boolean;
     unmappedComponents: number;
     missingCosts: number;
     lastSync: string | null;

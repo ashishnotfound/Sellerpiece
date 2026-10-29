@@ -1,0 +1,30 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/database.test.ts (43 tests | 1 failed) 3929ms
+   ❯ Postgres tenant isolation (40)
+     × restricts signup capsules to service storage, admitted emails, expiry and one use 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/database.test.ts > Postgres tenant isolation > restricts signup capsules to service storage, admitted emails, expiry and one use
+error: current transaction is aborted, commands ignored until end of transaction block
+ ❯ pe.Ue node_modules/@electric-sql/pg-protocol/src/parser.ts:442:11
+ ❯ pe.tt node_modules/@electric-sql/pg-protocol/src/parser.ts:220:16
+ ❯ pe.parse node_modules/@electric-sql/pg-protocol/src/parser.ts:104:21
+ ❯ D.Ne node_modules/@electric-sql/pglite/src/pglite.ts:763:26
+ ❯ node_modules/@electric-sql/pglite/src/pglite.ts:716:14
+ ❯ D.execProtocolRawSync node_modules/@electric-sql/pglite/src/pglite.ts:956:17
+ ❯ D.execProtocolRaw node_modules/@electric-sql/pglite/src/pglite.ts:994:23
+ ❯ D.execProtocolStream node_modules/@electric-sql/pglite/src/pglite.ts:1078:16
+ ❯ D.y node_modules/@electric-sql/pglite/src/base.ts:169:32
+ ❯ node_modules/@electric-sql/pglite/src/base.ts:267:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 passed (43)
+   Start at  14:23:46
+   Duration  5.78s (tests 70%, import 26%, transform 3%)
+

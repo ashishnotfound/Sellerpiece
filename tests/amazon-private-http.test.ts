@@ -1,0 +1,138 @@
+import express from "express";
+import type { Server } from "node:http";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), lwa: vi.fn() }));
+vi.mock("../server/supabase", () => ({
+  serviceClient: () => ({ rpc: mocks.rpc }),
+}));
+vi.mock("../server/automation-authority", () => ({
+  normalizedActive: async () => false,
+}));
+vi.mock("../server/amazon", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  lwaToken: mocks.lwa,
+}));
+import { privateAmazonRouter } from "../server/amazon-private-routes";
+import { encryptToken } from "../server/crypto";
+let server: Server, base: string;
+const user = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  tenant = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+beforeAll(async () => {
+  for (const [k, v] of Object.entries({
+    SELLERPIECE_STAGING: "true",
+    SUPABASE_URL: "https://cmveqcqjfhwlpcgwqhks.supabase.co",
+    AMAZON_PRIVATE_READ_ENABLED: "true",
+    AMAZON_PRIVATE_OWNER_USER_ID: user,
+    AMAZON_PRIVATE_TENANT_ID: tenant,
+    AMAZON_PRIVATE_SELLER_ID: "OWNERSELLER",
+    AMAZON_PRIVATE_MARKETPLACE: "IN",
+    AMAZON_LWA_CLIENT_ID: "test-client",
+    AMAZON_LWA_CLIENT_SECRET: "test-secret",
+    AMAZON_SP_REFRESH_TOKEN: "test-refresh",
+    TOKEN_ENCRYPTION_KEY: "a".repeat(64),
+  }))
+    vi.stubEnv(k, v);
+  const app = express();
+  app.use(express.json());
+  app.use((req, res, next) => {
+    res.locals.identity = {
+      userId: req.get("x-test-user") ?? user,
+      tenantId: req.get("x-test-tenant") ?? tenant,
+      role: req.get("x-test-role") ?? "owner",
+    };
+    next();
+  });
+  app.use(privateAmazonRouter);
+  app.use(
+    (
+      e: Error & { status?: number },
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction,
+    ) => res.status(e.status ?? 400).json({ error: e.message }),
+  );
+  server = app.listen(0, "127.0.0.1");
+  await new Promise<void>((r) => server.once("listening", r));
+  base = "http://127.0.0.1:" + (server.address() as { port: number }).port;
+});
+afterAll(async () => {
+  await new Promise<void>((r) => server.close(() => r()));
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+beforeEach(() => {
+  mocks.rpc.mockReset();
+  mocks.lwa.mockReset();
+});
+async function post(
+  path: string,
+  body: unknown = {},
+  headers: Record<string, string> = {},
+) {
+  return fetch(base + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+}
+it("denies foreign owners, tenant overrides and admins before any Amazon access", async () => {
+  for (const h of [
+    { "x-test-user": "foreign" },
+    { "x-test-tenant": "foreign" },
+    { "x-test-role": "admin" },
+  ] as Record<string, string>[])
+    expect((await post("/connect", {}, h)).status).toBe(403);
+  expect((await post("/connect", { tenantId: tenant })).status).toBe(400);
+  expect(mocks.lwa).not.toHaveBeenCalled();
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it("persists only encrypted credentials after a real-shaped exact seller GET succeeds", async () => {
+  mocks.lwa.mockResolvedValue({ access_token: "test-access" });
+  mocks.rpc.mockResolvedValue({ data: null, error: null });
+  const nativeFetch = globalThis.fetch,
+    seen: RequestInit[] = [];
+  vi.stubGlobal(
+    "fetch",
+    async (input: URL | RequestInfo, options?: RequestInit) => {
+      if (
+        String(input).startsWith("https://sellingpartnerapi-eu.amazon.com/")
+      ) {
+        seen.push(options ?? {});
+        expect(String(input)).toContain("/items/OWNERSELLER");
+        return new Response('{"items":[]}');
+      }
+      return nativeFetch(input, options);
+    },
+  );
+  try {
+    const response = await post("/connect");
+    expect(response.status).toBe(200);
+    expect((await response.json()).readVerified).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].method).toBe("GET");
+    expect(mocks.rpc.mock.calls[0][0]).toBe("store_credential");
+    expect(mocks.rpc.mock.calls[0][1].p_token).not.toContain("test-refresh");
+  } finally {
+    vi.stubGlobal("fetch", nativeFetch);
+  }
+});
+it("rejects a stale stored connection after private configuration rotation", async () => {
+  mocks.rpc.mockResolvedValue({
+    error: null,
+    data: [
+      {
+        encrypted_token: encryptToken("old-refresh", "a".repeat(64)),
+        seller_id: "OWNERSELLER",
+        marketplace: "IN",
+        region: "EU",
+      },
+    ],
+  });
+  const response = await post("/sync", {
+    start: "2026-10-01",
+    end: "2026-10-27",
+  });
+  expect(response.status).toBe(409);
+  expect(mocks.lwa).not.toHaveBeenCalled();
+  expect(mocks.rpc).toHaveBeenCalledTimes(1);
+});

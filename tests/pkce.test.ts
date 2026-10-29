@@ -28,6 +28,7 @@ beforeAll(async () => {
   });
   mock.post("/auth/v1/resend", (req, res) => {
     resent = req.body;
+    challenge = req.body.code_challenge;
     res.json({});
   });
   mock.post("/auth/v1/verify", (req, res) => {
@@ -121,7 +122,17 @@ describe("default mail PKCE protocol", () => {
       email: "resend@example.com",
       type: "signup",
     });
-    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(challenge).toBeTruthy();
+    expect(response.headers.get("set-cookie")).toContain(
+      "ledgerboard_verifier=",
+    );
+    const exchanged = await post(
+      "/api/auth/exchange",
+      { code: "valid-test-code-123456" },
+      response.headers.get("set-cookie")!.split(";")[0],
+    );
+    expect(exchanged.status).toBe(200);
+    expect(await exchanged.json()).toEqual({ next: "/onboarding" });
     expect((await response.json()).message).toContain(
       "If this address needs verification",
     );

@@ -66,6 +66,9 @@ export function buildReport(
     mode: workspace.mode,
     scope: "Selected date, product, marketplace and currency filters.",
   };
+  const provisionalAmazon =
+    workspace.quality?.amazonReadImports ||
+    workspace.products.some((p) => p.amazonObservedAt);
   const s = analytics(workspace, filter);
   const inMarket = (r: { currency: string; marketplace: string }) =>
     r.currency === filter.currency &&
@@ -363,6 +366,29 @@ export function buildReport(
       e.currency,
       e.settlementId ?? "",
     ]);
+  }
+  if (provisionalAmazon) {
+    if (kind === "profit") {
+      report.headers = ["Status"];
+      report.rows = [
+        ["Unavailable: reconcile imported Amazon sources and effective COGS"],
+      ];
+    }
+    report.scope +=
+      " Includes provisional Amazon read imports; source completeness and COGS require reconciliation. Unsupported profitability, advertising and forecasts are unavailable.";
+    const unsupported = report.headers
+      .map((h, i) =>
+        /profit|margin|roi|tacos|payout|units\/day|units per day|days of stock|days remaining|reorder|advertising|amazon fees|shipping cost|taxes|^COGS$|discount|refund|net sales|expense|reimbursement|^stock$|^inbound$|available now|inbound now/i.test(
+          h,
+        )
+          ? i
+          : -1,
+      )
+      .filter((i) => i >= 0);
+    for (const row of report.rows) for (const i of unsupported) row[i] = null;
+    if (kind === "inventory")
+      for (const row of report.rows)
+        row[row.length - 1] = "Forecast unavailable";
   }
   return report;
 }

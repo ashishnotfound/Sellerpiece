@@ -335,7 +335,7 @@ export function AuthPage({
           },
           "POST",
         );
-        window.location.assign("/app");
+        window.location.assign("/connect-amazon");
       } else if (page === "/account") {
         await request(
           "/api/account/profile",

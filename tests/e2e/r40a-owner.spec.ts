@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { createFixture } from "../../src/domain/fixtures";
 
 const account = {
   email: "owner@example.test",
@@ -17,13 +18,17 @@ test("email callback exchanges a code automatically exactly once", async ({
     calls++;
     expect(route.request().postDataJSON()).toEqual({
       code: "browser-test-confirmation-code",
+      emailFlow: "a".repeat(64),
+      flowId: "b".repeat(32),
     });
     await route.fulfill({ json: { next: "/onboarding" } });
   });
   await page.route("**/api/account/session", (route) =>
     route.fulfill({ json: { ...account, onboarding_completed: false } }),
   );
-  await page.goto("/verify-email?code=browser-test-confirmation-code");
+  await page.goto(
+    `/verify-email?code=browser-test-confirmation-code&email_flow=${"a".repeat(64)}&sb_flow_id=${"b".repeat(32)}`,
+  );
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(
     page.getByRole("heading", { name: "Make this workspace yours" }),
@@ -38,4 +43,62 @@ test("completed onboarding redirects returning users to their dashboard", async 
   );
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/app$/);
+});
+test("Amazon setup can be skipped and a refresh does not repeat account onboarding", async ({
+  page,
+}) => {
+  await page.route("**/api/account/session", (route) =>
+    route.fulfill({ json: account }),
+  );
+  await page.route("**/api/live/amazon/private/status", (route) =>
+    route.fulfill({
+      json: { eligible: false, configured: false, connected: false },
+    }),
+  );
+  await page.route("**/api/live/amazon/status", (route) =>
+    route.fulfill({ json: { jobs: [] } }),
+  );
+  await page.goto("/connect-amazon");
+  await expect(
+    page.getByRole("heading", { name: "Connect your Amazon account" }),
+  ).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("setup is pending");
+  await page.getByRole("link", { name: /Skip for now/ }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/app$/);
+});
+test("imported inventory exposes missing quantities without making reorder claims", async ({
+  page,
+}) => {
+  const fixture = createFixture();
+  const p = fixture.products[0];
+  p.amazonObservedAt = "2026-10-29T00:00:00Z";
+  p.amazonMissing = ["stock", "inbound", "cost"];
+  await page.route("**/api/fixture/workspace**", (route) =>
+    route.fulfill({ json: fixture }),
+  );
+  await page.goto("/#Inventory");
+  const row = page.getByRole("row").filter({ hasText: p.sku });
+  await expect(row).toContainText("Snapshot only");
+  await expect(row.getByRole("button", { name: /Plan order/ })).toBeDisabled();
+});
+test("finance-only imports suppress profitability even for existing manual catalog rows", async ({
+  page,
+}) => {
+  const fixture = createFixture();
+  fixture.quality = {
+    amazonReadImports: true,
+    unmappedComponents: 0,
+    missingCosts: 0,
+    lastSync: null,
+  };
+  await page.route("**/api/fixture/workspace**", (route) =>
+    route.fulfill({ json: fixture }),
+  );
+  await page.goto("/#Products");
+  const row = page
+    .getByRole("row")
+    .filter({ hasText: fixture.products[0].sku });
+  await expect(row).toContainText("Unavailable · reconcile sources");
 });

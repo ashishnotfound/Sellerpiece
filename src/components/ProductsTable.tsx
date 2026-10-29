@@ -8,6 +8,9 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
   const { workspace, filter } = useWorkspace();
   const [selected, setSelected] = useState<Product | null>(null);
   const rows = productAnalytics(workspace, filter);
+  const provisional =
+    workspace.quality?.amazonReadImports ||
+    workspace.products.some((p) => p.amazonObservedAt);
   return (
     <section className="panel products-panel">
       <div className="panel-heading">
@@ -31,6 +34,7 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 "Net profit",
                 "Margin %",
                 "ROI %",
+                ...(provisional ? ["Accuracy"] : []),
               ],
               rows.map((r) => [
                 r.product.name,
@@ -39,11 +43,16 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 filter.currency,
                 r.sales / 100,
                 r.units,
-                r.refundCount,
-                r.advertising / 100,
-                r.netProfit / 100,
-                r.margin,
-                r.roi,
+                provisional ? "Unavailable" : r.refundCount,
+                provisional ? "Unavailable" : r.advertising / 100,
+                provisional
+                  ? "Unavailable: reconcile Amazon sources"
+                  : r.netProfit / 100,
+                provisional ? "Unavailable" : r.margin,
+                provisional ? "Unavailable" : r.roi,
+                ...(provisional
+                  ? ["Provisional read imports; reconcile source completeness"]
+                  : []),
               ]),
             )
           }
@@ -91,14 +100,15 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             label: "Refunds",
             numeric: true,
             value: (r) => r.refundCount,
-            render: (r) => r.refundCount,
+            render: (r) => (provisional ? "—" : r.refundCount),
           },
           {
             key: "ads",
             label: "Adv. cost",
             numeric: true,
             value: (r) => r.advertising,
-            render: (r) => money(-r.advertising, filter.currency),
+            render: (r) =>
+              provisional ? "—" : money(-r.advertising, filter.currency),
           },
           {
             key: "profit",
@@ -107,7 +117,9 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             value: (r) => r.netProfit,
             render: (r) => (
               <strong className={r.netProfit < 0 ? "negative" : "positive"}>
-                {money(r.netProfit, filter.currency)}
+                {provisional
+                  ? "Unavailable · reconcile sources"
+                  : money(r.netProfit, filter.currency)}
               </strong>
             ),
           },
@@ -116,14 +128,14 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             label: "Margin",
             numeric: true,
             value: (r) => r.margin ?? 0,
-            render: (r) => percent(r.margin),
+            render: (r) => (provisional ? "—" : percent(r.margin)),
           },
           {
             key: "roi",
             label: "ROI",
             numeric: true,
             value: (r) => r.roi ?? 0,
-            render: (r) => percent(r.roi),
+            render: (r) => (provisional ? "—" : percent(r.roi)),
           },
         ]}
       />

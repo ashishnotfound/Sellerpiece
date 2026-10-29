@@ -366,6 +366,32 @@ function MapView() {
 }
 export function Dashboard({ view }: { view: DashboardView }) {
   const { workspace, filter } = useWorkspace();
+  if (
+    workspace.quality?.amazonReadImports ||
+    workspace.products.some((p) => p.amazonObservedAt)
+  ) {
+    const summary = analytics(workspace, filter);
+    return (
+      <>
+        <section className="panel">
+          <h2>Imported Amazon activity</h2>
+          <p>
+            Sales recorded in the selected import:{" "}
+            {money(summary.sales, filter.currency)}. These are imported
+            components, not proof of complete account sales or settled cash.
+          </p>
+          <p>
+            Profitability, advertising attribution and forecasts are unavailable
+            until source completeness, effective COGS and financial
+            reconciliation are qualified. Review dataset status in Settings →
+            Connections and recorded financial components in Reports → Financial
+            ledger.
+          </p>
+        </section>
+        <ProductsTable />
+      </>
+    );
+  }
   return (
     <>
       <div className="data-caption">

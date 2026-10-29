@@ -1,0 +1,45 @@
+
+> ledgerboard@1.0.0 test
+> vitest run --maxWorkers=1
+
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/signup-flow-http.test.ts (6 tests | 1 failed) 271ms
+   ❯ default-email signup exchange in a fresh browser (6)
+     × persists before sending and opens onboarding with no initiating cookie, once 119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > persists before sending and opens onboarding with no initiating cookie, once
+AssertionError: expected [ 400, 400 ] to deeply equal [ 200, 400 ]
+
+- Expected
++ Received
+
+  [
+-   200,
++   400,
+    400,
+  ]
+
+ ❯ tests/signup-flow-http.test.ts:127:49
+    125|       post("exchange", body),
+    126|     ]);
+    127|     expect(results.map((r) => r.status).sort()).toEqual([200, 400]);
+       |                                                 ^
+    128|     const success = results.find((r) => r.status === 200)!;
+    129|     expect(await success.json()).toEqual({ next: "/onboarding" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 78 passed (79)
+      Tests  1 failed | 533 passed (534)
+   Start at  14:28:56
+   Duration  146.40s (tests 72%, import 27%, transform 1%)
+
+     Import  187 modules were evaluated 270 times · 35.54s total, 27% of tracked time
+             ~10.93s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

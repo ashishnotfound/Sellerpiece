@@ -1,0 +1,29 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/database.test.ts (41 tests | 1 failed | 40 skipped) 2949ms
+   ❯ Postgres tenant isolation (38)
+     × fences Amazon import commits, isolates owners and rolls back data with its cursor 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/database.test.ts > Postgres tenant isolation > fences Amazon import commits, isolates owners and rolls back data with its cursor
+AssertionError: expected [Function] to throw error matching /owner/ but got 'function public.r40_amazon_read(unkno…'
+
+- Expected:
+/owner/
+
++ Received:
+"function public.r40_amazon_read(unknown, unknown, unknown, unknown, unknown, jsonb) does not exist"
+
+ ❯ tests/database.test.ts:46:42
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 40 skipped (41)
+   Start at  20:15:57
+   Duration  4.95s (tests 62%, import 35%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

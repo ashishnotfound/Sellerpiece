@@ -277,6 +277,17 @@ export default function App() {
           </div>
         </header>
         <main id="main">
+          {(workspace.quality?.amazonReadImports ||
+            workspace.products.some((p) => p.amazonObservedAt)) && (
+            <div className="notice" role="status">
+              Amazon read imports are provisional. Dataset permissions, missing
+              prices/stock/COGS and unreconciled financial components must be
+              reviewed in Settings → Connections. Profit, margin and forecasts
+              are incomplete until those gaps are resolved; missing values are
+              unavailable, not verified zero. FBA inventory is a source-specific
+              snapshot, not a combined warehouse total.
+            </div>
+          )}
           {config.staging && (
             <p role="status" className="notice">
               Private staging · Background recommendation and bulk workers are

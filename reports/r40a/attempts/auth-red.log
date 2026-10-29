@@ -1,0 +1,175 @@
+
+[WebServer] (node:1920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:5620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/6] tests\e2e\auth-emails.spec.ts:5:1 › signup opens the branded inbox screen and resend observes cooldown
+[2/6] tests\e2e\auth-emails.spec.ts:57:1 › verification starts automatically once and handles an expired or previously used link
+  1) tests\e2e\auth-emails.spec.ts:57:1 › verification starts automatically once and handles an expired or previously used link 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "invalid, expired or already used"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      73 |   );
+      74 |   await expect(page).toHaveURL(/\/verify-email$/);
+    > 75 |   await expect(page.getByRole("alert")).toContainText(
+         |                                         ^
+      76 |     "invalid, expired or already used",
+      77 |   );
+      78 |   expect(calls).toBe(1);
+        at E:\sellerboard\tests\e2e\auth-emails.spec.ts:75:41
+
+    Error Context: test-results\auth-emails-verification-s-8d3da-red-or-previously-used-link\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-emails-verification-s-8d3da-red-or-previously-used-link\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-emails-verification-s-8d3da-red-or-previously-used-link\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:15260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/6] tests\e2e\auth-emails.spec.ts:91:1 › verification follows the server-selected onboarding destination
+  2) tests\e2e\auth-emails.spec.ts:91:1 › verification follows the server-selected onboarding destination 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Make this workspace yours' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Make this workspace yours' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Make this workspace yours' })
+
+
+      114 |   await expect(
+      115 |     page.getByRole("heading", { name: "Make this workspace yours" }),
+    > 116 |   ).toBeVisible();
+          |     ^
+      117 |   await expect(page).toHaveURL(/\/onboarding$/);
+      118 | });
+      119 |
+        at E:\sellerboard\tests\e2e\auth-emails.spec.ts:116:5
+
+    Error Context: test-results\auth-emails-verification-f-ba539-cted-onboarding-destination\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-emails-verification-f-ba539-cted-onboarding-destination\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-emails-verification-f-ba539-cted-onboarding-destination\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:7328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/6] tests\e2e\auth-emails.spec.ts:120:1 › all SellerLayer email templates fit mobile and desktop with accessible contrast
+[5/6] tests\e2e\r40a-owner.spec.ts:8:1 › email callback exchanges a code automatically exactly once
+  3) tests\e2e\r40a-owner.spec.ts:8:1 › email callback exchanges a code automatically exactly once ─
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/onboarding$/
+    Received string:  "http://127.0.0.1:5174/verify-email"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://127.0.0.1:5174/verify-email"
+
+
+      15 |   await page.route("**/api/account/session", route => route.fulfill({json: {...account, onboarding_completed: false}}));
+      16 |   await page.goto("/verify-email?code=browser-test-confirmation-code");
+    > 17 |   await expect(page).toHaveURL(/\/onboarding$/);
+         |                      ^
+      18 |   await expect(page.getByRole("heading", {name: "Make this workspace yours"})).toBeVisible();
+      19 |   expect(calls).toBe(1);
+      20 | });
+        at E:\sellerboard\tests\e2e\r40a-owner.spec.ts:17:22
+
+    Error Context: test-results\r40a-owner-email-callback--97d98--automatically-exactly-once\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\r40a-owner-email-callback--97d98--automatically-exactly-once\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\r40a-owner-email-callback--97d98--automatically-exactly-once\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:5304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[6/6] tests\e2e\r40a-owner.spec.ts:21:1 › completed onboarding redirects returning users to their dashboard
+  4) tests\e2e\r40a-owner.spec.ts:21:1 › completed onboarding redirects returning users to their dashboard 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/app$/
+    Received string:  "http://127.0.0.1:5174/onboarding"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        13 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://127.0.0.1:5174/onboarding"
+
+
+      22 |   await page.route("**/api/account/session", route => route.fulfill({json: account}));
+      23 |   await page.goto("/onboarding");
+    > 24 |   await expect(page).toHaveURL(/\/app$/);
+         |                      ^
+      25 | });
+      26 |
+        at E:\sellerboard\tests\e2e\r40a-owner.spec.ts:24:22
+
+    Error Context: test-results\r40a-owner-completed-onboa-e0fde-ng-users-to-their-dashboard\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\r40a-owner-completed-onboa-e0fde-ng-users-to-their-dashboard\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\r40a-owner-completed-onboa-e0fde-ng-users-to-their-dashboard\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  4 failed
+    tests\e2e\auth-emails.spec.ts:57:1 › verification starts automatically once and handles an expired or previously used link 
+    tests\e2e\auth-emails.spec.ts:91:1 › verification follows the server-selected onboarding destination 
+    tests\e2e\r40a-owner.spec.ts:8:1 › email callback exchanges a code automatically exactly once ──
+    tests\e2e\r40a-owner.spec.ts:21:1 › completed onboarding redirects returning users to their dashboard 
+  2 passed (1.1m)

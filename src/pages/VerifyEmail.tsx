@@ -54,6 +54,9 @@ export function VerifyEmail() {
         code
           ? {
               code,
+              ...(link.get("email_flow")
+                ? { emailFlow: link.get("email_flow") }
+                : {}),
               ...(link.get("sb_flow_id")
                 ? { flowId: link.get("sb_flow_id") }
                 : {}),

@@ -4,6 +4,7 @@ import { sessionAccessToken } from "./sessions";
 import { authenticatedActivity } from "./platform-observability";
 import { loadAutomationAuthority } from "./automation-authority";
 import { assertStagingEmail } from "./staging";
+import { isAmazonReadImport } from "./amazon-import-provenance";
 import type {
   Workspace,
   Product,
@@ -207,11 +208,10 @@ export async function loadLiveWorkspace(
     loadAutomationAuthority(identity),
   ]);
   if (prefs.error) throw prefs.error;
-  const imports = await readRows<{ data: { unmapped?: unknown[] } }>(
-    client,
-    "raw_imports",
-    tenantId,
-  );
+  const imports = await readRows<{
+    provider: string;
+    data: { unmapped?: unknown[]; importVersion?: string };
+  }>(client, "raw_imports", tenantId);
   const costs = await readRows<{
     product_id: string;
     effective_date: string;
@@ -275,6 +275,9 @@ export async function loadLiveWorkspace(
     dismissedAlerts: dismissed.map((r) => r.id),
     updatedAt: jobs.data?.[0]?.finished_at ?? null,
     quality: {
+      amazonReadImports: imports.some((r) =>
+        isAmazonReadImport(r.provider, r.data),
+      ),
       unmappedComponents: imports.reduce(
         (n, r) => n + (r.data.unmapped?.length ?? 0),
         0,

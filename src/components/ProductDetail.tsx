@@ -27,10 +27,17 @@ export function ProductDetail({
           </p>
         </div>
       </div>
-      <FinancialRows
-        summary={analytics(workspace, filter, product.id)}
-        currency={product.currency}
-      />
+      {workspace.quality?.amazonReadImports || product.amazonObservedAt ? (
+        <p role="status">
+          Imported financial components are provisional; profitability requires
+          source reconciliation and effective COGS.
+        </p>
+      ) : (
+        <FinancialRows
+          summary={analytics(workspace, filter, product.id)}
+          currency={product.currency}
+        />
+      )}
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -86,7 +93,12 @@ export function ProductDetail({
           <input value={group} onChange={(e) => setGroup(e.target.value)} />
         </label>
         <div className="form-actions">
-          <span>Sale price {money(product.price, product.currency)}</span>
+          <span>
+            Sale price{" "}
+            {product.amazonMissing?.includes("price")
+              ? "Unavailable"
+              : money(product.price, product.currency)}
+          </span>
           <button className="button primary" disabled={busy}>
             Save changes
           </button>

@@ -38,6 +38,320 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("restricts signup capsules to service storage, admitted emails, expiry and one use", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec(
+        "update private.staging_access_policy set enabled=true; insert into private.staging_allowed_emails(email) values('capsule@example.test')",
+      );
+      const hash = "a".repeat(64);
+      const emailHash = (await import("node:crypto"))
+        .createHash("sha256")
+        .update("capsule@example.test")
+        .digest("hex");
+      await db.exec("savepoint foreign_email");
+      await expect(
+        db.query(
+          "select public.r40_signup_confirmation('store',$1,'ciphertext',$2)",
+          [hash, "b".repeat(64)],
+        ),
+      ).rejects.toThrow();
+      await db.exec("rollback to savepoint foreign_email");
+      await db.query(
+        "select public.r40_signup_confirmation('store',$1,'ciphertext',$2)",
+        [hash, emailHash],
+      );
+      expect(
+        (
+          await db.query(
+            "select has_function_privilege('authenticated','public.r40_signup_confirmation(text,text,text,text)','execute') allowed",
+          )
+        ).rows[0],
+      ).toEqual({ allowed: false });
+      expect(
+        (
+          await db.query(
+            "select has_table_privilege('anon','private.email_confirmation_flows','select') allowed",
+          )
+        ).rows[0],
+      ).toEqual({ allowed: false });
+      expect(
+        (
+          await db.query(
+            "select public.r40_signup_confirmation('consume',$1) value",
+            [hash],
+          )
+        ).rows[0],
+      ).toEqual({ value: "ciphertext" });
+      expect(
+        (
+          await db.query(
+            "select public.r40_signup_confirmation('consume',$1) value",
+            [hash],
+          )
+        ).rows[0],
+      ).toEqual({ value: null });
+      await db.query(
+        "select public.r40_signup_confirmation('store',$1,'expired',$2)",
+        [hash, emailHash],
+      );
+      await db.exec(
+        "update private.email_confirmation_flows set expires_at=now()-interval '1 second'",
+      );
+      expect(
+        (
+          await db.query(
+            "select public.r40_signup_confirmation('consume',$1) value",
+            [hash],
+          )
+        ).rows[0],
+      ).toEqual({ value: null });
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("drains Amazon reads before additive rollback and retains imported application records", async () => {
+    await db.exec("begin");
+    try {
+      const rollback = (
+        await readFile(
+          "supabase/rollback/r40a_resumable_amazon_reads.sql",
+          "utf8",
+        )
+      )
+        .replace(/^begin;/, "")
+        .replace(/commit;\s*$/, "");
+      const run = (
+        await db.query<{ result: { id: string } }>(
+          "select public.r40_amazon_read($1,$2,'start',null,null,$3::jsonb) result",
+          [
+            tenantA,
+            userA,
+            JSON.stringify({
+              sellerId: "OWNERSELLER",
+              marketplace: "IN",
+              start: "2026-10-01",
+              end: "2026-10-27",
+            }),
+          ],
+        )
+      ).rows[0].result;
+      const claimed = (
+        await db.query<{ result: { lease: string } }>(
+          "select public.r40_amazon_read($1,$2,'claim',$3) result",
+          [tenantA, userA, run.id],
+        )
+      ).rows[0].result;
+      await db.query(
+        "select public.r40_amazon_read($1,$2,'commit',$3,$4,$5::jsonb)",
+        [
+          tenantA,
+          userA,
+          run.id,
+          claimed.lease,
+          JSON.stringify({
+            phase: "inventory",
+            products: [
+              {
+                id: "IN:r40-retained",
+                sku: "r40-retained",
+                asin: "B000000001",
+                name: "Retained import",
+                price: 500,
+              },
+            ],
+            intervalMs: 0,
+          }),
+        ],
+      );
+      await db.exec("savepoint active_rollback");
+      await expect(db.exec(rollback)).rejects.toThrow(/Drain R4.0A/);
+      await db.exec("rollback to savepoint active_rollback");
+      await db.query("select public.r40_amazon_read($1,$2,'cancel',$3)", [
+        tenantA,
+        userA,
+        run.id,
+      ]);
+      const before = (
+        await db.query<{ n: number }>(
+          "select count(*)::integer n from products",
+        )
+      ).rows[0].n;
+      await db.exec(rollback);
+      expect(
+        (
+          await db.query<{ name: string | null }>(
+            "select to_regclass('private.amazon_read_runs')::text name",
+          )
+        ).rows[0].name,
+      ).toBeNull();
+      expect(
+        (
+          await db.query<{ n: number }>(
+            "select count(*)::integer n from products",
+          )
+        ).rows[0].n,
+      ).toBe(before);
+      expect(
+        (await db.query("select id from sync_jobs where id=$1", [run.id])).rows,
+      ).toHaveLength(1);
+      expect(
+        (
+          await db.query(
+            "select id from products where tenant_id=$1 and id='IN:r40-retained'",
+            [tenantA],
+          )
+        ).rows,
+      ).toHaveLength(1);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("fences Amazon import commits, isolates owners and rolls back data with its cursor", async () => {
+    await db.exec("begin");
+    try {
+      const invoke = async (
+        actor: string,
+        action: string,
+        job: string | null = null,
+        lease: string | null = null,
+        data: unknown = {},
+      ) =>
+        (
+          await db.query<{ result: Record<string, unknown> }>(
+            "select public.r40_amazon_read($1,$2,$3,$4,$5,$6::jsonb) as result",
+            [tenantA, actor, action, job, lease, JSON.stringify(data)],
+          )
+        ).rows[0].result;
+      await db.exec("savepoint foreign_owner");
+      await expect(invoke(userB, "start")).rejects.toThrow(/owner/);
+      await db.exec("rollback to savepoint foreign_owner");
+      const run = await invoke(userA, "start", null, null, {
+        sellerId: "OWNERSELLER",
+        marketplace: "IN",
+        start: "2026-10-01",
+        end: "2026-10-27",
+      });
+      const job = String(run.id);
+      await db.exec("savepoint concurrent_start");
+      await expect(
+        invoke(userA, "start", null, null, {
+          sellerId: "OWNERSELLER",
+          marketplace: "IN",
+          start: "2026-10-01",
+          end: "2026-10-27",
+        }),
+      ).rejects.toThrow(/one_running_job/);
+      await db.exec("rollback to savepoint concurrent_start");
+      const claim = await invoke(userA, "claim", job);
+      expect(claim.lease).toBeTruthy();
+      expect((await invoke(userA, "claim", job)).waiting).toBe(true);
+      await db.exec("savepoint stale_commit");
+      await expect(
+        invoke(userA, "commit", job, randomUUID(), {
+          products: [
+            {
+              id: "IN:r40",
+              sku: "r40",
+              asin: "B000000001",
+              name: "Never committed",
+            },
+          ],
+        }),
+      ).rejects.toThrow(/lease/);
+      await db.exec("rollback to savepoint stale_commit");
+      expect(
+        (await db.query("select id from products where id='IN:r40'")).rows,
+      ).toHaveLength(0);
+      await invoke(userA, "commit", job, String(claim.lease), {
+        phase: "inventory",
+        products: [
+          {
+            id: "IN:r40",
+            sku: "r40",
+            asin: "B000000001",
+            name: "Imported",
+            price: 500,
+            amazonMissing: ["cost", "stock", "inbound"],
+          },
+        ],
+        raw: [
+          {
+            id: "r40-page",
+            provider: "r40-listings",
+            data: { source: "amazon-sp-api", requestId: "test" },
+          },
+        ],
+        nextToken: null,
+        intervalMs: 1000,
+      });
+      const imported = (
+        await db.query<{ data: { name: string; cost: number } }>(
+          "select data from products where tenant_id=$1 and id='IN:r40'",
+          [tenantA],
+        )
+      ).rows[0].data;
+      expect(imported.name).toBe("Imported");
+      expect(imported.cost).toBe(0);
+      expect((await invoke(userA, "status", job)).phase).toBe("inventory");
+      await db.query(
+        "update private.amazon_read_runs set ready_at=now()-interval '1 minute' where id=$1",
+        [job],
+      );
+      const firstLease = await invoke(userA, "claim", job);
+      await db.query(
+        "update private.amazon_read_runs set lease_until=now()-interval '1 minute' where id=$1",
+        [job],
+      );
+      const recovered = await invoke(userA, "claim", job);
+      expect(recovered.lease).not.toBe(firstLease.lease);
+      await db.exec("savepoint expired_worker");
+      await expect(
+        invoke(userA, "commit", job, String(firstLease.lease), {
+          phase: "orders",
+        }),
+      ).rejects.toThrow(/lease/);
+      await db.exec(
+        "rollback to savepoint expired_worker;savepoint atomic_page",
+      );
+      await expect(
+        invoke(userA, "commit", job, String(recovered.lease), {
+          phase: "orders",
+          products: [
+            {
+              id: "IN:rolled-back",
+              sku: "rolled-back",
+              asin: "B000000001",
+              name: "Uncommitted",
+            },
+          ],
+          events: [
+            {
+              id: "bad",
+              marketplace: "US",
+              currency: "USD",
+              source: "amazon-finances",
+            },
+          ],
+        }),
+      ).rejects.toThrow(/Financial binding/);
+      await db.exec("rollback to savepoint atomic_page");
+      expect(
+        (await db.query("select id from products where id='IN:rolled-back'"))
+          .rows,
+      ).toHaveLength(0);
+      expect((await invoke(userA, "status", job)).phase).toBe("inventory");
+      expect(
+        (
+          await db.query<{ allowed: boolean }>(
+            "select has_function_privilege('authenticated','public.r40_amazon_read(uuid,uuid,text,uuid,uuid,jsonb)','EXECUTE') allowed",
+          )
+        ).rows[0].allowed,
+      ).toBe(false);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   it("enforces private staging signup in the Auth trigger without metadata-based access", async () => {
     await db.exec("begin");
     try {

@@ -23,6 +23,7 @@ import { marketplaces, lwaToken } from "./amazon";
 import { encryptToken, hashState } from "./crypto";
 import { startSync, clientFor } from "./sync";
 import { readCompetitorOffers } from "./amazon-automation";
+import { privateAmazonRouter } from "./amazon-private-routes";
 import { sameOrigin } from "./sessions";
 import { automationActionSchema } from "./automation-validation";
 import { executeAutomation } from "./automation-engine";
@@ -1092,6 +1093,7 @@ liveRouter.patch("/purchase-orders/:id", async (req, res) => {
   );
   res.json(await loadLiveWorkspace(id));
 });
+liveRouter.use("/amazon/private", privateAmazonRouter);
 liveRouter.post("/amazon/authorize", async (req, res) => {
   if (process.env.AMAZON_AUTHORIZATION_VERIFIED !== "true")
     return res.status(503).json({

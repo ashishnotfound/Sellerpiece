@@ -50,11 +50,15 @@ export function Inventory() {
                   ],
                   rows.map((r) => [
                     r.p.sku,
-                    r.p.stock,
-                    r.p.inbound,
-                    r.velocity,
-                    r.daysLeft,
-                    r.reorder,
+                    r.p.amazonMissing?.includes("stock")
+                      ? "Unavailable"
+                      : r.p.stock,
+                    r.p.amazonMissing?.includes("inbound")
+                      ? "Unavailable"
+                      : r.p.inbound,
+                    r.p.amazonObservedAt ? "Unavailable" : r.velocity,
+                    r.p.amazonObservedAt ? "Unavailable" : r.daysLeft,
+                    r.p.amazonObservedAt ? "Unavailable" : r.reorder,
                   ]),
                 )
               }
@@ -106,7 +110,9 @@ export function Inventory() {
                       setEditing(true);
                     }}
                   >
-                    {r.p.stock}
+                    {r.p.amazonMissing?.includes("stock")
+                      ? "Unavailable"
+                      : r.p.stock}
                   </button>
                 ),
               },
@@ -114,21 +120,26 @@ export function Inventory() {
                 key: "inbound",
                 label: "Inbound",
                 numeric: true,
-                render: (r) => r.p.inbound,
+                render: (r) =>
+                  r.p.amazonMissing?.includes("inbound")
+                    ? "Unavailable"
+                    : r.p.inbound,
               },
               {
                 key: "velocity",
                 label: "Units / day",
                 numeric: true,
                 value: (r) => r.velocity,
-                render: (r) => r.velocity.toFixed(1),
+                render: (r) =>
+                  r.p.amazonObservedAt ? "—" : r.velocity.toFixed(1),
               },
               {
                 key: "days",
                 label: "Days of stock",
                 numeric: true,
                 value: (r) => r.daysLeft ?? 9999,
-                render: (r) => r.daysLeft ?? "—",
+                render: (r) =>
+                  r.p.amazonObservedAt ? "—" : (r.daysLeft ?? "—"),
               },
               {
                 key: "status",
@@ -139,7 +150,7 @@ export function Inventory() {
                       "badge " + (r.status === "Healthy" ? "good" : "warn")
                     }
                   >
-                    {r.status}
+                    {r.p.amazonObservedAt ? "Snapshot only" : r.status}
                   </span>
                 ),
               },
@@ -151,6 +162,7 @@ export function Inventory() {
                 render: (r) => (
                   <button
                     className="button small"
+                    disabled={!!r.p.amazonObservedAt}
                     onClick={() => {
                       setSelected(r.p);
                       setEditing(false);

@@ -3,6 +3,7 @@ import { Link2, RefreshCw, ShieldCheck } from "lucide-react";
 import { useWorkspace } from "../context";
 import { request, loadWorkspace } from "../api";
 import { DataTable } from "./Shared";
+import { OwnerAmazonConnection } from "./OwnerAmazonConnection";
 type ConnectionStatus = {
   connections: {
     provider: string;
@@ -91,6 +92,9 @@ export function Connections() {
   }
   return (
     <>
+      {workspace.mode === "live" && (
+        <OwnerAmazonConnection onImported={refresh} />
+      )}
       <div className="panel-heading">
         <h2>Amazon connections</h2>
         {workspace.mode === "live" && (
@@ -141,6 +145,12 @@ export function Connections() {
                   ? "Orders, finances, listings and inventory"
                   : "Separate authorization for sponsored campaign reporting"}
               </p>
+              {workspace.mode === "live" && (
+                <p>
+                  Public application authorization is pending approval. Use the
+                  private owner connection above for read-only SP-API access.
+                </p>
+              )}
               <span className={"badge " + (connected?.connected ? "good" : "")}>
                 {workspace.mode === "fixture"
                   ? "Not connected · fixture workspace"
@@ -157,13 +167,13 @@ export function Connections() {
             <div className="actions">
               <button
                 className="button primary"
-                disabled={pending}
+                disabled={pending || workspace.mode === "live"}
                 onClick={() => connect(provider)}
               >
                 {connected?.connected ? "Reconnect" : "Connect"}{" "}
                 {provider === "sp" ? "Amazon" : "Ads"}
               </button>
-              {connected?.connected && (
+              {connected?.connected && workspace.mode !== "live" && (
                 <button
                   className="button"
                   disabled={

@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-29T12:53:03.526Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "categoryCounts": {
+    "rls_enabled_no_policy": 56,
+    "auth_leaked_password_protection": 1
+  },
+  "warnings": [
+    {
+      "name": "auth_leaked_password_protection",
+      "description": "Leaked password protection is currently disabled.",
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ],
+  "newPrivateTables": [
+    {
+      "detail": "Table \\`private.amazon_read_runs\\` has RLS enabled, but no policies exist",
+      "metadata": {
+        "name": "amazon_read_runs",
+        "type": "table",
+        "schema": "private"
+      },
+      "observed_at": "2026-10-29T12:52:45.460Z"
+    },
+    {
+      "detail": "Table \\`private.email_confirmation_flows\\` has RLS enabled, but no policies exist",
+      "metadata": {
+        "name": "email_confirmation_flows",
+        "type": "table",
+        "schema": "private"
+      },
+      "observed_at": "2026-10-29T12:52:45.460Z"
+    }
+  ],
+  "interpretation": "56 RLS/no-policy INFO findings include preserved experiments and private service-only tables. One leaked-password WARN remains. No browser policies were added to private tables."
+}

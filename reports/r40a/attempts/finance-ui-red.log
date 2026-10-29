@@ -1,0 +1,54 @@
+
+[WebServer] (node:2164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:5664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[WebServer] (node:4044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:10584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] tests\e2e\r40a-owner.spec.ts:82:1 › finance-only imports suppress profitability even for existing manual catalog rows
+  1) tests\e2e\r40a-owner.spec.ts:82:1 › finance-only imports suppress profitability even for existing manual catalog rows 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('row').filter({ hasText: 'BOT-SAGE-750' })
+    Expected substring: "Unavailable · reconcile sources"
+    Received string:    "Insulated Water Bottle · Sage, 750 mlB0DEMO1001 · BOT-SAGE-750₹1,07,817.00830-₹12,210.60₹40,873.0638.16%127.91%"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('row').filter({ hasText: 'BOT-SAGE-750' }) with timeout 5000ms
+      - waiting for getByRole('row').filter({ hasText: 'BOT-SAGE-750' })
+        12 × locator resolved to <tr>…</tr>
+           - unexpected value "Insulated Water Bottle · Sage, 750 mlB0DEMO1001 · BOT-SAGE-750₹1,07,817.00830-₹12,210.60₹40,873.0638.16%127.91%"
+
+
+      85 |  await page.goto("/#Products");
+      86 |  const row=page.getByRole("row").filter({hasText:fixture.products[0].sku});
+    > 87 |  await expect(row).toContainText("Unavailable · reconcile sources");
+         |                    ^
+      88 | });
+      89 |
+        at E:\sellerboard\tests\e2e\r40a-owner.spec.ts:87:20
+
+    Error Context: test-results\r40a-owner-finance-only-im-964be-xisting-manual-catalog-rows\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\r40a-owner-finance-only-im-964be-xisting-manual-catalog-rows\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\r40a-owner-finance-only-im-964be-xisting-manual-catalog-rows\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    tests\e2e\r40a-owner.spec.ts:82:1 › finance-only imports suppress profitability even for existing manual catalog rows 
