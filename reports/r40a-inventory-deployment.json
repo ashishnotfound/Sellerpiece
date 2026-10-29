@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-29T13:40:39.183Z",
+  "projectId": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+  "team": "reyostore9-9227s-projects",
+  "id": "dpl_GrPBX7G1eB2Ns1kTD6uasMi8QWQW",
+  "readyState": "READY",
+  "target": "staging",
+  "runtimeEnvironment": "preview",
+  "sourceSha": "d508728119af5dab0952e4c4c9220b408a2aa73d",
+  "branch": "codex/r4-0a-owner-amazon",
+  "url": "https://sellerpiece-staging-ksirg12c5-reyostore9-9227s-projects.vercel.app",
+  "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "ssoProtection": null,
+  "ownerAcceptanceVerified": false,
+  "liveAmazonVerified": false,
+  "checks": [
+    "reports/r40a-inventory-hosted-actual.json",
+    "reports/r40a-inventory-hosted-alias.json",
+    "reports/r40a-inventory-hosted-browser.json"
+  ]
+}

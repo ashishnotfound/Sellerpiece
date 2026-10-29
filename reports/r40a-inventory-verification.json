@@ -1,0 +1,271 @@
+{
+  "at": "2026-10-29T13:40:40.078Z",
+  "phase": "R4.0A targeted FBM/Easy Ship inventory acceptance correction",
+  "status": "IMPLEMENTED AND DEPLOYED; LIVE SELLER AND OWNER ACCEPTANCE PENDING",
+  "publication": {
+    "repository": "https://github.com/ashishnotfound/Sellerpiece",
+    "private": true,
+    "branch": "codex/r4-0a-owner-amazon",
+    "baseline": "477623b0ed402e4ad84c3ae6eb717f863ccd0197",
+    "verifiedRuntimeSha": "d508728119af5dab0952e4c4c9220b408a2aa73d",
+    "evidenceCommit": "Following evidence-only commit is self-excluded and leaves runtime unchanged"
+  },
+  "previousEvidence": "reports/r40a-verification.json",
+  "contract": {
+    "version": "source-specific-v1",
+    "fbm": "Listings Items fulfillmentAvailability DEFAULT only",
+    "fba": "FBA Inventory fulfillableQuantity",
+    "fbaInbound": "Sum working/shipped/receiving only when all three are provided",
+    "savedStock": "Never overwritten by new imports; legacy/manual values remain unclassified",
+    "missing": "Omitted source field retains earlier independently timestamped observation; never inferred zero",
+    "zero": "Explicit source zero is valid",
+    "identity": "Authoritative connected seller, marketplace, marketplace ID, SKU and available ASIN checked before display/export",
+    "easyShip": "DEFAULT does not prove Easy Ship enrollment",
+    "total": "No combined physical warehouse total"
+  },
+  "qualification": {
+    "automated": {
+      "passed": 546,
+      "files": 80,
+      "failed": 0,
+      "durationSeconds": 158.66,
+      "log": "reports/r40a-inventory/selected/automated.log"
+    },
+    "browser": {
+      "passed": 73,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "log": "reports/r40a-inventory/selected/browser.log"
+    },
+    "typecheck": true,
+    "build": true,
+    "lint": true,
+    "auditVulnerabilities": 0,
+    "managedSql": "reports/r40a-inventory-managed.json",
+    "migration": "20261029132137_r40a_saved_inventory_availability.sql",
+    "embeddedRollback": "Restores previous configuration routine and retains source data; managed rollback not executed",
+    "review": "Two Required findings fixed/rechecked: explicit manual quantity flags and seller/marketplace binding",
+    "hostedScope": "Fresh signed-out entry/reload/protected-route and exact asset/API checks only"
+  },
+  "acceptance": {
+    "credentialsPresent": false,
+    "authorizedLiveInventoryRead": false,
+    "sellerCentralComparison": false,
+    "newOwnerEmailJourney": false,
+    "ownerPersistenceAndExpiry": false,
+    "populatedHostedTenantQualification": false,
+    "r40bStarted": false
+  },
+  "safeguards": {
+    "coreUntouched": true,
+    "priorExperimentsPreserved": true,
+    "amazonWritesDisabled": true,
+    "workersDisabled": true,
+    "ppcSpendingDisabled": true,
+    "paidApplicationAiDisabled": true,
+    "productionPromotion": false
+  },
+  "remainingLimits": [
+    "Actual authorized merchant inventory request and Seller Central comparison pending secure credentials",
+    "Easy Ship enrollment not inferred; FBA is incomplete inventory coverage",
+    "Prior unclassified stock cannot be retrospectively attributed without fresh reads",
+    "Owner inbox/onboarding/session and populated hosted-tenant acceptance pending",
+    "Leaked-password protection remains disabled",
+    "Hosted load/distributed rate limits/operations and recorded performance regression unresolved",
+    "Historical image-timeout cause remains unconfirmed"
+  ],
+  "hashMethod": "SHA256 UTF-8 with CRLF normalized to LF; runtime source from immutable Git tree; manifest self-excluded. Earlier R4.0A receipts retained unchanged.",
+  "sourceHashes": [
+    {
+      "sha256": "71c30d39183fb5319c6e9dd4c3215d68a7077f9b5444ef5acec233ab7d3a6928",
+      "path": "SELLERPIECE_R4_0A.md"
+    },
+    {
+      "sha256": "5126801df000ad8fcca86431b2363d78ec4c49bd69953cb91d92faa6a3d1ee3e",
+      "path": "SELLERPIECE_R4_0A_INVENTORY.md"
+    },
+    {
+      "sha256": "55834c76eea8815bcf70caeda516d3f104c9e16bfd8ce5f2c8bf464ae64a3f73",
+      "path": "TEST_RESULTS.md"
+    },
+    {
+      "sha256": "84f715aa8817eb07701186fc5a6400c03887e4b36365c20bd76a240bd163d9d6",
+      "path": "docs/DEVELOPMENT_HANDOFF.md"
+    },
+    {
+      "sha256": "cb6404d8129c492b250473ce96b3fc8a82e0a57c8e123d826a33eb44711a039f",
+      "path": "docs/R40A_OWNER_AND_AMAZON_GUIDE.md"
+    },
+    {
+      "sha256": "c65df9d00981497ecadb43d049afd5097b6249933aa3c0bf0218b4c7bd857551",
+      "path": "scripts/fixtures/r40a-inventory-qualification.sql"
+    },
+    {
+      "sha256": "e1c1a82b3cd407e47aabe2b15d24ca7ff42b34574397ce493fbc872f22785216",
+      "path": "scripts/verify-r40a-browser.ts"
+    },
+    {
+      "sha256": "3360e9e3a0f3d04d30b3886ccfb9367dd6e772aa063f7aa2bf017cdc23e29c3e",
+      "path": "scripts/verify-r40a-secrets.ts"
+    },
+    {
+      "sha256": "56a3cf85223c4928c6904a358012864881dfe0f9b9d0a4de6054375ce6e5843a",
+      "path": "server/amazon-read-page.ts"
+    },
+    {
+      "sha256": "76c4c10d3fe6fa2811f1a06b3b06bf3a0a9624f393c1d4abf50c8b3110981c14",
+      "path": "server/amazon-schemas.ts"
+    },
+    {
+      "sha256": "5c2af5f165aed771843646a30a8f5d5db4258b7d7223cd199d690ab54f1a08e7",
+      "path": "src/domain/inventory-observations.ts"
+    },
+    {
+      "sha256": "3cecd7164975d75c0c2d6ca40680692449a326023c111b0abce2469fd7393354",
+      "path": "src/domain/reports.ts"
+    },
+    {
+      "sha256": "0b49f7ae1d0d79f74a4866c45fbbd90011d5d5cecd17f792c9c96c6b24a11b57",
+      "path": "src/domain/types.ts"
+    },
+    {
+      "sha256": "c4049eedf80a49f2ab27c450c59692694817c7edaa52587f12b2193e5614aa98",
+      "path": "src/pages/Inventory.tsx"
+    },
+    {
+      "sha256": "18819380e73aac6a572aa2d8cc9636549632edd4d92c3b3e6b297bc385aa060f",
+      "path": "supabase/migrations/20261029132137_r40a_saved_inventory_availability.sql"
+    },
+    {
+      "sha256": "5f4ee24a0deb13ff2813482f061249ea74fce5d97ec1a9de537b25c784276d85",
+      "path": "supabase/rollback/r40a_saved_inventory_availability.sql"
+    },
+    {
+      "sha256": "74b274b2c3b4466f5fff372812af4328ab7e5dc4a2514a978c541b451a3a30aa",
+      "path": "tests/amazon-read-page.test.ts"
+    },
+    {
+      "sha256": "05e263296b210eaa15a3afb46e2f3c71a4fd899fa44b6282a2426fa2b711cc2e",
+      "path": "tests/database.test.ts"
+    },
+    {
+      "sha256": "33e5c1f0eace279e3661c4be144141133e371d1af4633bd123da22003802c9c1",
+      "path": "tests/e2e/r40a-owner.spec.ts"
+    },
+    {
+      "sha256": "cea6b0ba27cfcd9341aac8d6c2ed2acaee371465ad4b65be4862a9f1b3683d5c",
+      "path": "tests/inventory-observations.test.ts"
+    },
+    {
+      "sha256": "585aa2d3e70f3b15e1b0fa3b94dc9c7c452551c6ae8bec67a0cc1ab3cead7d9f",
+      "path": "tests/reports.test.ts"
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "sha256": "be037c2a0c03e3adca290bb7587da26937feda8b6f2b04ffa7f3a8b683fea1ae",
+      "path": "reports/r40a-inventory-advisors.json"
+    },
+    {
+      "sha256": "c7525d05f7359a8768daa814da563e2bd90ad9b1f08470bc1c9dbe63a8056b81",
+      "path": "reports/r40a-inventory-deployment.json"
+    },
+    {
+      "sha256": "b081a94eccc81e8e75d23a020eddf0d7309bbdb9e1f901dd671f27566c227fa8",
+      "path": "reports/r40a-inventory-hosted-actual.json"
+    },
+    {
+      "sha256": "3de555744fab9a94c87623496f6495a85e54cdd053b6df7e36e57e9eb3353257",
+      "path": "reports/r40a-inventory-hosted-alias.json"
+    },
+    {
+      "sha256": "eaca150ad60c61c7318c825449dfbd77a3a963f908becdbcdeefc86201113633",
+      "path": "reports/r40a-inventory-hosted-browser.json"
+    },
+    {
+      "sha256": "8196e1642b78dca78c072ccd84419be90d945be9ca4db2ffa354bbc889fd784f",
+      "path": "reports/r40a-inventory-managed.json"
+    },
+    {
+      "sha256": "ec0ffc45e302ad52d168cc114063efebc17aa3598f0c0c9b3fbae7f367a77e16",
+      "path": "reports/r40a-inventory-secret-scan.json"
+    },
+    {
+      "sha256": "ed2cd50a50643a826a64369b8ca1a5a320954a962e7803c778626eb6eb979f9d",
+      "path": "reports/r40a-inventory/README.md"
+    },
+    {
+      "sha256": "e97acf62a497f9761c2ad8e6ff1d3a3683d9c55b19565dea3825d54871042399",
+      "path": "reports/r40a-inventory/attempts/binding-red.log"
+    },
+    {
+      "sha256": "68fe72bda1d110de97f4f11387b446b3d557ca54a1c888c15b5e7bffa93f537d",
+      "path": "reports/r40a-inventory/attempts/browser-red.log"
+    },
+    {
+      "sha256": "194ae6f4b5af36cc01a8105a8ab7b0fef7965b22f42ae09d6ad1dba49b85da98",
+      "path": "reports/r40a-inventory/attempts/import-red.log"
+    },
+    {
+      "sha256": "ecd26490a25521ac8b940cad105c0b27e7c8eb55d9bfa79f67b802364da550c2",
+      "path": "reports/r40a-inventory/attempts/manual-saved-red.log"
+    },
+    {
+      "sha256": "552e3349b9d76384150d4a46ae82eafc3bdea894848c5d243244af428030604b",
+      "path": "reports/r40a-inventory/attempts/presentation-red.log"
+    },
+    {
+      "sha256": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32",
+      "path": "reports/r40a-inventory/selected/audit.json"
+    },
+    {
+      "sha256": "163fe9e34b4d80a963a102d9b9d52de2ddebb838f4a549b0c400ff417956904f",
+      "path": "reports/r40a-inventory/selected/automated.log"
+    },
+    {
+      "sha256": "533fbd51fa74b834448aece4029890f56698c25892f7e7d32d96d25d2fb8373b",
+      "path": "reports/r40a-inventory/selected/browser-before-review.log"
+    },
+    {
+      "sha256": "39793ded2d8fc8380eb6f0d0ca2caaa6e077b398ade5944969b5bf6b1b118f7d",
+      "path": "reports/r40a-inventory/selected/browser.log"
+    },
+    {
+      "sha256": "9faae430d7cb16fb761aac553f82cf14d94aa2c6b292068217cd0b18e822e2a4",
+      "path": "reports/r40a-inventory/selected/build.log"
+    },
+    {
+      "sha256": "8a9997aa27fb56a6fabeae8a2d6d35dbb6bd17d3fb8382c0d0a1507b77f44f64",
+      "path": "reports/r40a-inventory/selected/database.log"
+    },
+    {
+      "sha256": "7075ac4fcf44770f587a0602447da9e4c65b7de85367aa6d630edbb2c3c231f6",
+      "path": "reports/r40a-inventory/selected/gitleaks-history.log"
+    },
+    {
+      "sha256": "976c675c15a2606bbe1294a6d3a0d05612515ac6ef1cb94facec54143939184d",
+      "path": "reports/r40a-inventory/selected/gitleaks-staged.log"
+    },
+    {
+      "sha256": "730246ea18bf8cf9ad041ee3156a3ae1dcc5c493b66daccb4546d5ea05074da3",
+      "path": "reports/r40a-inventory/selected/lint.log"
+    },
+    {
+      "sha256": "168c7e1ae8d0b3ccae89cef3eef420b35174bee6728a79d911f7de5265278920",
+      "path": "reports/r40a-inventory/selected/review-regression.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "reports/r40a-inventory/selected/tools-lint-release.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "reports/r40a-inventory/selected/types-before-full-build.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "reports/r40a-inventory/selected/types-release.log"
+    }
+  ]
+}

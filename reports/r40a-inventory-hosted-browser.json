@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-29T13:39:01.853Z",
+  "passed": true,
+  "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "checks": [
+    "Signup renders without Vercel login",
+    "Signup survives browser reload",
+    "/onboarding denies signed-out entry",
+    "/connect-amazon denies signed-out entry",
+    "/app denies signed-out entry"
+  ],
+  "uncaughtPageErrors": [],
+  "ownerAcceptanceVerified": false,
+  "liveAmazonVerified": false,
+  "scope": "Fresh signed-out browser only. No real account, inbox, session persistence/expiry or populated hosted-tenant acceptance. Native in-app browser unavailable; Playwright fallback."
+}

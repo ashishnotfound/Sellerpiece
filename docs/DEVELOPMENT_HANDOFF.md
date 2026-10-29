@@ -6,6 +6,8 @@ Read [the targeted correction](../SELLERPIECE_R4_0A_INVENTORY.md) and `reports/r
 
 Credentials remain absent and live seller inventory qualification is pending. Do not treat mocked/SQL checks as authorized SP-API acceptance or start R4.0B. Keep every earlier security, financial, operational and production restriction.
 
+Verified correction runtime `d508728119af5dab0952e4c4c9220b408a2aa73d`, READY deployment `dpl_GrPBX7G1eB2Ns1kTD6uasMi8QWQW`; the stable alias points to this source. Full546/80 automated and73 browser tests pass; static/build pass, audit0. Hosted entry/API and fresh signed-out browser checks pass. The evidence-only successor retains the runtime unchanged; exact receipt/hashes are in `reports/r40a-inventory-verification.json`.
+
 ## R4.0A owner access and private Amazon reads — 29 October 2026
 
 Start with [R4.0A status](../SELLERPIECE_R4_0A.md), `reports/r40a-verification.json` and [owner acceptance/configuration instructions](R40A_OWNER_AND_AMAZON_GUIDE.md). **Acceptance is blocked; do not start R4.0B.** Automatic verification/server-session continuation, consistent resend PKCE, returning-user routing and optional Amazon onboarding with Skip are implemented. The original owner email arrived but required manual login; a fresh real new-account corrected journey is still pending. Do not delete/reset the existing owner account or substitute an admin-created/synthetic user for inbox acceptance.
