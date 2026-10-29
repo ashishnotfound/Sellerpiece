@@ -1,0 +1,19 @@
+[WebServer] (node:17228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:8860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\r40a-owner.spec.ts:13:1 › email callback exchanges a code automatically exactly once (1.4s)
+  ok 2 tests\e2e\r40a-owner.spec.ts:38:1 › completed onboarding redirects returning users to their dashboard (693ms)
+  ok 3 tests\e2e\r40a-owner.spec.ts:47:1 › Amazon setup can be skipped and a refresh does not repeat account onboarding (1.2s)
+  ok 4 tests\e2e\r40a-owner.spec.ts:71:1 › imported inventory exposes missing quantities without making reorder claims (883ms)
+  ok 5 tests\e2e\r40a-owner.spec.ts:86:1 › finance-only imports suppress profitability even for existing manual catalog rows (1.0s)
+  ok 6 tests\e2e\r40a-owner.spec.ts:106:1 › merchant and FBA inventory remain distinct, timestamped snapshots after refresh (1.9s)
+
+  6 passed (14.0s)

@@ -1,0 +1,40 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/database.test.ts (45 tests | 1 failed) 3034ms
+   ❯ Postgres tenant isolation (42)
+     × makes explicitly saved inventory available without erasing source observations or other missing flags 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/database.test.ts > Postgres tenant isolation > makes explicitly saved inventory available without erasing source observations or other missing flags
+AssertionError: expected { data: { stock: +0, …(3) } } to deeply equal { data: { stock: +0, …(3) } }
+
+- Expected
++ Received
+
+@@ -2,10 +2,12 @@
+    "data": {
+      "amazonFbm": {
+        "quantity": 17,
+      },
+      "amazonMissing": [
++       "stock",
++       "inbound",
+        "cost",
+      ],
+      "inbound": 8,
+      "stock": 0,
+    },
+
+ ❯ tests/database.test.ts:46:126
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 44 passed (45)
+   Start at  18:48:25
+   Duration  4.62s (tests 69%, import 28%, transform 3%)
+

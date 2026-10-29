@@ -1,0 +1,149 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/amazon-read-page.test.ts (13 tests | 8 failed) 43ms
+   × keeps merchant DEFAULT stock separate from FBA and preserves request provenance 19ms
+   × does not fabricate merchant quantity for missing or ambiguous availability undefined 2ms
+   × does not fabricate merchant quantity for missing or ambiguous availability undefined 1ms
+   × does not fabricate merchant quantity for missing or ambiguous availability {"fulfillmentChannelCode":"DEFAULT"} 1ms
+   × does not fabricate merchant quantity for missing or ambiguous availability {"fulfillmentChannelCode":"AMAZON_IN","quantity":12} 1ms
+   × does not fabricate merchant quantity for missing or ambiguous availability {"fulfillmentChannelCode":"DEFAULT","quantity":1} 1ms
+   × accepts an explicit merchant zero but never infers it from missing data or another marketplace 2ms
+   × imports independent FBA available and complete inbound observations without touching saved stock 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/amazon-read-page.test.ts > keeps merchant DEFAULT stock separate from FBA and preserves request provenance
+AssertionError: expected { id: 'IN:easy-sku', …(6) } to match object { amazonFbm: { quantity: 7, …(8) } }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "amazonFbm": {
+-     "channel": "DEFAULT",
+-     "marketplace": "IN",
+-     "marketplaceId": "A21TJRUUN4KGV",
+-     "observedAt": Any<String>,
+-     "quantity": 7,
+-     "requestId": "fbm-request",
+-     "sellerId": "OWNERSELLER",
++   "amazonMissing": [
++     "cost",
++     "inbound",
++     "price",
++   ],
++   "amazonObservedAt": "2026-10-29T13:11:26.792Z",
++   "asin": "B000000001",
++   "id": "IN:easy-sku",
++   "name": "Merchant item",
+    "sku": "easy-sku",
+-     "source": "listings-fulfillmentAvailability",
+-   },
++   "stock": 7,
+  }
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 5 passed (13)
+   Start at  18:41:25
+   Duration  984ms (import 77%, transform 14%, tests 7%, worker 2%)
+
+ ❯ tests/amazon-read-page.test.ts:24:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/amazon-read-page.test.ts > does not fabricate merchant quantity for missing or ambiguous availability undefined
+ FAIL  tests/amazon-read-page.test.ts > does not fabricate merchant quantity for missing or ambiguous availability undefined
+ FAIL  tests/amazon-read-page.test.ts > does not fabricate merchant quantity for missing or ambiguous availability {"fulfillmentChannelCode":"DEFAULT"}
+ FAIL  tests/amazon-read-page.test.ts > does not fabricate merchant quantity for missing or ambiguous availability {"fulfillmentChannelCode":"AMAZON_IN","quantity":12}
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/amazon-read-page.test.ts:33:32
+     31|   expect(page.products[0]).not.toHaveProperty("amazonFbm");
+     32|   expect(page.products[0]).not.toHaveProperty("stock");
+     33|   expect(page.warnings.length).toBeGreaterThan(0);
+       |                                ^
+     34| });
+     35| it("accepts an explicit merchant zero but never infers it from missing…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/amazon-read-page.test.ts > does not fabricate merchant quantity for missing or ambiguous availability {"fulfillmentChannelCode":"DEFAULT","quantity":1}
+AssertionError: expected { id: 'IN:sku', sku: 'sku', …(5) } to not have property "stock"
+
+- Expected:
+undefined
+
++ Received:
+1
+
+ ❯ tests/amazon-read-page.test.ts:32:32
+     30|   const page=await readAmazonPage({get:async()=>({data:{items:[{sku:"s…
+     31|   expect(page.products[0]).not.toHaveProperty("amazonFbm");
+     32|   expect(page.products[0]).not.toHaveProperty("stock");
+       |                                ^
+     33|   expect(page.warnings.length).toBeGreaterThan(0);
+     34| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/amazon-read-page.test.ts > accepts an explicit merchant zero but never infers it from missing data or another marketplace
+AssertionError: expected { id: 'IN:zero', sku: 'zero', …(5) } to match object { amazonFbm: { quantity: +0 } }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "amazonFbm": {
+-     "quantity": 0,
+-   },
++   "amazonMissing": [
++     "cost",
++     "inbound",
++     "price",
++   ],
++   "amazonObservedAt": "2026-10-29T13:11:26.815Z",
++   "asin": "B000000001",
++   "id": "IN:zero",
++   "name": "Item",
++   "sku": "zero",
++   "stock": 0,
+  }
+
+ ❯ tests/amazon-read-page.test.ts:38:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/amazon-read-page.test.ts > imports independent FBA available and complete inbound observations without touching saved stock
+AssertionError: expected { id: 'IN:sku', sku: 'sku', …(4) } to match object { …(2) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "amazonFba": {
+-     "quantity": 3,
+-     "requestId": "fba-request",
+-     "source": "fba-inventory",
+-   },
+-   "amazonFbaInbound": {
+-     "quantity": 3,
+-   },
++   "amazonObservedAt": "2026-10-29T13:11:26.817Z",
++   "existingOnly": true,
++   "id": "IN:sku",
++   "inbound": 3,
++   "sku": "sku",
++   "stock": 3,
+  }
+
+ ❯ tests/amazon-read-page.test.ts:42:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+

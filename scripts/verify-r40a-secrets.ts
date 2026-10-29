@@ -28,6 +28,7 @@ const secrets = [
   amazon.AMAZON_LWA_CLIENT_SECRET,
   amazon.AMAZON_SP_REFRESH_TOKEN,
 ].filter(Boolean) as string[];
+const output = process.argv[2] ?? "reports/r40a-artifact-secret-scan.json";
 async function files(dir: string): Promise<string[]> {
   return (
     await Promise.all(
@@ -60,7 +61,7 @@ for (const path of paths) {
     findings.push(path);
 }
 await writeFile(
-  "reports/r40a-artifact-secret-scan.json",
+  output,
   JSON.stringify(
     {
       at: new Date().toISOString(),

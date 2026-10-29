@@ -38,6 +38,218 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("makes explicitly saved inventory available without erasing source observations or other missing flags", async () => {
+    await db.exec("begin");
+    try {
+      await db.query(
+        "insert into products(tenant_id,id,marketplace,currency,data) values($1,'IN:manual-snapshot','IN','INR',$2::jsonb)",
+        [
+          tenantA,
+          JSON.stringify({
+            stock: 0,
+            inbound: 0,
+            amazonMissing: ["stock", "inbound", "cost"],
+            amazonFbm: { quantity: 17 },
+          }),
+        ],
+      );
+      await db.query(
+        "select store_product_configuration($1,'IN:manual-snapshot',$2::jsonb,'2026-10-29',$3)",
+        [tenantA, JSON.stringify({ stock: 0, inbound: 8 }), userA],
+      );
+      expect(
+        (
+          await db.query(
+            "select data from products where tenant_id=$1 and id='IN:manual-snapshot'",
+            [tenantA],
+          )
+        ).rows[0],
+      ).toEqual({
+        data: {
+          stock: 0,
+          inbound: 8,
+          amazonMissing: ["cost"],
+          amazonFbm: { quantity: 17 },
+        },
+      });
+      expect(
+        (
+          await db.query(
+            "select count(*)::int n from audit_logs where tenant_id=$1 and entity='IN:manual-snapshot'",
+            [tenantA],
+          )
+        ).rows[0],
+      ).toEqual({ n: 1 });
+      await db.exec("savepoint before_inventory_rollback");
+      await db.exec(
+        (
+          await readFile(
+            "supabase/rollback/r40a_saved_inventory_availability.sql",
+            "utf8",
+          )
+        )
+          .replace(/^begin;/, "")
+          .replace(/commit;\s*$/, ""),
+      );
+      expect(
+        (
+          await db.query(
+            "select data->'amazonFbm' snapshot from products where tenant_id=$1 and id='IN:manual-snapshot'",
+            [tenantA],
+          )
+        ).rows[0],
+      ).toEqual({ snapshot: { quantity: 17 } });
+      // Rollback changes only the routine. Restore it without losing data or grants.
+      await db.exec("rollback to savepoint before_inventory_rollback");
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("persists FBM and FBA observations independently without replacing saved or missing quantities", async () => {
+    const { readAmazonPage } = await import("../server/amazon-read-page");
+    await db.exec("begin");
+    try {
+      for (const tenant of [tenantA, tenantB])
+        await db.query(
+          "insert into products(tenant_id,id,marketplace,currency,data) values($1,'IN:merchant','IN','INR',$2::jsonb)",
+          [
+            tenant,
+            JSON.stringify({
+              id: "IN:merchant",
+              sku: "merchant",
+              asin: "B000000001",
+              name: "Saved",
+              stock: 42,
+              inbound: 8,
+              cost: 250,
+              tags: ["protected"],
+            }),
+          ],
+        );
+      const binding = {
+        sellerId: "OWNERSELLER",
+        marketplace: "IN" as const,
+        start: "2026-10-01",
+        end: "2026-10-27",
+      };
+      const invoke = async (
+        action: string,
+        job: string | null = null,
+        lease: string | null = null,
+        data: unknown = {},
+      ) =>
+        (
+          await db.query<{ r: { id: string; lease: string } }>(
+            "select public.r40_amazon_read($1,$2,$3,$4,$5,$6::jsonb) r",
+            [tenantA, userA, action, job, lease, JSON.stringify(data)],
+          )
+        ).rows[0].r;
+      const job = (await invoke("start", null, null, binding)).id;
+      const pageRun = {
+        id: job,
+        tenant_id: tenantA,
+        binding,
+        phase: "listings" as const,
+        cursor: null,
+        pages: 0,
+      };
+      const listing = (quantity?: number) => ({
+        items: [
+          {
+            sku: "merchant",
+            summaries: [{ asin: "B000000001", itemName: "Listing" }],
+            fulfillmentAvailability:
+              quantity === undefined
+                ? []
+                : [{ fulfillmentChannelCode: "DEFAULT", quantity }],
+          },
+        ],
+      });
+      let expectedFbm: unknown;
+      const samples = [
+        {
+          phase: "listings" as const,
+          data: { ...listing(17), pagination: { nextToken: "L2" } },
+        },
+        { phase: "listings" as const, data: listing() },
+        {
+          phase: "inventory" as const,
+          data: {
+            payload: {
+              inventorySummaries: [
+                {
+                  sellerSku: "merchant",
+                  inventoryDetails: {
+                    fulfillableQuantity: 0,
+                    inboundWorkingQuantity: 2,
+                    inboundShippedQuantity: 3,
+                    inboundReceivingQuantity: 0,
+                  },
+                },
+              ],
+            },
+            pagination: { nextToken: "F2" },
+          },
+        },
+        {
+          phase: "inventory" as const,
+          data: {
+            payload: {
+              inventorySummaries: [
+                {
+                  sellerSku: "merchant",
+                  inventoryDetails: { inboundWorkingQuantity: 9 },
+                },
+              ],
+            },
+          },
+        },
+      ];
+      for (const sample of samples) {
+        const page = await readAmazonPage(
+          {
+            get: async () => ({
+              data: sample.data,
+              requestId: "request",
+              intervalMs: 0,
+            }),
+          },
+          { ...pageRun, phase: sample.phase },
+        );
+        if (page.products[0]?.amazonFbm)
+          expectedFbm = page.products[0].amazonFbm;
+        await invoke("commit", job, (await invoke("claim", job)).lease, {
+          ...page,
+          intervalMs: 0,
+        });
+      }
+      const saved = (
+        await db.query<{ data: Record<string, unknown> }>(
+          "select data from products where tenant_id=$1 and id='IN:merchant'",
+          [tenantA],
+        )
+      ).rows[0].data;
+      expect(saved).toMatchObject({
+        stock: 42,
+        inbound: 8,
+        cost: 250,
+        tags: ["protected"],
+        amazonFbm: expectedFbm,
+        amazonFba: { quantity: 0 },
+        amazonFbaInbound: { quantity: 5 },
+      });
+      const foreign = (
+        await db.query<{ data: Record<string, unknown> }>(
+          "select data from products where tenant_id=$1 and id='IN:merchant'",
+          [tenantB],
+        )
+      ).rows[0].data;
+      expect(foreign).not.toHaveProperty("amazonFbm");
+      expect(foreign).toMatchObject({ stock: 42, inbound: 8 });
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   it("restricts signup capsules to service storage, admitted emails, expiry and one use", async () => {
     await db.exec("begin");
     try {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 const base = "https://sellerpiece-r34-private-reyostore9.vercel.app";
+const output = process.argv[2] ?? "reports/r40a-hosted-browser.json";
 const browser = await chromium.launch();
 const context = await browser.newContext();
 const page = await context.newPage();
@@ -30,7 +31,7 @@ try {
   }
   assert.deepEqual(errors, []);
   await writeFile(
-    "reports/r40a-hosted-browser.json",
+    output,
     JSON.stringify(
       {
         at: new Date().toISOString(),

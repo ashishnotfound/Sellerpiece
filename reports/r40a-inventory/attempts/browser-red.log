@@ -1,0 +1,49 @@
+[WebServer] (node:8652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:8056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\r40a-owner.spec.ts:106:1 › merchant and FBA inventory remain distinct, timestamped snapshots after refresh (5.9s)
+
+
+  1) tests\e2e\r40a-owner.spec.ts:106:1 › merchant and FBA inventory remain distinct, timestamped snapshots after refresh 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('columnheader', { name: 'FBM available', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('columnheader', { name: 'FBM available', exact: true }) with timeout 5000ms
+      - waiting for getByRole('columnheader', { name: 'FBM available', exact: true })
+
+
+      114 |   for(const reload of [false,true]){
+      115 |     if(reload)await page.reload();
+    > 116 |     await expect(page.getByRole("columnheader",{name:"FBM available",exact:true})).toBeVisible();
+          |                                                                                    ^
+      117 |     await expect(page.getByRole("columnheader",{name:"FBA fulfillable",exact:true})).toBeVisible();
+      118 |     const row=page.getByRole("row").filter({hasText:p.sku});
+      119 |     await expect(row.getByText("17",{exact:true})).toBeVisible();
+        at E:\sellerboard\tests\e2e\r40a-owner.spec.ts:116:84
+
+    Error Context: test-results\r40a-owner-merchant-and-FB-206c2-ped-snapshots-after-refresh\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\r40a-owner-merchant-and-FB-206c2-ped-snapshots-after-refresh\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\r40a-owner-merchant-and-FB-206c2-ped-snapshots-after-refresh\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\r40a-owner.spec.ts:106:1 › merchant and FBA inventory remain distinct, timestamped snapshots after refresh 

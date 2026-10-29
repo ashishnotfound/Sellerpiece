@@ -1,0 +1,12 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+   Start at  18:49:18
+   Duration  6.20s (tests 72%, import 24%, transform 4%)
+
+    Isolate  3 workers spawned · ~162ms startup each (spawn + environment, per file)
+             at least ~324ms faster with isolate: false — reuses workers across files instead of one per file
+

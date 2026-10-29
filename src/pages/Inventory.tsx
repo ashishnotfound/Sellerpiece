@@ -3,6 +3,10 @@ import { useWorkspace } from "../context";
 import { filteredProducts, inventoryPlan } from "../domain/finance";
 import type { Product } from "../domain/types";
 import {
+  inventoryObservation,
+  inventorySources,
+} from "../domain/inventory-observations";
+import {
   DataTable,
   ExportButton,
   exportCsv,
@@ -16,6 +20,11 @@ export function Inventory() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [editing, setEditing] = useState(false);
   const products = filteredProducts(workspace, filter);
+  const sourceInventory =
+    workspace.quality?.amazonReadImports ||
+    products.some(
+      (p) => p.amazonObservedAt || inventorySources.some((s) => p[s.key]),
+    );
   const rows = products
     .map((p) => ({ p, ...inventoryPlan(workspace, p, filter.end) }))
     .filter((r) => !onlyLow || r.status !== "Healthy");
@@ -42,8 +51,17 @@ export function Inventory() {
                   "inventory",
                   [
                     "SKU",
-                    "Stock",
-                    "Inbound",
+                    sourceInventory ? "Saved stock (unclassified)" : "Stock",
+                    sourceInventory
+                      ? "Saved inbound (unclassified)"
+                      : "Inbound",
+                    ...(sourceInventory
+                      ? inventorySources.flatMap((s) => [
+                          s.label,
+                          s.title + " observed at",
+                          s.title + " source",
+                        ])
+                      : []),
                     "Units/day",
                     "Days of stock",
                     "Recommended reorder",
@@ -56,6 +74,22 @@ export function Inventory() {
                     r.p.amazonMissing?.includes("inbound")
                       ? "Unavailable"
                       : r.p.inbound,
+                    ...(sourceInventory
+                      ? inventorySources.flatMap((s) => {
+                          const value = inventoryObservation(
+                            r.p,
+                            s.key,
+                            workspace.repricerAccount,
+                          );
+                          return value
+                            ? [
+                                value.quantity,
+                                value.observedAt,
+                                `${value.source} · ${value.channel} · ${value.marketplaceId} · request ${value.requestId ?? "unavailable"}`,
+                              ]
+                            : ["Unavailable", "Unavailable", "Unavailable"];
+                        })
+                      : []),
                     r.p.amazonObservedAt ? "Unavailable" : r.velocity,
                     r.p.amazonObservedAt ? "Unavailable" : r.daysLeft,
                     r.p.amazonObservedAt ? "Unavailable" : r.reorder,
@@ -78,6 +112,15 @@ export function Inventory() {
               safety stock.
             </span>
           </div>
+          {sourceInventory && (
+            <p className="muted">
+              Last observed FBM and FBA quantities are separate snapshots, never
+              a combined warehouse total. DEFAULT is merchant fulfillment and
+              does not identify Easy Ship enrollment. Missing sources are
+              unavailable; retained observations keep their original timestamps.
+              Saved stock/inbound is unclassified manual or legacy data.
+            </p>
+          )}
           <DataTable
             rows={rows}
             rowKey={(r) => r.p.id}
@@ -99,7 +142,7 @@ export function Inventory() {
               },
               {
                 key: "stock",
-                label: "Available",
+                label: sourceInventory ? "Saved stock" : "Available",
                 numeric: true,
                 value: (r) => r.p.stock,
                 render: (r) => (
@@ -118,13 +161,48 @@ export function Inventory() {
               },
               {
                 key: "inbound",
-                label: "Inbound",
+                label: sourceInventory ? "Saved inbound" : "Inbound",
                 numeric: true,
                 render: (r) =>
                   r.p.amazonMissing?.includes("inbound")
                     ? "Unavailable"
                     : r.p.inbound,
               },
+              ...(sourceInventory
+                ? inventorySources.map((s) => ({
+                    key: s.key,
+                    label: s.title,
+                    numeric: true,
+                    value: (r: { p: Product }) =>
+                      inventoryObservation(
+                        r.p,
+                        s.key,
+                        workspace.repricerAccount,
+                      )?.quantity ?? -1,
+                    render: (r: { p: Product }) => {
+                      const value = inventoryObservation(
+                        r.p,
+                        s.key,
+                        workspace.repricerAccount,
+                      );
+                      return value ? (
+                        <div>
+                          <strong>{value.quantity}</strong>
+                          <small>
+                            {value.source === "listings-fulfillmentAvailability"
+                              ? "Listings Items"
+                              : "FBA Inventory"}{" "}
+                            · {value.channel} · {value.marketplace}
+                            <br />
+                            {value.observedAt}
+                          </small>
+                        </div>
+                      ) : (
+                        "Unavailable"
+                      );
+                    },
+                  }))
+                : []),
               {
                 key: "velocity",
                 label: "Units / day",

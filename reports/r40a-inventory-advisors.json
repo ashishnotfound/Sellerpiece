@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-29T13:24:26.338Z",
+  "project": "cmveqcqjfhwlpcgwqhks",
+  "findings": [
+    {
+      "name": "rls_enabled_no_policy",
+      "level": "INFO",
+      "count": 56,
+      "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+    },
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "count": 1,
+      "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ],
+  "scope": "After inventory routine migration. No privilege/RLS widening; existing private no-policy INFO and leaked-password WARN retained."
+}

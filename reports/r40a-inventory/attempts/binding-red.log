@@ -1,0 +1,45 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/inventory-observations.test.ts (1 test | 1 failed) 18ms
+   × accepts explicit zero snapshots and rejects missing or mismatched inventory bindings 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/inventory-observations.test.ts > accepts explicit zero snapshots and rejects missing or mismatched inventory bindings
+AssertionError: expected { quantity: +0, …(10) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "asin": "B0DEMO1001",
+  "channel": "DEFAULT",
+  "endpoint": "/listings/2021-08-01/items/OWNERSELLER",
+  "marketplace": "IN",
+  "marketplaceId": "A21TJRUUN4KGV",
+  "observedAt": "2026-10-29T00:00:00Z",
+  "quantity": 0,
+  "requestId": "req",
+  "sellerId": "OWNERSELLER",
+  "sku": "BOT-SAGE-750",
+  "source": "listings-fulfillmentAvailability",
+}
+
+ ❯ tests/inventory-observations.test.ts:25:84
+     23|   ).toBe(0);
+     24|   expect(inventoryObservation(p, "amazonFbm",account)).toBeUndefined();
+     25|   expect(inventoryObservation({...p,amazonFbm:observation},"amazonFbm"…
+       |                                                                                    ^
+     26|   for (const patch of [
+     27|     { sku: "foreign" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:48:43
+   Duration  260ms (transform 41%, import 25%, tests 23%, worker 10%)
+

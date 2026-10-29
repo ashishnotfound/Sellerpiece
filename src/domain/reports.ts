@@ -7,6 +7,10 @@ import {
 } from "./finance";
 import { cashflow, integral, safeMoney, reconcileSettlement } from "./cashflow";
 import type { Filter, ReportKind, Workspace } from "./types";
+import {
+  inventoryObservation,
+  inventorySources,
+} from "./inventory-observations";
 export const reportMetrics = [
   { key: "sales", label: "Sales" },
   { key: "discounts", label: "Discounts" },
@@ -262,6 +266,42 @@ export function buildReport(
         plan.status,
       ];
     });
+    if (provisionalAmazon) {
+      report.headers.splice(
+        report.headers.length - 1,
+        0,
+        ...inventorySources.flatMap((s) => [
+          s.label,
+          s.title.startsWith("FBM")
+            ? "FBM observed at"
+            : s.title + " observed at",
+          s.title + " source",
+        ]),
+      );
+      const products = filteredProducts(workspace, filter);
+      report.rows.forEach((row, index) =>
+        row.splice(
+          row.length - 1,
+          0,
+          ...inventorySources.flatMap((s) => {
+            const value = inventoryObservation(
+              products[index],
+              s.key,
+              workspace.repricerAccount,
+            );
+            return value
+              ? [
+                  value.quantity,
+                  value.observedAt,
+                  `${value.source} · ${value.channel} · ${value.marketplaceId} · ${value.sellerId} · request ${value.requestId ?? "unavailable"}`,
+                ]
+              : [null, null, null];
+          }),
+        ),
+      );
+      report.scope +=
+        " FBM and FBA are separate current source observations, never a combined warehouse total. DEFAULT does not establish Easy Ship enrollment. Missing observations remain unavailable; older observations retain their own timestamps.";
+    }
   } else if (kind === "advertising") {
     report.headers = [
       "Campaign",

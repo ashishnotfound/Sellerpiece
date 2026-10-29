@@ -24,7 +24,23 @@ export type FinancialEvent = {
   componentKey: string;
   source: string;
 };
+export type AmazonInventoryObservation = {
+  quantity: number;
+  source: "listings-fulfillmentAvailability" | "fba-inventory";
+  channel: "DEFAULT" | "AMAZON";
+  sellerId: string;
+  marketplace: string;
+  marketplaceId: string;
+  sku: string;
+  asin?: string;
+  endpoint: string;
+  observedAt: string;
+  requestId: string | null;
+};
 export type Product = {
+  amazonFbm?: AmazonInventoryObservation;
+  amazonFba?: AmazonInventoryObservation;
+  amazonFbaInbound?: AmazonInventoryObservation;
   amazonMissing?: string[];
   amazonObservedAt?: string;
   repricerInputRevision?: number;

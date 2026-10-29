@@ -6,7 +6,12 @@ import {
   type Transaction,
 } from "./amazon";
 import { inventoryPageSchema, orderPageSchema } from "./amazon-schemas";
-import type { FinancialEvent, Order, Product } from "../src/domain/types";
+import type {
+  AmazonInventoryObservation,
+  FinancialEvent,
+  Order,
+  Product,
+} from "../src/domain/types";
 export type ReadRun = {
   id: string;
   tenant_id: string;
@@ -64,7 +69,12 @@ const listings = z.object({
           .array(
             z.object({
               fulfillmentChannelCode: z.string(),
-              quantity: z.number().int().nonnegative().optional(),
+              quantity: z
+                .number()
+                .int()
+                .nonnegative()
+                .max(100000000)
+                .optional(),
             }),
           )
           .optional(),
@@ -143,12 +153,32 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
   const response = await client.get(path, query);
   const provenance = {
     importVersion: "r40a",
+    inventoryContract: "source-specific-v1",
     source: "amazon-sp-api",
     endpoint: path,
     marketplace: market,
     observedAt: observed,
     requestId: response.requestId,
   };
+  const observation = (
+    quantity: number,
+    sku: string,
+    source: AmazonInventoryObservation["source"],
+    asin?: string,
+  ): AmazonInventoryObservation => ({
+    quantity,
+    sku,
+    source,
+    channel:
+      source === "listings-fulfillmentAvailability" ? "DEFAULT" : "AMAZON",
+    sellerId: run.binding.sellerId,
+    marketplace: market,
+    marketplaceId: m.id,
+    ...(asin ? { asin } : {}),
+    endpoint: path,
+    observedAt: observed,
+    requestId: response.requestId,
+  });
   if (run.phase === "listings") {
     const page = listings.parse(response.data);
     token = page.pagination?.nextToken;
@@ -169,9 +199,15 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
       );
       if (offer && offer.price.currencyCode !== m.currency)
         throw new Error("Listing currency mismatch");
-      const available = item.fulfillmentAvailability?.find(
-        (f) => f.fulfillmentChannelCode === "DEFAULT",
-      );
+      const merchant =
+        item.fulfillmentAvailability?.filter(
+          (f) => f.fulfillmentChannelCode === "DEFAULT",
+        ) ?? [];
+      const available = merchant.length === 1 ? merchant[0] : undefined;
+      if (available?.quantity === undefined)
+        warnings.push(
+          "Merchant DEFAULT quantity unavailable or ambiguous; previous FBM observation retained, never inferred from FBA",
+        );
       products.push({
         id: market + ":" + item.sku,
         sku: item.sku,
@@ -179,13 +215,20 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
         name: summary.itemName,
         ...(offer ? { price: decimalMinor(offer.price.amount) } : {}),
         ...(available?.quantity !== undefined
-          ? { stock: available.quantity }
+          ? {
+              amazonFbm: observation(
+                available.quantity,
+                item.sku,
+                "listings-fulfillmentAvailability",
+                summary.asin,
+              ),
+            }
           : {}),
         amazonMissing: [
           "cost",
           "inbound",
           ...(!offer ? ["price"] : []),
-          ...(available?.quantity === undefined ? ["stock"] : []),
+          "stock",
         ],
         amazonObservedAt: observed,
       });
@@ -204,23 +247,46 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
         warnings.push(
           "Incomplete FBA inventory summary; stock was not overwritten",
         );
-        continue;
       }
-      products.push({
-        id: market + ":" + item.sellerSku,
-        sku: item.sellerSku,
-        existingOnly: true,
-        stock: d.fulfillableQuantity,
-        ...([
+      const inbound =
+        d &&
+        [
           d.inboundWorkingQuantity,
           d.inboundShippedQuantity,
           d.inboundReceivingQuantity,
         ].every((x) => x !== undefined)
+          ? d.inboundWorkingQuantity! +
+            d.inboundShippedQuantity! +
+            d.inboundReceivingQuantity!
+          : undefined;
+      if (inbound === undefined)
+        warnings.push(
+          "Incomplete FBA inbound breakdown; previous inbound observation retained",
+        );
+      if (d?.fulfillableQuantity === undefined && inbound === undefined)
+        continue;
+      products.push({
+        id: market + ":" + item.sellerSku,
+        sku: item.sellerSku,
+        existingOnly: true,
+        ...(d?.fulfillableQuantity !== undefined
           ? {
-              inbound:
-                d.inboundWorkingQuantity! +
-                d.inboundShippedQuantity! +
-                d.inboundReceivingQuantity!,
+              amazonFba: observation(
+                d.fulfillableQuantity,
+                item.sellerSku,
+                "fba-inventory",
+                item.asin,
+              ),
+            }
+          : {}),
+        ...(inbound !== undefined
+          ? {
+              amazonFbaInbound: observation(
+                inbound,
+                item.sellerSku,
+                "fba-inventory",
+                item.asin,
+              ),
             }
           : {}),
         amazonObservedAt: observed,

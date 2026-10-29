@@ -102,3 +102,60 @@ test("finance-only imports suppress profitability even for existing manual catal
     .filter({ hasText: fixture.products[0].sku });
   await expect(row).toContainText("Unavailable · reconcile sources");
 });
+
+test("merchant and FBA inventory remain distinct, timestamped snapshots after refresh", async ({
+  page,
+}) => {
+  const fixture = createFixture();
+  const p = fixture.products[0];
+  fixture.repricerAccount = {
+    sellerId: "OWNERSELLER",
+    marketplace: p.marketplace,
+    revision: "1",
+  };
+  p.amazonObservedAt = "2026-10-29T00:00:00Z";
+  const binding = {
+    sellerId: "OWNERSELLER",
+    marketplace: p.marketplace,
+    marketplaceId: "A21TJRUUN4KGV",
+    sku: p.sku,
+    asin: p.asin,
+    endpoint: "source",
+    observedAt: p.amazonObservedAt,
+    requestId: "request",
+  };
+  p.amazonFbm = {
+    ...binding,
+    source: "listings-fulfillmentAvailability",
+    channel: "DEFAULT",
+    quantity: 17,
+  };
+  p.amazonFba = {
+    ...binding,
+    source: "fba-inventory",
+    channel: "AMAZON",
+    quantity: 0,
+  };
+  await page.route("**/api/fixture/workspace**", (route) =>
+    route.fulfill({ json: fixture }),
+  );
+  await page.goto("/#Inventory");
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(
+      page.getByRole("columnheader", { name: "FBM available", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("columnheader", { name: "FBA fulfillable", exact: true }),
+    ).toBeVisible();
+    const row = page.getByRole("row").filter({ hasText: p.sku });
+    await expect(row.getByText("17", { exact: true })).toBeVisible();
+    await expect(row.getByText("0", { exact: true })).toBeVisible();
+    await expect(row).toContainText("DEFAULT");
+    await expect(row).toContainText(p.amazonObservedAt);
+    await expect(row).toContainText("Unavailable");
+    await expect(
+      page.getByText(/does not identify Easy Ship enrollment/),
+    ).toBeVisible();
+  }
+});

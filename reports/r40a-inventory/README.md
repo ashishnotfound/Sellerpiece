@@ -1,0 +1,11 @@
+# R4.0A inventory correction evidence
+
+This is an acceptance correction within R4.0A. Earlier `r40a-verification.json` and its recorded files remain unchanged. The new manifest is `../r40a-inventory-verification.json`, with explicit runtime source SHA versus the evidence-only successor.
+
+`selected/automated.log` is the full546-test/80-file pass. `selected/build.log` includes TypeScript and frontend/serverless build; lint/audit selections are separate. `selected/database.log` covers the45-test DB suite including source retention, manual zero flags, existing financial/security checks and additive rollback. `review-regression.log` and `browser-before-review.log` are intermediate focused passes; the final full browser selection is authoritative for the completed fix. No existing assertions, timeouts or screenshot tolerances were weakened.
+
+`attempts/` retains the original import, presentation, browser, manual-save and binding failures. Raw logs keep original whitespace; code-only diff checks exclude these log directories. Managed synthetic SQL receipts are in `../r40a-inventory-managed.json`, the exact lab-only migration in `supabase/migrations/20261029132137_r40a_saved_inventory_availability.sql`, and its source qualification in `scripts/fixtures/r40a-inventory-qualification.sql`. All synthetic data rolled back. No Auth inbox, real account or live Amazon acceptance follows from those checks.
+
+Hashes use SHA256 over UTF-8 text with CRLF normalized to LF. Runtime source hashes come from the immutable deployed Git tree. Evidence hashes exclude the manifest itself. No private environment files, raw deployment config, seller records or credentials are portable evidence. Exact-value secret scanning accepts a separate report output so the previous receipt is not rewritten: `npx tsx scripts/verify-r40a-secrets.ts reports/r40a-inventory-secret-scan.json`.
+
+Hosted entry/API checks use the existing `scripts/verify-r40a-hosted.ts` with the exact commit and private deployment metadata. Fresh signed-out browser smoke uses `npx tsx scripts/verify-r40a-browser.ts reports/r40a-inventory-hosted-browser.json`. Neither proves authenticated owner inventory behavior. Actual read-only seller qualification remains pending secure credentials and must compare FBM/Easy Ship SKUs and any FBA quantities separately against Seller Central at recorded times.

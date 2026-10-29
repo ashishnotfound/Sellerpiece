@@ -1,5 +1,11 @@
 # SellerPiece development handoff
 
+## R4.0A inventory acceptance correction — 29 October 2026
+
+Read [the targeted correction](../SELLERPIECE_R4_0A_INVENTORY.md) and `reports/r40a-inventory-verification.json` before owner testing. FBA alone is not complete coverage: merchant DEFAULT, FBA fulfillable and complete FBA inbound now persist as independent bound/timestamped observations. Import does not replace generic saved stock/inbound; missing values preserve prior source observations, explicit zero remains valid. UI/CSV/reports show separate sources and reject mismatched connected sellers/marketplaces. DEFAULT does not prove Easy Ship enrollment. New Dev B-only migration `20261029132137_r40a_saved_inventory_availability.sql` clears stock/inbound missing flags only for explicit manual saves; cost history, audit and service-only grants remain. Earlier unsourced stock stays unclassified until fresh reads. Current delivery receipt supersedes the initial R4.0A runtime below; earlier evidence is retained unchanged.
+
+Credentials remain absent and live seller inventory qualification is pending. Do not treat mocked/SQL checks as authorized SP-API acceptance or start R4.0B. Keep every earlier security, financial, operational and production restriction.
+
 ## R4.0A owner access and private Amazon reads — 29 October 2026
 
 Start with [R4.0A status](../SELLERPIECE_R4_0A.md), `reports/r40a-verification.json` and [owner acceptance/configuration instructions](R40A_OWNER_AND_AMAZON_GUIDE.md). **Acceptance is blocked; do not start R4.0B.** Automatic verification/server-session continuation, consistent resend PKCE, returning-user routing and optional Amazon onboarding with Skip are implemented. The original owner email arrived but required manual login; a fresh real new-account corrected journey is still pending. Do not delete/reset the existing owner account or substitute an admin-created/synthetic user for inbox acceptance.

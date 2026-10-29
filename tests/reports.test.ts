@@ -11,6 +11,54 @@ const w = createFixture(),
     search: "",
   };
 describe("report source data", () => {
+  it("exports separate bound FBM and FBA snapshots without inferring totals or Easy Ship enrollment", () => {
+    const imported = createFixture();
+    const p = imported.products[0];
+    imported.repricerAccount = {
+      sellerId: "OWNERSELLER",
+      marketplace: p.marketplace,
+      revision: "1",
+    };
+    p.amazonObservedAt = "2026-10-29T00:00:00Z";
+    const binding = {
+      sellerId: "OWNERSELLER",
+      marketplace: p.marketplace,
+      marketplaceId: "A21TJRUUN4KGV",
+      sku: p.sku,
+      asin: p.asin,
+      observedAt: p.amazonObservedAt,
+      requestId: "req",
+      endpoint: "source",
+    };
+    p.amazonFbm = {
+      ...binding,
+      source: "listings-fulfillmentAvailability",
+      channel: "DEFAULT",
+      quantity: 7,
+    };
+    p.amazonFba = {
+      ...binding,
+      source: "fba-inventory",
+      channel: "AMAZON",
+      quantity: 0,
+    };
+    const report = buildReport(
+      imported,
+      { ...filter, search: p.sku },
+      "inventory",
+    );
+    expect(report.rows[0][report.headers.indexOf("FBM quantity")]).toBe(7);
+    expect(
+      report.rows[0][report.headers.indexOf("FBA fulfillable quantity")],
+    ).toBe(0);
+    expect(
+      report.rows[0][report.headers.indexOf("FBA inbound quantity")],
+    ).toBeNull();
+    expect(report.rows[0][report.headers.indexOf("FBM observed at")]).toBe(
+      p.amazonObservedAt,
+    );
+    expect(report.scope).toContain("Easy Ship enrollment");
+  });
   it("marks Amazon profitability and forecasts unavailable when imported sources are incomplete", () => {
     const imported = createFixture();
     imported.products[0].amazonObservedAt = "2026-10-29T00:00:00Z";

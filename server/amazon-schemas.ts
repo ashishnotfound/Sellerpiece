@@ -71,6 +71,7 @@ export const inventoryPageSchema = z.object({
     inventorySummaries: z.array(
       z.object({
         sellerSku: z.string().min(1),
+        asin: z.string().optional(),
         inventoryDetails: z
           .object({
             fulfillableQuantity: count.optional(),

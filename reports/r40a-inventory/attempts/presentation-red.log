@@ -1,0 +1,50 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+ ❯ tests/reports.test.ts (5 tests | 1 failed) 552ms
+   ❯ report source data (5)
+     × exports separate bound FBM and FBA snapshots without inferring totals or Easy Ship enrollment 46ms
+ ❯ tests/inventory-observations.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/inventory-observations.test.ts [ tests/inventory-observations.test.ts ]
+Error: Cannot find module '../src/domain/inventory-observations' imported from E:/sellerboard/tests/inventory-observations.test.ts
+ ❯ tests/inventory-observations.test.ts:3:1
+      1| import { expect, it } from "vitest";
+      2| import { createFixture } from "../src/domain/fixtures";
+      3| import { inventoryObservation } from "../src/domain/inventory-observat…
+       | ^
+      4| it("accepts explicit zero snapshots and rejects missing or mismatched …
+      5|   const p=createFixture().products[0];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reports.test.ts > report source data > exports separate bound FBM and FBA snapshots without inferring totals or Easy Ship enrollment
+AssertionError: expected undefined to be 7 // Object.is equality
+
+- Expected:
+7
+
++ Received:
+undefined
+
+ ❯ tests/reports.test.ts:21:68
+     19|     p.amazonFba={...binding,source:"fba-inventory",channel:"AMAZON",qu…
+     20|     const report=buildReport(imported,{...filter,search:p.sku},"invent…
+     21|     expect(report.rows[0][report.headers.indexOf("FBM quantity")]).toB…
+       |                                                                    ^
+     22|     expect(report.rows[0][report.headers.indexOf("FBA fulfillable quan…
+     23|     expect(report.rows[0][report.headers.indexOf("FBA inbound quantity…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  18:42:39
+   Duration  1.07s (tests 81%, transform 13%, import 5%, worker 2%)
+

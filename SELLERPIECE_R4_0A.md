@@ -1,5 +1,7 @@
 # R4.0A owner access and read-only Amazon integration
 
+**Inventory acceptance correction:** [FBM/Easy Ship and FBA source separation](SELLERPIECE_R4_0A_INVENTORY.md) supersedes the original shared-stock import behavior below. FBA is not complete inventory coverage. Latest correction delivery/qualification is in `reports/r40a-inventory-verification.json`; prior R4.0A receipts remain historical and unchanged. Live seller acceptance is still pending.
+
 Implementation and qualification, 29 October 2026. Baseline: c8058b3fe718651863dd44d94685701768d141f9. Branch: `codex/r4-0a-owner-amazon`.
 
 **Acceptance remains blocked.** This report separates implemented engineering from real owner inbox/browser and authorized Amazon evidence. Do not call R4.0A accepted or start R4.0B. See [owner instructions](docs/R40A_OWNER_AND_AMAZON_GUIDE.md) and the final machine evidence in `reports/r40a-verification.json`.
