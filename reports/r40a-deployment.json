@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-29T13:03:21.106Z",
+  "repository": "https://github.com/ashishnotfound/Sellerpiece",
+  "private": true,
+  "branch": "codex/r4-0a-owner-amazon",
+  "sourceSha": "9bfd26592f9dec8f84e3b99807e943ff1d7c0f9e",
+  "projectId": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+  "teamId": "team_iNcQ5N0Y2shi0LXRT5QH9lB9",
+  "id": "dpl_9rgcS3Dwg2FVc6CQ5SJHhxhGtjcY",
+  "url": "https://sellerpiece-staging-jdnidix6z-reyostore9-9227s-projects.vercel.app",
+  "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "readyState": "READY",
+  "target": "staging",
+  "runtimeEnvironment": "preview",
+  "runtimeEvidence": "Successful API startup enforces VERCEL_ENV=preview and isolated Dev B configuration",
+  "ssoProtection": null,
+  "admission": "SellerPiece and Dev B email allowlists, confirmed Auth, server sessions, membership and RLS",
+  "checks": [
+    "reports/r40a-hosted-actual.json",
+    "reports/r40a-hosted-alias.json"
+  ],
+  "ownerAcceptanceVerified": false,
+  "liveAmazonVerified": false
+}

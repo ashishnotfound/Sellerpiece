@@ -1,0 +1,389 @@
+{
+  "at": "2026-10-29T13:03:22.860Z",
+  "phase": "R4.0A",
+  "status": "ENGINEERING IMPLEMENTED; OWNER AND AMAZON ACCEPTANCE PENDING",
+  "publication": {
+    "repository": "https://github.com/ashishnotfound/Sellerpiece",
+    "private": true,
+    "branch": "codex/r4-0a-owner-amazon",
+    "baseline": "c8058b3fe718651863dd44d94685701768d141f9",
+    "verifiedRuntimeSha": "9bfd26592f9dec8f84e3b99807e943ff1d7c0f9e",
+    "evidenceCommit": "Following evidence-only commit is self-excluded; does not change deployed runtime. Final remote HEAD is reported separately."
+  },
+  "deployment": {
+    "report": "reports/r40a-deployment.json",
+    "sourceSha": "9bfd26592f9dec8f84e3b99807e943ff1d7c0f9e",
+    "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app"
+  },
+  "qualification": {
+    "automated": {
+      "passed": 534,
+      "files": 79,
+      "failed": 0,
+      "durationSeconds": 159.98,
+      "log": "reports/r40a/selected/automated.log"
+    },
+    "browser": {
+      "passed": 72,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "duration": "5.9 minutes",
+      "log": "reports/r40a/selected/browser.log",
+      "limits": "Local fixture/mocked owner route testing. Expected negative-input error-boundary messages and Windows evidence-file watcher EBUSY warnings retained."
+    },
+    "typecheck": true,
+    "lint": true,
+    "build": true,
+    "auditVulnerabilities": 0,
+    "managedSql": [
+      "reports/r40a-managed-sql.json",
+      "reports/r40a-confirmation-sql.json"
+    ],
+    "hosted": "Entry, exact frontend asset, configuration, backend health, service-only absent-capsule RPC and denied-access checks; no owner session or live Amazon request."
+  },
+  "acceptance": {
+    "originalOwnerEmailDelivery": "Owner attested receipt and manual login after failed transition",
+    "correctedNewAccountInboxJourney": false,
+    "actualOwnerPersistenceAndExpiry": false,
+    "independentPopulatedHostedTenants": false,
+    "authorizedAmazonRequest": false,
+    "liveAmazonImport": false,
+    "credentialsPresent": false,
+    "publicAppApproval": "pending",
+    "r40bStarted": false
+  },
+  "blockers": [
+    "Second admitted/team email or existing Dev B SMTP needed for real new-account inbox acceptance; existing confirmed owner not reset",
+    "Private Amazon LWA credentials, self-authorized refresh token, roles and seller/marketplace binding not yet provided or verified",
+    "Leaked-password protection remains disabled",
+    "Distributed rate limiting, longer hosted/pooled load, multi-instance behavior and operational supervision unqualified",
+    "Repeated 5000-product first-screen regression remains unresolved; no R4 performance rebenchmark",
+    "Financial reconciliation/completeness and unsupported profitability/attribution/forecasts remain unavailable",
+    "Historical image-timeout cause remains unconfirmed"
+  ],
+  "safeguards": {
+    "coreUntouched": true,
+    "priorExperimentsPreserved": true,
+    "workersDisabled": true,
+    "amazonWritesDisabled": true,
+    "ppcSpendingDisabled": true,
+    "paidApplicationAiDisabled": true,
+    "productionPromotion": false
+  },
+  "failedAttempts": {
+    "directory": "reports/r40a/attempts",
+    "concurrentHistoryTimeout": "Unchanged 5000ms timeout; isolated rerun passed3.72s. Contention is inference, not confirmed cause.",
+    "nullFlowIdHarness": "533pass/1fail; corrected to explicitly supply generated namespaced slot; final534pass.",
+    "rawLogs": "Preserve original output including trailing whitespace; code-only diff check excludes raw logs."
+  },
+  "hashMethod": "SHA256 of UTF-8 text with CRLF normalized to LF. Source hashes read from immutable verified runtime Git tree; manifest self-excluded. Evidence-only successor may update documentation/receipts.",
+  "sourceHashes": [
+    {
+      "sha256": "3c1143f5dee8ec4c4047803d9e1a04bbb840de737226d1915a6c59915e9383db",
+      "path": "SELLERPIECE_R4_0A.md"
+    },
+    {
+      "sha256": "2abee701ba3e8eef745739b39907cb5cbd7080acca57aee5574d92a57104cf93",
+      "path": "TEST_RESULTS.md"
+    },
+    {
+      "sha256": "84d239626b1a86054bb2085acda7766d6b460a518b4ccd0eb7fb6ccd552cb02b",
+      "path": "docs/DEVELOPMENT_HANDOFF.md"
+    },
+    {
+      "sha256": "eb840e62599d83dcc2250e95b44e8cf8be4e9d9dd9a8275c9b1e0e71a243458b",
+      "path": "docs/R40A_OWNER_AND_AMAZON_GUIDE.md"
+    },
+    {
+      "sha256": "e5d72e8fc663a350dae0a72e2f63865a7c59fdd8cbde9250bea26ca869d0c2fa",
+      "path": "scripts/fixtures/r40a-confirmation-qualification.sql"
+    },
+    {
+      "sha256": "36850b128a7b3552b51d284e773571a4a1f2eeca68ff719accb6d18021a1af41",
+      "path": "scripts/fixtures/r40a-managed-qualification.sql"
+    },
+    {
+      "sha256": "fad8958e1814a949d648807e43ae3c2022a25d38755155d956bb9ed1eac2032b",
+      "path": "scripts/verify-r40a-hosted.ts"
+    },
+    {
+      "sha256": "8b32cea9d063dd953d3cf55bfbc35247f0f69a2751ee41ec124d589afb460d18",
+      "path": "scripts/verify-r40a-secrets.ts"
+    },
+    {
+      "sha256": "f29a7a45bfebaf812b1f7fca2b0d5afa1f0bfeffdcf4bfbfbbe8062cd3221a31",
+      "path": "server/amazon-import-provenance.ts"
+    },
+    {
+      "sha256": "f3e8dba05f545c7efa1c7d2e1cec31fde0f408540ecc0e27b90ae3bc4216be1e",
+      "path": "server/amazon-private-routes.ts"
+    },
+    {
+      "sha256": "9c88c4f78c4fdd1978fc21588240ae8158bfc2829c23aa0d8ef6484a4a2a73d3",
+      "path": "server/amazon-private.ts"
+    },
+    {
+      "sha256": "9e1a59f015ed79c3e309da1ca7c90d87d17d940ca0461226bb16fd18309019e8",
+      "path": "server/amazon-read-page.ts"
+    },
+    {
+      "sha256": "2af29874706e4c77c25dfda00f2c550e24a69eebcfa1bc4f681cff3e4a3b03f4",
+      "path": "server/live.ts"
+    },
+    {
+      "sha256": "1429e9159d6bb669cd6f90436acac7c4afc982df4f92861f176d531924fc188b",
+      "path": "server/sessions.ts"
+    },
+    {
+      "sha256": "fdb4610556f94411fd1c27739d3df110159162b78a160783e1e515a0b2a8f3e7",
+      "path": "server/signup-flow.ts"
+    },
+    {
+      "sha256": "94890c8184e55eb923bd21ab666df66eedad8e507b987600c5c59e21ec5adf92",
+      "path": "server/supabase.ts"
+    },
+    {
+      "sha256": "c5f37e00415334a87f2b352d11c53b34c8d484bd575c775d647db22664fc01cd",
+      "path": "src/App.tsx"
+    },
+    {
+      "sha256": "d06fa60437ecaee5fe52c968f5c03885da438f751ab0b80d5f9a347920abba71",
+      "path": "src/components/Connections.tsx"
+    },
+    {
+      "sha256": "f2e30b45ce080c0ceeb800cf675c613b28d4751cc85f9da97ae747bda0661de0",
+      "path": "src/components/OwnerAmazonConnection.tsx"
+    },
+    {
+      "sha256": "2abe264046dbcd789d62734879deb94664e2840abae15251e8cd7a76ef3324cc",
+      "path": "src/components/ProductDetail.tsx"
+    },
+    {
+      "sha256": "450b01f099f834eb1dbaea4b3054f42e07861497cf5c7bacc6a4f1f79e2a2627",
+      "path": "src/components/ProductsTable.tsx"
+    },
+    {
+      "sha256": "607babdc3a818396c15dac9add8247eba9961c7be5a0cc8c745c4f1764307981",
+      "path": "src/domain/reports.ts"
+    },
+    {
+      "sha256": "282ac9df2220766e3086cbf67e3d5ccd0fc4a5e862ad337b995e3dbb3b1f31c9",
+      "path": "src/domain/types.ts"
+    },
+    {
+      "sha256": "cacc697d6c91db74770e23417d215bd8d1d9510e9fb14d8d08c3be29a6de114f",
+      "path": "src/main.tsx"
+    },
+    {
+      "sha256": "1b4631170ee7155dd9c4773c00f0cad2cc7dc43738fd5d8f1b45a6af09bc4c31",
+      "path": "src/pages/Dashboard.tsx"
+    },
+    {
+      "sha256": "312283abb2bc6d1be1035c58cc59627872fe834c4b1d554a21bbece306909afa",
+      "path": "src/pages/Inventory.tsx"
+    },
+    {
+      "sha256": "e41f453743f7409c437a672885bff3ac28dd0e4eb2ab5506104af3f4962a9e67",
+      "path": "src/pages/Listings.tsx"
+    },
+    {
+      "sha256": "e8833ec7920f9a723a8c71a71944799e05d98dff81f2d70c18b68ea30501ed53",
+      "path": "src/pages/PublicSite.tsx"
+    },
+    {
+      "sha256": "046afe005704207e032349ac36d4407fa0236c70eca02c33c3bde725170ad6f9",
+      "path": "src/pages/VerifyEmail.tsx"
+    },
+    {
+      "sha256": "88f531c860abd3b72212687b51068812904ef668319b7cfc89c02b0583522e6e",
+      "path": "supabase/migrations/20261029081046_r40a_resumable_amazon_reads.sql"
+    },
+    {
+      "sha256": "c9cff7c2ecbcd5bb92115fe4528905fce93ae386792c1b84f91e6bab5eb3b199",
+      "path": "supabase/migrations/20261029085832_r40a_signup_confirmation_flows.sql"
+    },
+    {
+      "sha256": "2d39d6a7df25191674d0628d1bad2470155970d0a1a27c8b10bf5d0ce2c0e62f",
+      "path": "supabase/rollback/r40a_resumable_amazon_reads.sql"
+    },
+    {
+      "sha256": "e08bd6e094942c38f9c9b85c09c81c50b7341be79ea8ba325307269d746aef6c",
+      "path": "supabase/rollback/r40a_signup_confirmation_flows.sql"
+    },
+    {
+      "sha256": "b5ea464d74e242ed826a6e583fa7d3da2222c9503ac53cd78e42ab13550c5276",
+      "path": "supabase/templates/r40a_confirmation.html"
+    },
+    {
+      "sha256": "173777d10c4945aef498ab610d5625f4c5ff2f77176e41fcfbc77811912e5c65",
+      "path": "tests/amazon-private-http.test.ts"
+    },
+    {
+      "sha256": "fc343fa62c7adfbf19649957256e09ce98391863b1ee61342c40831f014c082c",
+      "path": "tests/amazon-private.test.ts"
+    },
+    {
+      "sha256": "ee2929fcf6ee0e9c0d0cfc905ab8fa08d8fb4f5d62cda8b7246a1eba756ac448",
+      "path": "tests/amazon-read-page.test.ts"
+    },
+    {
+      "sha256": "a341cd650fb7f7fa92a9543a70646f711065a56665b6d1784f78511e33964a6c",
+      "path": "tests/database.test.ts"
+    },
+    {
+      "sha256": "56940b7a054a5d8d745ea01c1b9a77d4637991374e2d1dff5dbc0ea88fce9511",
+      "path": "tests/e2e/auth-emails.spec.ts"
+    },
+    {
+      "sha256": "c9081a0f1f02c784d9db32055c8787147459a6ca98407e5c01684594267a55ba",
+      "path": "tests/e2e/r40a-owner.spec.ts"
+    },
+    {
+      "sha256": "ae1749674407cd2b64eaca96c5fd8b81f016f25e320963800d5690362360f63b",
+      "path": "tests/pkce.test.ts"
+    },
+    {
+      "sha256": "55c961deb3642c2c046a5ecae5e546aa7b53054751a9a1ccb37a152d96b7f6a8",
+      "path": "tests/reports.test.ts"
+    },
+    {
+      "sha256": "a053ef1f196c6019223df6ee928847ba908b2cc4b26f5e71e9048cd976011f09",
+      "path": "tests/signup-flow-http.test.ts"
+    },
+    {
+      "sha256": "991eac4207d71ed88851e02d2bb0782bac033eb8f9bf096800f856c4ecfbce5b",
+      "path": "tests/signup-flow.test.ts"
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "sha256": "145e6ad9659b6939c62ee557501e39f8a60293d54974c693a86577aeee1cb34a",
+      "path": "reports/r40a-artifact-secret-scan.json"
+    },
+    {
+      "sha256": "97481e336abc70fc6cbde79526170ad13078f80db2503e15108551844e30a146",
+      "path": "reports/r40a-confirmation-sql.json"
+    },
+    {
+      "sha256": "e9efa41554e7edead6b2e59f6ad1080142759dd34e5b36a714eea2b0f16c1eaa",
+      "path": "reports/r40a-deployment.json"
+    },
+    {
+      "sha256": "6277625af446e8f3c9a79f25e62807c1a9c05b1da0081d04ad089239033144b3",
+      "path": "reports/r40a-hosted-actual.json"
+    },
+    {
+      "sha256": "8b704befa80af9c387900215edb179a0e3c8bf9281d42d8242d7d47ab4754634",
+      "path": "reports/r40a-hosted-alias.json"
+    },
+    {
+      "sha256": "1ee8d9835c59050b0317bfbb663b449b60d4fb51e250cc289e3dcacb0c8d447f",
+      "path": "reports/r40a-hosted-browser.json"
+    },
+    {
+      "sha256": "504913bcfccaf05b8e0fc9d66db94a1e32ea48fe57f50aba840a8d40f0b3f565",
+      "path": "reports/r40a-managed-sql.json"
+    },
+    {
+      "sha256": "2e478ff235c3a1597e430741f5fcec906e86b03d88b0cfa02ef1f13f3e46aea8",
+      "path": "reports/r40a-security-advisors.json"
+    },
+    {
+      "sha256": "ad5eb5e5f223ab8f92ebe1015a016579dc475ee3954e5cb96690419b00fb5c5c",
+      "path": "reports/r40a/README.md"
+    },
+    {
+      "sha256": "57001d88fa8a9b370f3048f322f98147c1c0111ae6cdb53c0194f74bd7d9c4d0",
+      "path": "reports/r40a/attempts/auth-red.log"
+    },
+    {
+      "sha256": "77fed1c57384d4f916b5d2c28deb48a019c6feb38080bb6988f400c5715f65da",
+      "path": "reports/r40a/attempts/automated-authoritative.log"
+    },
+    {
+      "sha256": "466b782c017abf3590681903ca3d350144f3e731ef4ef293d53c1590fe5ebe64",
+      "path": "reports/r40a/attempts/automated-final.log"
+    },
+    {
+      "sha256": "490095d142f7ccdaf8cbe35843d09509ed103e095ba87d4bd9a1957e046e42ee",
+      "path": "reports/r40a/attempts/capsule-db-red.log"
+    },
+    {
+      "sha256": "7f9d85bf3584eeee6f122001d2f70c213e885b713f3fbec77e87bfac39d831b9",
+      "path": "reports/r40a/attempts/capsule-protocol.log"
+    },
+    {
+      "sha256": "d210f357061eca0fd1d0a8fa33a1601bcee005572574d8b278da0ee63d4773b7",
+      "path": "reports/r40a/attempts/cost-quality-red.log"
+    },
+    {
+      "sha256": "18cb7ab254d473f43c53e591a577273733944ffd3943ddd0b90c23f7717da04f",
+      "path": "reports/r40a/attempts/db-red.log"
+    },
+    {
+      "sha256": "8c4535e5e643e320acdeb89d206a28c5c3f598eb322abbd51ca366610e45868f",
+      "path": "reports/r40a/attempts/finance-ui-red.log"
+    },
+    {
+      "sha256": "599660ab5e122bc02f853d27cb28778fd328dd04498873c1af52fe7a310ce827",
+      "path": "reports/r40a/attempts/manifest-digest-scan.log"
+    },
+    {
+      "sha256": "d5370d2272fafef60b07b8458764501ec2e599a95435342e68c96d2e1cf8d31b",
+      "path": "reports/r40a/attempts/page-red.log"
+    },
+    {
+      "sha256": "9adf525033195065693c28fadbe8498460a7d93c927348bfef5c1d90352444af",
+      "path": "reports/r40a/attempts/request-header-red.log"
+    },
+    {
+      "sha256": "3ca83884e49f4ce3ef16e3eeef8de1b403ae2ea3e7572fb2fe0570d6c346149d",
+      "path": "reports/r40a/attempts/review-red.log"
+    },
+    {
+      "sha256": "8f7b7cbdc907d794e89bec115a7220d33714ff6344e3649f50c30b1457454a32",
+      "path": "reports/r40a/selected/audit.json"
+    },
+    {
+      "sha256": "37da9836306f2dff4a29327b1abd0c9076d6a4365cf125d013acfdece0f70dca",
+      "path": "reports/r40a/selected/automated.log"
+    },
+    {
+      "sha256": "88e39db8585781630b4880ddf07adff935385de54f0a2832045e5518af0771ad",
+      "path": "reports/r40a/selected/browser.log"
+    },
+    {
+      "sha256": "21187d26845ba7944fb078b05a7ba8d3cef0f1ab8d71e7b9fec5f69ca94cccf5",
+      "path": "reports/r40a/selected/build.log"
+    },
+    {
+      "sha256": "1b76b0cc7268a6760b437a1e9690e9bf4aa42675d66e8deb8dd416b789a6c2b6",
+      "path": "reports/r40a/selected/gitleaks-evidence.log"
+    },
+    {
+      "sha256": "77889e4fb141b8e4977186d8eaeb164070abc8f9cdec0484ea95a66c462f0460",
+      "path": "reports/r40a/selected/gitleaks-history.log"
+    },
+    {
+      "sha256": "97fc0b9ab57768822d4053072e980aeb7ce4bb8f77464fe08f0784b77977727a",
+      "path": "reports/r40a/selected/gitleaks-staged.log"
+    },
+    {
+      "sha256": "8de7df8213ecf6b3e5e37126b28d23c4deec34b95514beced09202282ec94db9",
+      "path": "reports/r40a/selected/history-isolated.log"
+    },
+    {
+      "sha256": "730246ea18bf8cf9ad041ee3156a3ae1dcc5c493b66daccb4546d5ea05074da3",
+      "path": "reports/r40a/selected/lint.log"
+    },
+    {
+      "sha256": "eeb2192fdda5c21f72627a4c2e1c45f6235b6bbaca89da8ffcbd5ebff7004f53",
+      "path": "reports/r40a/selected/signup-protocol.log"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "reports/r40a/selected/types.log"
+    }
+  ]
+}
