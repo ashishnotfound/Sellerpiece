@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-30T13:02:05.485Z",
+  "passed": true,
+  "base": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "checks": [
+    "Signup renders without Vercel login",
+    "Signup survives browser reload",
+    "/onboarding denies signed-out entry",
+    "/connect-amazon denies signed-out entry",
+    "/app denies signed-out entry"
+  ],
+  "uncaughtPageErrors": [],
+  "ownerAcceptanceVerified": false,
+  "liveAmazonVerified": false,
+  "scope": "Fresh signed-out automated browser only. Separate native in-app browser inspection also showed Sign in to continue at the deployed connection route. No owner session, real signup, inbox acceptance, seller credential submission or live Amazon verification.",
+  "nativeInAppBrowser": {
+    "available": true,
+    "route": "/connect-amazon",
+    "state": "Sign in to continue",
+    "ownerSessionAvailable": false
+  }
+}

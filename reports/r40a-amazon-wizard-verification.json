@@ -1,6 +1,6 @@
 {
-  "at": "2026-10-30T12:58:26.840887+00:00",
-  "status": "locally_verified_deployment_pending",
+  "at": "2026-10-30T13:04:51.777726+00:00",
+  "status": "deployed_preview_owner_qualification_pending",
   "repository": "ashishnotfound/Sellerpiece",
   "branch": "codex/r4-0a-owner-amazon",
   "url": "https://sellerpiece-r34-private-reyostore9.vercel.app",
@@ -100,5 +100,26 @@
     "newStateTableRlsWithoutBrowserPolicies": "intentional service-only access; grants verified denied",
     "preexistingWarning": "leaked-password protection remains disabled; no unrelated configuration changed",
     "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
-  }
+  },
+  "deployment": {
+    "id": "dpl_7oVXsg3VqszUNh3Hvd4Yeds1mpEL",
+    "gitSha": "921ed4634ca8fd2ec596a3d6936cdae28d3339f4",
+    "gitRef": "codex/r4-0a-owner-amazon",
+    "readyState": "READY",
+    "target": "staging",
+    "vercelEnvironment": "preview",
+    "immutableUrl": "https://sellerpiece-staging-ahcv8pwss-reyostore9-9227s-projects.vercel.app",
+    "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+    "immutableAccessChecksPassed": 18,
+    "stableAccessChecksPassed": 18,
+    "frontendAssetMatchesLocalBuild": true,
+    "signedOutBrowserChecksPassed": 5,
+    "nativeInAppBrowserSignInGateVerified": true,
+    "hostedOwnerCredentialFormAcceptance": false
+  },
+  "hostedEvidence": [
+    "reports/r40a-amazon-wizard-hosted.json",
+    "reports/r40a-amazon-wizard-hosted-immutable.json",
+    "reports/r40a-amazon-wizard-hosted-browser.json"
+  ]
 }
