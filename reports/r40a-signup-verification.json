@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-30T08:17:56.042Z",
+  "phase": "R4.0A signup admission explanation",
+  "baseline": "74e7bb160aca9625eb6f3187ee303dc008e112c1",
+  "status": "LOCAL VERIFICATION PASSED; staging delivery recorded separately",
+  "repository": "https://github.com/ashishnotfound/Sellerpiece",
+  "branch": "codex/r4-0a-owner-amazon",
+  "projectId": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+  "teamId": "team_iNcQ5N0Y2shi0LXRT5QH9lB9",
+  "database": "cmveqcqjfhwlpcgwqhks",
+  "cause": {
+    "gate": "assertStagingEmail",
+    "correctOriginReproductionStatus": 403,
+    "incorrectOriginStatus": 403,
+    "effectiveServerEmailAdmission": false,
+    "databaseEmailAdmission": false,
+    "databaseAdmissionEnabled": true,
+    "appOrigin": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+    "originMatches": true,
+    "historical403Requests": 10,
+    "historicalLogsScope": "Request records do not identify email/response body; controlled reproduction and source distinguish the guard.",
+    "allowlistsUnchanged": true,
+    "noAccountCreated": true
+  },
+  "verification": {
+    "automated": {
+      "passed": 548,
+      "files": 80,
+      "failed": 0,
+      "log": "reports/r40a-signup/selected/automated.log"
+    },
+    "browser": {
+      "passed": 75,
+      "failed": 0,
+      "log": "reports/r40a-signup/selected/browser.log"
+    },
+    "build": true,
+    "typecheck": true,
+    "lint": true,
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "secretScan": "reports/r40a-signup-secret-scan.json"
+  },
+  "retainedAttempts": [
+    "reports/r40a-signup/attempts/protocol-red.log",
+    "reports/r40a-signup/attempts/browser-red.log",
+    "reports/r40a-signup/attempts/types-red.log"
+  ],
+  "restrictions": {
+    "coreChanged": false,
+    "devAChanged": false,
+    "databaseChanged": false,
+    "admissionExpanded": false,
+    "productionPromoted": false,
+    "ownerAcceptanceVerified": false,
+    "realInboxSignupVerified": false,
+    "liveAmazonVerified": false
+  },
+  "pending": "A genuine fresh account inbox/automatic session/onboarding test requires explicit exact-address admission at both gates and supported mail delivery. No synthetic or admin-created owner acceptance.",
+  "delivery": "reports/r40a-signup-deployment.json",
+  "logNormalization": "UTF-8 LF; trailing whitespace removed. Original local captures retained; failed outcomes and assertions unchanged."
+}

@@ -207,8 +207,20 @@ export function sameOrigin(
   if (
     (origin && origin !== expected) ||
     req.headers["sec-fetch-site"] === "cross-site"
-  )
-    return res.status(403).json({ error: "Origin not allowed" });
+  ) {
+    console.warn(
+      JSON.stringify({
+        event: "auth_request_denied",
+        gate: "sameOrigin",
+        code: "ORIGIN_NOT_ALLOWED",
+      }),
+    );
+    return res.status(403).json({
+      error:
+        "Origin not allowed. Open the official SellerPiece link and try again.",
+      code: "ORIGIN_NOT_ALLOWED",
+    });
+  }
   next();
 }
 export const authRouter = express.Router();
@@ -487,12 +499,10 @@ authRouter.post("/exchange", async (req, res) => {
   // A failed exchange burns this flow; request a fresh email or sign in again.
   const stored = emailFlow ? await consumeSignupFlow(emailFlow) : null;
   if (emailFlow && !stored)
-    return res
-      .status(400)
-      .json({
-        error:
-          "This confirmation link has expired or was already used. Request a new email or sign in.",
-      });
+    return res.status(400).json({
+      error:
+        "This confirmation link has expired or was already used. Request a new email or sign in.",
+    });
   const flow = pkceClient(req, res, stored?.entries);
   const { data, error } = await flow.client.auth.exchangeCodeForSession(
     code,

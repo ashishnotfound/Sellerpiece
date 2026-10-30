@@ -6,7 +6,7 @@ import {
   Layers,
   SlidersHorizontal,
 } from "lucide-react";
-import { request } from "../api";
+import { initialize, request } from "../api";
 import "./public-site.css";
 export type Account = {
   email: string;
@@ -265,6 +265,22 @@ export function AuthPage({
   );
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [staging, setStaging] = useState<boolean | null>(null);
+  const [accessUnavailable, setAccessUnavailable] = useState(false);
+  useEffect(() => {
+    if (page !== "/signup") return;
+    let active = true;
+    void initialize()
+      .then((value) => {
+        if (active) setStaging(value.staging === true);
+      })
+      .catch(() => {
+        if (active) setAccessUnavailable(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page]);
   const [confirmed, setConfirmed] = useState(false);
   const [params] = useState(() => new URLSearchParams(window.location.search));
   const code = params.get("code");
@@ -439,13 +455,35 @@ export function AuthPage({
           <p className="site-eyebrow">A CLEARER WORKING DAY</p>
           <h2>Your next decision starts with a better view.</h2>
           <p>
-            Your account gives you a separate seller workspace. Testing access
-            is free after you verify your email.
+            {staging
+              ? "This private staging site is for invited testers. An invitation and email verification are required before opening your separate seller workspace."
+              : "Your account gives you a separate seller workspace. Testing access is free after you verify your email."}
           </p>
           <ShieldCheck size={40} />
         </aside>
         <div className="auth-card">
           <h1>{title}</h1>
+          {page === "/signup" && staging === null && !accessUnavailable && (
+            <p role="note">
+              Checking registration access. Private staging is invitation-only;
+              use your invited email address.
+            </p>
+          )}
+          {page === "/signup" && staging && (
+            <p className="auth-invitation" role="note">
+              <strong>Invitation-only staging.</strong> Use the exact email
+              address authorized by the workspace owner. Verifying an email does
+              not grant an invitation. If your address has not been admitted,
+              ask the owner for access before registering.
+            </p>
+          )}
+          {page === "/signup" && accessUnavailable && (
+            <p role="note">
+              Registration access requirements could not be checked. Private
+              staging requires an invitation. Ask the workspace owner if your
+              address is admitted.
+            </p>
+          )}
           {page === "/verify-email" || (recovery && link && !confirmed) ? (
             <>
               <p>

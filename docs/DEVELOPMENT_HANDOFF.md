@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## R4.0A signup admission explanation — 30 October 2026
+
+Read [the signup diagnosis](../SELLERPIECE_R4_0A_SIGNUP.md) and `reports/r40a-signup-verification.json`. The owner's attempted signup was denied by the server email-admission guard, independently of origin checking; the testing address is also absent from Dev B admission. Public signup now initializes public configuration and explains invitation-only access, distinct origin/admission errors and configuration failure. Both guards, all existing admission lists and the database remain unchanged. Genuine inbox signup/automatic onboarding acceptance is still blocked by missing exact-address admission and remains unverified; do not start R4.0B or invent acceptance evidence. Release identity and regression counts are in the new receipt; earlier reports remain unchanged.
+
 ## R4.0A inventory acceptance correction — 29 October 2026
 
 Read [the targeted correction](../SELLERPIECE_R4_0A_INVENTORY.md) and `reports/r40a-inventory-verification.json` before owner testing. FBA alone is not complete coverage: merchant DEFAULT, FBA fulfillable and complete FBA inbound now persist as independent bound/timestamped observations. Import does not replace generic saved stock/inbound; missing values preserve prior source observations, explicit zero remains valid. UI/CSV/reports show separate sources and reject mismatched connected sellers/marketplaces. DEFAULT does not prove Easy Ship enrollment. New Dev B-only migration `20261029132137_r40a_saved_inventory_availability.sql` clears stock/inbound missing flags only for explicit manual saves; cost history, audit and service-only grants remain. Earlier unsourced stock stays unclassified until fresh reads. Current delivery receipt supersedes the initial R4.0A runtime below; earlier evidence is retained unchanged.

@@ -1,0 +1,60 @@
+[WebServer] (node:5448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:10640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:8072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\auth-emails.spec.ts:5:1 › signup opens the branded inbox screen and resend observes cooldown (3.3s)
+  ok  2 tests\e2e\auth-emails.spec.ts:57:1 › verification starts automatically once and handles an expired or previously used link (1.1s)
+  ok  3 tests\e2e\auth-emails.spec.ts:91:1 › verification follows the server-selected onboarding destination (1.0s)
+  ok  4 tests\e2e\auth-emails.spec.ts:120:1 › all SellerLayer email templates fit mobile and desktop with accessible contrast (4.8s)
+  ok  5 tests\e2e\r40a-owner.spec.ts:13:1 › email callback exchanges a code automatically exactly once (1.2s)
+  ok  6 tests\e2e\r40a-owner.spec.ts:38:1 › completed onboarding redirects returning users to their dashboard (743ms)
+  ok  7 tests\e2e\r40a-owner.spec.ts:47:1 › Amazon setup can be skipped and a refresh does not repeat account onboarding (1.6s)
+  ok  8 tests\e2e\r40a-owner.spec.ts:71:1 › imported inventory exposes missing quantities without making reorder claims (974ms)
+  ok  9 tests\e2e\r40a-owner.spec.ts:86:1 › finance-only imports suppress profitability even for existing manual catalog rows (927ms)
+  ok 10 tests\e2e\r40a-owner.spec.ts:106:1 › merchant and FBA inventory remain distinct, timestamped snapshots after refresh (1.8s)
+  x  11 tests\e2e\signup-admission.spec.ts:3:1 › invitation-only signup explains denied access and origin failures without losing form values (5.7s)
+
+
+  1) tests\e2e\signup-admission.spec.ts:3:1 › invitation-only signup explains denied access and origin failures without losing form values
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('note')
+    Expected substring: "Invitation-only staging"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('note') with timeout 5000ms
+      - waiting for getByRole('note')
+
+
+      15 |   );
+      16 |   await page.goto("/signup");
+    > 17 |   await expect(page.getByRole("note")).toContainText("Invitation-only staging");
+         |                                        ^
+      18 |   await expect(page.getByRole("note")).toContainText("exact email address");
+      19 |   await page.getByLabel("Full name").fill("Invited tester");
+      20 |   await page.getByLabel("Email address").fill("not-invited@example.test");
+        at E:\sellerboard\tests\e2e\signup-admission.spec.ts:17:40
+
+    Error Context: test-results\signup-admission-invitatio-7bcae--without-losing-form-values\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\signup-admission-invitatio-7bcae--without-losing-form-values\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\signup-admission-invitatio-7bcae--without-losing-form-values\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\signup-admission.spec.ts:3:1 › invitation-only signup explains denied access and origin failures without losing form values
+  10 passed (35.7s)

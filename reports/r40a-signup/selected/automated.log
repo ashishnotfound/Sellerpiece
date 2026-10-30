@@ -1,0 +1,16 @@
+
+> ledgerboard@1.0.0 test
+> vitest run --maxWorkers=1
+
+
+ RUN  v5.0.4 E:/sellerboard
+
+
+ Test Files  80 passed (80)
+      Tests  548 passed (548)
+   Start at  13:37:56
+   Duration  157.09s (tests 69%, import 29%, transform 2%)
+
+     Import  189 modules were evaluated 299 times · 40.79s total, 29% of tracked time
+             ~15.01s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation

@@ -1,0 +1,57 @@
+
+ RUN  v5.0.4 E:/sellerboard
+
+stderr | tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > distinguishes wrong-origin and cross-site rejection for an admitted email
+{"event":"platform_telemetry_unavailable","component":"app"}
+
+ ❯ tests/signup-flow-http.test.ts (8 tests | 2 failed) 554ms
+   ❯ default-email signup exchange in a fresh browser (8)
+     × explains invitation denial before provider dispatch or confirmation storage 362ms
+     × distinguishes wrong-origin and cross-site rejection for an admitted email 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > explains invitation denial before provider dispatch or confirmation storage
+AssertionError: expected { Object (error) } to match object { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "code": "STAGING_EMAIL_NOT_ADMITTED",
+-   "error": StringContaining "invitation-only",
++   "error": "Private staging access is restricted to authorized testers",
+  }
+
+ ❯ tests/signup-flow-http.test.ts:121:33
+    119|     });
+    120|     expect(result.status).toBe(403);
+    121|     expect(await result.json()).toMatchObject({code: "STAGING_EMAIL_NO…
+       |                                 ^
+    122|     expect(result.headers.get("set-cookie")).toBeNull();
+    123|     expect(dispatches).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/signup-flow-http.test.ts > default-email signup exchange in a fresh browser > distinguishes wrong-origin and cross-site rejection for an admitted email
+AssertionError: expected { error: 'Origin not allowed' } to match object { code: 'ORIGIN_NOT_ALLOWED' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "ORIGIN_NOT_ALLOWED",
++   "error": "Origin not allowed",
+  }
+
+ ❯ tests/signup-flow-http.test.ts:131:35
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  13:35:35
+   Duration  34.11s (import 88%, transform 10%, tests 2%)

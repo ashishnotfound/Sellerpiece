@@ -1,0 +1,13 @@
+
+> ledgerboard@1.0.0 build
+> tsc --noEmit && vite build && npm run build:serverless
+
+tests/signup-flow-http.test.ts(141,9): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(input: string | URL | Request, init?: RequestInit | undefined): Promise<Response>', gave the following error.
+    Type '{ Origin: string; "Sec-Fetch-Site"?: undefined; "Content-Type": string; } | { Origin: string; "Sec-Fetch-Site": string; "Content-Type": string; }' is not assignable to type 'HeadersInit | undefined'.
+      Type '{ Origin: string; "Sec-Fetch-Site"?: undefined; "Content-Type": string; }' is not assignable to type 'HeadersInit | undefined'.
+        Type '{ Origin: string; "Sec-Fetch-Site"?: undefined; "Content-Type": string; }' is not assignable to type 'undefined'.
+  Overload 2 of 2, '(input: URL | RequestInfo, init?: RequestInit | undefined): Promise<Response>', gave the following error.
+    Type '{ Origin: string; "Sec-Fetch-Site"?: undefined; "Content-Type": string; } | { Origin: string; "Sec-Fetch-Site": string; "Content-Type": string; }' is not assignable to type 'HeadersInit | undefined'.
+      Type '{ Origin: string; "Sec-Fetch-Site"?: undefined; "Content-Type": string; }' is not assignable to type 'HeadersInit | undefined'.
+        Type '{ Origin: string; "Sec-Fetch-Site"?: undefined; "Content-Type": string; }' is not assignable to type 'undefined'.

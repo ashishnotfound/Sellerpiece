@@ -10,8 +10,10 @@ export function assertStagingEmail(email: string | undefined) {
   if (process.env.SELLERPIECE_STAGING !== "true") return;
   if (!email || !allowed(process.env).includes(email.toLowerCase()))
     throw Object.assign(
-      new Error("Private staging access is restricted to authorized testers"),
-      { status: 403 },
+      new Error(
+        "Private staging is invitation-only. This email is not admitted. Ask the workspace owner to authorize your exact email address before registering or signing in.",
+      ),
+      { status: 403, code: "STAGING_EMAIL_NOT_ADMITTED" },
     );
 }
 /** Vercel supplies the stable branch hostname; never derive callbacks from request headers. */

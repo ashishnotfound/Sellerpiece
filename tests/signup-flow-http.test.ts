@@ -96,7 +96,7 @@ afterAll(async () => {
 const post = (path: string, body: unknown) =>
   nativeFetch(base + "/api/auth/" + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Origin: base },
     body: JSON.stringify(body),
   });
 async function signup() {
@@ -112,6 +112,47 @@ async function signup() {
   return new URL(redirect).searchParams.get("email_flow")!;
 }
 describe("default-email signup exchange in a fresh browser", () => {
+  it("explains invitation denial before provider dispatch or confirmation storage", async () => {
+    const before = dispatches,
+      capsules = entries.size;
+    const result = await post("signup", {
+      email: "not-invited@example.test",
+      password: "a-long-test-password",
+      fullName: "Tester",
+    });
+    expect(result.status).toBe(403);
+    expect(await result.json()).toMatchObject({
+      code: "STAGING_EMAIL_NOT_ADMITTED",
+      error: expect.stringContaining("invitation-only"),
+    });
+    expect(result.headers.get("set-cookie")).toBeNull();
+    expect(dispatches).toBe(before);
+    expect(entries.size).toBe(capsules);
+  });
+  it("distinguishes wrong-origin and cross-site rejection for an admitted email", async () => {
+    const before = dispatches,
+      capsules = entries.size;
+    const origins: Record<string, string>[] = [
+      { Origin: "https://foreign.example" },
+      { Origin: base, "Sec-Fetch-Site": "cross-site" },
+    ];
+    for (const headers of origins) {
+      const result = await nativeFetch(base + "/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify({
+          email: "owner@example.test",
+          password: "a-long-test-password",
+          fullName: "Owner",
+        }),
+      });
+      expect(result.status).toBe(403);
+      expect(await result.json()).toMatchObject({ code: "ORIGIN_NOT_ALLOWED" });
+      expect(result.headers.get("set-cookie")).toBeNull();
+    }
+    expect(dispatches).toBe(before);
+    expect(entries.size).toBe(capsules);
+  });
   it("persists before sending and opens onboarding with no initiating cookie, once", async () => {
     const emailFlow = await signup();
     expect(emailFlow).toMatch(/^[a-f0-9]{64}$/);

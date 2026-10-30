@@ -380,6 +380,22 @@ export function createApp(
           details: error.issues.map((i) => i.message),
         });
       const status = (error as Error & { status?: number }).status;
+      if (
+        status === 403 &&
+        (error as Error & { code?: string }).code ===
+          "STAGING_EMAIL_NOT_ADMITTED"
+      ) {
+        console.warn(
+          JSON.stringify({
+            event: "auth_request_denied",
+            gate: "assertStagingEmail",
+            code: "STAGING_EMAIL_NOT_ADMITTED",
+          }),
+        );
+        return res
+          .status(403)
+          .json({ error: error.message, code: "STAGING_EMAIL_NOT_ADMITTED" });
+      }
       if (error instanceof ProviderFailure) {
         if (error.retryAfter) res.set("Retry-After", String(error.retryAfter));
         return res.status(error.category === "rate_limited" ? 429 : 409).json({
