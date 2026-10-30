@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## R4.0A second testing address admitted — 30 October 2026
+
+The owner explicitly authorized the second testing address from the failed signup investigation. Existing Preview and Dev B admission entries are preserved; the exact address was appended at both gates, with restrictions still enabled. Runtime `d8f01597b33faad704a2bce50d51aee2a00178cd` is unchanged, redeployed as READY Preview `dpl_29ywxyevwvmtQhV5fXxRRV3kJ7Ej` with the stable alias reassigned and hosted admission/access checks passing. No testing account was created. **Inbox acceptance remains blocked:** Dev B has no custom SMTP host, and the address is not an organization team member eligible for its default sender. Mail/confirmation settings and organization access were not changed. Read [the precise prerequisite and owner test](R40A_SECOND_TESTER_ACCEPTANCE.md) and `reports/r40a-second-admission.json`; no owner acceptance or R4.0B claim. Core, Dev A and production remain untouched.
+
 ## R4.0A signup admission explanation — 30 October 2026
 
 Read [the signup diagnosis](../SELLERPIECE_R4_0A_SIGNUP.md) and `reports/r40a-signup-verification.json`. The owner's attempted signup was denied by the server email-admission guard, independently of origin checking; the testing address is also absent from Dev B admission. Public signup now initializes public configuration and explains invitation-only access, distinct origin/admission errors and configuration failure. Both guards, all existing admission lists and the database remain unchanged. Genuine inbox signup/automatic onboarding acceptance is still blocked by missing exact-address admission and remains unverified; do not start R4.0B or invent acceptance evidence. Release identity and regression counts are in the new receipt; earlier reports remain unchanged.
