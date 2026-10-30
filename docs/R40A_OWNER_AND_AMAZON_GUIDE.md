@@ -14,29 +14,21 @@ The owner confirmed real email delivery, but the original verification link did 
 
 Actual owner session-expiry/refresh and independent populated hosted-tenant checks also remain pending for this release. R3.4's retained elapsed synthetic JWT evidence is historical, not a fresh owner test.
 
-## Private SP-API configuration
+## Private SP-API connection wizard
 
-Self-authorize the existing **private** application for the intended seller account in Amazon's Solution Provider Portal/Seller Central. Confirm its LWA credentials, seller ID, marketplace and authorized roles. A private app can self-authorize while in draft; the separate public SellerPiece application's approval remains pending. See [Amazon's self-authorization guide](https://developer-docs.amazon/sp-api/docs/self-authorization).
+Sign in as the existing confirmed original owner and open **Settings → Connections → Connect Account**, or `/connect-amazon`. Enter your authorized private app's LWA client ID, client secret, self-authorized refresh token, seller ID and India/US marketplace directly in the secure form. Region is derived. **Verify & Connect** must complete an actual seller-specific Amazon read before saving encrypted credentials. Do not enter Amazon passwords, AWS keys or internal UUIDs. [Amazon self-authorization](https://developer-docs.amazon/sp-api/docs/self-authorization) is required; SellerPiece cannot create your app's permissions.
 
-Store the following locally in the ignored `.testdata/r40a-secrets/amazon-private.env` file, or directly in the existing Vercel project's **Preview** server environment:
+Inputs are masked/cleared, never stored in the browser, and encrypted with the existing server key. The operator has bound this private setup to the original confirmed owner's actual Dev B workspace. Newly admitted testers do not automatically receive this privilege. Public OAuth remains pending approval. **Update Credentials** and **Disconnect** require explicit confirmation and your current **SellerPiece** password. Disconnect stops imports and removes local credentials; revoke Amazon's authorization separately if necessary. Existing imported records remain.
 
-| Field | Meaning |
-| --- | --- |
-| `AMAZON_LWA_CLIENT_ID` | Private app LWA client ID |
-| `AMAZON_LWA_CLIENT_SECRET` | Private app LWA secret, server-only |
-| `AMAZON_SP_REFRESH_TOKEN` | Self-authorized refresh token, server-only |
-| `AMAZON_PRIVATE_SELLER_ID` | Exact seller account ID |
-| `AMAZON_PRIVATE_MARKETPLACE` | `IN` or `US`; other marketplaces unsupported in this stage |
-
-The operator also configures `AMAZON_PRIVATE_OWNER_USER_ID` and `AMAZON_PRIVATE_TENANT_ID` from the verified Dev B owner account and workspace, then explicitly sets `AMAZON_PRIVATE_READ_ENABLED=true`. Never accept these bindings from a browser form or user-editable Auth metadata. Do not use `VITE_` variables. Keep `AMAZON_AUTHORIZATION_VERIFIED=false` (public workflow), `AMAZON_LISTINGS_WRITE_ENABLED=false`, all R3/R33/resident/worker flags off and the dispatch secret absent. Private reads are rejected outside isolated Dev B staging.
-
-Redeploy the existing project explicitly to Preview. In Amazon onboarding or **Settings → Connections**, choose **Verify private connection**. Success requires an actual LWA exchange and an exact seller/marketplace Listings GET; token exchange alone is insufficient. The refresh token is encrypted before database storage. Credentials and access tokens never enter the UI, reports or Git. Failed/revoked/rotated configurations require re-verification. Dataset permissions can differ: Listings success does not qualify Inventory, Orders or Finances.
+See [wizard implementation and security](../SELLERPIECE_R4_0A_AMAZON_WIZARD.md) for controls, operator recovery fallback and exact limits. Routine owner setup no longer requires editing environment files or adding Amazon credentials to Vercel.
 
 ## Import and inspect
 
-Choose a completed range of at most 31 days. **Start read-only import**, then **Continue import** saves one page per request. Progress and rate eligibility persist in Dev B; reopening Connections recovers the latest receipt. A stopped/reloaded browser does not lose committed pages. It does pause further work: there is no daemon or automatic background continuation. Respect the displayed wait time; Orders can require three minutes between requests. **Stop import** prevents a leased request from committing afterward.
+Choose a completed range of at most 31 days and supported datasets. **Start initial sync** continues one bounded page at a time while this page is open. Real database receipts show saved pages/record operations, current stage, retries/throttling and the next permitted request time. No invented completion percentage or ETA is displayed. Orders can require three minutes between requests. Listings/inventory are current snapshots; dates scope order/financial history.
 
-Stages are Listings → FBA Inventory → Orders → Finances. A denied dataset is recorded as unavailable; final status is explicitly partial. Five transient attempts exhaust the retry budget. The total run is capped at 500 pages. Larger ranges/catalogs need another explicitly scoped import; no completeness claim follows from reaching a bound. Do not silently change source bindings or restart a completed run with stale cursors.
+**Pause sync** stops further browser requests; **Resume sync** continues saved state. Reopening/refreshing Connections restores a paused run. An in-flight request may finish after pausing/closing. **Cancel import** is terminal and prevents a leased request from committing afterward. Replacement/disconnect also fence old revisions. There is no daemon or unattended scheduler; future scheduling requires separate authorization and qualification.
+
+Selected stages run in the order Listings → FBA Inventory → Orders → Finances. Listings also supply merchant availability, supported prices and details; there is no separate Reports API backfill in this importer. A denied dataset is recorded as unavailable; final status is explicitly partial. Five transient attempts exhaust the retry budget. The total run is capped at 500 pages. Larger ranges/catalogs need another explicitly scoped import; no completeness claim follows from reaching a bound. Do not silently change source bindings or restart a completed run with stale cursors.
 
 For this owner's merchant-fulfilled/Easy Ship business, qualify **FBM available** from Listings Items `fulfillmentAvailability.DEFAULT`. It is distinct from **FBA fulfillable** and **FBA inbound**, with separate observation timestamps and sources. DEFAULT alone does not identify Easy Ship enrollment. Unknown/denied/missing source quantities stay unavailable or retain earlier timestamped observations; they never become zero. No combined warehouse total is calculated. Generic saved stock/inbound remains separate unclassified manual/legacy data; new imports do not overwrite it. A fresh import is required for these new source fields. Compare known merchant SKUs against Seller Central before acceptance; check FBA separately only where available. See [the inventory correction](../SELLERPIECE_R4_0A_INVENTORY.md).
 

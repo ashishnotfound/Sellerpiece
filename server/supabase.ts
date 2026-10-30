@@ -26,6 +26,7 @@ export function serviceClient() {
   });
 }
 export type Identity = {
+  email?: string;
   userId: string;
   tenantId: string;
   role: string;
@@ -93,6 +94,7 @@ export async function authenticate(
   await authenticatedActivity(data.user.id);
   return {
     client,
+    email: data.user.email,
     userId: data.user.id,
     tenantId: members[0].tenant_id,
     role: members[0].role,

@@ -125,69 +125,75 @@ export function Connections() {
           </label>
         )}
       </div>
-      {(["sp", "ads"] as const).map((provider) => {
-        const connected = status?.connections.find(
-          (c) => c.provider === provider,
-        );
-        return (
-          <div className="connection" key={provider}>
-            <span className="connection-icon">
-              <Link2 size={24} />
-            </span>
-            <div>
-              <h3>
-                {provider === "sp"
-                  ? "Amazon Selling Partner API"
-                  : "Amazon Advertising API"}
-              </h3>
-              <p>
-                {provider === "sp"
-                  ? "Orders, finances, listings and inventory"
-                  : "Separate authorization for sponsored campaign reporting"}
-              </p>
-              {workspace.mode === "live" && (
-                <p>
-                  Public application authorization is pending approval. Use the
-                  private owner connection above for read-only SP-API access.
-                </p>
-              )}
-              <span className={"badge " + (connected?.connected ? "good" : "")}>
-                {workspace.mode === "fixture"
-                  ? "Not connected · fixture workspace"
-                  : connected?.connected
-                    ? "Authorized · " + connected.marketplace
-                    : "Authorization required"}
+      {(["sp", "ads"] as const)
+        .filter((provider) => workspace.mode !== "live" || provider !== "sp")
+        .map((provider) => {
+          const connected = status?.connections.find(
+            (c) => c.provider === provider,
+          );
+          return (
+            <div className="connection" key={provider}>
+              <span className="connection-icon">
+                <Link2 size={24} />
               </span>
-              {connected?.authorizedAt && (
-                <small>
-                  Authorized {new Date(connected.authorizedAt).toLocaleString()}
-                </small>
-              )}
-            </div>
-            <div className="actions">
-              <button
-                className="button primary"
-                disabled={pending || workspace.mode === "live"}
-                onClick={() => connect(provider)}
-              >
-                {connected?.connected ? "Reconnect" : "Connect"}{" "}
-                {provider === "sp" ? "Amazon" : "Ads"}
-              </button>
-              {connected?.connected && workspace.mode !== "live" && (
-                <button
-                  className="button"
-                  disabled={
-                    pending || (provider === "ads" && !/^\d+$/.test(profile))
-                  }
-                  onClick={() => synchronize(provider)}
+              <div>
+                <h3>
+                  {provider === "sp"
+                    ? "Amazon Selling Partner API"
+                    : "Amazon Advertising API"}
+                </h3>
+                <p>
+                  {provider === "sp"
+                    ? "Orders, finances, listings and inventory"
+                    : "Separate authorization for sponsored campaign reporting"}
+                </p>
+                {workspace.mode === "live" && (
+                  <p>
+                    Public application authorization is pending approval. Use
+                    the private owner connection above for read-only SP-API
+                    access.
+                  </p>
+                )}
+                <span
+                  className={"badge " + (connected?.connected ? "good" : "")}
                 >
-                  Sync selected period
+                  {workspace.mode === "fixture"
+                    ? "Not connected · fixture workspace"
+                    : connected?.connected
+                      ? "Authorized · " + connected.marketplace
+                      : "Authorization required"}
+                </span>
+                {connected?.authorizedAt && (
+                  <small>
+                    Authorized{" "}
+                    {new Date(connected.authorizedAt).toLocaleString()}
+                  </small>
+                )}
+              </div>
+              <div className="actions">
+                <button
+                  className="button primary"
+                  disabled={pending || workspace.mode === "live"}
+                  onClick={() => connect(provider)}
+                >
+                  {connected?.connected ? "Reconnect" : "Connect"}{" "}
+                  {provider === "sp" ? "Amazon" : "Ads"}
                 </button>
-              )}
+                {connected?.connected && workspace.mode !== "live" && (
+                  <button
+                    className="button"
+                    disabled={
+                      pending || (provider === "ads" && !/^\d+$/.test(profile))
+                    }
+                    onClick={() => synchronize(provider)}
+                  >
+                    Sync selected period
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
       <div className="connection-foot">
         <ShieldCheck size={18} />
         <p>

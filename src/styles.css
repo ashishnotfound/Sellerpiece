@@ -2031,6 +2031,62 @@ th,
   max-width: 100%;
   width: 100%;
 }
+.amazon-wizard > p {
+  max-width: 86ch;
+}
+.amazon-wizard form,
+.amazon-progress {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #d7dee6;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.amazon-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-left: 20px;
+  margin: 24px 0;
+}
+.amazon-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.amazon-fields label,
+.amazon-wizard form > label {
+  display: block;
+}
+.amazon-fields input,
+.amazon-fields select {
+  width: 100%;
+  margin: 7px 0;
+}
+.amazon-wizard input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+.amazon-dataset {
+  display: block;
+  margin: 10px 0;
+}
+.amazon-wizard fieldset {
+  margin-top: 18px;
+  border: 1px solid #d7dee6;
+  padding: 14px;
+}
+.amazon-progress progress {
+  width: 100%;
+  accent-color: #33775b;
+}
+.amazon-wizard .actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
 .repricer-financial-review button {
   padding: 7px 11px;
   border: 1px solid #cdd6e1;

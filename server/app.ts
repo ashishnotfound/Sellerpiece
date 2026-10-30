@@ -56,6 +56,7 @@ export function createApp(
   app.use("/api/research/generate", express.json({ limit: "512kb" }));
   app.use("/api/listings/draft-assist", express.json({ limit: "512kb" }));
   app.use("/api/bulk-listings/mass", express.json({ limit: "3mb" }));
+  app.use("/api/live/amazon/private/credentials", express.json({ limit: "24kb" }));
   app.use(express.json({ limit: "256kb" }));
   app.use(
     "/api",

@@ -1,5 +1,6 @@
 import type { FinancialEvent, Currency } from "../src/domain/types";
 import { z } from "zod";
+import { limitedResponseBody } from "./amazon-schemas";
 export type Region = "NA" | "EU" | "FE";
 export const marketplaces = {
   IN: {
@@ -112,16 +113,29 @@ export class AmazonClient {
     throw new Error("Amazon retry budget exhausted");
   }
 }
+export class LwaError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public retryAfterMs = 1000,
+  ) {
+    super(message);
+  }
+}
 export async function lwaToken(
   provider: "sp" | "ads",
   grant: { code: string; redirectUri: string } | { refreshToken: string },
   fetcher: typeof fetch = fetch,
+  credentials?: { clientId: string; clientSecret: string },
 ) {
   const clientId =
+    credentials?.clientId ??
     process.env[
       provider === "sp" ? "AMAZON_LWA_CLIENT_ID" : "AMAZON_ADS_CLIENT_ID"
     ];
   const secret =
+    credentials?.clientSecret ??
     process.env[
       provider === "sp"
         ? "AMAZON_LWA_CLIENT_SECRET"
@@ -145,15 +159,51 @@ export async function lwaToken(
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body,
     signal: AbortSignal.timeout(30000),
+    redirect: "error",
   });
-  if (!response.ok) throw new Error(`Amazon token exchange ${response.status}`);
+  if (!response.ok) {
+    // Inspect only the documented error discriminator. Never retain/echo descriptions.
+    let code: unknown;
+    try {
+      const text = (await limitedResponseBody(response, 8192)).toString("utf8");
+      code = JSON.parse(text).error;
+    } catch {
+      /* safe fallback */
+    }
+    if (code === "invalid_client" || code === "unauthorized_client")
+      throw new LwaError(
+        400,
+        "AMAZON_INVALID_CLIENT",
+        "Amazon rejected the LWA client ID or client secret.",
+      );
+    if (code === "invalid_grant")
+      throw new LwaError(
+        400,
+        "AMAZON_TOKEN_REVOKED",
+        "The refresh token is invalid, revoked or belongs to another application. Self-authorize the private application again.",
+      );
+    throw new LwaError(
+      response.status === 429 ? 429 : 503,
+      response.status === 429 ? "AMAZON_THROTTLED" : "AMAZON_TEMPORARY_FAILURE",
+      "Amazon token exchange could not finish. Try again later.",
+      Math.min(
+        86400000,
+        Math.max(
+          1000,
+          (Number(response.headers.get("retry-after")) || 1) * 1000,
+        ),
+      ),
+    );
+  }
   const data = z
     .object({
       access_token: z.string().min(1),
       refresh_token: z.string().optional(),
       expires_in: z.number().positive(),
     })
-    .parse(await response.json());
+    .parse(
+      JSON.parse((await limitedResponseBody(response, 16384)).toString("utf8")),
+    );
   if (!data.access_token) throw new Error("Amazon returned no access token");
   return data;
 }

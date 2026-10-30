@@ -1,0 +1,104 @@
+{
+  "at": "2026-10-30T12:58:26.840887+00:00",
+  "status": "locally_verified_deployment_pending",
+  "repository": "ashishnotfound/Sellerpiece",
+  "branch": "codex/r4-0a-owner-amazon",
+  "url": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "project": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+  "supabase": "cmveqcqjfhwlpcgwqhks",
+  "migration": {
+    "version": "20261030124146",
+    "name": "r40a_amazon_connection_wizard",
+    "appliedToDevB": true,
+    "serverRoleReadChecked": true,
+    "browserRpcAccess": false,
+    "browserCredentialStateAccess": false
+  },
+  "configuration": {
+    "exactOriginalConfirmedOwnerDefaultWorkspaceBound": true,
+    "previewOnlyOperatorValuesVerified": true,
+    "amazonCredentialsRequiredInVercelForOrdinarySetup": false,
+    "appUrlMatchesCanonicalHttpsOrigin": true
+  },
+  "tests": {
+    "automated": {
+      "passed": 559,
+      "files": 82,
+      "failed": 0,
+      "seconds": 170.69
+    },
+    "browser": {
+      "passed": 79,
+      "failed": 0,
+      "reportedDuration": "9.3m"
+    },
+    "typescript": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "npmAuditVulnerabilities": 0,
+    "tddInitialFailure": "New credential-boundary suite failed before the server module existed.",
+    "retainedEarlierFailure": {
+      "concurrentRun": true,
+      "automatedTimeouts": [
+        "automation-v3-http: stops independently of pending recovery",
+        "r325-history-workload: retains rejected/legacy histories"
+      ],
+      "timeoutsChanged": false,
+      "subsequentFullAutomatedRerun": "559/559 passed; timeout cause not independently established"
+    },
+    "secretScan": "passed; see r40a-amazon-wizard-secrets.json"
+  },
+  "features": {
+    "credentialWizard": [
+      "LWA client ID",
+      "LWA client secret",
+      "self-authorized refresh token",
+      "seller ID",
+      "IN/US marketplace with derived region"
+    ],
+    "encryption": "server AES-256-GCM envelope with owner/tenant/revision binding",
+    "credentialStorage": "canonical private.credentials; browser privileges denied",
+    "stepUp": "current SellerPiece password plus explicit confirmation for stored connection replacement/disconnect",
+    "attemptBudget": "Dev B transaction-scoped counter, ten management attempts per fifteen minutes",
+    "verification": "real seller-specific Listings Items GET after LWA exchange; no token-exchange-only success",
+    "import": "existing durable bounded page importer with browser loop, pause/resume/reload and cancel",
+    "datasets": [
+      "listings and merchant DEFAULT availability",
+      "FBA inventory if authorized",
+      "orders and sales",
+      "financial transactions and fees"
+    ],
+    "progress": "database-committed pages/record operations, recorded SP-API reads, retries/throttles, timestamps and next eligibility; no simulated totals/ETA",
+    "credentialRevisionFencing": "transaction lock and expected revision CAS, active run invalidation and lease clearing",
+    "sourceInventorySeparationPreserved": true,
+    "publicOAuthEnabled": false,
+    "unattendedWorkerEnabled": false,
+    "amazonWritesEnabled": false,
+    "paidAiOrPpcSpending": false
+  },
+  "qualification": {
+    "ownerInboxAcceptance": false,
+    "hostedOwnerWizardAcceptance": false,
+    "liveAmazonAuthorization": false,
+    "realSellerImportPerformed": false,
+    "actualAmazonCredentialsSupplied": false,
+    "outstanding": [
+      "Owner must sign in and submit actual authorized private credentials through the HTTPS wizard.",
+      "Genuine seller read/import, permission coverage and Seller Central comparison remain pending.",
+      "Second tester inbox signup still needs approved Dev B SMTP; default sender excludes that non-team address."
+    ]
+  },
+  "safety": {
+    "coreModified": false,
+    "devAModified": false,
+    "productionDeployment": false,
+    "newCloudProjects": false,
+    "publicRepository": false,
+    "tenantRlsAndFinancialSafeguardsPreserved": true
+  },
+  "advisors": {
+    "newStateTableRlsWithoutBrowserPolicies": "intentional service-only access; grants verified denied",
+    "preexistingWarning": "leaked-password protection remains disabled; no unrelated configuration changed",
+    "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+  }
+}

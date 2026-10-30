@@ -77,6 +77,25 @@ for (const path of [
 ])
   await check(path, 401);
 await check("/api/live/amazon/private/connect", 401, {});
+for (const action of ["credentials", "test", "disconnect"]) {
+  const denied = await check(
+    `/api/live/amazon/private/${action}`,
+    401,
+    {},
+    { Origin: "https://sellerpiece-r34-private-reyostore9.vercel.app" },
+  );
+  const body = await denied.text();
+  assert(
+    !/clientSecret|refreshToken|encrypted_token/.test(body),
+    "Unauthorized error must contain no credential material",
+  );
+}
+await check(
+  "/api/live/amazon/private/credentials",
+  403,
+  {},
+  { Origin: "https://foreign.example.invalid", "Sec-Fetch-Site": "cross-site" },
+);
 // Missing signup capsule must fail before contacting the Auth token endpoint.
 // This exercises the deployed service-only confirmation RPC without sending mail.
 await check("/api/auth/exchange", 400, {

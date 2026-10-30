@@ -14,6 +14,8 @@ vi.mock("../server/amazon", async (importOriginal) => ({
 }));
 import { privateAmazonRouter } from "../server/amazon-private-routes";
 import { encryptToken } from "../server/crypto";
+import { createHash } from "node:crypto";
+import { LwaError } from "../server/amazon";
 let server: Server, base: string;
 const user = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   tenant = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -110,29 +112,84 @@ it("persists only encrypted credentials after a real-shaped exact seller GET suc
     expect((await response.json()).readVerified).toBe(true);
     expect(seen).toHaveLength(1);
     expect(seen[0].method).toBe("GET");
-    expect(mocks.rpc.mock.calls[0][0]).toBe("store_credential");
-    expect(mocks.rpc.mock.calls[0][1].p_token).not.toContain("test-refresh");
+    const saved = mocks.rpc.mock.calls.find(
+      (call) => call[0] === "store_credential",
+    );
+    expect(saved).toBeDefined();
+    expect(saved![1].p_token).not.toContain("test-refresh");
   } finally {
     vi.stubGlobal("fetch", nativeFetch);
   }
 });
+it("persists a throttled LWA retry without counting an SP-API read that never happened", async () => {
+  const job = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  mocks.lwa.mockRejectedValue(
+    new LwaError(
+      429,
+      "AMAZON_THROTTLED",
+      "Amazon token exchange throttled",
+      12000,
+    ),
+  );
+  mocks.rpc.mockImplementation(
+    async (name: string, args: Record<string, unknown>) => {
+      if (name === "r40_amazon_connection") return { error: null, data: null };
+      if (args.p_action === "claim")
+        return {
+          error: null,
+          data: {
+            id: job,
+            phase: "listings",
+            lease: user,
+            failures: 0,
+            binding: {
+              sellerId: "OWNERSELLER",
+              marketplace: "IN",
+              start: "2026-10-01",
+              end: "2026-10-02",
+              revision: createHash("sha256")
+                .update(
+                  JSON.stringify([
+                    "OWNERSELLER",
+                    "IN",
+                    "test-refresh",
+                    "test-client",
+                  ]),
+                )
+                .digest("hex"),
+            },
+          },
+        };
+      return { error: null, data: { id: job, status: "running" } };
+    },
+  );
+  expect((await post(`/sync/${job}/step`)).status).toBe(200);
+  const retry = mocks.rpc.mock.calls.find(
+    (call) => call[1].p_action === "retry",
+  );
+  expect(retry).toBeDefined();
+  expect(retry![1].p_data).toMatchObject({ throttled: true, apiCalls: 0 });
+  expect(retry![1].p_data.retryAfterMs).toBeGreaterThanOrEqual(12000);
+});
 it("rejects a stale stored connection after private configuration rotation", async () => {
-  mocks.rpc.mockResolvedValue({
-    error: null,
-    data: [
-      {
-        encrypted_token: encryptToken("old-refresh", "a".repeat(64)),
-        seller_id: "OWNERSELLER",
-        marketplace: "IN",
-        region: "EU",
-      },
-    ],
-  });
+  mocks.rpc
+    .mockResolvedValueOnce({ data: null, error: null })
+    .mockResolvedValue({
+      error: null,
+      data: [
+        {
+          encrypted_token: encryptToken("old-refresh", "a".repeat(64)),
+          seller_id: "OWNERSELLER",
+          marketplace: "IN",
+          region: "EU",
+        },
+      ],
+    });
   const response = await post("/sync", {
     start: "2026-10-01",
     end: "2026-10-27",
   });
   expect(response.status).toBe(409);
   expect(mocks.lwa).not.toHaveBeenCalled();
-  expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  expect(mocks.rpc).toHaveBeenCalledTimes(2);
 });

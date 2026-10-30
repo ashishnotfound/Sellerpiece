@@ -24,6 +24,7 @@ export type ReadRun = {
     start: string;
     end: string;
     through?: string;
+    datasets?: string[];
   };
 };
 type Reader = {
@@ -83,13 +84,16 @@ const listings = z.object({
     .max(100),
   pagination: z.object({ nextToken: z.string().optional() }).optional(),
 });
-export const nextPhase = (phase: string) =>
-  ({
-    listings: "inventory",
-    inventory: "orders",
-    orders: "finances",
-    finances: "done",
-  })[phase] ?? "done";
+export const nextPhase = (
+  phase: string,
+  datasets = ["listings", "inventory", "orders", "finances"],
+) => {
+  const phases = ["listings", "inventory", "orders", "finances"];
+  return (
+    phases.slice(phases.indexOf(phase) + 1).find((p) => datasets.includes(p)) ??
+    "done"
+  );
+};
 export async function readAmazonPage(client: Reader, run: ReadRun) {
   const m = marketplaces[run.binding.marketplace],
     market = run.binding.marketplace,
@@ -412,7 +416,7 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
     }
   }
   return {
-    phase: token ? run.phase : nextPhase(run.phase),
+    phase: token ? run.phase : nextPhase(run.phase, run.binding.datasets),
     nextToken: token ?? null,
     products,
     orders,

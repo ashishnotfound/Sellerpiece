@@ -52,6 +52,39 @@ export function requirePrivateOwner(identity: {
     );
   return config;
 }
+/** Operator-selected exact owner/workspace; no Amazon credential is required to open setup. */
+export function requirePrivateBinding(identity: {
+  userId: string;
+  tenantId: string;
+  role: string;
+}) {
+  const env = z
+    .object({
+      SELLERPIECE_STAGING: z.literal("true"),
+      SUPABASE_URL: z.literal("https://cmveqcqjfhwlpcgwqhks.supabase.co"),
+      AMAZON_PRIVATE_READ_ENABLED: z.literal("true"),
+      AMAZON_PRIVATE_OWNER_USER_ID: z.uuid(),
+      AMAZON_PRIVATE_TENANT_ID: z.uuid(),
+    })
+    .safeParse(process.env);
+  if (!env.success)
+    throw Object.assign(
+      new Error("Private connection setup is pending operator configuration."),
+      { status: 503 },
+    );
+  if (
+    identity.role !== "owner" ||
+    identity.userId !== env.data.AMAZON_PRIVATE_OWNER_USER_ID ||
+    identity.tenantId !== env.data.AMAZON_PRIVATE_TENANT_ID
+  )
+    throw Object.assign(
+      new Error(
+        "This private connection is restricted to its configured owner workspace",
+      ),
+      { status: 403 },
+    );
+  return { userId: identity.userId, tenantId: identity.tenantId };
+}
 export class AmazonReadError extends Error {
   constructor(
     public statusCode: number,
@@ -104,6 +137,7 @@ export class AmazonReadClient {
         "User-Agent": "SellerPiece/1.0 (Language=TypeScript)",
       },
       signal: AbortSignal.timeout(8000),
+      redirect: "error",
     });
     if (!response.ok) {
       const retry = response.headers.get("retry-after");

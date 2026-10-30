@@ -38,6 +38,117 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("fences leased imports on credential replacement/disconnect and keeps secrets service-only", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("set local role service_role");
+      const call = async (action: string, data = {}) =>
+        (
+          await db.query<{
+            result: { revision: string; connected: boolean; allowed: boolean };
+          }>("select r40_amazon_connection($1,$2,$3,$4::jsonb) result", [
+            tenantA,
+            userA,
+            action,
+            JSON.stringify(data),
+          ])
+        ).rows[0].result;
+      const prior = await call("attempt");
+      expect(prior.allowed).toBe(true);
+      const revision = randomUUID();
+      await call("save", {
+        expectedRevision: prior.revision,
+        revision,
+        encryptedToken: "v1.synthetic.encrypted.payload",
+        sellerId: "OWNERSELLER",
+        marketplace: "IN",
+      });
+      const read = async (
+        action: string,
+        job: string | null = null,
+        lease: string | null = null,
+        data = {},
+      ) =>
+        (
+          await db.query<{
+            result: {
+              id: string;
+              lease: string;
+              phase: string;
+              status: string;
+              metrics: { processed: number };
+            };
+          }>("select r40_amazon_read($1,$2,$3,$4,$5,$6::jsonb) result", [
+            tenantA,
+            userA,
+            action,
+            job,
+            lease,
+            JSON.stringify(data),
+          ])
+        ).rows[0].result;
+      const run = await read("start", null, null, {
+        sellerId: "OWNERSELLER",
+        marketplace: "IN",
+        start: "2026-10-01",
+        end: "2026-10-02",
+        connectionRevision: revision,
+        datasets: ["orders"],
+      });
+      expect(run.phase).toBe("orders");
+      const lease = await read("claim", run.id);
+      await call("save", {
+        expectedRevision: revision,
+        revision: randomUUID(),
+        encryptedToken: "v1.synthetic.replaced.payload",
+        sellerId: "OWNERSELLER",
+        marketplace: "US",
+      });
+      expect((await read("status", run.id)).status).toBe("failed");
+      await db.exec("savepoint stale_commit");
+      await expect(
+        read("commit", run.id, lease.lease, { phase: "done", products: [] }),
+      ).rejects.toThrow("Connection revision changed");
+      await db.exec("rollback to savepoint stale_commit");
+      const current = await call("read");
+      await call("disconnect", { expectedRevision: current.revision });
+      expect((await call("read")).connected).toBe(false);
+      expect(
+        (
+          await db.query(
+            "select count(*)::int n from private.credentials where tenant_id=$1 and provider='sp'",
+            [tenantA],
+          )
+        ).rows[0],
+      ).toEqual({ n: 0 });
+      expect(
+        (
+          await db.query(
+            "select has_function_privilege('authenticated','public.r40_amazon_connection(uuid,uuid,text,jsonb)','EXECUTE') allowed",
+          )
+        ).rows[0],
+      ).toEqual({ allowed: false });
+      expect(
+        (
+          await db.query(
+            "select has_table_privilege('authenticated','private.amazon_connection_state','SELECT') allowed",
+          )
+        ).rows[0],
+      ).toEqual({ allowed: false });
+      for (let i = 0; i < 9; i++) await call("attempt");
+      expect((await call("attempt")).allowed).toBe(false);
+      expect(
+        (
+          await db.query(
+            "select count(*)::int n from audit_logs where tenant_id=$1 and action like 'amazon_private_%'",
+            [tenantA],
+          )
+        ).rows[0],
+      ).toEqual({ n: 3 });
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   it("makes explicitly saved inventory available without erasing source observations or other missing flags", async () => {
     await db.exec("begin");
     try {
