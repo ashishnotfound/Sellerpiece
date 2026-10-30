@@ -1,8 +1,8 @@
 {
-  "at": "2026-10-30T08:17:56.042Z",
+  "at": "2026-10-30T08:23:33.114Z",
   "phase": "R4.0A signup admission explanation",
   "baseline": "74e7bb160aca9625eb6f3187ee303dc008e112c1",
-  "status": "LOCAL VERIFICATION PASSED; staging delivery recorded separately",
+  "status": "IMPLEMENTED, PUSHED AND DEPLOYED TO EXISTING STAGING; GENUINE INBOX ACCEPTANCE PENDING",
   "repository": "https://github.com/ashishnotfound/Sellerpiece",
   "branch": "codex/r4-0a-owner-amazon",
   "projectId": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
@@ -20,7 +20,8 @@
     "historical403Requests": 10,
     "historicalLogsScope": "Request records do not identify email/response body; controlled reproduction and source distinguish the guard.",
     "allowlistsUnchanged": true,
-    "noAccountCreated": true
+    "noAccountCreated": true,
+    "postDeploymentTestingAddressRemainsDenied": true
   },
   "verification": {
     "automated": {
@@ -45,7 +46,14 @@
       "critical": 0,
       "total": 0
     },
-    "secretScan": "reports/r40a-signup-secret-scan.json"
+    "secretScan": "reports/r40a-signup-secret-scan.json",
+    "hosted": [
+      "reports/r40a-signup-hosted-actual.json",
+      "reports/r40a-signup-hosted-signup-actual.json",
+      "reports/r40a-signup-hosted-alias.json",
+      "reports/r40a-signup-hosted-signup-alias.json"
+    ],
+    "denialLogging": "reports/r40a-signup-denial-observability.json"
   },
   "retainedAttempts": [
     "reports/r40a-signup/attempts/protocol-red.log",
@@ -64,5 +72,46 @@
   },
   "pending": "A genuine fresh account inbox/automatic session/onboarding test requires explicit exact-address admission at both gates and supported mail delivery. No synthetic or admin-created owner acceptance.",
   "delivery": "reports/r40a-signup-deployment.json",
-  "logNormalization": "UTF-8 LF; trailing whitespace removed. Original local captures retained; failed outcomes and assertions unchanged."
+  "logNormalization": "UTF-8 LF; trailing whitespace removed. Original local captures retained; failed outcomes and assertions unchanged.",
+  "runtimeSha": "d8f01597b33faad704a2bce50d51aee2a00178cd",
+  "deploymentId": "dpl_8u9vchK2tmyFLtMvqeLavPW1vzuF",
+  "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "runtimeArtifacts": [
+    {
+      "path": "server/staging.ts",
+      "bytes": 2292,
+      "sha256": "3c313a420454c106fff8bf825d94e0f130abca5189c41905562c01287f7977ba"
+    },
+    {
+      "path": "server/sessions.ts",
+      "bytes": 18678,
+      "sha256": "bb08267f017a1ed3393d6bf2f5547d8dfa3a3c551e2de6ed41f7f8b245a5b5c6"
+    },
+    {
+      "path": "server/app.ts",
+      "bytes": 13755,
+      "sha256": "46840f2b84618a2f64392fd8db8078089b5bfebc841c860f6a1cc9a11d514878"
+    },
+    {
+      "path": "src/pages/PublicSite.tsx",
+      "bytes": 21956,
+      "sha256": "19b16f207609607ed15f09ac909cd58685f0872daeb4263f691e5f28226b9ff2"
+    },
+    {
+      "path": "tests/signup-flow-http.test.ts",
+      "bytes": 9331,
+      "sha256": "e98ce9da464366119f4c659a3c7f9b1872cf6b5e4488bc85c637f9e5acbc0aab"
+    },
+    {
+      "path": "tests/e2e/signup-admission.spec.ts",
+      "bytes": 2626,
+      "sha256": "31e9346bbc9e0431fc03f1d85bc0767a80116bc9531856b2c0d3eed22b95952a"
+    },
+    {
+      "path": "scripts/verify-r40a-signup-hosted.ts",
+      "bytes": 4264,
+      "sha256": "d2312fd25694d68db094887ead9e1c3ad7d1796bb3068c4a192f50425bf3e533"
+    }
+  ],
+  "artifactHashNormalization": "UTF-8 LF from the exact deployed Git source, not the subsequent evidence-only commit"
 }

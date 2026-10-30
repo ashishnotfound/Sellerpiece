@@ -1,0 +1,72 @@
+{
+  "at": "2026-10-30T08:20:17.685Z",
+  "passed": true,
+  "url": "https://sellerpiece-staging-gubuzomn3-reyostore9-9227s-projects.vercel.app",
+  "project": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+  "deploymentId": "dpl_8u9vchK2tmyFLtMvqeLavPW1vzuF",
+  "gitSha": "d8f01597b33faad704a2bce50d51aee2a00178cd",
+  "gitRef": "codex/r4-0a-owner-amazon",
+  "target": "staging",
+  "frontendEntry": "/assets/index-COIkPOTS.js",
+  "checks": [
+    {
+      "path": "/signup",
+      "status": 200
+    },
+    {
+      "path": "/verify-email",
+      "status": 200
+    },
+    {
+      "path": "/connect-amazon",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/config",
+      "status": 200
+    },
+    {
+      "path": "/api/account/session",
+      "status": 401
+    },
+    {
+      "path": "/api/live/workspace",
+      "status": 401
+    },
+    {
+      "path": "/api/live/amazon/private/status",
+      "status": 401
+    },
+    {
+      "path": "/api/live/amazon/private/connect",
+      "status": 401
+    },
+    {
+      "path": "/api/auth/exchange",
+      "status": 400
+    },
+    {
+      "path": "/api/admin/status",
+      "status": 403
+    },
+    {
+      "path": "/api/auth/signup",
+      "status": 403
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 403
+    },
+    {
+      "path": "/api/account/onboarding",
+      "status": 403
+    }
+  ],
+  "ownerAcceptanceVerified": false,
+  "liveAmazonVerified": false,
+  "scope": "Public entry and denied-access checks only. No real signup, owner session, Amazon request, import or worker."
+}

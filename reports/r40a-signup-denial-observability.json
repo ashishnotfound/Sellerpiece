@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-30T08:23:01.097Z",
+  "deploymentId": "dpl_8u9vchK2tmyFLtMvqeLavPW1vzuF",
+  "scope": "Allowlisted gate/code fields only; no emails, origins, credentials or request bodies retained.",
+  "gates": [
+    {
+      "gate": "sameOrigin",
+      "code": "ORIGIN_NOT_ALLOWED"
+    },
+    {
+      "gate": "assertStagingEmail",
+      "code": "STAGING_EMAIL_NOT_ADMITTED"
+    },
+    {
+      "gate": "sameOrigin",
+      "code": "ORIGIN_NOT_ALLOWED"
+    },
+    {
+      "gate": "assertStagingEmail",
+      "code": "STAGING_EMAIL_NOT_ADMITTED"
+    },
+    {
+      "gate": "assertStagingEmail",
+      "code": "STAGING_EMAIL_NOT_ADMITTED"
+    },
+    {
+      "gate": "sameOrigin",
+      "code": "ORIGIN_NOT_ALLOWED"
+    },
+    {
+      "gate": "assertStagingEmail",
+      "code": "STAGING_EMAIL_NOT_ADMITTED"
+    },
+    {
+      "gate": "assertStagingEmail",
+      "code": "STAGING_EMAIL_NOT_ADMITTED"
+    }
+  ]
+}

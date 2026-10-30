@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-30T08:21:28.618Z",
+  "projectId": "prj_hsOvmCBoFrjjlsCWCSpuWwrtQvGz",
+  "teamId": "team_iNcQ5N0Y2shi0LXRT5QH9lB9",
+  "id": "dpl_8u9vchK2tmyFLtMvqeLavPW1vzuF",
+  "target": "staging",
+  "runtimeEnvironment": "preview",
+  "sourceSha": "d8f01597b33faad704a2bce50d51aee2a00178cd",
+  "branch": "codex/r4-0a-owner-amazon",
+  "url": "https://sellerpiece-staging-gubuzomn3-reyostore9-9227s-projects.vercel.app",
+  "stableUrl": "https://sellerpiece-r34-private-reyostore9.vercel.app",
+  "readyState": "READY",
+  "previousDeployment": "dpl_GrPBX7G1eB2Ns1kTD6uasMi8QWQW",
+  "checks": [
+    "reports/r40a-signup-hosted-actual.json",
+    "reports/r40a-signup-hosted-signup-actual.json",
+    "reports/r40a-signup-hosted-alias.json",
+    "reports/r40a-signup-hosted-signup-alias.json"
+  ],
+  "ownerAcceptanceVerified": false,
+  "realInboxSignupVerified": false,
+  "admissionExpanded": false,
+  "coreChanged": false,
+  "devAChanged": false
+}
