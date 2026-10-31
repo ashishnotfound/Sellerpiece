@@ -58,7 +58,7 @@ function WorkspaceRoot() {
   return (
     <div className="startup">
       <div className="startup-card">
-        <h1>ledgerboard</h1>
+        <h1>SellerPiece</h1>
         {loading ? (
           <>
             <p>Loading your workspace…</p>
