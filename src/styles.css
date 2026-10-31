@@ -2124,8 +2124,8 @@ th,
   position: relative;
   border-radius: 10px;
   border: 1px solid #ffe0bf;
-  background: #fff2df;
-  color: #e66a37;
+  background: #edf5ff;
+  color: #176dd5;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -.08em;
@@ -2160,7 +2160,7 @@ th,
   font-weight: 700;
   letter-spacing: -.065em;
 }
-.sellerpiece-wordmark span { color: #247eac; }
+.sellerpiece-wordmark span { color: #1e7fea; }
 .brand small {
   align-self: center;
   font-size: 7px;
