@@ -6,8 +6,9 @@ test("dashboard filters, views and product drilldown", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/demo");
   await expect(
-    page.getByRole("heading", { name: "Dashboard", exact: true }),
+    page.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Tiles", exact: true }).click();
   await page.getByRole("button", { name: "More", exact: true }).first().click();
   await expect(page.getByText("Non-recoverable taxes").first()).toBeVisible();
   await page.getByRole("button", { name: "Less", exact: true }).click();
@@ -110,7 +111,7 @@ test("responsive layouts and accessibility", async ({ page }) => {
   await mkdir("artifacts/screenshots", { recursive: true });
   await page.goto("/demo");
   await expect(
-    page.getByRole("heading", { name: "Dashboard", exact: true }),
+    page.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
   for (const width of [1440, 1024, 768, 320]) {
     await page.setViewportSize({ width, height: 900 });
