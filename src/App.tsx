@@ -172,11 +172,14 @@ export default function App() {
         />
       )}
       <aside className={"sidebar " + (menu ? "open" : "")}>
-        <div className="brand">
-          <span>
-            <BarChart3 size={22} />
+        <div className="brand" aria-label="SellerPiece">
+          <span className="sellerpiece-brand-mark" aria-hidden="true">
+            P
           </span>
-          ledgerboard<small>BETA</small>
+          <span className="sellerpiece-wordmark">
+            Seller<span>Piece</span>
+          </span>
+          <small>PRIVATE BETA</small>
         </div>
         <div className="workspace-label">
           <span className="workspace-avatar">DB</span>
@@ -367,7 +370,7 @@ export default function App() {
           )}
         </main>
         <footer className="app-footer">
-          <span>Ledgerboard · Independent Amazon seller analytics</span>
+          <span>SellerPiece · Independent Amazon seller analytics</span>
           <span>
             <CalendarClock size={12} />
             {workspace.mode === "fixture"
@@ -400,9 +403,9 @@ export default function App() {
       {help && (
         <Modal title="About this workspace" onClose={() => setHelp(false)}>
           <p>
-            Ledgerboard is an independent seller analytics application built
-            from publicly observable workflows. It is not affiliated with
-            Sellerboard.
+            SellerPiece is an independent seller-management workspace
+            for authorized Amazon marketplace accounts. It is not affiliated
+            with Amazon.
           </p>
           <h3>Explore the dashboard</h3>
           <p>
@@ -417,14 +420,10 @@ export default function App() {
             the project README and feature matrix for setup and remaining parity
             gaps.
           </p>
-          <a
-            href="https://help.sellerboard.com/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-button"
-          >
-            Public reference documentation ↗
-          </a>
+          <p>
+            Private staging remains read-only for Amazon imports. Visit
+            Settings → Connections to review authorization and dataset status.
+          </p>
         </Modal>
       )}
     </div>
