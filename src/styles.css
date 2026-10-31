@@ -2095,3 +2095,146 @@ th,
   color: #244264;
   cursor: pointer;
 }
+
+
+/* SellerPiece UI exploration R1: legibility and branded navigation.
+   These changes intentionally preserve navigation IDs, routes, data gates,
+   Amazon provenance warnings, and all existing business workflows.
+   Dashboard layout experiments are isolated from production until selected. */
+:root {
+  --blue: #267eac;
+  --border: #e2e8e7;
+  --muted: #657673;
+  color: #24332f;
+  background: #f7f8f7;
+}
+.brand {
+  height: 72px;
+  gap: 9px;
+  color: #1c302d;
+  padding: 0 18px;
+  font-size: 20px;
+}
+.brand > .sellerpiece-brand-mark {
+  height: 35px;
+  width: 35px;
+  min-width: 35px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid #ffe0bf;
+  background: #fff2df;
+  color: #e66a37;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.08em;
+}
+.sellerpiece-brand-mark::before {
+  position: absolute;
+  content: "";
+  width: 18px;
+  height: 6px;
+  top: 3px;
+  left: 8px;
+  background: #ffc052;
+  border-radius: 85% 85% 18% 18%;
+  transform: rotate(-14deg);
+}
+.sellerpiece-brand-mark::after {
+  position: absolute;
+  content: "";
+  width: 24px;
+  height: 3px;
+  top: 9px;
+  left: 5px;
+  background: #ef8039;
+  border-radius: 4px;
+  transform: rotate(-14deg);
+}
+.brand > .sellerpiece-wordmark {
+  display: inline-block;
+  color: #172b2c;
+  font-size: 19px;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: -.065em;
+}
+.sellerpiece-wordmark span { color: #247eac; }
+.brand small {
+  align-self: center;
+  font-size: 7px;
+  padding: 3px 4px;
+  margin-left: auto;
+  background: #eaf4f3;
+  color: #567f7e;
+  letter-spacing: .03em;
+}
+.sidebar { background: #fff; }
+.workspace-label {
+  background: #f7faf9;
+  margin: 16px 12px 10px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.workspace-label strong { font-size: 12px; }
+.workspace-label small { font-size: 11px; }
+.workspace-avatar {
+  border-radius: 9px;
+  height: 34px;
+  width: 34px;
+  flex-basis: 34px;
+  background: #e6f2ee;
+  color: #31755f;
+  font-size: 11px;
+}
+.nav-group {
+  font-size: 10px;
+  letter-spacing: .11em;
+  margin: 17px 12px 8px;
+  color: #7b8884;
+}
+.nav-item {
+  font-size: 13px;
+  padding: 11px 12px;
+  margin: 2px 0;
+  border-radius: 9px;
+  color: #566460;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.nav-item:hover { background: #f2f7f5; color: #23463b; }
+.nav-item.active {
+  background: #e5f3ee;
+  color: #1c795c;
+  font-weight: 700;
+}
+.topbar {
+  background: #fff;
+  border-bottom-color: var(--border);
+}
+.topbar h1 {
+  font-size: 20px;
+  letter-spacing: -.045em;
+  font-weight: 700;
+  color: #1c302d;
+}
+.view-tabs button { font-size: 12px; }
+.account-button { font-size: 12px; }
+.sidebar-bottom button { font-size: 12px; }
+.sidebar-bottom > span { font-size: 11px; }
+.sidebar-bottom small { font-size: 10px; }
+.topbar .icon-button:hover,
+.sidebar-bottom button:hover { color: #237c9b; }
+@media (min-width: 901px) {
+  .sidebar { width: 236px; flex-basis: 236px; }
+  .app-main { margin-left: 236px; }
+}
+@media (max-width: 1080px) and (min-width: 901px) {
+  .brand small { display: none; }
+  .topbar { gap: 14px; }
+  .view-tabs { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-item { transition: none; }
+}
