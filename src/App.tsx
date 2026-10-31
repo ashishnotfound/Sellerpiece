@@ -80,6 +80,7 @@ const nav = [
   { name: "Research", icon: Activity, group: "RESEARCH" },
 ];
 const views = [
+  { name: "Overview", icon: LayoutDashboard },
   { name: "Tiles", icon: Grid2X2 },
   { name: "Chart", icon: Activity },
   { name: "P&L", icon: Table2 },
@@ -119,7 +120,7 @@ export default function App() {
       ? decodeURIComponent(window.location.hash.slice(1))
       : "Dashboard",
   );
-  const [view, setView] = useState<DashboardView>("Tiles");
+  const [view, setView] = useState<DashboardView>("Overview");
   const [automationModule, setAutomationModule] = useState<Awaited<
     ReturnType<typeof loadAutomationWorkspace>
   > | null>(null);
@@ -203,7 +204,7 @@ export default function App() {
                 onClick={() => setMenu(false)}
               >
                 <item.icon size={17} />
-                <span>{item.name}</span>
+                <span>{item.name === "Dashboard" ? "Overview" : item.name}</span>
                 {item.name === "Dashboard" && <ChevronDown size={12} />}
               </a>
             </div>
@@ -231,7 +232,7 @@ export default function App() {
           >
             <Menu size={20} />
           </button>
-          <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
+          <h1>{page === "Dashboard" ? "Overview" : page === "Returns" ? "Returns & refunds" : page}</h1>
           {page === "Dashboard" && (
             <nav className="view-tabs" aria-label="Dashboard views">
               {views.map((v) => (
@@ -409,7 +410,7 @@ export default function App() {
           </p>
           <h3>Explore the dashboard</h3>
           <p>
-            Choose Tiles, Chart, P&L or Trends. Apply a date range, marketplace,
+            Choose Overview, Tiles, Chart, P&L or Trends. Apply a date range, marketplace,
             currency or product filter. Select a product to inspect
             profitability and edit its cost. Exports include the active filters.
           </p>
