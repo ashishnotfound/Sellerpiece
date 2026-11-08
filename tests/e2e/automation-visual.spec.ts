@@ -34,3 +34,25 @@ test("repricer and PPC workflows remain usable during the SellerPiece shell rede
     await page.setViewportSize({ width: 1440, height: 900 });
   }
 });
+
+test("repricer bulk actions wait for an in-flight simulation refresh", async ({ page }) => {
+  let releaseRefresh = () => {};
+  const refreshHeld = new Promise<void>((resolve) => { releaseRefresh = resolve; });
+  await page.route("**/api/fixture/automation/actions", async (route) => {
+    if (route.request().postDataJSON()?.type === "seedSimulation") await refreshHeld;
+    await route.continue();
+  });
+  await page.goto("/#Repricer");
+  await page.getByLabel("Select ORG-GLASS-SET", { exact: true }).check();
+  const bulkEnable = page.getByRole("button", { name: "Bulk enable", exact: true });
+  const bulkDisable = page.getByRole("button", { name: "Bulk disable", exact: true });
+  await expect(bulkDisable).toBeEnabled();
+  try {
+    await page.getByRole("button", { name: "Refresh simulation observations & assumptions" }).click();
+    await expect(bulkEnable).toBeDisabled();
+    await expect(bulkDisable).toBeDisabled();
+  } finally {
+    releaseRefresh();
+  }
+  await expect(bulkDisable).toBeEnabled();
+});
