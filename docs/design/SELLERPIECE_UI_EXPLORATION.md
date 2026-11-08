@@ -1,6 +1,6 @@
 # SellerPiece interface exploration · R1
 
-Status: **01 · Precision selected by the owner**. Precision is now wired into the branch's actual Dashboard, still pending build/test/hosted review before merge.
+Status: **01 · Precision selected by the owner**. Precision is wired into the source branch's actual Dashboard and passed local engineering checks on 8 November 2026. Hosted/owner review and final logo approval remain pending before merge or deployment.
 
 ## Objective
 Replace the recognizable Sellerboard-inspired layout with a distinctive SellerPiece visual system. Visual direction: Ramp's presentation ambition + Raycast's low-latency interaction standards + Impeccable's design discipline. References are for principles, **not** replication.
@@ -27,15 +27,15 @@ The owner selected **Precision (01)**. The browser-review prototype is a separat
 
 ## Acceptance checklist before a production rollout
 - [x] Owner chose 01 · Precision for the app shell/dashboard direction.
-- Define design tokens in one system (type scale, spacing, surfaces, accent, motion, contrast).
+- [x] Define shared semantic tokens for type, spacing, surfaces, accent, motion and contrast in `src/styles.css`; apply them through `src/precision-system.css` and the overview stylesheet.
 - [x] Implement the Precision overview using **existing** workspace models and finance functions; no demo financial constants.
-- [ ] Run and visually approve the actual React implementation in a browser, including real fixture and provisional Amazon states.
-- All existing dashboard views remain accessible during migration and data completeness gates still apply.
-- Keyboard support, search, filters and dialogs verified in browser.
-- Test viewport widths 320, 390, 768, 1024, 1440 and reduced motion.
-- Check fixtures vs real import behavior, empty states and large catalog responsiveness.
-- Run repository `npm run build`, `npm test`, `npm run lint` and relevant Playwright E2E suites before merge.
-- Confirm user-facing brand text and accessibility labels are SellerPiece.
+- [ ] Obtain owner visual approval of the actual React implementation and genuine live/owner acceptance; local fixture and provisional-import engineering checks pass.
+- [x] Keep all existing dashboard views accessible and retain data completeness gates.
+- [x] Verify keyboard route search, filters, dialogs and navigation in browser tests.
+- [x] Check 320, 390, 768, 1024 and 1440px layouts; honor reduced motion.
+- [x] Check fixture/provisional behavior, empty states and large local listing workflows in engineering tests. Genuine seller reconciliation remains pending.
+- [x] Run repository lint, unit, build and full Playwright suites; see `TEST_RESULTS.md`.
+- [x] Use SellerPiece on visible source-branch surfaces and labels; the final approved logo asset remains unavailable.
 
 ## Current branch scope
-Changes now include the approved Precision overview as the default dashboard view, more readable SellerPiece app chrome, existing live filters, existing product table and functional links to live workspaces. Legacy dashboard views remain available. Backend and SP-API code are unchanged. The approved logo image still needs a separate production-quality vector asset.
+Changes now include the approved Precision overview as the default dashboard view, a grouped SellerPiece shell, real Ctrl/⌘+K route search, shared tokens across existing workspaces, existing filters/product table, public-site and export rebranding, and local email-template copy. Legacy dashboard views remain available. Backend and SP-API code are unchanged. The approved logo image still needs a separate production-quality vector asset.

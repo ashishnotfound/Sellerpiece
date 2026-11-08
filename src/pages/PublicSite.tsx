@@ -25,8 +25,8 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </a>
       <header className="site-header">
         <a className="site-brand" href="/">
-          <ChartNoAxesCombined size={26} />
-          SellerLayer<span>for Amazon sellers</span>
+          <span className="sellerpiece-brand-mark" aria-hidden="true">P</span>
+          SellerPiece<span>for Amazon sellers</span>
         </a>
         <nav aria-label="Website">
           <a href="/features">Features</a>
@@ -41,7 +41,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <main id="site-main">{children}</main>
       <footer className="site-footer">
         <a className="site-brand" href="/">
-          SellerLayer
+          SellerPiece
         </a>
         <p>Clear numbers. Considered decisions.</p>
         <div>
@@ -103,8 +103,8 @@ export function PublicSite() {
               <a href="/features">Explore the workspace →</a>
             </div>
             <p className="site-note">
-              Free development access. No administrator approval or payment
-              details required.
+              Private preview access is invitation-only. Email verification and
+              workspace approval are required.
             </p>
           </div>
           <div
@@ -112,7 +112,7 @@ export function PublicSite() {
             aria-label="Illustrative product preview"
           >
             <div className="preview-top">
-              SellerLayer <span>ILLUSTRATIVE PREVIEW</span>
+              SellerPiece <span>ILLUSTRATIVE PREVIEW</span>
             </div>
             <div className="preview-title">
               Your business at a glance<span>This month</span>
@@ -158,8 +158,8 @@ export function PublicSite() {
           <div>
             <h2>Start with your own workspace.</h2>
             <p>
-              Verified accounts receive a separate, empty workspace. Import your
-              own records after verifying your email.
+              Invited, verified accounts receive a separate workspace after
+              approval. Import your own records when access is ready.
             </p>
           </div>
           <a className="site-button" href="/signup">
@@ -206,7 +206,7 @@ export function PublicSite() {
     "/about": [
       "Built for a considered seller business.",
       [
-        "SellerLayer is an independent Amazon seller management platform in private testing. It brings financial analysis, inventory, pricing plans and advertising review into one workspace.",
+        "SellerPiece is an independent Amazon seller management platform in private testing. It brings financial analysis, inventory, pricing plans and advertising review into one workspace.",
         "We are developing the platform around transparent calculations, separate seller data and deliberate approvals. We do not claim approved public Amazon integration while developer registration is under review.",
       ],
     ],
@@ -221,7 +221,7 @@ export function PublicSite() {
       "Privacy policy — testing template",
       [
         "This editable policy is a draft for private testing. The operator must supply its legal identity, contact details, jurisdiction and retention periods before public release.",
-        "SellerLayer processes account details and seller records provided by users to operate their workspace. Authentication and application records are stored in Supabase. Seller workspaces are isolated by database access policies.",
+        "SellerPiece processes account details and seller records provided by users to operate their workspace. Authentication and application records are stored in Supabase. Seller workspaces are isolated by database access policies.",
         "Live Amazon authorizations are unavailable until independently verified. Requests to access or delete testing data should use the operator contact provided with your invitation.",
       ],
     ],

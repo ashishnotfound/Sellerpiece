@@ -15,6 +15,7 @@ import {
   Plus as PlusListing,
   Receipt,
   RotateCcw,
+  Search,
   Settings as SettingsIcon,
   ShoppingCart,
   Table2,
@@ -28,6 +29,7 @@ import { config } from "./api";
 import { Filters } from "./components/Filters";
 import { ProductsTable } from "./components/ProductsTable";
 import { Modal } from "./components/Shared";
+import { CommandPalette } from "./components/CommandPalette";
 import { Dashboard, type DashboardView } from "./pages/Dashboard";
 import { Orders } from "./pages/Orders";
 import { Inventory } from "./pages/Inventory";
@@ -59,25 +61,25 @@ const loadAutomationWorkspace = () =>
   }));
 const AutomationWorkspace = lazy(loadAutomationWorkspace);
 const nav = [
-  { name: "Dashboard", icon: LayoutDashboard, group: "ANALYTICS" },
-  { name: "Products", icon: Package },
+  { name: "Dashboard", icon: LayoutDashboard, group: "OVERVIEW" },
+  { name: "Products", icon: Package, group: "OPERATIONS" },
   { name: "Orders", icon: ShoppingCart },
-  { name: "Advertising", icon: TrendingUp },
-  { name: "Repricer", icon: TrendingUp },
-  { name: "PPC Manager", icon: BarChart3 },
-  { name: "PPC Automation", icon: SettingsIcon },
-  { name: "Inventory", icon: Boxes, group: "OPERATIONS" },
   { name: "Returns", icon: RotateCcw },
-  { name: "Expenses", icon: Wallet },
-  { name: "Cashflow", icon: Wallet },
-  { name: "Reports", icon: Receipt },
-  { name: "Alerts", icon: Bell },
+  { name: "Inventory", icon: Boxes },
   { name: "Listing Manager", icon: Package, group: "LISTINGS" },
   { name: "Create Listing", icon: PlusListing },
   { name: "Bulk Jobs", icon: Package },
   { name: "Local Bulk Builder", icon: Package },
-  { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
   { name: "Research", icon: Activity, group: "RESEARCH" },
+  { name: "Advertising", icon: TrendingUp, group: "OPTIMIZATION" },
+  { name: "PPC Manager", icon: BarChart3 },
+  { name: "PPC Automation", icon: SettingsIcon },
+  { name: "Repricer", icon: TrendingUp },
+  { name: "Expenses", icon: Wallet, group: "FINANCE" },
+  { name: "Cashflow", icon: Wallet },
+  { name: "Reports", icon: Receipt },
+  { name: "Alerts", icon: Bell, group: "WORKSPACE" },
+  { name: "Settings", icon: SettingsIcon },
 ];
 const views = [
   { name: "Overview", icon: LayoutDashboard },
@@ -147,6 +149,17 @@ export default function App() {
     page === "Research";
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   useEffect(() => {
     const change = () => {
       const name = decodeURIComponent(window.location.hash.slice(1));
@@ -204,7 +217,7 @@ export default function App() {
                 onClick={() => setMenu(false)}
               >
                 <item.icon size={17} />
-                <span>{item.name === "Dashboard" ? "Overview" : item.name}</span>
+                <span>{item.name}</span>
                 {item.name === "Dashboard" && <ChevronDown size={12} />}
               </a>
             </div>
@@ -232,7 +245,7 @@ export default function App() {
           >
             <Menu size={20} />
           </button>
-          <h1>{page === "Dashboard" ? "Overview" : page === "Returns" ? "Returns & refunds" : page}</h1>
+          <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
           {page === "Dashboard" && (
             <nav className="view-tabs" aria-label="Dashboard views">
               {views.map((v) => (
@@ -249,6 +262,11 @@ export default function App() {
             </nav>
           )}
           <div className="topbar-right">
+            <button className="command-trigger" aria-label="Search pages" onClick={() => setCommandOpen(true)}>
+              <Search size={16} aria-hidden="true" />
+              <span>Search pages</span>
+              <kbd>Ctrl K</kbd>
+            </button>
             <button
               className="icon-button help-icon"
               aria-label="Help"
@@ -426,6 +444,13 @@ export default function App() {
             Settings → Connections to review authorization and dataset status.
           </p>
         </Modal>
+      )}
+      {commandOpen && (
+        <CommandPalette
+          pages={nav}
+          onNavigate={navigate}
+          onClose={() => setCommandOpen(false)}
+        />
       )}
     </div>
   );

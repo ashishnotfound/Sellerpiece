@@ -5,7 +5,7 @@ test("approved Precision overview renders recorded data, provenance and working 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/demo");
-  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "A clearer view of your business." })).toBeVisible();
   await expect(page.getByText("Representative fixture data. Not connected to Amazon.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recorded sales" })).toBeVisible();
@@ -29,4 +29,15 @@ test("legacy financial views remain reachable while visual baselines are reappro
   await expect(page.getByLabel("Chart metric")).toBeVisible();
   await page.getByRole("button", { name: "P&L", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Profit & loss" })).toBeVisible();
+});
+
+test("command navigation finds and opens an existing workspace", async ({ page }) => {
+  await page.goto("/demo");
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog", { name: "Navigate SellerPiece" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Find a workspace" }).fill("research");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#Research$/);
+  await expect(page.getByRole("heading", { name: "Research", exact: true }).first()).toBeVisible();
 });

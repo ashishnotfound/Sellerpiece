@@ -1,4 +1,12 @@
-# Test results — updated 29 October 2026
+# Test results — updated 8 November 2026
+
+## Precision UI branch — 8 November 2026
+
+On `design/sellerpiece-ui-exploration`, `npm run lint` passed, `npm test -- --maxWorkers=1` passed **562 tests / 83 files**, `npm run build` passed, and a fresh `npm run test:e2e` passed **81/81** in 6.3 minutes. No tests were skipped or assertions weakened to obtain this result. The full Playwright run used fresh isolated `server:test` and `dev:test` processes managed by Playwright; it did not start `server/index.ts` or the bulk worker.
+
+Additional browser inspection checked all 19 application routes at 1440, 1024, 768, 390 and 320px for horizontal overflow, and sampled axe WCAG A/AA at desktop and mobile. Public pages were checked at 1440, 390 and 320px. The resulting brand, navigation, and mobile overflow findings were fixed. Browser screenshots are in ignored `artifacts/screenshots/` and are review artifacts, not portable test evidence. The existing E2E suite covers dashboard filters/chart grouping, table actions and exports, module routes, keyboard command navigation, cashflow/reports, listing recovery, repricer/PPC simulation safety, and R4.0A provisional Amazon profitability suppression. The negative-input test intentionally creates an invalid minor-unit record and verifies a recoverable error screen; its console error is expected.
+
+Retained failed attempt: a full E2E invocation was started while manually launched fixture servers held state from prior targeted runs. Duplicate target/settlement records caused timeouts. Those servers were stopped; the fresh complete run then passed. This failure does not indicate a production backend regression, and it is not erased from the working record. These checks do not establish actual owner acceptance, Amazon authorization, seller financial reconciliation, production readiness, or the final logo approval.
 
 ## R4.0A FBM/Easy Ship inventory correction — 29 October 2026
 

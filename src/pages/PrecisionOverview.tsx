@@ -70,6 +70,7 @@ export function PrecisionOverview() {
   const sourceDescription = isFixture
     ? "Representative fixture data. Not connected to Amazon."
     : "Recorded workspace data only. Completeness and settlement are not guaranteed.";
+  const lastSync = workspace.quality?.lastSync;
   const metrics = [
     {
       name: "Recorded sales",
@@ -114,6 +115,11 @@ export function PrecisionOverview() {
       <div className="precision-provenance" role="status">
         <span className="precision-source-dot" aria-hidden="true" />
         <span>{sourceDescription}</span>
+        {!isFixture && lastSync && (
+          <span className="precision-freshness">
+            Last import: {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(lastSync))}
+          </span>
+        )}
         <span className="precision-source-currency">{filter.currency} · {filter.marketplace === "all" ? "All selected marketplaces" : "Amazon " + filter.marketplace}</span>
       </div>
 

@@ -1,12 +1,12 @@
 /* Precision Overview: real workspace data, deliberately scoped styles.
    Original SellerPiece presentation, independent of legacy Sellerboard tiles. */
 .precision-overview {
-  --precision-ink: #1b2b26;
-  --precision-text: #54645c;
-  --precision-muted: #77867d;
-  --precision-line: #e2e8e2;
-  --precision-green: #177e5d;
-  --precision-soft: #e5f4eb;
+  --precision-ink: var(--sp-ink);
+  --precision-text: var(--sp-body);
+  --precision-muted: var(--sp-muted);
+  --precision-line: var(--sp-border);
+  --precision-green: var(--sp-accent);
+  --precision-soft: var(--sp-accent-soft);
   color: var(--precision-ink);
   min-width: 0;
 }
@@ -21,7 +21,7 @@
   display: inline-block;
   margin-bottom: 8px;
   color: var(--precision-green);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .14em;
 }
@@ -34,7 +34,7 @@
 .precision-intro p {
   margin-top: 8px;
   color: var(--precision-muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
 .precision-period,
@@ -47,7 +47,7 @@
   border: 1px solid var(--precision-line);
   border-radius: 999px;
   padding: 6px 11px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: #536a5f;
   background: #fff;
@@ -59,8 +59,8 @@
   gap: 9px;
   margin: 0 0 16px;
   min-height: 24px;
-  color: #697870;
-  font-size: 12px;
+  color: var(--precision-muted);
+  font-size: 13px;
   line-height: 1.5;
 }
 .precision-source-dot {
@@ -72,7 +72,7 @@
 }
 .precision-source-currency {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
 }
 .precision-metrics {
   display: grid;
@@ -88,7 +88,7 @@
   background: white;
 }
 .precision-metric h3 {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #66796d;
   margin-bottom: 6px;
@@ -106,7 +106,7 @@
   color: #bc514f;
 }
 .precision-metric p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--precision-muted);
   margin-top: 5px;
@@ -132,13 +132,13 @@
   gap: 15px;
 }
 .precision-panel-heading h3 {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -.03em;
 }
 .precision-panel-heading p {
   color: var(--precision-muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   margin-top: 5px;
 }
@@ -154,7 +154,7 @@
 .precision-revenue-total span {
   display: inline-block;
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--precision-muted);
 }
 .precision-chart {
@@ -176,18 +176,18 @@
   padding: 24px;
 }
 .precision-no-chart strong {
-  font-size: 13px;
+  font-size: 16px;
 }
 .precision-no-chart span {
-  color: #77877d;
-  font-size: 12px;
+  color: var(--precision-muted);
+  font-size: 14px;
   max-width: 340px;
   line-height: 1.5;
 }
 .precision-accessible-data {
   margin: 8px 0 0;
   color: #5c7467;
-  font-size: 12px;
+  font-size: 13px;
 }
 .precision-accessible-data summary {
   width: fit-content;
@@ -202,7 +202,7 @@
 .precision-trend-table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 .precision-trend-table th,
 .precision-trend-table td {
@@ -251,14 +251,14 @@
 .precision-action-text strong {
   display: block;
   color: #26392f;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .precision-action-text small {
   display: block;
   margin-top: 2px;
-  color: #74847a;
-  font-size: 11px;
+  color: var(--precision-muted);
+  font-size: 12px;
   line-height: 1.55;
 }
 .precision-action-arrow { color: #5c947d; flex-shrink: 0; }
@@ -269,7 +269,7 @@
   justify-content: space-between;
   gap: 10px;
   align-items: end;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--precision-muted);
 }
 .precision-source-footer strong {
@@ -287,7 +287,7 @@
   min-height: 65px;
 }
 .precision-products .panel-heading h2 {
-  font-size: 16px;
+  font-size: 18px;
   letter-spacing: -.02em;
   color: var(--precision-ink);
 }
@@ -296,14 +296,14 @@
   background: #edf6f0;
   color: #477865;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .precision-products .products-panel table th,
 .precision-products .products-panel table td {
-  font-size: 12px;
+  font-size: 13px;
 }
 .precision-products .table-footer {
-  font-size: 11px;
+  font-size: 12px;
 }
 @media (max-width: 1279px) {
   .precision-main-grid { grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr); }
@@ -328,7 +328,7 @@
   .precision-action { align-items: center; }
   .precision-source-footer { align-items: start; }
   .precision-products .products-panel table th,
-  .precision-products .products-panel table td { font-size: 12px; }
+  .precision-products .products-panel table td { font-size: 13px; }
   .precision-source-currency { margin-left: 0; }
 }
 @media (max-width: 370px) {

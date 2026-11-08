@@ -5,14 +5,14 @@ import {
   emailDefinitions,
 } from "../scripts/build-auth-emails";
 
-describe("SellerLayer authentication emails", () => {
+describe("SellerPiece authentication emails", () => {
   it("ships five editable emails with compatible layouts, security copy and fallback links", async () => {
     for (const definition of emailDefinitions) {
       const html = await readFile(
         `supabase/templates/${definition.file}`,
         "utf8",
       );
-      expect(html).toContain("SellerLayer");
+      expect(html).toContain("SellerPiece");
       expect(html).not.toMatch(/SellerPlus|Ledgerboard|<script|<form/i);
       expect(html).toMatch(/name="viewport"/);
       expect(html).toContain('role="presentation"');
@@ -40,7 +40,7 @@ describe("SellerLayer authentication emails", () => {
       emailDefinitions[0],
       'https://example.com/logo.png?x="&v=1',
     );
-    expect(html).toContain('alt="SellerLayer"');
+    expect(html).toContain('alt="SellerPiece"');
     expect(html).toContain("&quot;&amp;v=1");
   });
 });

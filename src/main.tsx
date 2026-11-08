@@ -11,6 +11,7 @@ import { WorkspaceProvider } from "./context";
 import { request, initialize, loadWorkspace } from "./api";
 import type { Workspace } from "./domain/types";
 import "./styles.css";
+import "./precision-system.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { createFixture } from "./domain/fixtures";
 import { VerifyEmail } from "./pages/VerifyEmail";

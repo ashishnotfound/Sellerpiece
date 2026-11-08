@@ -47,7 +47,7 @@ export function Modal({
     return () => el.close();
   }, []);
   return (
-    <dialog ref={ref} onCancel={onClose} className="modal">
+    <dialog ref={ref} onCancel={onClose} className="modal" aria-label={title}>
       <header>
         <h2>{title}</h2>
         <button
