@@ -1,23 +1,23 @@
-# Ledgerboard
+# SellerPiece
 
-An independent Amazon seller analytics application modeled on Sellerboard's public dashboard and documented workflows. **Usable local implementation; full feature parity and production acceptance remain incomplete.** No SellerPlus code, Sellerboard branding or proprietary assets are used.
+An independent Amazon seller platform for analytics, inventory, listings, research, advertising and guarded repricing. The owner-selected **Precision** interface is under review on `design/sellerpiece-ui-exploration`; full feature parity and production acceptance remain incomplete. Read `docs/DEVELOPMENT_HANDOFF.md` for the current runtime, safety boundaries and unfinished acceptance work. Older sections of this README retain historical implementation context.
 
 ## Run locally
 
-Requirements: Node.js 26 (the version tested here) and npm.
+Requirements: the repository-supported Node.js version and npm. For isolated fixture UI development, use the test entrypoints:
 
 ```powershell
 npm ci
-npm run server
+npm run server:test
 ```
 
 In a second terminal:
 
 ```powershell
-npm run dev
+npm run dev:test
 ```
 
-Open http://127.0.0.1:5173. The current working session already has both processes running.
+Open http://127.0.0.1:5174. `npm run server` and `npm start` use `server/index.ts`, which also starts a bulk worker; do not use them for read-only smoke checks.
 
 Fixture mode works without Supabase or Amazon credentials. It contains independent example products/orders in INR and USD, spanning July–October 2026. It persists edits in `data/fixture-workspace.json`; this is explicitly a fixture file, not a production database. Filter dates, marketplaces, currencies and products; switch dashboard views; inspect orders; edit period costs; add recurring/product-specific/amortized expenses; plan/receive purchase orders; inspect campaigns and download CSV reports. Fixture endpoints are disabled in live mode and limited to loopback connections.
 
@@ -25,7 +25,7 @@ Fixture mode works without Supabase or Amazon credentials. It contains independe
 
 The user's later authorization repurposed the existing `reyo-image-host` project, `owrztiubkhgfnsyiczzi`, after verified external backups and dependency checks. The local environment now uses this cloud backend in live mode. Old SellerPlus source stayed untouched; retired API/database credentials were replaced.
 
-Signup is open to everyone and provisions an empty owned workspace automatically. Email verification is required; no administrator approval is needed before onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. SellerLayer authentication templates are deployed. Gmail SMTP verification delivery and signup were confirmed by the controlled recipient. Recovery was requested successfully; completing the password-reset form and checking its security notification remain pending. See EMAIL_DELIVERY_GUIDE.md.
+Historical integration context: earlier development supported automatic owned-workspace provisioning, verified email and workspace switching. Current R4.0A Preview access is invitation-only and subject to server admission, confirmed Auth, membership and RLS; owner signup/inbox and Amazon acceptance remain pending. See `docs/DEVELOPMENT_HANDOFF.md`, `AUTHENTICATION_GUIDE.md` and `SUPABASE_INTEGRATION.md`. Source email-template rebranding on the Precision branch has not been deployed.
 
 A disposable local Supabase stack remains optional: install Docker, start it locally, apply the ordered migrations without live seeds and configure private credentials. The Auth trigger handles ownership/provisioning. Do not manually assign another user's workspace or reset the linked cloud database.
 
@@ -53,7 +53,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Unit/API/database tests use isolated fixtures and embedded PostgreSQL. Browser tests launch dedicated ports 5174/3002 and `.testdata/e2e-workspace.json`, leaving the app's fixture file alone. Local screenshot baselines are Windows/Chromium; the CI file uses Windows. The workflow file is supplied, but it has not run on GitHub.
+Unit/API/database tests use isolated fixtures and embedded PostgreSQL. Browser tests launch dedicated ports 5174/3002 and `.testdata/e2e-workspace.json`, leaving the app's fixture file alone. Local screenshot baselines are Windows/Chromium; the CI file uses Windows. See `TEST_RESULTS.md` and the current PR checks for actual results.
 
 Visual reference comparison:
 
@@ -62,7 +62,7 @@ npm run visual:capture
 npm run visual:compare -- artifacts/reference-comparison/reference-tiles.png artifacts/reference-comparison/local-tiles.png artifacts/reference-comparison/diff
 ```
 
-Download the three public analysis-only images listed in `DESIGN_SYSTEM.md` to `docs/reference` first if the workspace has no local copies. Baselines in `tests/e2e` are the local app's regression checks, not proof of Sellerboard visual parity. See `TEST_RESULTS.md` for actual runs and limits.
+The commands above are a legacy reference-comparison workflow. Current Precision review uses actual application screenshots and workflow checks. Baselines in `tests/e2e` are local app regression checks; see `TEST_RESULTS.md` for actual runs and limits.
 
 ## Deployment and recovery
 

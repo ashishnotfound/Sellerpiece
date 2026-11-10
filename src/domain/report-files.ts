@@ -2,7 +2,7 @@ import type { ReportData } from "./reports";
 export async function xlsxReport(report: ReportData): Promise<Uint8Array> {
   const Excel = (await import("exceljs")).default;
   const book = new Excel.Workbook();
-  book.creator = "Ledgerboard";
+  book.creator = "SellerPiece";
   const sheet = book.addWorksheet("Report");
   sheet.columns = report.headers.map((header) => ({
     header,
@@ -65,7 +65,7 @@ export async function pdfReport(report: ReportData): Promise<Uint8Array> {
     { autoTable } = await import("jspdf-autotable");
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   doc.setFontSize(16);
-  doc.text("Ledgerboard | " + report.title, 14, 16);
+  doc.text("SellerPiece | " + report.title, 14, 16);
   doc.setFontSize(9);
   doc.text(
     `${report.mode.toUpperCase()} | ${report.filter.start} to ${report.filter.end} | ${report.filter.currency} | Marketplace: ${report.filter.marketplace}`,

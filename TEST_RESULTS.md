@@ -1,4 +1,20 @@
-# Test results — updated 29 October 2026
+# Test results — updated 10 November 2026
+
+## Precision workbench source verification — 10 November 2026
+
+On `design/sellerpiece-ui-exploration`, `npm run lint` and `npm run build` passed. The final isolated `npm test -- --maxWorkers=1` passed **562/562 tests in 83 files** (169.18s). The final `npm run test:e2e` passed **83/83** (7.2m). A focused rerun of the three initially failing browser workflows passed **7/7** before the full run. No tests, assertions, timeouts, or accessibility checks were disabled. The first simultaneous unit/browser diagnostic run hit a five-second workload timeout and was stopped; serial rerun passed unchanged. The browser diagnostic found an ambiguous navigation locator, insufficient header-wordmark contrast, and a hidden-drawer draft-navigation locator; the source and test navigation were corrected. The invalid-financial-input test intentionally logs its recoverable error-boundary exception.
+
+The full browser suite covers provisional Amazon import suppression, missing inventory, auth/onboarding, exports, repricer/PPC safety controls, accessibility, responsiveness and existing module workflows. Local captures at 1440, 1024, 768, 390 and 320px showed no horizontal overflow or page errors for the demo overview. These are fixture and engineering checks, not genuine owner or Amazon acceptance. No live Amazon business data was modified.
+
+## Precision UI branch — 8 November 2026
+
+On `design/sellerpiece-ui-exploration`, `npm run lint` and `npm run build` passed after the final UI correction. `npm test -- --maxWorkers=1` passed **562 tests / 83 files** in 158.50 seconds. A fresh full `npm run test:e2e` passed **82/82** in 6.2 minutes, including a held-request regression for bulk repricer controls. No tests were skipped or assertions weakened to obtain this result. The full Playwright run used fresh isolated `server:test` and `dev:test` processes managed by Playwright; it did not start `server/index.ts` or the bulk worker.
+
+Additional browser inspection checked all 19 application routes at 1440, 1024, 768, 390 and 320px for horizontal overflow, and sampled axe WCAG A/AA at desktop and mobile. Public pages were checked at 1440, 390 and 320px. The resulting brand, navigation, and mobile overflow findings were fixed. Browser screenshots are in ignored `artifacts/screenshots/` and are review artifacts, not portable test evidence. The existing E2E suite covers dashboard filters/chart grouping, table actions and exports, module routes, keyboard command navigation, cashflow/reports, listing recovery, repricer/PPC simulation safety, and R4.0A provisional Amazon profitability suppression. The negative-input test intentionally creates an invalid minor-unit record and verifies a recoverable error screen; its console error is expected.
+
+Retained failed attempt: a full E2E invocation was started while manually launched fixture servers held state from prior targeted runs. Duplicate target/settlement records caused timeouts. Those servers were stopped; the fresh complete run then passed. This failure does not indicate a production backend regression, and it is not erased from the working record. These checks do not establish actual owner acceptance, Amazon authorization, seller financial reconciliation, production readiness, or the final logo approval.
+
+GitHub CI on `a2e3643` produced one **80 passed / 1 failed** Playwright run and one **81 passed** run. The failing repricer refinement trace showed that “Bulk disable” remained enabled immediately after a simulation run while the shared save was in flight; its action could be rejected by the existing single-save guard, leaving the product repricing. The source fix disables bulk enable/disable while busy, and the new browser test holds a simulation refresh open and verifies those controls wait. The failure is retained here rather than treated as a passing rerun or as owner acceptance. Remote CI for the correction commit is pending.
 
 ## R4.0A FBM/Easy Ship inventory correction — 29 October 2026
 

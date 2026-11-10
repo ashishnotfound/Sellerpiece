@@ -1,0 +1,81 @@
+/* Precision's shared workspace layer. Feature CSS keeps its workflow layout;
+   this layer supplies the common surface, type and interaction language. */
+.app .panel {
+  border-color: var(--sp-border);
+  border-radius: var(--sp-radius-panel);
+  background: var(--sp-surface);
+}
+.app .panel-heading {
+  min-height: 64px;
+  padding: var(--sp-space-4) var(--sp-space-6);
+  border-color: var(--sp-border);
+}
+.app .panel-heading h2 { font-size: 17px; font-weight: 700; color: var(--sp-ink); }
+.app .count {
+  border-radius: 999px;
+  background: var(--sp-accent-soft);
+  color: var(--sp-accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+}
+.app .button {
+  min-height: 34px;
+  border-color: var(--sp-border);
+  border-radius: var(--sp-radius-control);
+  padding: var(--sp-space-2) var(--sp-space-3);
+  font-size: 13px;
+  color: var(--sp-body);
+  transition: background-color var(--sp-motion-quick), border-color var(--sp-motion-quick);
+}
+.app .button:hover { background: var(--sp-surface-soft); border-color: #9dbba7; }
+.app .button.primary { background: var(--sp-accent); border-color: var(--sp-accent); color: white; }
+.app .button.primary:hover { background: #0e5238; border-color: #0e5238; }
+.app .button.small { min-height: 30px; font-size: 12px; }
+.app .filter-submit { border-radius: var(--sp-radius-control); font-size: 13px; }
+.app .search {
+  min-height: 40px;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-control);
+  background: var(--sp-surface);
+}
+.app .search input { font-size: 13px; }
+.app .filter-control,
+.app .filter-control select,
+.app .currency { font-size: 13px; color: var(--sp-body); }
+.app .subtabs { gap: var(--sp-space-4); }
+.app .subtabs button { font-size: 13px; min-height: 36px; }
+.app table { font-size: 13px; }
+.app th {
+  background: #f7faf7;
+  color: var(--sp-muted);
+  border-color: var(--sp-border);
+  font-size: 12px;
+  font-weight: 600;
+}
+.app td { border-color: #edf2ed; }
+.app td strong { font-size: 13px; }
+.app td small,
+.app .product-cell small { font-size: 12px; }
+.app tbody tr:hover { background: #f7faf8; }
+.app .table-footer { color: var(--sp-muted); font-size: 12px; }
+.app .hint,
+.app .panel-note,
+.app .data-caption,
+.app .empty p { color: var(--sp-muted); font-size: 13px; line-height: 1.55; }
+.app .empty { color: var(--sp-muted); }
+.app .empty h3 { color: var(--sp-ink); font-size: 16px; }
+.app input,
+.app select,
+.app textarea { border-radius: var(--sp-radius-control); border-color: var(--sp-border); }
+.app .modal { border-radius: var(--sp-radius-panel); }
+.app .modal label { color: var(--sp-body); font-size: 13px; }
+.app .toast { border-radius: var(--sp-radius-panel); font-size: 13px; }
+.app .notice { border-radius: var(--sp-radius-control); font-size: 13px; line-height: 1.55; }
+.app .app-footer { color: var(--sp-muted); font-size: 12px; }
+.app .reports .report-options { min-width: 0; max-width: 100%; }
+.app .reports .actions { flex-wrap: wrap; }
+.app .reports .table-scroll { width: 100%; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .app .button { transition: none; }
+}

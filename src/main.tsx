@@ -11,6 +11,8 @@ import { WorkspaceProvider } from "./context";
 import { request, initialize, loadWorkspace } from "./api";
 import type { Workspace } from "./domain/types";
 import "./styles.css";
+import "./workspace-shell.css";
+import "./precision-system.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { createFixture } from "./domain/fixtures";
 import { VerifyEmail } from "./pages/VerifyEmail";
@@ -58,7 +60,7 @@ function WorkspaceRoot() {
   return (
     <div className="startup">
       <div className="startup-card">
-        <h1>ledgerboard</h1>
+        <h1>SellerPiece</h1>
         {loading ? (
           <>
             <p>Loading your workspace…</p>

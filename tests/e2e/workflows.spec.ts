@@ -8,6 +8,7 @@ test("dashboard filters, views and product drilldown", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Tiles", exact: true }).click();
   await page.getByRole("button", { name: "More", exact: true }).first().click();
   await expect(page.getByText("Non-recoverable taxes").first()).toBeVisible();
   await page.getByRole("button", { name: "Less", exact: true }).click();
@@ -42,7 +43,7 @@ test("custom periods and empty state", async ({ page }) => {
   await page.getByLabel("Start date").fill("2025-01-01");
   await page.getByLabel("End date").fill("2025-01-31");
   await page.getByRole("button", { name: "Apply range" }).click();
-  await page.getByRole("link", { name: "Orders", exact: true }).click();
+  await page.getByRole("navigation", { name: "Workspaces" }).getByRole("link", { name: "Operations" }).click();
   await expect(page.getByRole("heading", { name: "No results" })).toBeVisible();
 });
 test("expense create, persistence, export and remove", async ({ page }) => {
@@ -95,11 +96,12 @@ test("order detail, pagination, campaign detail and report download", async ({
   await page.locator("tbody .row-link").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Close dialog" }).click();
-  await page.getByRole("link", { name: "Advertising", exact: true }).click();
+  await page.getByRole("navigation", { name: "Workspaces" }).getByRole("link", { name: "Growth" }).click();
   await page.locator("tbody .row-link").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Close dialog" }).click();
-  await page.getByRole("link", { name: "Reports", exact: true }).click();
+  await page.getByRole("navigation", { name: "Workspaces" }).getByRole("link", { name: "Finance" }).click();
+  await page.getByRole("navigation", { name: "Finance pages" }).getByRole("link", { name: "Reports" }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download custom report" }).click();
   expect((await download).suggestedFilename()).toContain(

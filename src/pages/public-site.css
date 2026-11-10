@@ -1,7 +1,7 @@
 .public-site {
   font-family: "Open Sans", sans-serif;
-  background: #fbfcfa;
-  color: #172b4d;
+  background: #f9fbf8;
+  color: #1c3028;
   min-height: 100vh;
   font-size: 15px;
 }
@@ -27,13 +27,26 @@
   gap: 8px;
   letter-spacing: -1px;
 }
-.site-brand span {
+.site-brand span:not(.sellerpiece-brand-mark) {
   font-size: 10px;
   font-weight: 400;
   letter-spacing: 0;
   border-left: 1px solid #cbd8ce;
   padding-left: 10px;
   max-width: 74px;
+}
+.site-brand .sellerpiece-brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #e9f4ed;
+  color: #146849;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.08em;
 }
 .site-header nav {
   display: flex;
@@ -42,7 +55,7 @@
   font-size: 13px;
 }
 .public-site .site-button {
-  background: #175cd3;
+  background: #146849;
   color: white;
   border: 0;
   display: inline-flex;
@@ -154,7 +167,7 @@
   border-radius: 7px;
   padding: 16px;
   font-size: 11px;
-  color: #738378;
+  color: #4c6254;
 }
 .preview-metrics strong {
   display: block;
@@ -222,7 +235,7 @@
 .feature-grid p {
   font-size: 13px;
   line-height: 1.9;
-  color: #64756c;
+  color: #4c6254;
 }
 .site-invitation {
   max-width: 1260px;
@@ -235,7 +248,7 @@
 }
 .site-invitation p {
   max-width: 660px;
-  color: #67796e;
+  color: #4c6254;
   line-height: 1.8;
 }
 .site-footer {
@@ -394,8 +407,9 @@
   .site-hero {
     padding: 50px 24px;
     gap: 35px;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+  .site-hero > div { min-width: 0; }
   .public-site h1 {
     font-size: 38px;
   }
@@ -460,6 +474,10 @@
   .site-footer {
     padding: 30px 24px;
   }
+}
+@media (max-width: 360px) {
+  .preview-metrics { grid-template-columns: 1fr; }
+  .site-preview { min-width: 0; }
 }
 .site-footer,
 .auth-card small,

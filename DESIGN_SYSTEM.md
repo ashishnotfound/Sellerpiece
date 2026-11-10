@@ -1,22 +1,28 @@
-# Ledgerboard design system
+# SellerPiece interface system
 
-Based on inspected public Sellerboard dashboard screenshots; sidebar, mobile behavior and uninspected pages are independent implementations.
+## Current direction
 
-## Typography
-Self-hosted Open Sans (SIL Open Font License via `@fontsource/open-sans`). Base 12px. Page title 17px, wide reference title 20px. Body tables 11px; secondary labels 9–12px; wide financial values 24px. Weights 400, 600 and 700. No external font requests.
+**01 · Precision** is the owner-selected application shell and dashboard direction. It is a light, warm-neutral interface with restrained operational green. `src/styles.css` owns the `--sp-*` semantic tokens, `src/precision-system.css` applies them to shared workspace controls, and `src/pages/precision-overview.css` styles the dashboard. Existing module CSS continues to own feature-specific layouts and behavior.
 
-## Layout
-194px left navigation (170px intermediate width), compact ~63px white header, gray search/filter strip, five period tiles, white data panels and horizontally scrolling tables. Wide tile reference capture: 1922 × 1080 viewport; tile region 1668 × 342. Regular captures: 1440/1024/768/320 × 900. Below 768px the sidebar becomes a keyboard-accessible drawer. Tiles wrap rather than compress their values.
+The earlier Sellerboard-influenced UI remains available through the legacy Dashboard views while equivalent Precision capabilities are checked. This document describes the current source branch, not the deployed R4.0A runtime.
 
-## Tokens and controls
-Surface white; canvas #f6f7f9; border #e3e6eb; primary #326fc9; muted #626d7b. Blue/sky/teal/mint/green tile headers are deliberately darkened from the reference for white-text contrast. Financial rows use separators and tabular numerals. Positive and negative values retain explicit signs/text alongside color. Native labels, inputs, select controls and dialogs provide keyboard support.
+## Foundation
 
-## Independent assets
-Lucide icons (ISC license), original SVG product illustrations, original Ledgerboard wordmark, original favicon. No Sellerboard logos, product artwork, private source, screenshot backgrounds or proprietary assets ship in the app.
+The continuing workbench revision replaces the always-visible sidebar with a five-area top map (Overview, Operations, Catalog, Growth, Finance), contextual page links, an on-demand complete tool drawer, and a four-action mobile dock. Every previous hash route remains available. The dashboard now leads with a recorded-sales trend, a compact financial ledger, and factual links to order, inventory, and product records. The old Dashboard views remain available as separate tabs. `src/workspace-shell.css` owns the new shell tokens and responsive rules; `src/pages/precision-overview.css` owns the overview composition.
 
-## Reference screenshots (analysis only)
-- https://help.sellerboard.com/app/uploads/2025/11/image-16.png — Tiles, 1706 × 501.
-- https://help.sellerboard.com/app/uploads/2025/11/image-17.png — Chart, 1705 × 692.
-- https://help.sellerboard.com/app/uploads/2025/11/image-18.png — P&L, 1705 × 578.
+Live previous-period comparison appears only when the recorded import window covers that entire period. The existing provisional Amazon import gate still suppresses the Precision overview when imported data is incomplete. The review links show record counts, not inferred risk or profit.
 
-The first thumbnails were 1024px derivatives; all subsequent dimensional comparison uses the originals. Colors, labels and public fixture dates differ; visual acceptance remains open.
+- **Type:** self-hosted Open Sans with 14px application body text, 13px data tables and controls, and 12px secondary labels. Financial values use tabular numerals where available.
+- **Surfaces:** warm off-white canvas, white working panels, subtle green-gray borders, and restrained radii. Dense data and long tables scroll within their regions on small screens.
+- **Color:** dark ink for primary content, muted dark green-gray for supporting text, and deep green for primary actions and positive operational emphasis. Negative or unavailable values retain explicit text, not color alone.
+- **Spacing:** shared `--sp-space-*` scale and control/panel radius tokens. Motion is short and useful, with a reduced-motion override.
+- **Focus and navigation:** visible `:focus-visible` rings, grouped sidebar routes, mobile drawer, skip link, and searchable Ctrl/⌘+K route palette. Existing hash deep links remain valid.
+- **Data and finance:** dashboard values come from existing workspace analytics. Source/freshness and provisional import warnings are visible; unavailable financial metrics stay unavailable. Tiles, Chart, P&L, Map, and Trends remain reachable.
+
+## Brand
+
+Visible application, public-site, export and local email-template copy uses **SellerPiece**. The CSS P/wave mark and `public/favicon.svg` are explicitly temporary renditions. The approved final logo asset was not present in the repository; replace these only when the owner supplies or approves the actual vector. Internal compatibility identifiers, contracts and storage keys retain their existing names.
+
+## Verification boundary
+
+The source branch is separate from the deployed R4.0A Preview runtime. Browser, unit, lint and build results for this redesign belong in `TEST_RESULTS.md` and the current development handoff. Engineering tests do not establish real owner signup, Amazon authorization, or financial reconciliation acceptance. No production deployment is implied by this design system.

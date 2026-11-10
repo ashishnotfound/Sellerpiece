@@ -1,0 +1,90 @@
+/* SellerPiece Control Desk. Sales carries the visual weight; supporting records stay legible. */
+.precision-overview { color: var(--sp-ink); min-width: 0; }
+.precision-intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 10px 0 24px; }
+.precision-kicker { display: block; margin-bottom: 8px; color: var(--sp-accent); font-size: 13px; font-weight: 700; }
+.precision-intro h2 { max-width: 780px; font-size: clamp(36px, 4.5vw, 62px); line-height: 1.04; letter-spacing: -.065em; font-weight: 700; text-wrap: balance; }
+.precision-intro p { margin-top: 12px; color: var(--sp-muted); font-size: 16px; line-height: 1.5; }
+.precision-period { flex: 0 0 auto; padding-bottom: 4px; color: var(--sp-body); font-size: 14px; font-weight: 600; }
+.precision-provenance { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0 20px; border-top: 1px solid var(--sp-border); color: var(--sp-muted); font-size: 13px; }
+.precision-source-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #b57a2a; }
+.precision-source-currency { margin-left: auto; }
+.precision-main-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(280px, .8fr); gap: 18px; align-items: stretch; }
+.precision-revenue { min-width: 0; min-height: 520px; padding: clamp(24px, 3vw, 38px); border-radius: 8px; background: #123e2d; color: #f5faf4; }
+.precision-panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 18px; }
+.precision-panel-heading h3 { font-size: 18px; font-weight: 600; }
+.precision-panel-heading p { margin-top: 4px; color: #d0e2d3; font-size: 13px; }
+.precision-chip { flex: 0 0 auto; color: #e5f1e6; font-size: 13px; }
+.precision-revenue-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 24px; margin: 22px 0 34px; }
+.precision-revenue-total strong { font-size: clamp(45px, 6vw, 76px); line-height: 1; letter-spacing: -.07em; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.precision-revenue-total span { color: #d5e9d8; font-size: 13px; }
+.precision-chart-title { margin: 0 0 8px; color: #e7f3e8; font-size: 13px; font-weight: 600; }
+.precision-chart { width: 100%; min-height: 260px; }
+.precision-accessible-data { margin-top: 8px; color: #e0efe2; font-size: 13px; }
+.precision-accessible-data summary { width: fit-content; padding: 9px 0; cursor: pointer; }
+.precision-trend-table { max-height: 240px; overflow: auto; background: #fffefa; color: var(--sp-ink); }
+.precision-trend-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.precision-trend-table th, .precision-trend-table td { padding: 8px 12px; border-bottom: 1px solid var(--sp-border); text-align: left; }
+.precision-no-chart { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #e7f3e8; text-align: center; }
+.precision-no-chart strong { font-size: 17px; }
+.precision-no-chart span { max-width: 380px; color: #d0e2d3; font-size: 14px; }
+.precision-outcomes { min-width: 0; display: flex; flex-direction: column; padding: 2px 22px; background: var(--sp-surface); border: 1px solid var(--sp-border); border-radius: 8px; }
+.precision-outcome { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 23px 0; border-bottom: 1px solid var(--sp-border); }
+.precision-outcome span { color: var(--sp-muted); font-size: 14px; font-weight: 600; }
+.precision-outcome strong { margin: 7px 0 3px; font-size: clamp(26px, 2.5vw, 36px); line-height: 1.12; letter-spacing: -.055em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.precision-outcome small { font-size: 13px; line-height: 1.45; }
+.precision-negative { color: #a94443; }
+.precision-ledger-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 62px; color: var(--sp-accent); font-size: 14px; font-weight: 700; }
+.precision-ledger-link:hover { text-decoration: underline; }
+.precision-review { margin: 34px 0 36px; }
+.precision-review-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+.precision-review-heading h3 { font-size: clamp(25px, 2.8vw, 36px); line-height: 1.1; letter-spacing: -.045em; }
+.precision-review-heading p { max-width: 360px; color: var(--sp-muted); font-size: 13px; line-height: 1.5; }
+.precision-actions { border-top: 1px solid var(--sp-border); }
+.precision-action { min-height: 86px; display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(145px, auto) 20px; align-items: center; gap: 18px; padding: 14px 4px; border-bottom: 1px solid var(--sp-border); transition: background-color 140ms ease, padding 140ms ease; }
+.precision-action:hover, .precision-action:focus-visible { background: var(--sp-surface-soft); padding-left: 12px; }
+.precision-action > svg:first-child { color: var(--sp-accent); }
+.precision-action-text strong { display: block; color: var(--sp-ink); font-size: 16px; }
+.precision-action-text small { display: block; margin-top: 3px; color: var(--sp-muted); font-size: 13px; }
+.precision-action-fact { color: var(--sp-body); font-size: 14px; font-weight: 600; text-align: right; }
+.precision-action > svg:last-child { color: var(--sp-accent); }
+.precision-products .products-panel { margin-bottom: 12px; overflow: hidden; border-radius: 8px; }
+.precision-products .panel-heading { padding: 20px 24px; }
+.precision-products .panel-heading h2 { font-size: 23px; }
+.precision-products .products-panel table th, .precision-products .products-panel table td { font-size: 13px; }
+@media (max-width: 1000px) {
+  .precision-main-grid { grid-template-columns: 1fr; }
+  .precision-revenue { min-height: 0; }
+  .precision-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 18px; }
+  .precision-outcome { padding: 20px 12px; border-bottom: 0; border-right: 1px solid var(--sp-border); }
+  .precision-outcome:nth-child(3) { border-right: 0; }
+  .precision-ledger-link { grid-column: 1 / -1; border-top: 1px solid var(--sp-border); }
+}
+@media (max-width: 600px) {
+  .precision-intro { align-items: start; flex-direction: column; gap: 6px; padding: 2px 0 12px; }
+  .precision-intro h2 { font-size: 34px; }
+  .precision-intro p { display: none; }
+  .precision-period { font-size: 13px; }
+  .precision-provenance { padding: 8px 0 12px; }
+  .precision-source-currency { width: 100%; margin-left: 15px; }
+  .precision-main-grid { gap: 10px; }
+  .precision-revenue { padding: 22px 16px 14px; }
+  .precision-revenue-total { margin: 20px 0 26px; }
+  .precision-revenue-total strong { font-size: clamp(44px, 13vw, 64px); }
+  .precision-outcomes { display: block; padding: 0 18px; }
+  .precision-outcome { border-right: 0; border-bottom: 1px solid var(--sp-border); padding: 19px 0; }
+  .precision-outcome strong { font-size: 30px; }
+  .precision-review { margin: 32px 0; }
+  .precision-review-heading { display: block; }
+  .precision-review-heading p { margin-top: 8px; }
+  .precision-action { grid-template-columns: 28px minmax(0, 1fr) 18px; gap: 12px; padding: 15px 0; }
+  .precision-action-fact { grid-column: 2; grid-row: 2; text-align: left; font-size: 13px; }
+  .precision-action > svg:last-child { grid-column: 3; grid-row: 1; }
+  .precision-products .panel-heading { padding: 16px; }
+}
+@media (max-width: 350px) {
+  .precision-intro h2 { font-size: 35px; }
+  .precision-revenue-total strong { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .precision-action { transition: none; }
+}

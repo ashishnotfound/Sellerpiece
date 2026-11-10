@@ -117,7 +117,7 @@ test("verification follows the server-selected onboarding destination", async ({
   await expect(page).toHaveURL(/\/onboarding$/);
 });
 
-test("all SellerLayer email templates fit mobile and desktop with accessible contrast", async ({
+test("all SellerPiece email templates fit mobile and desktop with accessible contrast", async ({
   page,
 }, testInfo) => {
   for (const file of [
@@ -155,7 +155,7 @@ test("all SellerLayer email templates fit mobile and desktop with accessible con
       ).toEqual([]);
       if (file === "confirmation" && width === 320)
         await page.screenshot({
-          path: testInfo.outputPath("sellerlayer-confirmation-mobile.png"),
+          path: testInfo.outputPath("sellerpiece-confirmation-mobile.png"),
           fullPage: true,
         });
     }

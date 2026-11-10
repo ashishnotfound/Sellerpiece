@@ -16,7 +16,7 @@ test("pending local edits are flushed before navigating to another workspace pag
   await page
     .getByLabel("Item name row 1", { exact: true })
     .fill("Preserve this immediate edit");
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("navigation", { name: "Workspaces" }).getByRole("link", { name: "Overview", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }).first(),
   ).toBeVisible();

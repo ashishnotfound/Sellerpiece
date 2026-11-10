@@ -15,6 +15,7 @@ import {
   Plus as PlusListing,
   Receipt,
   RotateCcw,
+  Search,
   Settings as SettingsIcon,
   ShoppingCart,
   Table2,
@@ -28,6 +29,7 @@ import { config } from "./api";
 import { Filters } from "./components/Filters";
 import { ProductsTable } from "./components/ProductsTable";
 import { Modal } from "./components/Shared";
+import { CommandPalette } from "./components/CommandPalette";
 import { Dashboard, type DashboardView } from "./pages/Dashboard";
 import { Orders } from "./pages/Orders";
 import { Inventory } from "./pages/Inventory";
@@ -59,33 +61,42 @@ const loadAutomationWorkspace = () =>
   }));
 const AutomationWorkspace = lazy(loadAutomationWorkspace);
 const nav = [
-  { name: "Dashboard", icon: LayoutDashboard, group: "ANALYTICS" },
-  { name: "Products", icon: Package },
+  { name: "Dashboard", icon: LayoutDashboard, group: "OVERVIEW" },
+  { name: "Products", icon: Package, group: "OPERATIONS" },
   { name: "Orders", icon: ShoppingCart },
-  { name: "Advertising", icon: TrendingUp },
-  { name: "Repricer", icon: TrendingUp },
-  { name: "PPC Manager", icon: BarChart3 },
-  { name: "PPC Automation", icon: SettingsIcon },
-  { name: "Inventory", icon: Boxes, group: "OPERATIONS" },
   { name: "Returns", icon: RotateCcw },
-  { name: "Expenses", icon: Wallet },
-  { name: "Cashflow", icon: Wallet },
-  { name: "Reports", icon: Receipt },
-  { name: "Alerts", icon: Bell },
+  { name: "Inventory", icon: Boxes },
   { name: "Listing Manager", icon: Package, group: "LISTINGS" },
   { name: "Create Listing", icon: PlusListing },
   { name: "Bulk Jobs", icon: Package },
   { name: "Local Bulk Builder", icon: Package },
-  { name: "Settings", icon: SettingsIcon, group: "ACCOUNT" },
   { name: "Research", icon: Activity, group: "RESEARCH" },
+  { name: "Advertising", icon: TrendingUp, group: "OPTIMIZATION" },
+  { name: "PPC Manager", icon: BarChart3 },
+  { name: "PPC Automation", icon: SettingsIcon },
+  { name: "Repricer", icon: TrendingUp },
+  { name: "Expenses", icon: Wallet, group: "FINANCE" },
+  { name: "Cashflow", icon: Wallet },
+  { name: "Reports", icon: Receipt },
+  { name: "Alerts", icon: Bell, group: "WORKSPACE" },
+  { name: "Settings", icon: SettingsIcon },
 ];
 const views = [
+  { name: "Overview", icon: LayoutDashboard },
   { name: "Tiles", icon: Grid2X2 },
   { name: "Chart", icon: Activity },
   { name: "P&L", icon: Table2 },
   { name: "Map", icon: MapPin },
   { name: "Trends", icon: TrendingUp },
 ];
+const workspaces = [
+  { label: "Overview", lead: "Dashboard", pages: ["Dashboard", "Alerts"] },
+  { label: "Operations", lead: "Orders", pages: ["Orders", "Returns", "Inventory", "Products"] },
+  { label: "Catalog", lead: "Listing Manager", pages: ["Listing Manager", "Create Listing", "Bulk Jobs", "Local Bulk Builder", "Research"] },
+  { label: "Growth", lead: "Advertising", pages: ["Advertising", "PPC Manager", "PPC Automation", "Repricer"] },
+  { label: "Finance", lead: "Expenses", pages: ["Expenses", "Cashflow", "Reports"] },
+] as const;
+const accountWorkspace = { label: "Account", pages: ["Settings"] } as const;
 export default function App() {
   const {
     workspace,
@@ -119,7 +130,7 @@ export default function App() {
       ? decodeURIComponent(window.location.hash.slice(1))
       : "Dashboard",
   );
-  const [view, setView] = useState<DashboardView>("Tiles");
+  const [view, setView] = useState<DashboardView>("Overview");
   const [automationModule, setAutomationModule] = useState<Awaited<
     ReturnType<typeof loadAutomationWorkspace>
   > | null>(null);
@@ -146,6 +157,18 @@ export default function App() {
     page === "Research";
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenu(false);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   useEffect(() => {
     const change = () => {
       const name = decodeURIComponent(window.location.hash.slice(1));
@@ -159,8 +182,11 @@ export default function App() {
     setPage(name);
     setMenu(false);
   }
+  const activeWorkspace =
+    workspaces.find((section) => section.pages.some((name) => name === page)) ??
+    accountWorkspace;
   return (
-    <div className="app">
+    <div className={page === "Dashboard" ? "app sp-dashboard" : "app"}>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -171,12 +197,16 @@ export default function App() {
           onClick={() => setMenu(false)}
         />
       )}
-      <aside className={"sidebar " + (menu ? "open" : "")}>
-        <div className="brand">
-          <span>
-            <BarChart3 size={22} />
+      <aside className={"sidebar " + (menu ? "open" : "")} aria-label="All workspaces" inert={!menu}>
+        <div className="brand" aria-label="SellerPiece">
+          <span className="sellerpiece-brand-mark" aria-hidden="true">
+            P
           </span>
-          ledgerboard<small>BETA</small>
+          <span className="sellerpiece-wordmark">
+            Seller<span>Piece</span>
+          </span>
+          <small>PRIVATE BETA</small>
+          <button className="sp-drawer-close" aria-label="Close navigation" onClick={() => setMenu(false)}><X size={18} /></button>
         </div>
         <div className="workspace-label">
           <span className="workspace-avatar">DB</span>
@@ -224,27 +254,32 @@ export default function App() {
           <button
             className="icon-button mobile-menu"
             aria-label="Open navigation"
+            aria-expanded={menu}
             onClick={() => setMenu(true)}
           >
             <Menu size={20} />
           </button>
-          <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
-          {page === "Dashboard" && (
-            <nav className="view-tabs" aria-label="Dashboard views">
-              {views.map((v) => (
-                <button
-                  key={v.name}
-                  aria-pressed={view === v.name}
-                  className={view === v.name ? "active" : ""}
-                  onClick={() => setView(v.name as DashboardView)}
-                >
-                  <v.icon size={14} />
-                  {v.name}
-                </button>
-              ))}
-            </nav>
-          )}
+          <div className="brand sp-header-brand" aria-label="SellerPiece">
+            <span className="sellerpiece-brand-mark" aria-hidden="true">P</span>
+            <span className="sellerpiece-wordmark">Seller<span>Piece</span></span>
+          </div>
+          <nav className="sp-primary-nav" aria-label="Workspaces">
+            {workspaces.map((section) => (
+              <a
+                key={section.label}
+                href={"#" + section.lead}
+                className={activeWorkspace.label === section.label ? "active" : ""}
+                aria-current={activeWorkspace.label === section.label ? "location" : undefined}
+                onClick={() => navigate(section.lead)}
+              >{section.label}</a>
+            ))}
+          </nav>
           <div className="topbar-right">
+            <button className="command-trigger" aria-label="Search pages" onClick={() => setCommandOpen(true)}>
+              <Search size={16} aria-hidden="true" />
+              <span>Search pages</span>
+              <kbd>Ctrl K</kbd>
+            </button>
             <button
               className="icon-button help-icon"
               aria-label="Help"
@@ -276,6 +311,27 @@ export default function App() {
             </button>
           </div>
         </header>
+        <div className="sp-workspace-heading">
+          <div className="sp-workspace-identity">
+            <span>{workspace.preferences.businessName} / {activeWorkspace.label}</span>
+            <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
+          </div>
+          <button className="sp-all-tools" onClick={() => setMenu(true)} aria-label="Open navigation"><Grid2X2 size={17} /> All tools</button>
+        </div>
+        <nav className="sp-context-nav" aria-label={activeWorkspace.label + " pages"}>
+          {activeWorkspace.pages.map((name) => (
+            <a key={name} href={"#" + name} aria-current={page === name ? "page" : undefined} onClick={() => navigate(name)}>{name}</a>
+          ))}
+        </nav>
+        {page === "Dashboard" && (
+          <nav className="view-tabs" aria-label="Dashboard views">
+            {views.map((v) => (
+              <button key={v.name} aria-pressed={view === v.name} className={view === v.name ? "active" : ""} onClick={() => setView(v.name as DashboardView)}>
+                <v.icon size={15} />{v.name}
+              </button>
+            ))}
+          </nav>
+        )}
         <main id="main">
           {(workspace.quality?.amazonReadImports ||
             workspace.products.some((p) => p.amazonObservedAt)) && (
@@ -367,7 +423,7 @@ export default function App() {
           )}
         </main>
         <footer className="app-footer">
-          <span>Ledgerboard · Independent Amazon seller analytics</span>
+          <span>SellerPiece · Independent Amazon seller analytics</span>
           <span>
             <CalendarClock size={12} />
             {workspace.mode === "fixture"
@@ -376,6 +432,12 @@ export default function App() {
           </span>
         </footer>
       </div>
+      <nav className="sp-mobile-dock" aria-label="Quick navigation">
+        <a href="#Dashboard" aria-current={page === "Dashboard" ? "page" : undefined} onClick={() => navigate("Dashboard")}><LayoutDashboard size={19} />Overview</a>
+        <a href="#Orders" aria-current={page === "Orders" ? "page" : undefined} onClick={() => navigate("Orders")}><ShoppingCart size={19} />Orders</a>
+        <a href="#Inventory" aria-current={page === "Inventory" ? "page" : undefined} onClick={() => navigate("Inventory")}><Boxes size={19} />Stock</a>
+        <button onClick={() => setMenu(true)}><Grid2X2 size={19} />All tools</button>
+      </nav>
       {recovery === "error" && (
         <div className="toast" role="alert">
           <span>A pending operation needs recovery. Editing is paused.</span>
@@ -400,13 +462,13 @@ export default function App() {
       {help && (
         <Modal title="About this workspace" onClose={() => setHelp(false)}>
           <p>
-            Ledgerboard is an independent seller analytics application built
-            from publicly observable workflows. It is not affiliated with
-            Sellerboard.
+            SellerPiece is an independent seller-management workspace
+            for authorized Amazon marketplace accounts. It is not affiliated
+            with Amazon.
           </p>
           <h3>Explore the dashboard</h3>
           <p>
-            Choose Tiles, Chart, P&L or Trends. Apply a date range, marketplace,
+            Choose Overview, Tiles, Chart, P&L or Trends. Apply a date range, marketplace,
             currency or product filter. Select a product to inspect
             profitability and edit its cost. Exports include the active filters.
           </p>
@@ -417,15 +479,18 @@ export default function App() {
             the project README and feature matrix for setup and remaining parity
             gaps.
           </p>
-          <a
-            href="https://help.sellerboard.com/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-button"
-          >
-            Public reference documentation ↗
-          </a>
+          <p>
+            Private staging remains read-only for Amazon imports. Visit
+            Settings → Connections to review authorization and dataset status.
+          </p>
         </Modal>
+      )}
+      {commandOpen && (
+        <CommandPalette
+          pages={nav}
+          onNavigate={navigate}
+          onClose={() => setCommandOpen(false)}
+        />
       )}
     </div>
   );

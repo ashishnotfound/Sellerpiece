@@ -15,7 +15,10 @@ import type { Filter } from "../domain/types";
 const ChartView = lazy(() =>
   import("./ChartView").then((m) => ({ default: m.ChartView })),
 );
-export type DashboardView = "Tiles" | "Chart" | "P&L" | "Map" | "Trends";
+const PrecisionOverview = lazy(() =>
+  import("./PrecisionOverview").then((m) => ({ default: m.PrecisionOverview })),
+);
+export type DashboardView = "Overview" | "Tiles" | "Chart" | "P&L" | "Map" | "Trends";
 function Tiles() {
   const { workspace, filter } = useWorkspace();
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -390,6 +393,15 @@ export function Dashboard({ view }: { view: DashboardView }) {
         </section>
         <ProductsTable />
       </>
+    );
+  }
+  if (view === "Overview") {
+    return (
+      <Suspense
+        fallback={<div className="skeleton" role="status" aria-label="Loading overview" />}
+      >
+        <PrecisionOverview />
+      </Suspense>
     );
   }
   return (
