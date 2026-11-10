@@ -100,7 +100,7 @@ test("PPC paused campaign, ad group, target, recommendations and safety controls
   await expect(
     page.getByText("E2E exact keyword", { exact: false }).first(),
   ).toBeVisible();
-  await page.getByRole("link", { name: "PPC Automation", exact: true }).click();
+  await page.getByRole("navigation", { name: "Growth pages" }).getByRole("link", { name: "PPC Automation", exact: true }).click();
   await page.getByRole("button", { name: "Create PPC rule" }).click();
   await page.getByRole("button", { name: "Save configuration" }).click();
   await page.getByRole("button", { name: "Safety controls" }).click();
@@ -130,7 +130,7 @@ test("PPC paused campaign, ad group, target, recommendations and safety controls
     path: "artifacts/screenshots/ppc-automation-1440.png",
     fullPage: true,
   });
-  await page.getByRole("link", { name: "PPC Manager", exact: true }).click();
+  await page.getByRole("navigation", { name: "Growth pages" }).getByRole("link", { name: "PPC Manager", exact: true }).click();
   await page.getByLabel("PPC chart grouping").selectOption("Monthly");
   await expect(
     page.getByRole("img", {

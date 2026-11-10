@@ -16,32 +16,11 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useWorkspace } from "../context";
-import { analytics, money, percent } from "../domain/finance";
+import { analytics, filteredProducts, money, percent } from "../domain/finance";
 import { overviewGrouping } from "../domain/dashboard-presentation";
 import { groupedAnalytics } from "../domain/periods";
 import { ProductsTable } from "../components/ProductsTable";
 import "./precision-overview.css";
-
-const focusActions = [
-  {
-    href: "#Inventory",
-    title: "Review inventory",
-    detail: "Inspect merchant-fulfilled stock and FBA quantities separately.",
-    Icon: Boxes,
-  },
-  {
-    href: "#Products",
-    title: "Inspect product performance",
-    detail: "See product-level sales, costs and available margins.",
-    Icon: PackageSearch,
-  },
-  {
-    href: "#Orders",
-    title: "Review recent orders",
-    detail: "Open the existing orders workspace to inspect activity.",
-    Icon: ShoppingBag,
-  },
-] as const;
 
 function readableDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -71,41 +50,45 @@ export function PrecisionOverview() {
     ? "Representative fixture data. Not connected to Amazon."
     : "Recorded workspace data only. Completeness and settlement are not guaranteed.";
   const lastSync = workspace.quality?.lastSync;
-  const metrics = [
-    {
-      name: "Recorded sales",
-      value: formatMoney(summary.sales),
-      detail: "Sales events in the selected period",
-    },
-    {
-      name: summary.estimated ? "Estimated net profit" : "Net profit",
-      value: formatMoney(summary.netProfit),
-      detail: summary.estimated
-        ? "Includes estimates; not settled cash"
-        : "Based on recorded financial components",
-      negative: summary.netProfit < 0,
-    },
-    {
-      name: "Orders / units",
-      value: summary.orderCount.toLocaleString() + " / " + summary.units.toLocaleString(),
-      detail: "Orders and product units in range",
-    },
-    {
-      name: "Net margin",
-      value: hasFinancialRecords ? percent(summary.margin) : "—",
-      detail: "Based on the current recorded net sales",
-      negative: (summary.margin ?? 0) < 0,
-    },
-  ];
+  const products = useMemo(() => filteredProducts(workspace, filter), [workspace, filter]);
+  const productIds = useMemo(() => new Set(products.map((product) => product.id)), [products]);
+  const orders = useMemo(() => workspace.orders.filter((order) =>
+    productIds.has(order.productId) && order.date >= filter.start && order.date <= filter.end &&
+    order.currency === filter.currency && (filter.marketplace === "all" || order.marketplace === filter.marketplace)
+  ), [workspace.orders, productIds, filter]);
+  const pendingOrders = orders.filter((order) => order.status === "Pending").length;
+  const refundedOrders = orders.filter((order) => order.status === "Refunded").length;
+  const missingStock = products.filter((product) => product.amazonMissing?.includes("stock")).length;
+  const priorWindow = useMemo(() => {
+    const days = Math.round((Date.parse(filter.end) - Date.parse(filter.start)) / 86400000) + 1;
+    const end = new Date(Date.parse(filter.start) - 86400000).toISOString().slice(0, 10);
+    const start = new Date(Date.parse(filter.start) - days * 86400000).toISOString().slice(0, 10);
+    if (workspace.mode === "live" && (
+      !workspace.loadedPeriod ||
+      start < workspace.loadedPeriod.start ||
+      end > workspace.loadedPeriod.end
+    )) return null;
+    return { start, end };
+  }, [filter.start, filter.end, workspace.loadedPeriod, workspace.mode]);
+  const prior = useMemo(() => priorWindow ? analytics(workspace, { ...filter, ...priorWindow }) : null,
+    [workspace, filter, priorWindow]);
+  const salesChange = prior?.events.length && prior.sales > 0 && hasFinancialRecords
+    ? Math.round(((summary.sales - prior.sales) / prior.sales) * 100)
+    : null;
   const hasRevenueTrend = hasFinancialRecords && trend.some((d) => d.sales !== 0);
+  const reviewRows = [
+    { href: "#Orders", title: "Review recent orders", fact: `${pendingOrders} pending · ${refundedOrders} refunded`, detail: "Inspect fulfillment and refund records", Icon: ShoppingBag },
+    { href: "#Inventory", title: "Review inventory", fact: missingStock ? `${missingStock} missing stock values` : `${products.length} products in view`, detail: "Keep merchant and FBA quantities separate", Icon: Boxes },
+    { href: "#Products", title: "Inspect product performance", fact: `${products.length} products in view`, detail: "Compare recorded sales and available costs", Icon: PackageSearch },
+  ];
 
   return (
     <div className="precision-overview">
       <header className="precision-intro">
         <div>
-          <span className="precision-kicker">YOUR BUSINESS, IN FOCUS</span>
-          <h2>A clearer view of your business.</h2>
-          <p>See what is growing, what needs attention, and where to act next.</p>
+          <span className="precision-kicker">Business overview</span>
+          <h2>Know where the business stands.</h2>
+          <p>Performance, open questions, and the next records to inspect.</p>
         </div>
         <span className="precision-period" aria-label="Selected date range">
           {readableDate(filter.start)} – {readableDate(filter.end)}
@@ -123,31 +106,20 @@ export function PrecisionOverview() {
         <span className="precision-source-currency">{filter.currency} · {filter.marketplace === "all" ? "All selected marketplaces" : "Amazon " + filter.marketplace}</span>
       </div>
 
-      <section className="precision-metrics" aria-label="Business metrics">
-        {metrics.map((item) => (
-          <article className="precision-metric" key={item.name}>
-            <h3>{item.name}</h3>
-            <strong className={item.negative ? "precision-negative" : ""}>
-              {item.value}
-            </strong>
-            <p>{item.detail}</p>
-          </article>
-        ))}
-      </section>
-
       <div className="precision-main-grid">
-        <section className="precision-panel precision-revenue">
+        <section className="precision-revenue" aria-label="Sales performance">
           <div className="precision-panel-heading">
             <div>
-              <h3>Revenue over time</h3>
-              <p>Actual recorded sales grouped {grouping.toLowerCase()}.</p>
+              <h3>Recorded sales</h3>
+              <p>Sales events in the selected period</p>
             </div>
             <span className="precision-chip">{grouping}</span>
           </div>
           <div className="precision-revenue-total">
             <strong>{formatMoney(summary.sales)}</strong>
-            <span>Selected period</span>
+            <span>{salesChange === null ? "Previous period unavailable" : `${salesChange > 0 ? "+" : ""}${salesChange}% versus previous period`}</span>
           </div>
+          <h4 className="precision-chart-title">Revenue over time</h4>
           {hasRevenueTrend ? (
             <>
               <div
@@ -159,21 +131,21 @@ export function PrecisionOverview() {
                   <AreaChart data={trend} margin={{ top: 10, right: 8, left: 0, bottom: 6 }}>
                     <defs>
                       <linearGradient id="precisionRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#17815f" stopOpacity={0.22} />
-                        <stop offset="100%" stopColor="#17815f" stopOpacity={0.025} />
+                        <stop offset="0%" stopColor="#b9e9c2" stopOpacity={0.3} />
+                        <stop offset="100%" stopColor="#b9e9c2" stopOpacity={0.015} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke="#e9efeb" vertical={false} />
+                    <CartesianGrid stroke="#507262" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 11, fill: "#76857f" }}
+                      tick={{ fontSize: 12, fill: "#d0e2d3" }}
                       tickLine={false}
                       axisLine={false}
                       minTickGap={34}
                     />
                     <YAxis
                       width={54}
-                      tick={{ fontSize: 11, fill: "#76857f" }}
+                      tick={{ fontSize: 12, fill: "#d0e2d3" }}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(v: number) =>
@@ -194,7 +166,7 @@ export function PrecisionOverview() {
                       type="monotone"
                       dataKey="sales"
                       name="Sales"
-                      stroke="#17815f"
+                      stroke="#b9e9c2"
                       strokeWidth={2.5}
                       fill="url(#precisionRevenueFill)"
                       isAnimationActive={false}
@@ -230,31 +202,26 @@ export function PrecisionOverview() {
           )}
         </section>
 
-        <aside className="precision-panel precision-focus">
-          <div className="precision-panel-heading">
-            <div>
-              <h3>What deserves attention</h3>
-              <p>Useful next steps, without the noise.</p>
-            </div>
-          </div>
-          <div className="precision-actions">
-            {focusActions.map(({ href, title, detail, Icon }) => (
-              <a className="precision-action" href={href} key={href}>
-                <span className="precision-action-icon"><Icon size={19} aria-hidden="true" /></span>
-                <span className="precision-action-text">
-                  <strong>{title}</strong>
-                  <small>{detail}</small>
-                </span>
-                <ArrowUpRight size={17} className="precision-action-arrow" aria-hidden="true" />
-              </a>
-            ))}
-          </div>
-          <div className="precision-source-footer">
-            <span>Data source</span>
-            <strong>{isFixture ? "Demo · illustrative only" : "Workspace · recorded events"}</strong>
-          </div>
+        <aside className="precision-outcomes" aria-label="Business outcomes">
+          <div className="precision-outcome"><span>{summary.estimated ? "Estimated net profit" : "Net profit"}</span><strong className={summary.netProfit < 0 ? "precision-negative" : ""}>{formatMoney(summary.netProfit)}</strong><small>{summary.estimated ? "Includes estimates; not settled cash" : "Based on recorded financial components"}</small></div>
+          <div className="precision-outcome"><span>Orders / units</span><strong>{summary.orderCount.toLocaleString()} / {summary.units.toLocaleString()}</strong><small>Recorded in this period</small></div>
+          <div className="precision-outcome"><span>Net margin</span><strong>{hasFinancialRecords ? percent(summary.margin) : "—"}</strong><small>Based on current recorded net sales</small></div>
+          <a href="#Reports" className="precision-ledger-link">Open financial reports <ArrowUpRight size={17} aria-hidden="true" /></a>
         </aside>
       </div>
+      <section className="precision-review" aria-labelledby="precision-review-title">
+        <div className="precision-review-heading"><div><span className="precision-kicker">Work to inspect</span><h3 id="precision-review-title">The next useful checks</h3></div><p>Counts reflect this filter. They are records to review, not automated risk claims.</p></div>
+        <div className="precision-actions">
+          {reviewRows.map(({ href, title, fact, detail, Icon }) => (
+            <a className="precision-action" href={href} key={href}>
+              <Icon size={20} aria-hidden="true" />
+              <span className="precision-action-text"><strong>{title}</strong><small>{detail}</small></span>
+              <span className="precision-action-fact">{fact}</span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </section>
       <div className="precision-products">
         <ProductsTable title="Product performance" />
       </div>

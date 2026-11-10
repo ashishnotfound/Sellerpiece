@@ -8,6 +8,10 @@ The earlier Sellerboard-influenced UI remains available through the legacy Dashb
 
 ## Foundation
 
+The continuing workbench revision replaces the always-visible sidebar with a five-area top map (Overview, Operations, Catalog, Growth, Finance), contextual page links, an on-demand complete tool drawer, and a four-action mobile dock. Every previous hash route remains available. The dashboard now leads with a recorded-sales trend, a compact financial ledger, and factual links to order, inventory, and product records. The old Dashboard views remain available as separate tabs. `src/workspace-shell.css` owns the new shell tokens and responsive rules; `src/pages/precision-overview.css` owns the overview composition.
+
+Live previous-period comparison appears only when the recorded import window covers that entire period. The existing provisional Amazon import gate still suppresses the Precision overview when imported data is incomplete. The review links show record counts, not inferred risk or profit.
+
 - **Type:** self-hosted Open Sans with 14px application body text, 13px data tables and controls, and 12px secondary labels. Financial values use tabular numerals where available.
 - **Surfaces:** warm off-white canvas, white working panels, subtle green-gray borders, and restrained radii. Dense data and long tables scroll within their regions on small screens.
 - **Color:** dark ink for primary content, muted dark green-gray for supporting text, and deep green for primary actions and positive operational emphasis. Negative or unavailable values retain explicit text, not color alone.

@@ -1,5 +1,13 @@
 # SellerPiece development handoff
 
+## Precision workbench continuation — 10 November 2026
+
+On `design/sellerpiece-ui-exploration` / Draft PR #1, the application now uses a five-area top-level workbench map, contextual page links, an on-demand complete tool drawer, and a mobile quick dock. All existing hash routes remain. The default overview leads with recorded sales and a responsive trend, a compact financial ledger, and factual links to order, inventory, and product records. Previous-period comparison in live mode requires a recorded import window covering the full prior period. The existing provisional Amazon import gate still suppresses financial conclusions. Tiles, Chart, P&L, Map, and Trends remain reachable. The temporary P/wave mark remains temporary; the approved final asset is still unavailable.
+
+Fresh isolated local verification: lint and build passed; the final serial unit/API/database run passed **562 tests / 83 files**; the final Playwright run passed **83/83** in 7.2 minutes. The first contended unit run hit a five-second workload timeout and was stopped; a separate full serial rerun passed without relaxing it. An earlier diagnostic browser run exposed an ambiguous hidden-drawer locator, a header wordmark contrast violation, and a draft-navigation locator. Those were fixed; 7/7 focused tests and the subsequent full run passed. Browser checks include WCAG A/AA, 320–1440px layouts, navigation, exports, provisional data, and existing auth/automation workflows. The invalid-financial-input test intentionally logs a recoverable React error. `TEST_RESULTS.md` records this source verification. Engineering tests do not establish owner/Amazon acceptance or live financial reconciliation.
+
+This is a frontend source revision and review Preview assignment. It does not alter backend authorization, RLS, infrastructure, Amazon writes, worker activation, paid AI, or PPC spending. The deployed R4.0A runtime and genuine owner/Amazon acceptance below remain separate. Untracked `docs/handoffs/`, `.agents/`, and `skills-lock.json` remain preserved. The module interiors still require further visual refinement; do not describe this shell/overview increment as full product redesign acceptance.
+
 ## Precision UI source branch — 8 November 2026
 
 The owner selected **01 · Precision** and authorized implementation on `design/sellerpiece-ui-exploration` (draft PR #1), based on `codex/r4-0a-owner-amazon`. This branch is a frontend source change, **not the deployed R4.0A Preview runtime**. The owner/Amazon acceptance described below remains pending. No cloud configuration, database/RLS, Amazon write/provider gate, worker, paid AI or PPC spending change was made for this redesign.

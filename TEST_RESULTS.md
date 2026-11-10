@@ -1,4 +1,10 @@
-# Test results — updated 8 November 2026
+# Test results — updated 10 November 2026
+
+## Precision workbench source verification — 10 November 2026
+
+On `design/sellerpiece-ui-exploration`, `npm run lint` and `npm run build` passed. The final isolated `npm test -- --maxWorkers=1` passed **562/562 tests in 83 files** (169.18s). The final `npm run test:e2e` passed **83/83** (7.2m). A focused rerun of the three initially failing browser workflows passed **7/7** before the full run. No tests, assertions, timeouts, or accessibility checks were disabled. The first simultaneous unit/browser diagnostic run hit a five-second workload timeout and was stopped; serial rerun passed unchanged. The browser diagnostic found an ambiguous navigation locator, insufficient header-wordmark contrast, and a hidden-drawer draft-navigation locator; the source and test navigation were corrected. The invalid-financial-input test intentionally logs its recoverable error-boundary exception.
+
+The full browser suite covers provisional Amazon import suppression, missing inventory, auth/onboarding, exports, repricer/PPC safety controls, accessibility, responsiveness and existing module workflows. Local captures at 1440, 1024, 768, 390 and 320px showed no horizontal overflow or page errors for the demo overview. These are fixture and engineering checks, not genuine owner or Amazon acceptance. No live Amazon business data was modified.
 
 ## Precision UI branch — 8 November 2026
 
