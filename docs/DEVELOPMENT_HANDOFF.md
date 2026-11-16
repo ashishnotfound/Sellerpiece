@@ -5,6 +5,29 @@
 On `codex/fix-dev-tool-minimatch`, a fresh dependency audit found nine moderate findings, all traced to the `minimatch` glob amplification advisory in development-only ESLint tooling. ESLint was patched from 10.12.0 to 10.15.0; a package-scoped override moves `@typescript-eslint/typescript-estree` from vulnerable `minimatch` 10.x to 11.0.8. `typescript-estree` uses its exported `minimatch` function for project-service path matching. No application source, runtime dependency, provider gate, database, or deployment changed. The override crosses a dependency major version and should be revisited when upstream declares 11.x support.
 
 Before the change, `npm audit --json` reported nine moderate findings; after a clean `npm ci`, it reported zero known vulnerabilities. `npm run lint`, `npm test -- --maxWorkers=1` (562/562 in 83 files), and `npm run build` passed. The build still reports large chunk advisories. The full browser suite was not rerun because this change affects development tooling only; the 10 November browser evidence below remains historical, not fresh verification. Independent diff review found no runtime package changes. The existing Precision UI branch and owner/Amazon acceptance limits below remain in force.
+## Product engineering audit and product analytics repair — 16 November 2026
+
+Branch `codex/product-analytics-scaling` is stacked on the separate development dependency fix (draft PR #2); product calculation measurements compare `design/sellerpiece-ui-exploration` (`85cb54f`) with the repair. This audit inspected the current frontend workbench and filter state, shared finance/cash/report calculations, API/session gates, Amazon import normalization, repricer controls, migration/RLS history, and the existing workflow tests. It was a repository and isolated synthetic investigation, not a fresh cloud security qualification or live Amazon acceptance. The authoritative application remains the Core Supabase project; fixture mode is synthetic. Dev A/Dev B remain isolated labs. R3 and marketplace write gates remain off.
+
+| Workflow | Current evidence and limit |
+|---|---|
+| Auth, membership and workspace switching | Implemented with server sessions and RLS; prior synthetic and hosted checks are recorded below. Genuine owner continuation is pending. |
+| Dashboard, finance, reports and product table | Implemented; product table calculations were a measured client performance bottleneck. Financial source completeness still requires real seller reconciliation. |
+| Listings, bulk editing and inventory | Local/controlled persistence and source-separated inventory have prior coverage. Live category and Amazon acceptance remain unverified; publishing stays gated off. |
+| Private Amazon reads | Admission and credential gates exist; no owner credential or authorized live read has qualified the path. |
+| Repricer, PPC and jobs | Simulations, approvals, protected scopes and recovery have prior synthetic coverage. R3 is default-off; live price and spend writers remain prohibited. Sync jobs in the API process retain documented crash/recovery limits. |
+
+Findings register (IDs persist across follow-up audits):
+
+| ID | Priority/status | Evidence and impact | Next action |
+|---|---|---|---|
+| AUD-01 | P2, confirmed and verified in source | `productAnalytics` called full `analytics` once per product, repeating ledger/cost/expense and order scans. Five-process synthetic calculation median at 1,000 products/2,000 events was 1,869.01 ms. Source: `src/domain/finance.ts`; exact samples: `reports/product-analytics-scaling.json`. | Shared ledger preparation and product grouping now yield 18.71 ms median in the same workload. Review the draft PR; no browser or production speed claim. |
+| AUD-02 | P2, suspected | `src/context.tsx` reloads a newly selected live period asynchronously; `src/pages/Reports.tsx` allows download while `busy`. A report may be generated from the old loaded workspace and new filter. No held-request reproduction yet. | Reproduce with a controlled delayed live workspace response, then gate or source-match export without hiding a committed result. |
+| AUD-03 | P2, known operational limit | Existing handoff documents API-process sync jobs and incomplete production crash recovery; this audit did not rerun native/cloud fault qualification. | Scope a separate worker/recovery design and isolated failure test before changing scheduling. |
+
+AUD-01 preserves the established financial engine: one effective ledger is partitioned by product; the existing summary and integer/BigInt calculations still produce each row. The regression compares each row with independent `analytics` across filters, currencies, cost history and actual/estimated precedence. Review identified and preserved the old empty-search behavior. The benchmark measures only local calculation with synthetic data and does not include rendering, HTTP, SQL or peak memory. The approved final logo, owner/Amazon acceptance, live financial reconciliation and production readiness remain outstanding.
+
+Fresh serial source verification for AUD-01: `npm test -- --maxWorkers=1` passed **563/563 in 83 files** (162.68s); `npm run test:e2e` passed **83/83** (6.7m) on isolated Playwright-managed fixture servers; lint and build passed with the existing large-chunk advisory. The invalid-financial-input browser test intentionally emitted its recoverable React error. No production worker, cloud mutation, live Amazon request, or paid AI call was used. `TEST_RESULTS.md` and `reports/product-analytics-scaling.json` retain scope and numbers.
 
 ## Precision workbench continuation — 10 November 2026
 

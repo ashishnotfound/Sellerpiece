@@ -263,6 +263,15 @@ export function analytics(
       o.date <= filter.end &&
       o.status !== "Cancelled",
   );
+  return analyticsResult(workspace, filter, products, events, orders);
+}
+function analyticsResult(
+  workspace: Workspace,
+  filter: Filter,
+  products: Product[],
+  events: FinancialEvent[],
+  orders: Workspace["orders"],
+) {
   return {
     ...summarize(events, workspace.tenantId, filter.currency),
     products,
@@ -278,9 +287,53 @@ export function analytics(
   };
 }
 export function productAnalytics(workspace: Workspace, filter: Filter) {
-  return filteredProducts(workspace, filter).map((product) => ({
+  const products = filteredProducts(workspace, filter);
+  if (!products.length) return [];
+  const productIds = new Set(products.map((product) => product.id));
+  const eventsByProduct = new Map<string, FinancialEvent[]>();
+  const ordersByProduct = new Map<string, Workspace["orders"]>();
+  const events = effectiveLedger(
+    [
+      ...repriceCosts(workspace),
+      ...expenseEvents(workspace.expenses, workspace.tenantId, filter.end),
+    ],
+    workspace.tenantId,
+    filter.currency,
+  );
+  for (const event of events) {
+    if (
+      !event.productId ||
+      !productIds.has(event.productId) ||
+      event.date < filter.start ||
+      event.date > filter.end ||
+      (filter.marketplace !== "all" && event.marketplace !== filter.marketplace)
+    )
+      continue;
+    const group = eventsByProduct.get(event.productId) ?? [];
+    group.push(event);
+    eventsByProduct.set(event.productId, group);
+  }
+  for (const order of workspace.orders) {
+    if (
+      !productIds.has(order.productId) ||
+      order.date < filter.start ||
+      order.date > filter.end ||
+      order.status === "Cancelled"
+    )
+      continue;
+    const group = ordersByProduct.get(order.productId) ?? [];
+    group.push(order);
+    ordersByProduct.set(order.productId, group);
+  }
+  return products.map((product) => ({
     product,
-    ...analytics(workspace, filter, product.id),
+    ...analyticsResult(
+      workspace,
+      filter,
+      [product],
+      eventsByProduct.get(product.id) ?? [],
+      ordersByProduct.get(product.id) ?? [],
+    ),
   }));
 }
 export function dailyAnalytics(workspace: Workspace, filter: Filter) {
