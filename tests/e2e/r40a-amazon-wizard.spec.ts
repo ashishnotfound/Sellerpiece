@@ -180,20 +180,13 @@ test("browser loop saves real receipts, pauses on refresh, resumes and cancels",
       },
     }),
   );
-  await page.route("**/api/live/amazon/status", (route) =>
-    route.fulfill({
-      json: {
-        jobs: started ? [{ id: run.id, checkpoint: { version: "r40a" } }] : [],
-      },
-    }),
+  await page.route(base + "/sync/latest", (route) =>
+    route.fulfill({ json: started ? run : null }),
   );
   await page.route(base + "/sync", async (route) => {
     started = true;
     await route.fulfill({ json: run });
   });
-  await page.route(base + "/sync/synthetic-run", (route) =>
-    route.fulfill({ json: run }),
-  );
   await page.route(base + "/sync/synthetic-run/step", async (route) => {
     steps++;
     run.pages++;

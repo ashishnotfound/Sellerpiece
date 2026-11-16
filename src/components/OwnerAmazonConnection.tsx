@@ -86,11 +86,7 @@ export function OwnerAmazonConnection({
     const state = await request<Status>(base + "/status");
     setStatus(state);
     if (!state.eligible) return;
-    const receipts = await request<{
-      jobs: { id: string; checkpoint?: { version?: string } }[];
-    }>("/api/live/amazon/status");
-    const latest = receipts.jobs.find((j) => j.checkpoint?.version === "r40a");
-    setRun(latest ? await request<Run>(base + "/sync/" + latest.id) : null);
+    setRun(await request<Run | null>(base + "/sync/latest"));
   }, []);
   useEffect(() => {
     void refresh().catch((e) => setError(e.message));
