@@ -433,6 +433,21 @@ privateAmazonRouter.post("/sync", async (req, res) => {
     }),
   );
 });
+privateAmazonRouter.get("/sync/latest", async (_req, res) => {
+  const id = identity(res);
+  requirePrivateBinding(id);
+  const latest = await serviceClient()
+    .from("sync_jobs")
+    .select("id")
+    .eq("tenant_id", id.tenantId)
+    .eq("provider", "sp")
+    .contains("checkpoint", { version: "r40a" })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latest.error) throw latest.error;
+  res.json(latest.data ? await rpc(id, "status", latest.data.id) : null);
+});
 privateAmazonRouter.get("/sync/:id", async (req, res) => {
   requirePrivateBinding(identity(res));
   res.json(await rpc(identity(res), "status", z.uuid().parse(req.params.id)));

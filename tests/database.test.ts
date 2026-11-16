@@ -675,6 +675,32 @@ describe("Postgres tenant isolation", () => {
       await db.exec("rollback");
     }
   });
+  it("finds a paused private import after newer unrelated sync receipts", async () => {
+    await db.exec("begin");
+    try {
+      const started = await db.query<{ result: { id: string } }>(
+        "select public.r40_amazon_read($1,$2,'start',null,null,$3::jsonb) result",
+        [tenantA, userA, JSON.stringify({ sellerId: "OWNERSELLER", marketplace: "IN", start: "2026-10-01", end: "2026-10-02" })],
+      );
+      const job = started.rows[0].result.id;
+      await db.query(
+        "insert into public.sync_jobs(tenant_id,provider,status,checkpoint,created_at) select $1,'ads','failed','{}'::jsonb,now()+n*interval '1 second' from generate_series(1,15) n",
+        [tenantA],
+      );
+      const oldReceiptPage = await db.query<{ id: string }>(
+        "select id from public.sync_jobs where tenant_id=$1 order by created_at desc limit 15",
+        [tenantA],
+      );
+      expect(oldReceiptPage.rows.some((row) => row.id === job)).toBe(false);
+      const discovered = await db.query<{ id: string }>(
+        "select id from public.sync_jobs where tenant_id=$1 and provider='sp' and checkpoint @> '{\"version\":\"r40a\"}'::jsonb order by created_at desc limit 1",
+        [tenantA],
+      );
+      expect(discovered.rows).toEqual([{ id: job }]);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   it("enforces private staging signup in the Auth trigger without metadata-based access", async () => {
     await db.exec("begin");
     try {

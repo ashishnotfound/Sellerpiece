@@ -1,9 +1,9 @@
 import express from "express";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), lwa: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), lwa: vi.fn(), from: vi.fn() }));
 vi.mock("../server/supabase", () => ({
-  serviceClient: () => ({ rpc: mocks.rpc }),
+  serviceClient: () => ({ rpc: mocks.rpc, from: mocks.from }),
 }));
 vi.mock("../server/automation-authority", () => ({
   normalizedActive: async () => false,
@@ -65,6 +65,38 @@ afterAll(async () => {
 beforeEach(() => {
   mocks.rpc.mockReset();
   mocks.lwa.mockReset();
+  mocks.from.mockReset();
+});
+it("rediscovers an older paused private import without a mixed-job receipt limit", async () => {
+  const job = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const query = {
+    select: vi.fn(),
+    eq: vi.fn(),
+    contains: vi.fn(),
+    order: vi.fn(),
+    limit: vi.fn(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: { id: job }, error: null }),
+  };
+  for (const method of ["select", "eq", "contains", "order", "limit"] as const)
+    query[method].mockReturnValue(query);
+  mocks.from.mockReturnValue(query);
+  mocks.rpc.mockResolvedValue({
+    data: { id: job, status: "running", phase: "orders", pages: 2 },
+    error: null,
+  });
+  const response = await fetch(base + "/sync/latest");
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ id: job, pages: 2 });
+  expect(mocks.from).toHaveBeenCalledWith("sync_jobs");
+  expect(query.eq).toHaveBeenCalledWith("tenant_id", tenant);
+  expect(query.contains).toHaveBeenCalledWith("checkpoint", { version: "r40a" });
+  expect(query.limit).toHaveBeenCalledWith(1);
+  expect(mocks.rpc).toHaveBeenCalledWith("r40_amazon_read", expect.objectContaining({
+    p_action: "status", p_job: job, p_tenant: tenant, p_actor: user,
+  }));
+  const priorCalls = mocks.from.mock.calls.length;
+  expect((await fetch(base + "/sync/latest", { headers: { "x-test-tenant": "foreign" } })).status).toBe(403);
+  expect(mocks.from).toHaveBeenCalledTimes(priorCalls);
 });
 async function post(
   path: string,
