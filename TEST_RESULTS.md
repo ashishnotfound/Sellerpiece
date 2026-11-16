@@ -1,4 +1,8 @@
-# Test results — updated 10 November 2026
+# Test results — updated 16 November 2026
+
+## Development tooling advisory cleanup — 16 November 2026
+
+On `codex/fix-dev-tool-minimatch`, baseline `npm audit --json` reported nine moderate findings, all via `minimatch` 10.2.6 in development lint tooling. After the ESLint patch and scoped `typescript-estree` override, `npm ci` succeeded and audited 523 packages with zero known vulnerabilities. `npm run lint` passed. `npm test -- --maxWorkers=1` passed **562/562 tests in 83 files** (174.94s). `npm run build` passed TypeScript, Vite, and the serverless bundle, with existing large-chunk warnings. The full Playwright suite was not rerun for this tooling-only change; prior browser results below are historical. npm still emits deprecation warnings for indirect packages during clean install.
 
 ## Precision workbench source verification — 10 November 2026
 

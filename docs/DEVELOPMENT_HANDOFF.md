@@ -1,5 +1,11 @@
 # SellerPiece development handoff
 
+## Development tooling advisory cleanup — 16 November 2026
+
+On `codex/fix-dev-tool-minimatch`, a fresh dependency audit found nine moderate findings, all traced to the `minimatch` glob amplification advisory in development-only ESLint tooling. ESLint was patched from 10.12.0 to 10.15.0; a package-scoped override moves `@typescript-eslint/typescript-estree` from vulnerable `minimatch` 10.x to 11.0.8. `typescript-estree` uses its exported `minimatch` function for project-service path matching. No application source, runtime dependency, provider gate, database, or deployment changed. The override crosses a dependency major version and should be revisited when upstream declares 11.x support.
+
+Before the change, `npm audit --json` reported nine moderate findings; after a clean `npm ci`, it reported zero known vulnerabilities. `npm run lint`, `npm test -- --maxWorkers=1` (562/562 in 83 files), and `npm run build` passed. The build still reports large chunk advisories. The full browser suite was not rerun because this change affects development tooling only; the 10 November browser evidence below remains historical, not fresh verification. Independent diff review found no runtime package changes. The existing Precision UI branch and owner/Amazon acceptance limits below remain in force.
+
 ## Precision workbench continuation — 10 November 2026
 
 On `design/sellerpiece-ui-exploration` / Draft PR #1, the application now uses a five-area top-level workbench map, contextual page links, an on-demand complete tool drawer, and a mobile quick dock. All existing hash routes remain. The default overview leads with recorded sales and a responsive trend, a compact financial ledger, and factual links to order, inventory, and product records. Previous-period comparison in live mode requires a recorded import window covering the full prior period. The existing provisional Amazon import gate still suppresses financial conclusions. Tiles, Chart, P&L, Map, and Trends remain reachable. The temporary P/wave mark remains temporary; the approved final asset is still unavailable.
