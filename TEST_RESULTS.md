@@ -1,5 +1,13 @@
 # Test results — updated 20 November 2026
 
+## 20 November 2026 Founder MVP Sprint 1 owner-access checks
+
+Local branch `codex/fin01`, pre-handoff HEAD `2e5c13cd173801db95e2dc585beec5e5d71b86f5`; no source change. `npx vitest run tests/staging.test.ts tests/staging-http.test.ts tests/sessions.test.ts tests/auth-emails.test.ts --maxWorkers=1` passed **10/10 across 4 files** in 36.90 seconds. `npx playwright test tests/e2e/staging.spec.ts tests/e2e/auth-emails.spec.ts` passed **5/5** in 1.1 minutes on isolated fixture servers. `npx tsc --noEmit` passed. No full unit, lint or build rerun because this increment is documentation and read-only hosted verification. Earlier FIN-01 530/530 and 67/67 results below remain historical local source evidence.
+
+Vercel alias metadata resolved to READY non-production Preview deployment `dpl_7oVXsg3VqszUNh3Hvd4Yeds1mpEL`, source SHA `921ed4634ca8fd2ec596a3d6936cdae28d3339f4` on divergent R4 branch. Anonymous hosted GET checks: `/api/health` **200/live**, `/api/account/session` **401**, `/api/live/workspace` **401**, `/api/fixture/workspace` **404**. `/api/config` identified Dev B; its publishable key was omitted from reports. No owner credential/session was used. The deployed R4 release recorded **559 automated and 79 browser tests passing** in its own historical release evidence; those tests were not rerun here.
+
+Dev B read-only metadata: project ACTIVE_HEALTHY, PostgreSQL 17.11.0.003; private staging admission enabled with **2** addresses; **2** admitted Auth accounts were confirmed, onboarded, default-workspace members and signed in within 30 days. This is account readiness, not proof of the founder's present browser workflow. FIN-01 columns/revision table absent; current `store_product_configuration` is security invoker, anon/authenticated EXECUTE denied and service_role allowed. Ledger ends at R4 wizard `20261030124146`. Core was INACTIVE and not queried for migrations. No managed database, Vercel configuration/deployment, marketplace account or production data was changed. Owner login/reload/logout and fresh signup/email acceptance remain pending.
+
 ## 20 November 2026 FIN-01 remediation
 
 Local branch `codex/fin01`, source baseline `57a6353706ba39ed9840c37a5debb71d6d737c31`. No remote database, deployment or marketplace mutation. The nested copy and `.repair-backup/` were not edited.
