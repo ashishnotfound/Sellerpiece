@@ -1,5 +1,9 @@
 # SellerPiece production investigation and engineering plan
 
+## 20 November 2026 R4 + FIN integration addendum
+
+The dedicated `codex/founder-mvp-integration` branch now merges R4 owner/Amazon resumable reads with FIN-01 and November repairs at merge commit `8786ae50889b11e5603c2c1ff8c5b49283d047f9` (R4 parent `be5ce1d`, FIN parent `011a4ff`). R4 inventory missing-flag behavior and FIN reviewed-zero provenance were reconciled in the unapplied FIN migration. A regression exposed the R4 SQL page importer emitting an unreviewed zero COGS; a FIN migration trigger prevents that write without changing historical source events. Settings logout now clears the selected workspace and returns to login after a failing browser regression. Local focused PGlite/FIN **57/57**, full unit **581/581 across 86 files**, existing browser **79/79**, new logout browser **1/1**, typecheck, lint and production build passed. These are local/synthetic checks; the deployed Preview still runs R4 SHA `921ed463`, and managed Dev B has neither the FIN nor media migration. No independently restored Dev B Auth/Storage backup, real owner browser acceptance or live Amazon India read exists. Follow `docs/FOUNDER_MVP_ROLLOUT.md` for the approval-gated Dev B backup, restore, migration, canary and rollback procedure. **Production readiness remains blocked.** No managed database, Vercel, Core, marketplace, or production data/configuration was modified.
+
 ## 20 November 2026 FIN-01 remediation addendum
 
 **Status: local implementation verified, production not ready.** The investigation text below is retained as a dated snapshot. Its statements that this root lacks Git metadata and that the missing-COGS source defect remains unfixed described the workspace before this remediation.
