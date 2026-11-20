@@ -1,4 +1,37 @@
-# Test results — updated 28 October 2026
+# Test results — updated 19 November 2026
+
+## 19 November 2026 continuation
+
+Local only; no live Supabase, Amazon, Docker, deployment or production mutation. New changes cover an unapplied listing-media Storage migration, non-JSON client errors, ROAS display, overnight UTC repricer windows, PDF header verification and order-page pacing. The nested project copy remains untouched and Git metadata is absent.
+
+- Storage migration regression: failed before migration because the bucket was absent; a later signing-operation test also failed before the operation gate. Isolated PGlite database suite **42/42 passed** after both repairs. The test reapplies the migration and checks private limits, tenant separation, readiness, suspension, session removal and denied direct upload, listing and signing. Managed Storage remains untested.
+- Non-JSON HTTP tests: **2/2 failed before repair**, then focused client/automation transport **4/4 passed**; later structured JSON error compatibility test passed.
+- ROAS test: failed before repair (`formatRoas is not a function`); focused advertising/PPC tests **10/10 passed**.
+- Overnight UTC schedule test: failed before repair; focused repricer/automation tests **40/40 passed**.
+- PDF multi-page header test: focused report-file tests **3/3 passed**; confirms repeated table headers in the generated PDF.
+- Fixed order-page pause test: failed before removal; focused Amazon/schema tests **19/19 passed** with rate-header and `Retry-After` coverage.
+- Velocity scoping test: failed before repair because cross-market orders were counted; then focused repricer tests **33/33 passed**. Strategy and baseline use marketplace/currency-scoped seller-date velocity.
+- `npx tsc --noEmit`: passed after the final sync edit.
+- `npm run lint`: passed after the final velocity edit.
+- `npm test -- --maxWorkers=1`: **522 passed across 77 files** in 139.60 seconds after the final velocity edit; an earlier continuation run passed 521/521.
+- `npm run build`: passed after the final sync edit, with large-chunk warnings.
+- `npm run test:e2e`: **67 passed in 6.5 minutes** before the final sync edit. The intentional invalid-financial-record case logged its expected recoverable error. Historical intermittent image-timeout cause remains unconfirmed.
+
+Remaining verification: managed Supabase Storage/RLS with separate tenant JWTs, Amazon mock sync interruption/checkpoints, live read-only SP-API qualification, Docker runtime, and production backup/canary. Production readiness **NOT READY**.
+
+## 19 November 2026 local repair increment
+
+Scope: root copy only, no Git metadata, no cloud/production operations. The interval bulk worker switched to the existing database eligibility RPC; tests cover the authorization gate and revoked actors. The nested project copy remains untouched and is excluded from root lint. No Amazon writes or deployments occurred.
+
+- `npx vitest run tests/bulk-worker-auth.test.ts --maxWorkers=1`: failed before implementation (`eligibleBulkWorkerJobs is not a function`), then passed.
+- `npx vitest run tests/bulk-worker-auth.test.ts tests/database.test.ts --maxWorkers=1`: 42 tests passed after correcting a test fixture that initially violated the existing one-row minimum.
+- `npx vitest run tests/bulk-api.test.ts tests/dispatch.test.ts tests/bulk-worker-auth.test.ts tests/database.test.ts --maxWorkers=1`: 50 tests passed.
+- `npx tsc --noEmit`: passed.
+- `npm run lint`: initial run failed with 685 parser errors because the nested copy created multiple TypeScript roots; passed after excluding that copy and `.repair-backup/`.
+- `npm run build`: passed, with existing large-chunk warnings.
+- `npm test -- --maxWorkers=1`: 511 tests passed across 75 files in 167.64 seconds.
+
+Limits: no live Supabase authorization test, Docker build, browser suite, or Amazon integration run. The full audit request is not complete; production readiness remains **NOT READY**.
 
 ## R3.4 protected first contact — 28 October 2026
 
@@ -313,3 +346,4 @@ See reports/listing-phase2-verification.json and reports/listing-phase2-performa
 ## Phase 2.5 — 15 October 2026
 
 208 unit/API/database checks in 34 files pass with one worker; no assertions or baseline timeouts were relaxed. Parallel baseline bulk API tests previously hit their existing five-second timeout under local CPU/I/O contention; serial execution passed. Full 34-browser suite passed in 3.2 minutes, including all 29 prior checks, followed by the added MFA-approved admin operational-view test. Total 35 distinct browser checks passed. Build, lint and typechecking pass. Built-app smoke passes with HTTP 200, live health, CSP, real export downloads, no browser errors and anonymous admin/listing/bulk/local-context denial. The intentional invalid-financial-record browser test logged its expected recoverable error. Admin UI AAL2 rendering uses explicit synthetic browser fixtures; real owner authenticator enrollment remains pending. Live cloud schema/permission and metadata RPC probes passed. No live Amazon/provider inference was tested. Performance and limitations: SELLERPIECE_PHASE25.md.
+

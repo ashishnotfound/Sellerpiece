@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { readFile } from "node:fs/promises";
 import { encryptToken, decryptToken, hashState } from "../server/crypto";
 import {
   AmazonClient,
@@ -26,6 +27,38 @@ describe("credential encryption", () => {
   });
 });
 describe("Amazon request recovery", () => {
+  it("paces consecutive order pages from the observed operation rate", async () => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+    try {
+      const waits: number[] = [];
+      const client = new AmazonClient(
+        "sp",
+        "EU",
+        "access",
+        "client",
+        undefined,
+        async () =>
+          new Response("{}", {
+            status: 200,
+            headers: { "x-amzn-RateLimit-Limit": "0.5" },
+          }),
+        async (ms) => {
+          waits.push(ms);
+        },
+      );
+      await client.request("/orders/2026-01-01/orders");
+      await client.request("/orders/2026-01-01/orders", {
+        paginationToken: "next",
+      });
+      expect(waits).toEqual([2000]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+  it("does not add a fixed three-minute wait between order pages", async () => {
+    const source = await readFile("server/sync.ts", "utf8");
+    expect(source).not.toMatch(/await pause\(\s*180000\s*\)/);
+  });
   it("retries throttles and retains request parameters", async () => {
     let calls = 0;
     const client = new AmazonClient(
@@ -48,6 +81,29 @@ describe("Amazon request recovery", () => {
       }),
     ).toEqual({ ok: true });
     expect(calls).toBe(2);
+  });
+  it("honors Retry-After on a throttled order page", async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const client = new AmazonClient(
+      "sp",
+      "EU",
+      "access",
+      "client",
+      undefined,
+      async () =>
+        ++calls === 1
+          ? new Response("{}", { status: 429, headers: { "retry-after": "2" } })
+          : new Response("{}", { status: 200 }),
+      async (ms) => {
+        waits.push(ms);
+      },
+    );
+    await client.request("/orders/2026-01-01/orders", {
+      paginationToken: "next",
+    });
+    expect(calls).toBe(2);
+    expect(waits[0]).toBeGreaterThanOrEqual(2000);
   });
   it("does not retry missing permissions", async () => {
     let calls = 0;

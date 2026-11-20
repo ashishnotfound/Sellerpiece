@@ -86,7 +86,7 @@ const rule = z
   .refine(
     (r) =>
       r.minPrice <= r.maxPrice &&
-      r.startHour < r.endHour &&
+      r.startHour !== r.endHour &&
       r.lowVelocity < r.highVelocity,
     "Check price, schedule and velocity ranges",
   )

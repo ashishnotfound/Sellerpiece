@@ -3,6 +3,9 @@ import { changeGate, fresh, profitAt, costAt } from "./repricer";
 import { integral, safeMoney } from "./cashflow";
 import type { ManagedCampaign, PpcRule, Target } from "./automation-types";
 import type { Workspace } from "./types";
+export function formatRoas(roas: number | null) {
+  return roas === null || !Number.isFinite(roas) ? "—" : roas.toFixed(2) + "x";
+}
 export function ppcMetrics(data: {
   spend: number;
   sales: number;

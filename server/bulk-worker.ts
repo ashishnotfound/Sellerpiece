@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { BulkRepository } from "./bulk-repository";
 import {
   ListingRepository,
@@ -259,34 +260,37 @@ export async function runBulkJob(
   job.leaseUntil = null;
   return repo.save(job, current.revision);
 }
+type EligibleBulkJob = { tenant_id: string; id: string; actor_id: string };
+
+export async function eligibleBulkWorkerJobs(
+  client: Pick<SupabaseClient, "rpc">,
+): Promise<EligibleBulkJob[]> {
+  // The service client bypasses RLS. This RPC checks the actor's current
+  // approved writer membership before the worker can claim a job.
+  const result = await client.rpc("eligible_bulk_dispatch", { p_limit: 3 });
+  if (result.error) throw Error("Bulk dispatch queue unavailable");
+  return (result.data ?? []) as EligibleBulkJob[];
+}
+
 export function startBulkWorker(
   repoLocal: BulkRepository,
   listingFile: string,
 ) {
   let active = false;
-  let queueOffset = 0;
   const timer = setInterval(async () => {
     if (active) return;
     active = true;
     try {
       if (process.env.APP_MODE === "live") {
-        const client = serviceClient(),
-          r = await client
-            .from("listing_bulk_jobs")
-            .select("tenant_id,id,actor_id")
-            .in("status", ["queued", "processing"])
-            .order("updated_at")
-            .range(queueOffset, queueOffset + 4);
-        if (r.error) throw Error("queue unavailable");
-        queueOffset = (r.data?.length ?? 0) < 5 ? 0 : queueOffset + 5;
-        for (const j of r.data ?? [])
+        const client = serviceClient();
+        for (const j of await eligibleBulkWorkerJobs(client))
           try {
             await runBulkJob(
               new BulkRepository(
                 {
                   userId: j.actor_id,
                   tenantId: j.tenant_id,
-                  role: "owner",
+                  role: "worker",
                   client,
                 },
                 repoLocal.local,

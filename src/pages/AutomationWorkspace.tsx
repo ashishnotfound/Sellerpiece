@@ -481,7 +481,8 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       highVelocity:
         "Higher sales pace required before a single-seller upward test.",
       startHour: "The start of the active daily window, in UTC.",
-      endHour: "The end of the active daily window, in UTC; 24 means midnight.",
+      endHour:
+        "The exclusive end of the active daily window, in UTC; use an end before the start to cross midnight. 24 means midnight.",
       fulfillment:
         "Consider only eligible new-condition competitor offers from the chosen fulfillment channel.",
       increaseIntervalMinutes:

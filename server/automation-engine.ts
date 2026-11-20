@@ -10,6 +10,7 @@ import {
   sameBinding,
 } from "../src/domain/repricer-integrity";
 import { reviewSimulation } from "../src/domain/repricer-simulation";
+import { withinRepricerWindow } from "../src/domain/repricer-schedule";
 import {
   changeGate,
   costAt,
@@ -128,8 +129,7 @@ export function executeAutomation(
         integral(p.price) * integral(r.maxMoveBps)
       )
         return "Maximum price movement exceeded";
-      const hour = new Date(now).getUTCHours();
-      if (hour < r.startHour || hour >= r.endHour)
+      if (!withinRepricerWindow(now, r.startHour, r.endHour))
         return "Outside rule schedule";
       return changeGate(
         s,

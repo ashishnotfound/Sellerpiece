@@ -14,6 +14,11 @@ beforeAll(async () => {
   await db.exec(
     `create role authenticated; create role anon; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email_confirmed_at timestamptz default now(),created_at timestamptz default now(),email text); create table auth.sessions(id uuid primary key,user_id uuid references auth.users(id) on delete cascade); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$; grant usage on schema auth to authenticated; grant execute on function auth.uid(),auth.jwt() to authenticated;`,
   );
+  // Minimal managed Storage stand-in; application migrations must only add a
+  // bucket and policies, never redefine the hosted Storage schema.
+  await db.exec(
+    `create schema storage; create table storage.buckets(id text primary key,name text not null,public boolean not null default false,file_size_limit bigint,allowed_mime_types text[]); create table storage.objects(id bigint generated always as identity primary key,bucket_id text not null,name text not null); create function storage.allow_only_operation(text) returns boolean language sql stable as $$select current_setting('storage.operation',true) = $1$$; alter table storage.objects enable row level security; grant usage on schema storage to authenticated; grant execute on function storage.allow_only_operation(text) to authenticated; grant select on storage.objects to authenticated;`,
+  );
   const files = (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
     .sort();
@@ -27,9 +32,9 @@ afterAll(async () => {
   await db?.close();
 });
 
-async function asUser(user: string, sql: string) {
+async function asUser(user: string, sql: string, operation = "object.get_authenticated") {
   await db.exec(
-    `set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);select set_config('request.jwt.claims','{"session_id":"${user}"}',false);`,
+    `set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);select set_config('request.jwt.claims','{"session_id":"${user}"}',false);select set_config('storage.operation','${operation}',false);`,
   );
   try {
     return await db.query(sql);
@@ -38,6 +43,86 @@ async function asUser(user: string, sql: string) {
   }
 }
 describe("Postgres tenant isolation", () => {
+  it("keeps listing media private and scoped to active tenant members", async () => {
+    await db.exec(
+      await readFile(
+        "supabase/migrations/20261119182700_listing_media_bucket.sql",
+        "utf8",
+      ),
+    );
+    const bucket = await db.query<{
+      public: boolean;
+      file_size_limit: number;
+      allowed_mime_types: string[];
+    }>(
+      "select public,file_size_limit,allowed_mime_types from storage.buckets where id='sellerpiece-listing-media'",
+    );
+    expect(bucket.rows).toEqual([
+      {
+        public: false,
+        file_size_limit: 5242880,
+        allowed_mime_types: ["image/png", "image/jpeg"],
+      },
+    ]);
+    await expect(
+      asUser(
+        userA,
+        `insert into storage.objects(bucket_id,name) values('sellerpiece-listing-media','${tenantA}/${"d".repeat(64)}')`,
+      ),
+    ).rejects.toThrow();
+    await db.exec("begin");
+    try {
+      const image = "c".repeat(64);
+      await db.query("select register_listing_media($1,$2,$3)", [
+        userA,
+        tenantA,
+        JSON.stringify({
+          id: image,
+          size: 100,
+          width: 100,
+          height: 100,
+          type: "image/png",
+        }),
+      ]);
+      await db.query(
+        "insert into storage.objects(bucket_id,name) values($1,$2)",
+        ["sellerpiece-listing-media", `${tenantA}/${image}`],
+      );
+      const visible = async (user: string) =>
+        (
+          await asUser(
+            user,
+            "select name from storage.objects where bucket_id='sellerpiece-listing-media'",
+          )
+        ).rows;
+      expect(await visible(userA)).toEqual([{ name: `${tenantA}/${image}` }]);
+      expect(await visible(userB)).toEqual([]);
+      expect((await asUser(userA, "select name from storage.objects", "object.sign")).rows).toEqual([]);
+      expect((await asUser(userA, "select name from storage.objects", "object.list")).rows).toEqual([]);
+      await db.query(
+        "update listing_media set ready=false where tenant_id=$1 and id=$2",
+        [tenantA, image],
+      );
+      expect(await visible(userA)).toEqual([]);
+      await db.query(
+        "update listing_media set ready=true where tenant_id=$1 and id=$2",
+        [tenantA, image],
+      );
+      await db.query(
+        "update account_profiles set approval='suspended' where user_id=$1",
+        [userA],
+      );
+      expect(await visible(userA)).toEqual([]);
+      await db.query(
+        "update account_profiles set approval='approved' where user_id=$1",
+        [userA],
+      );
+      await db.query("delete from auth.sessions where user_id=$1", [userA]);
+      expect(await visible(userA)).toEqual([]);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
   it("enforces private staging signup in the Auth trigger without metadata-based access", async () => {
     await db.exec("begin");
     try {
@@ -482,6 +567,77 @@ describe("Postgres tenant isolation", () => {
         JSON.stringify(j),
       ]),
     ).rejects.toThrow(/Writer/);
+  });
+  it("excludes revoked, suspended and non-writer actors from background bulk dispatch", async () => {
+    await db.exec("begin");
+    try {
+      const job = newBulkJob(
+        "dispatch.csv",
+        "IN",
+        [],
+        [
+          {
+            row: 2,
+            source: {},
+            data: blankListing("IN"),
+            definitionId: null,
+            issues: [],
+            provenance: {},
+            status: "draft",
+          },
+        ],
+      );
+      job.status = "queued";
+      job.task = "validate";
+      await db.query("select save_bulk_listing_job($1,$2,$3,0,$4,null)", [
+        userA,
+        tenantA,
+        job.id,
+        JSON.stringify(job),
+      ]);
+      const eligible = async () =>
+        (
+          await db.query<{ id: string }>(
+            "select id from eligible_bulk_dispatch(3)",
+          )
+        ).rows.some((row) => row.id === job.id);
+      expect(await eligible()).toBe(true);
+      await db.query(
+        "update memberships set role='viewer' where tenant_id=$1 and user_id=$2",
+        [tenantA, userA],
+      );
+      expect(await eligible()).toBe(false);
+      await db.query(
+        "update memberships set role='owner' where tenant_id=$1 and user_id=$2",
+        [tenantA, userA],
+      );
+      await db.query(
+        "update account_profiles set approval='suspended' where user_id=$1",
+        [userA],
+      );
+      expect(await eligible()).toBe(false);
+      await db.query(
+        "update account_profiles set approval='approved' where user_id=$1",
+        [userA],
+      );
+      await db.query(
+        "update listing_bulk_jobs set data=jsonb_set(data,'{task}',to_jsonb('submit'::text)) where tenant_id=$1 and id=$2",
+        [tenantA, job.id],
+      );
+      expect(await eligible()).toBe(false);
+      await db.query(
+        "update listing_bulk_jobs set data=jsonb_set(data,'{task}',to_jsonb('validate'::text)) where tenant_id=$1 and id=$2",
+        [tenantA, job.id],
+      );
+      expect(await eligible()).toBe(true);
+      await db.query(
+        "delete from memberships where tenant_id=$1 and user_id=$2",
+        [tenantA, userA],
+      );
+      expect(await eligible()).toBe(false);
+    } finally {
+      await db.exec("rollback");
+    }
   });
   it("isolates bulk jobs, original files, templates and submission claims; denies forged actors and stale writes", async () => {
     const j = newBulkJob(

@@ -7,6 +7,7 @@ import type {
 import type { Product, Workspace } from "./types";
 import { integral, safeMoney } from "./cashflow";
 import { dateInSellerZone } from "./seller-calendar";
+import { withinRepricerWindow } from "./repricer-schedule";
 import { contribution } from "./repricer-financial";
 import { inputIntegrity, recoveryEvidence } from "./repricer-integrity";
 import {
@@ -273,8 +274,7 @@ export function reprice(
     return reject(
       "Initial price reference missing; re-enable the product to capture its safety envelope",
     );
-  const hour = new Date(now).getUTCHours();
-  if (hour < rule.startHour || hour >= rule.endHour)
+  if (!withinRepricerWindow(now, rule.startHour, rule.endHour))
     return reject("Outside rule schedule (UTC)");
   const gate = changeGate(
     state,
@@ -501,19 +501,7 @@ export function reprice(
       }
     }
   } else if (rule.strategy === "Sales velocity") {
-    const start = new Date(+new Date(now) - (rule.lookbackDays - 1) * 86400000)
-      .toISOString()
-      .slice(0, 10);
-    const velocity =
-      workspace.orders
-        .filter(
-          (o) =>
-            o.productId === product.id &&
-            o.date >= start &&
-            o.date <= now.slice(0, 10) &&
-            o.status === "Shipped",
-        )
-        .reduce((n, o) => n + o.units, 0) / rule.lookbackDays;
+    const velocity = velocityAt(workspace, product, now, rule.lookbackDays);
     desired +=
       velocity >= rule.highVelocity
         ? rule.adjustment

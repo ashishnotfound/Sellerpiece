@@ -355,7 +355,8 @@ async function syncSp(tenant: string, options: Options) {
       if (seen.has(next)) throw new Error("Repeated Amazon pagination token");
       seen.add(next);
       if (pages >= 500) throw new Error("Import page limit exceeded");
-      await pause(180000);
+      // AmazonClient paces the next request from the operation's rate header
+      // and applies bounded Retry-After/backoff when throttled.
     }
   } while (next);
   next = undefined;

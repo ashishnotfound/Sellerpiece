@@ -288,6 +288,30 @@ function ready(strategy: RepricingRule["strategy"] = "Maximize profit") {
   };
 }
 describe("documented repricer profiles and strategies", () => {
+  it("scopes sales velocity to the listing marketplace and currency", () => {
+    const { w, p } = ready("Sales velocity");
+    const order = {
+      id: "other-market",
+      productId: p.id,
+      date: "2026-10-13",
+      marketplace: "OTHER",
+      currency: p.currency,
+      units: 140,
+      sales: 140000,
+      status: "Shipped" as const,
+      fulfillment: "FBM" as const,
+      payment: "Prepaid" as const,
+    };
+    w.orders = [order];
+    expect(velocityAt(w, p, now, 14)).toBe(0);
+    expect(reprice(w, p, now).after).toBeLessThan(p.price);
+    order.marketplace = p.marketplace;
+    expect(velocityAt(w, p, now, 14)).toBe(10);
+    expect(reprice(w, p, now).after).toBeGreaterThan(p.price);
+    order.currency = p.currency === "INR" ? "USD" : "INR";
+    expect(velocityAt(w, p, now, 14)).toBe(0);
+    expect(reprice(w, p, now).after).toBeLessThan(p.price);
+  });
   it("pauses without reassigning profiles, clearing overrides or protections, and keeps paused profiles discoverable", () => {
     const { w, s, p, a, r } = ready();
     a.minPrice = 7000;
@@ -352,6 +376,21 @@ describe("documented repricer profiles and strategies", () => {
       m.financial!.validUntil = "2026-10-12T10:00:00Z";
       expect(reprice(w, p, now).rejection).toContain("Stale financial");
     }
+  });
+  it("accepts overnight UTC windows and keeps their end exclusive", () => {
+    const { w, p, r } = ready();
+    r.startHour = 22;
+    r.endHour = 11;
+    expect(
+      automationActionSchema.safeParse({ type: "rule", rule: r }).success,
+    ).toBe(true);
+    expect(reprice(w, p, now).rejection ?? "").not.toContain("schedule");
+    expect(reprice(w, p, "2026-10-13T11:00:00Z").rejection).toContain(
+      "schedule",
+    );
+    expect(reprice(w, p, "2026-10-13T22:00:00Z").rejection ?? "").not.toContain(
+      "schedule",
+    );
   });
   it("uses fixed overrides even when the inherited formula itself is unsolvable", () => {
     const { w, p, r, a } = ready();
