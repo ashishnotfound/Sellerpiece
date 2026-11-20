@@ -25,7 +25,7 @@ export function FinancialRows({
   summary,
   currency,
 }: {
-  summary: Summary;
+  summary: Summary & { profitComplete?: boolean };
   currency: Currency;
 }) {
   return (
@@ -34,7 +34,7 @@ export function FinancialRows({
         <div key={row.key} className={row.strong ? "strong" : ""}>
           <span>{row.label}</span>
           <span>
-            {money(
+            {summary.profitComplete === false && ["cogs", "grossProfit", "netProfit"].includes(row.key) ? "Incomplete — missing cost" : money(
               (summary[row.key] as number) * (row.cost ? -1 : 1),
               currency,
             )}
@@ -47,11 +47,11 @@ export function FinancialRows({
       </div>
       <div>
         <span>Margin</span>
-        <span>{percent(summary.margin)}</span>
+        <span>{summary.profitComplete !== false ? percent(summary.margin) : "Incomplete — missing cost"}</span>
       </div>
       <div>
         <span>ROI</span>
-        <span>{percent(summary.roi)}</span>
+        <span>{summary.profitComplete !== false ? percent(summary.roi) : "Incomplete — missing cost"}</span>
       </div>
     </div>
   );

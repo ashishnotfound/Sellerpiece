@@ -1,4 +1,16 @@
-# Test results — updated 19 November 2026
+# Test results — updated 20 November 2026
+
+## 20 November 2026 FIN-01 remediation
+
+Local branch `codex/fin01`, source baseline `57a6353706ba39ed9840c37a5debb71d6d737c31`. No remote database, deployment or marketplace mutation. The nested copy and `.repair-backup/` were not edited.
+
+- TDD red: the first FIN-01 suite failed 5/5 on missing completeness, reviewed zero, historic cost, pack/refund and order-estimate behavior.
+- Focused financial, report, history and period tests passed **32/32** after the first repair. Expanded FIN-01 suite passed **7/7**, including CSV/XLSX/PDF and dashboard-row/chart warnings.
+- Final `npm test -- --maxWorkers=1` passed **530/530 across 78 files** in 148.78 seconds. Prior baseline: **522/522 across 77 files**. An earlier post-repair run passed 529/529 before the SQL provenance regression was added. The final added SQL regression and FIN-01 suite also passed **50/50 across 2 files** via `npx vitest run tests/database.test.ts tests/fin01.test.ts --maxWorkers=1`; this includes application migrations under PGlite.
+- `npx tsc --noEmit`, `npm run lint` and `npm run build` passed on the final source; build emitted its existing large-chunk warning. Focused FIN-01 7/7 passed after the P&L edit and before the final order-estimate date guard; the final full suite covers that guard.
+- `npm run test:e2e`: **67/67 passed in 6.4 minutes** on isolated fixture servers. The invalid-financial-record case logged its expected recoverable error. The historical intermittent image-timeout cause remains unconfirmed. No managed Supabase or real SP-API path was exercised. The new migration has local PGlite coverage but remains unapplied and unqualified in managed Storage/Auth/Core.
+
+Production readiness remains **NOT READY**. SEC-01 and SEC-02 managed acceptance, current production backup/restore, owner first use and read-only Amazon reconciliation remain open.
 
 ## 19 November 2026 continuation
 

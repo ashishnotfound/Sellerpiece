@@ -1334,6 +1334,31 @@ describe("Postgres tenant isolation", () => {
     );
     expect(result.rows).toEqual([{ cost: "100" }]);
   });
+  it("preserves unreviewed historical zero and audits reviewed zero revisions", async () => {
+    await db.exec(`insert into cost_history(tenant_id,product_id,effective_date,unit_cost,currency)
+      values('${tenantB}','p1','1970-01-01',0,'INR')`);
+    expect((await db.query(`select zero_reviewed_at from cost_history where tenant_id='${tenantB}' and product_id='p1'`)).rows)
+      .toEqual([{ zero_reviewed_at: null }]);
+    await db.exec("set role service_role");
+    try {
+      await expect(db.exec(`select public.store_product_configuration('${tenantA}','p1','{"cost":0}','2026-10-03','${userA}')`))
+        .rejects.toThrow(/Zero cost requires explicit review/);
+      await db.exec(`select public.store_product_configuration('${tenantA}','p1','{"cost":0,"zeroCostConfirmed":true}','2026-10-03','${userA}')`);
+      await db.exec(`select public.store_product_configuration('${tenantA}','p1','{"cost":50}','2026-10-03','${userA}')`);
+    } finally {
+      await db.exec("reset role");
+    }
+    const rows = (await db.query(`select unit_cost,zero_reviewed_by,zero_reviewed_at from cost_history
+      where tenant_id='${tenantA}' and product_id='p1' and effective_date='2026-10-03'`)).rows;
+    expect(rows).toEqual([{ unit_cost: 50, zero_reviewed_by: null, zero_reviewed_at: null }]);
+    expect((await db.query(`select old_unit_cost,old_zero_reviewed_by,old_zero_reviewed_at,new_unit_cost,actor_id from cost_history_revisions
+      where tenant_id='${tenantA}' and product_id='p1' and effective_date='2026-10-03'`)).rows)
+      .toEqual([{ old_unit_cost: 0, old_zero_reviewed_by: userA,
+        old_zero_reviewed_at: expect.any(Date), new_unit_cost: 50, actor_id: userA }]);
+    expect((await db.query(`select data ? 'zeroCostConfirmed' as leaked from products
+      where tenant_id='${tenantA}' and id='p1'`)).rows).toEqual([{ leaked: false }]);
+    await expect(asUser(userA, `select * from cost_history_revisions where tenant_id='${tenantA}'`)).rejects.toThrow();
+  });
   it("consumes OAuth state once and rejects expired state", async () => {
     await db.exec(
       `set role service_role;select public.store_oauth_state('hash1','${tenantA}','${userA}','sp','EU','IN');`,

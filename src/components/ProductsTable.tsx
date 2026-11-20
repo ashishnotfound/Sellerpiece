@@ -31,6 +31,7 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 "Net profit",
                 "Margin %",
                 "ROI %",
+                "Accuracy",
               ],
               rows.map((r) => [
                 r.product.name,
@@ -41,9 +42,10 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 r.units,
                 r.refundCount,
                 r.advertising / 100,
-                r.netProfit / 100,
-                r.margin,
-                r.roi,
+                r.profitComplete ? r.netProfit / 100 : null,
+                r.profitComplete ? r.margin : null,
+                r.profitComplete ? r.roi : null,
+                r.profitComplete ? "Complete cost" : "Incomplete profit — missing cost",
               ]),
             )
           }
@@ -107,7 +109,7 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             value: (r) => r.netProfit,
             render: (r) => (
               <strong className={r.netProfit < 0 ? "negative" : "positive"}>
-                {money(r.netProfit, filter.currency)}
+                {r.profitComplete ? money(r.netProfit, filter.currency) : "Incomplete — missing cost"}
               </strong>
             ),
           },
@@ -116,14 +118,14 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             label: "Margin",
             numeric: true,
             value: (r) => r.margin ?? 0,
-            render: (r) => percent(r.margin),
+            render: (r) => r.profitComplete ? percent(r.margin) : "Incomplete — missing cost",
           },
           {
             key: "roi",
             label: "ROI",
             numeric: true,
             value: (r) => r.roi ?? 0,
-            render: (r) => percent(r.roi),
+            render: (r) => r.profitComplete ? percent(r.roi) : "Incomplete — missing cost",
           },
         ]}
       />

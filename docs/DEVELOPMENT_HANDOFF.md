@@ -1,5 +1,13 @@
 # SellerPiece development handoff
 
+## 20 November 2026 FIN-01 local remediation
+
+The active root recovered private `staging/r3.4` Git history without replacing source; the older nested copy was left untouched. The local November source state is committed as `57a6353706ba39ed9840c37a5debb71d6d737c31` on `codex/fin01-baseline`; development continues on `codex/fin01`. The FIN-01 branch has not been pushed. Preserve untracked `.repair-backup/` and the nested copy. The baseline commit is the source rollback point.
+
+FIN-01 now keeps unreviewed zero cost unknown, requires explicit reviewed-zero confirmation, stores reviewer/time in an additive unapplied migration and audits same-date revisions. Synchronization no longer creates a zero COGS estimate from missing cost; live analytics and dashboards/reports withhold complete profit where an order line has no applicable SKU/currency/effective-date cost. Later historical cost edits can derive a COGS estimate for an existing uncosted sale without changing the persisted source event. Existing financial formulas and source IDs remain. The migration must precede application deployment, and managed Core use requires separate project/backup/restore authorization. Do not drop the provenance columns as an easy rollback; revert the app build first and retain the audit history.
+
+The initial 5 FIN regressions failed before repair. Focused finance/report/history tests, final **530/530** unit baseline comparison, typecheck, lint, production build and **67/67** isolated browser tests passed; the PGlite provenance regression passed in the full suite. Exact commands and limits are in `TEST_RESULTS.md`. `production.md` has the ordered SEC-01/SEC-02 managed test plan. No external marketplace or production changes occurred. R3/provider gates stay off; production remains **NOT READY**.
+
 ## 19 November 2026 continuation — local repairs
 
 Continue from the compact [repair tracker](../reports/2026-11-19-repair-tracker.md). The first audit attachment is available; the underlying second-pass audit report was not present in this workspace or attachments, so NEW-001–015 are tracked from the continuation summary. The specified root remains without Git metadata, and the nested project copy remains untouched. Recovery copies for edited existing files are in `.repair-backup/`.

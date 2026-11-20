@@ -114,6 +114,7 @@ export type Workspace = {
     date: string;
     cost: number;
     currency: Currency;
+    reviewedZero?: boolean;
   }[];
   preferences: {
     businessName: string;

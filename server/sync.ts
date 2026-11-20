@@ -30,6 +30,23 @@ type Options = {
   end: string;
   profileId?: string;
 };
+export function createOrderEstimateEvents(
+  tenant: string, order: Order, sale: number,
+  cost: { unit_cost: number; effective_date: string; reviewed_zero: boolean } | null,
+): FinancialEvent[] {
+  const orderId = order.id.slice(0, order.id.lastIndexOf(":"));
+  if (cost && (cost.unit_cost < 0 || !Number.isSafeInteger(cost.unit_cost) || !Number.isSafeInteger(cost.unit_cost * order.units)))
+    throw new Error("Invalid COGS minor units");
+  const values = [["sale", sale], ...(cost && cost.effective_date <= order.date && (cost.unit_cost > 0 || cost.reviewed_zero)
+    ? [["cogs", cost.unit_cost * order.units]] : [])] as ["sale" | "cogs", number][];
+  return values.map(([kind, amount]) => ({
+    id: `${order.id}:${kind}`, tenantId: tenant, marketplace: order.marketplace,
+    currency: order.currency, date: order.date, kind, amount,
+    productId: order.productId, orderId, status: "estimated",
+    source: kind === "cogs" ? "configured-cogs" : "order-estimate",
+    componentKey: `${orderId}:${order.productId}:${kind}`,
+  }));
+}
 type AmazonOrder = {
   orderId: string;
   createdTime: string;
@@ -318,33 +335,22 @@ async function syncSp(tenant: string, options: Options) {
         }
         const costRows = await server
           .from("cost_history")
-          .select("unit_cost")
+          .select("unit_cost,effective_date,zero_reviewed_at")
           .eq("tenant_id", tenant)
           .eq("product_id", productId)
           .lte("effective_date", order.date)
           .order("effective_date", { ascending: false })
           .limit(1);
         checked(costRows);
-        const cost = costRows.data?.[0]?.unit_cost ?? 0;
-        for (const [kind, amount] of [
-          ["sale", sale],
-          ["cogs", cost * item.quantityOrdered],
-        ] as const) {
-          const event: FinancialEvent = {
-            id: `${order.id}:${kind}`,
-            tenantId: tenant,
-            marketplace,
-            currency: market.currency,
-            date: order.date,
-            kind,
-            amount,
-            productId,
-            orderId: raw.orderId,
-            status: "estimated",
-            source: kind === "cogs" ? "configured-cogs" : "order-estimate",
-            componentKey: `${raw.orderId}:${productId}:${kind}`,
-          };
+        const row = costRows.data?.[0];
+        const cost = row ? { unit_cost: row.unit_cost, effective_date: row.effective_date,
+          reviewed_zero: Boolean(row.zero_reviewed_at) } : null;
+        for (const event of createOrderEstimateEvents(tenant, order, sale, cost)) {
           await persistEvent(event);
+        }
+        if (!cost || (cost.unit_cost === 0 && !cost.reviewed_zero)) {
+          checked(await server.from("financial_events").delete().eq("tenant_id", tenant)
+            .eq("source", "configured-cogs").eq("id", `${order.id}:cogs`));
         }
       }
       orderCount++;

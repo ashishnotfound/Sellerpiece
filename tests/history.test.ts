@@ -13,7 +13,7 @@ it("does not silently truncate historical chart data after two years", () => {
   const data = dailyAnalytics(w, f);
   expect(data.at(-1)?.date).toBe("2026-10-13");
   expect(data.length).toBeGreaterThan(730);
-  expect(Math.round(data.reduce((n, d) => n + d.profit * 100, 0))).toBe(
+  expect(Math.round(data.reduce((n, d) => n + (d.profit ?? 0) * 100, 0))).toBe(
     analytics(w, f).netProfit,
   );
 });

@@ -67,10 +67,12 @@ export function buildReport(
     scope: "Selected date, product, marketplace and currency filters.",
   };
   const s = analytics(workspace, filter);
+  if (!s.profitComplete) report.scope += ` Incomplete profit: ${s.missingCostLines} order lines have missing cost.`;
   const inMarket = (r: { currency: string; marketplace: string }) =>
     r.currency === filter.currency &&
     (filter.marketplace === "all" || r.marketplace === filter.marketplace);
   const metricValue = (summary: ReturnType<typeof analytics>, key: string) => {
+    if (!summary.profitComplete && ["cogs", "grossProfit", "netProfit", "margin", "roi"].includes(key)) return null;
     const value = summary[key as (typeof reportMetrics)[number]["key"]];
     return value === null
       ? null
@@ -146,7 +148,7 @@ export function buildReport(
       r.product.asin,
       filter.currency,
       ...metrics.map((m) => metricValue(r, m)),
-      r.sales > 0 && r.cogs === 0
+      !r.profitComplete
         ? "Missing COGS"
         : r.estimated
           ? "Includes estimates"
@@ -178,7 +180,7 @@ export function buildReport(
       ["margin", "roi", "tacos"].includes(m.key)
         ? "Percent"
         : "Major currency units",
-      `${s.estimated ? "Includes estimates" : "Recorded components"}; unmapped: ${workspace.quality?.unmappedComponents ?? "unverified"}; missing costs: ${workspace.quality?.missingCosts ?? "unverified"}`,
+      `${s.estimated ? "Includes estimates" : "Recorded components"}; unmapped: ${workspace.quality?.unmappedComponents ?? "unverified"}; missing cost lines: ${s.missingCostLines}`,
     ]);
   } else if (kind === "ledger") {
     report.headers = [

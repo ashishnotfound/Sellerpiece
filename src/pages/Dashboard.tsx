@@ -97,12 +97,12 @@ function Tiles() {
                 </div>
                 <div>
                   <span>Gross profit</span>
-                  <b>{money(s.grossProfit, filter.currency)}</b>
+                  <b>{s.profitComplete ? money(s.grossProfit, filter.currency) : "Incomplete — missing cost"}</b>
                 </div>
                 <div>
                   <span>Net profit</span>
                   <b className={s.netProfit < 0 ? "negative" : ""}>
-                    {money(s.netProfit, filter.currency)}
+                    {s.profitComplete ? money(s.netProfit, filter.currency) : "Incomplete — missing cost"}
                   </b>
                 </div>
               </div>
@@ -113,7 +113,7 @@ function Tiles() {
                     {s.estimated
                       ? "Includes estimated events"
                       : "Actual fixture events"}{" "}
-                    · Margin {percent(s.margin)}
+                    · Margin {s.profitComplete ? percent(s.margin) : "Incomplete — missing cost"}
                   </small>
                 </div>
               )}
@@ -176,11 +176,13 @@ function Pnl() {
                 "Metric",
                 filter.currency + " selected period",
                 "Previous period",
+                "Accuracy",
               ],
               metricRows.map((r) => [
                 r.label,
-                Number(current[r.key]) / 100,
-                Number(prior[r.key]) / 100,
+                !current.profitComplete && ["cogs", "grossProfit", "netProfit"].includes(r.key) ? null : Number(current[r.key]) / 100,
+                !prior.profitComplete && ["cogs", "grossProfit", "netProfit"].includes(r.key) ? null : Number(prior[r.key]) / 100,
+                current.profitComplete && prior.profitComplete ? "Cost complete" : "Incomplete profit — missing cost",
               ]),
             )
           }
@@ -211,14 +213,14 @@ function Pnl() {
                 <td>{r.label}</td>
                 {[...monthly, current, prior].map((s, i) => (
                   <td key={i} className="numeric">
-                    {money(
+                    {!s.profitComplete && ["cogs", "grossProfit", "netProfit"].includes(r.key) ? "Incomplete — missing cost" : money(
                       Number(s[r.key]) * (r.cost ? -1 : 1),
                       filter.currency,
                     )}
                   </td>
                 ))}
                 <td className="numeric">
-                  {percent(
+                  {(!current.profitComplete || !prior.profitComplete) && ["cogs", "grossProfit", "netProfit"].includes(r.key) ? "Incomplete" : percent(
                     prior[r.key] === 0
                       ? null
                       : ((Number(current[r.key]) - Number(prior[r.key])) /
@@ -233,7 +235,7 @@ function Pnl() {
                 <td>{key === "tacos" ? "TACOS" : key.toUpperCase()}</td>
                 {[...monthly, current, prior].map((s, i) => (
                   <td className="numeric" key={i}>
-                    {percent(s[key])}
+                    {s.profitComplete || key === "tacos" ? percent(s[key]) : "Incomplete — missing cost"}
                   </td>
                 ))}
                 <td />
@@ -261,7 +263,7 @@ function Trends() {
     return {
       ...r,
       change:
-        prev.netProfit === 0
+        !r.profitComplete || !prev.profitComplete || prev.netProfit === 0
           ? null
           : ((r.netProfit - prev.netProfit) / Math.abs(prev.netProfit)) * 100,
     };
@@ -294,7 +296,7 @@ function Trends() {
             label: "Net profit",
             numeric: true,
             value: (r) => r.netProfit,
-            render: (r) => money(r.netProfit, filter.currency),
+            render: (r) => r.profitComplete ? money(r.netProfit, filter.currency) : "Incomplete — missing cost",
           },
           {
             key: "change",
@@ -357,7 +359,7 @@ function MapView() {
             key: "profit",
             label: "Net profit",
             numeric: true,
-            render: (r) => money(r.netProfit, filter.currency),
+            render: (r) => r.profitComplete ? money(r.netProfit, filter.currency) : "Incomplete — missing cost",
           },
         ]}
       />
@@ -373,7 +375,7 @@ export function Dashboard({ view }: { view: DashboardView }) {
         <span>
           {workspace.mode === "fixture"
             ? "Representative fixture data · 13 Oct 2026"
-            : `Unreconciled imports · ${workspace.quality?.unmappedComponents ?? 0} unmapped components · ${workspace.quality?.missingCosts ?? 0} products without costs`}{" "}
+            : `Unreconciled imports · ${workspace.quality?.unmappedComponents ?? 0} unmapped components · ${analytics(workspace, filter).missingCostLines} order lines with missing costs`}{" "}
           · {filter.currency} only ·{" "}
           {analytics(workspace, filter).estimated
             ? "Includes estimates"

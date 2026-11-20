@@ -256,7 +256,7 @@ export function createApp(
         cost: product.cost,
         currency: product.currency,
       }));
-      const { effectiveDate, ...values } = patch;
+      const { effectiveDate, zeroCostConfirmed, ...values } = patch;
       Object.assign(p, values);
       if (patch.cost !== undefined) {
         const date = effectiveDate ?? "2026-07-01";
@@ -268,6 +268,7 @@ export function createApp(
           date,
           cost: patch.cost,
           currency: p.currency,
+          reviewedZero: patch.cost === 0 && zeroCostConfirmed === true,
         });
       }
     });

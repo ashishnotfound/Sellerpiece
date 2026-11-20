@@ -30,10 +30,11 @@ export function ChartView() {
     },
     period,
   );
-  const rows = data.map((d, i) => ({ ...d, previous: prev[i]?.[metric] ?? 0 }));
+  const rows = data.map((d, i) => ({ ...d, previous: prev[i]?.[metric] ?? null }));
   const summary = analytics(workspace, filter);
   return (
     <section className="panel chart-panel">
+      {!summary.profitComplete && <p className="panel-note">Incomplete profit: {summary.missingCostLines} order lines have missing cost.</p>}
       <div className="chart-config">
         <label>
           <BarChart3 size={16} />
@@ -108,7 +109,9 @@ export function ChartView() {
               />
               <Tooltip
                 formatter={(value, name) => [
-                  metric === "units"
+                  value == null
+                    ? "Incomplete — missing cost"
+                    : metric === "units"
                     ? value
                     : money(Number(value) * 100, filter.currency),
                   name,
@@ -193,7 +196,7 @@ export function ChartView() {
               {
                 key: "profit",
                 label: "Net profit",
-                render: (r) => money(r.profit * 100, filter.currency),
+                render: (r) => r.profit === null ? "Incomplete — missing cost" : money(r.profit * 100, filter.currency),
               },
               { key: "units", label: "Units", render: (r) => r.units },
             ]}

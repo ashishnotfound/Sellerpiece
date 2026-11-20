@@ -1,4 +1,4 @@
-import { analytics, summarize } from "./finance";
+import { analytics, applicableCost, summarize } from "./finance";
 import type { Filter, FinancialEvent, Workspace } from "./types";
 export type Period = "Daily" | "Weekly" | "Monthly" | "Yearly";
 export function periodKey(date: string, period: Period) {
@@ -62,7 +62,8 @@ export function groupedAnalytics(
       end: b.end,
       label,
       sales: summary.sales / 100,
-      profit: summary.netProfit / 100,
+      profit: workspace.mode === "live" && all.orders.some((o) => o.date >= b.start && o.date <= b.end &&
+        !applicableCost(workspace, o.productId, o.currency, o.date)) ? null : summary.netProfit / 100,
       advertising: summary.advertising / 100,
       units: b.units,
     };
