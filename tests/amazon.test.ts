@@ -4,8 +4,27 @@ import { encryptToken, decryptToken, hashState } from "../server/crypto";
 import {
   AmazonClient,
   decimalMinor,
+  marketplaceBusinessDate,
+  marketplaceDayWindow,
   normalizeTransaction,
 } from "../server/amazon";
+it("uses completed India calendar days and local effective dates at the UTC boundary", () => {
+  expect(marketplaceBusinessDate("2026-10-01T19:00:00Z", "IN")).toBe("2026-10-02");
+  expect(marketplaceBusinessDate("2026-10-01T19:00:00Z", "US")).toBe("2026-10-01");
+  expect(marketplaceBusinessDate("2026-10-01", "IN")).toBe("2026-10-01");
+  expect(marketplaceDayWindow("2026-10-01", "2026-10-07", "IN")).toEqual({
+    after: "2026-09-30T18:30:00.000Z",
+    before: "2026-10-07T18:29:59.999Z",
+  });
+  const event = normalizeTransaction({
+    transactionId: "india-evening",
+    transactionType: "Shipment",
+    postedDate: "2026-10-01T19:00:00Z",
+    totalAmount: { currencyCode: "INR", currencyAmount: 10 },
+    breakdowns: [{ breakdownType: "Principal", breakdownAmount: { currencyCode: "INR", currencyAmount: 10 } }],
+  }, "tenant", "IN").events[0];
+  expect(event.date).toBe("2026-10-02");
+});
 describe("credential encryption", () => {
   it("encrypts refresh tokens with authenticated encryption", () => {
     const key = "ab".repeat(32);

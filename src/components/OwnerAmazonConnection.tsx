@@ -45,6 +45,10 @@ const emptyCredentials = {
 };
 const activeRun = (run: Run | null) =>
   !!run && ["queued", "running"].includes(run.status);
+const indiaDayAgo = (days: number) =>
+  new Date(Date.now() + (330 - days * 1440) * 60000)
+    .toISOString()
+    .slice(0, 10);
 
 /** Secrets exist only in current form state and HTTPS submission, never browser storage. */
 export function OwnerAmazonConnection({
@@ -72,12 +76,8 @@ export function OwnerAmazonConnection({
     "orders",
     "finances",
   ]);
-  const [start, setStart] = useState(() =>
-    new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10),
-  );
-  const [end, setEnd] = useState(() =>
-    new Date(Date.now() - 86400000).toISOString().slice(0, 10),
-  );
+  const [start, setStart] = useState(() => indiaDayAgo(7));
+  const [end, setEnd] = useState(() => indiaDayAgo(1));
   const imported = useRef(onImported);
   useEffect(() => {
     imported.current = onImported;
@@ -547,7 +547,7 @@ export function OwnerAmazonConnection({
                 </button>
               </div>
               <p>
-                Choose up to 31 completed days for orders and finances. Listings
+                Choose up to seven completed India days for the first orders and finances canary. Listings
                 and inventory are current snapshots, independent of that
                 historical window.
               </p>

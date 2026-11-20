@@ -187,9 +187,24 @@ it("rejects a stale stored connection after private configuration rotation", asy
     });
   const response = await post("/sync", {
     start: "2026-10-01",
-    end: "2026-10-27",
+    end: "2026-10-02",
   });
   expect(response.status).toBe(409);
   expect(mocks.lwa).not.toHaveBeenCalled();
   expect(mocks.rpc).toHaveBeenCalledTimes(2);
+});
+it("rejects an eight-day first canary before creating an import", async () => {
+  mocks.rpc.mockImplementation(async (name: string) => {
+    if (name === "r40_amazon_connection") return { data: null, error: null };
+    if (name === "read_credential")
+      return {
+        data: [{ encrypted_token: encryptToken("test-refresh", "a".repeat(64)), seller_id: "OWNERSELLER", marketplace: "IN", region: "EU" }],
+        error: null,
+      };
+    return { data: { id: "unexpected-import" }, error: null };
+  });
+  const response = await post("/sync", { start: "2026-10-01", end: "2026-10-08" });
+  expect(response.status).toBe(400);
+  expect((await response.json()).error).toMatch(/seven completed days/);
+  expect(mocks.rpc.mock.calls.some((call) => call[0] === "r40_amazon_read")).toBe(false);
 });

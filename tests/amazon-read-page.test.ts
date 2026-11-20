@@ -311,6 +311,25 @@ it("does not overwrite current catalog prices or titles from historical orders",
   expect(page.orders[0].sales).toBe(200);
   expect(page.products).toEqual([]);
 });
+it("uses India business dates for order cost provenance and bounded query timestamps", async () => {
+  let query: Record<string, string> = {};
+  const page = await readAmazonPage(
+    { get: async (_path, q) => {
+      query = q;
+      return { data: { orders: [{
+        orderId: "LATE-UTC", createdTime: "2026-10-01T19:00:00Z",
+        orderItems: [{ orderItemId: "ITEM", quantityOrdered: 1,
+          product: { sellerSku: "A4-SET", asin: "B000000001", price: { unitPrice: { amount: "100.00", currencyCode: "INR" } } } }],
+      }] }, requestId: null, intervalMs: 0 };
+    } },
+    { ...run, phase: "orders", binding: { ...run.binding, start: "2026-10-01", end: "2026-10-07" } },
+  );
+  expect(query.createdAfter).toBe("2026-09-30T18:30:00.000Z");
+  expect(query.createdBefore).toBe("2026-10-07T18:29:59.999Z");
+  expect(query.lastUpdatedAfter).toBeUndefined();
+  expect(page.orders[0].date).toBe("2026-10-02");
+  expect(page.events[0].date).toBe("2026-10-02");
+});
 it("marks finance-only imports provisional even without catalog or Orders permission", async () => {
   const data = {
     payload: {

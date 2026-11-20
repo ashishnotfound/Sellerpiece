@@ -16,6 +16,23 @@ export const marketplaces = {
     consent: "https://sellercentral.amazon.com",
   },
 };
+/** India has a fixed UTC+05:30 business day; date-only source values stay dates. */
+export function marketplaceBusinessDate(value: string, marketplace: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const offset = marketplace === "IN" ? 330 * 60000 : 0;
+  return new Date(Date.parse(value) + offset).toISOString().slice(0, 10);
+}
+export function marketplaceDayWindow(
+  start: string,
+  end: string,
+  marketplace: "IN" | "US",
+) {
+  const offset = marketplace === "IN" ? "+05:30" : "Z";
+  return {
+    after: new Date(`${start}T00:00:00${offset}`).toISOString(),
+    before: new Date(`${end}T23:59:59.999${offset}`).toISOString(),
+  };
+}
 const spHosts = {
   NA: "https://sellingpartnerapi-na.amazon.com",
   EU: "https://sellingpartnerapi-eu.amazon.com",
@@ -372,7 +389,7 @@ export function normalizeTransaction(
         tenantId,
         marketplace,
         currency,
-        date: transaction.postedDate.slice(0, 10),
+        date: marketplaceBusinessDate(transaction.postedDate, marketplace),
         kind,
         amount,
         status: "actual",

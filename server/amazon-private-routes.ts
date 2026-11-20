@@ -19,7 +19,7 @@ import {
   connectionFailure,
 } from "./amazon-connection";
 import { publicClient } from "./sessions";
-import { lwaToken, marketplaces, LwaError } from "./amazon";
+import { lwaToken, marketplaces, marketplaceBusinessDate, marketplaceDayWindow, LwaError } from "./amazon";
 import { encryptToken, decryptToken } from "./crypto";
 import { serviceClient, type Identity } from "./supabase";
 import { normalizedActive } from "./automation-authority";
@@ -391,12 +391,12 @@ privateAmazonRouter.post("/sync", async (req, res) => {
     .parse(req.body);
   if (
     range.start > range.end ||
-    Date.parse(range.end) - Date.parse(range.start) > 31 * 86400000 ||
-    range.start >= new Date().toISOString().slice(0, 10)
+    Date.parse(range.end) - Date.parse(range.start) > 6 * 86400000 ||
+    range.end >= marketplaceBusinessDate(new Date().toISOString(), config.marketplace)
   )
     return res
       .status(400)
-      .json({ error: "Select a completed range of at most 31 days" });
+      .json({ error: "Select at most seven completed days in the marketplace time zone" });
   if (await normalizedActive(id))
     return res.status(409).json({
       error: "Activated repricer imports require separate qualification",
@@ -413,7 +413,7 @@ privateAmazonRouter.post("/sync", async (req, res) => {
       .status(409)
       .json({ error: "Verify your private connection before importing" });
   const through = new Date(
-    Math.min(Date.parse(range.end + "T23:59:59Z"), Date.now() - 180000),
+    Math.min(Date.parse(marketplaceDayWindow(range.start, range.end, config.marketplace).before), Date.now() - 180000),
   ).toISOString();
   res.status(202).json(
     await rpc(id, "start", undefined, undefined, {

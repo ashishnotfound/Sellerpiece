@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
   decimalMinor,
+  marketplaceBusinessDate,
+  marketplaceDayWindow,
   marketplaces,
   normalizeTransaction,
   type Transaction,
@@ -126,22 +128,23 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
     if (run.cursor) query.nextToken = run.cursor;
     baseInterval = 500;
   } else {
+    const window = marketplaceDayWindow(run.binding.start, run.binding.end, market);
     const before =
       run.binding.through ??
       new Date(
         Math.min(
-          Date.parse(run.binding.end + "T23:59:59Z"),
+          Date.parse(window.before),
           Date.now() - 180000,
         ),
       ).toISOString();
-    const after = run.binding.start + "T00:00:00Z";
+    const after = window.after;
     if (after >= before) throw new Error("Select a completed date range");
     if (run.phase === "orders") {
       path = "/orders/2026-01-01/orders";
       query = {
         marketplaceIds: m.id,
-        lastUpdatedAfter: after,
-        lastUpdatedBefore: before,
+        createdAfter: after,
+        createdBefore: before,
         includedData: "PROCEEDS,FULFILLMENT",
         maxResultsPerPage: "20",
       };
@@ -340,7 +343,7 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
           id,
           amazonOrderId: order.orderId,
           productId,
-          date: order.createdTime.slice(0, 10),
+          date: marketplaceBusinessDate(order.createdTime, market),
           marketplace: market,
           currency: m.currency,
           units: item.quantityOrdered,
@@ -369,7 +372,7 @@ export async function readAmazonPage(client: Reader, run: ReadRun) {
             tenantId: run.tenant_id,
             marketplace: market,
             currency: m.currency,
-            date: order.createdTime.slice(0, 10),
+            date: marketplaceBusinessDate(order.createdTime, market),
             kind: "sale",
             amount: sales,
             productId,
