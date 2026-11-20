@@ -97,6 +97,7 @@ export const productPatch = z
   .object({
     effectiveDate: z.iso.date().optional(),
     cost: money.optional(),
+    zeroCostConfirmed: z.boolean().optional(),
     stock: z.number().int().min(0).optional(),
     inbound: z.number().int().min(0).optional(),
     leadDays: z.number().int().min(1).max(365).optional(),
@@ -104,7 +105,15 @@ export const productPatch = z
     tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
     group: z.string().trim().max(80).optional(),
   })
-  .strict();
+  .strict()
+  .refine((p) => p.cost !== 0 || p.zeroCostConfirmed === true, {
+    message: "A zero cost must be explicitly reviewed",
+    path: ["zeroCostConfirmed"],
+  })
+  .refine((p) => !p.zeroCostConfirmed || p.cost === 0, {
+    message: "Zero-cost confirmation requires a zero cost",
+    path: ["zeroCostConfirmed"],
+  });
 export const expenseSchema = z
   .object({
     name: z.string().trim().min(1).max(150),

@@ -91,7 +91,8 @@ export function Settings() {
                   className="button"
                   onClick={async () => {
                     await request("/api/auth/logout", {}, "POST");
-                    window.location.reload();
+                    sessionStorage.clear();
+                    window.location.assign("/login");
                   }}
                 >
                   Sign out

@@ -1,4 +1,8 @@
-# Test results — updated 29 October 2026
+# Test results — integrated source, 20 November 2026
+
+On `codex/founder-mvp-integration` (R4 `be5ce1d` plus FIN/November `011a4ff`), local PGlite/FIN focused tests passed **57/57** after two observed red→green integration fixes: R4 stock/inbound missing flags and R4 importer unreviewed-zero COGS. Full unit passed **581/581 across 86 files** in 175.18 s. TypeScript typecheck, lint and production build passed; build retained a large-chunk warning. The full existing browser suite passed **79/79 in 6.9 minutes**. A newly added Settings logout browser test failed before the fix (remained on `/app#Settings`) and passed **1/1** after clearing session storage and routing to `/login`. Typecheck/lint/build passed after that source edit. No managed integrated SQL, real owner browser, Amazon account or deployment was exercised. Historical branch totals below describe their own source versions.
+
+# Historical test results — 29 October and earlier snapshots
 
 ## R4.0A FBM/Easy Ship inventory correction — 29 October 2026
 
@@ -17,6 +21,60 @@ Managed Dev B PostgreSQL17.11 applied additive read-import and confirmation-caps
 Hosted runtime9bfd265 is READY in the existing staging project; actual URL and stable alias pass entry/asset/backend/configuration, unauthorized API denial and missing confirmation-capsule checks. Fresh signed-out Chromium passes signup/reload and onboarding/connect/app denial with zero uncaught page errors; native in-app browser unavailable, Playwright fallback. This is bounded public-entry qualification, not hosted owner acceptance. Delivery and machine receipts record the exact runtime SHA separately from the evidence-only successor.
 
 Failed runs remain evidence: a full automated run concurrent with browser tests hit the unchanged 5-second retained-history timeout (523 pass/1 fail). Its isolated unchanged rerun passed in3.72s; contention is an inference, not a proven cause or permanent fix. A later new test submitted a null SDK flow ID (533 pass/1 fail); the harness now explicitly exercises the generated namespaced slot, followed by the complete534-pass run. No existing assertions, timeouts or screenshot tolerances were weakened. Historical image-timeout cause remains unconfirmed. The repeated5000-product first-screen regression, leaked-password protection warning and hosted operational/load gaps remain unresolved. See [R4.0A report](SELLERPIECE_R4_0A.md) and [owner guide](docs/R40A_OWNER_AND_AMAZON_GUIDE.md). Acceptance is pending; do not begin R4.0B.
+# Test results — updated 20 November 2026
+
+## 20 November 2026 Founder MVP Sprint 1 owner-access checks
+
+Local branch `codex/fin01`, pre-handoff HEAD `2e5c13cd173801db95e2dc585beec5e5d71b86f5`; no source change. `npx vitest run tests/staging.test.ts tests/staging-http.test.ts tests/sessions.test.ts tests/auth-emails.test.ts --maxWorkers=1` passed **10/10 across 4 files** in 36.90 seconds. `npx playwright test tests/e2e/staging.spec.ts tests/e2e/auth-emails.spec.ts` passed **5/5** in 1.1 minutes on isolated fixture servers. `npx tsc --noEmit` passed. No full unit, lint or build rerun because this increment is documentation and read-only hosted verification. Earlier FIN-01 530/530 and 67/67 results below remain historical local source evidence.
+
+Vercel alias metadata resolved to READY non-production Preview deployment `dpl_7oVXsg3VqszUNh3Hvd4Yeds1mpEL`, source SHA `921ed4634ca8fd2ec596a3d6936cdae28d3339f4` on divergent R4 branch. Anonymous hosted GET checks: `/api/health` **200/live**, `/api/account/session` **401**, `/api/live/workspace` **401**, `/api/fixture/workspace` **404**. `/api/config` identified Dev B; its publishable key was omitted from reports. No owner credential/session was used. The deployed R4 release recorded **559 automated and 79 browser tests passing** in its own historical release evidence; those tests were not rerun here.
+
+Dev B read-only metadata: project ACTIVE_HEALTHY, PostgreSQL 17.11.0.003; private staging admission enabled with **2** addresses; **2** admitted Auth accounts were confirmed, onboarded, default-workspace members and signed in within 30 days. This is account readiness, not proof of the founder's present browser workflow. FIN-01 columns/revision table absent; current `store_product_configuration` is security invoker, anon/authenticated EXECUTE denied and service_role allowed. Ledger ends at R4 wizard `20261030124146`. Core was INACTIVE and not queried for migrations. No managed database, Vercel configuration/deployment, marketplace account or production data was changed. Owner login/reload/logout and fresh signup/email acceptance remain pending.
+
+## 20 November 2026 FIN-01 remediation
+
+Local branch `codex/fin01`, source baseline `57a6353706ba39ed9840c37a5debb71d6d737c31`. No remote database, deployment or marketplace mutation. The nested copy and `.repair-backup/` were not edited.
+
+- TDD red: the first FIN-01 suite failed 5/5 on missing completeness, reviewed zero, historic cost, pack/refund and order-estimate behavior.
+- Focused financial, report, history and period tests passed **32/32** after the first repair. Expanded FIN-01 suite passed **7/7**, including CSV/XLSX/PDF and dashboard-row/chart warnings.
+- Final `npm test -- --maxWorkers=1` passed **530/530 across 78 files** in 148.78 seconds. Prior baseline: **522/522 across 77 files**. An earlier post-repair run passed 529/529 before the SQL provenance regression was added. The final added SQL regression and FIN-01 suite also passed **50/50 across 2 files** via `npx vitest run tests/database.test.ts tests/fin01.test.ts --maxWorkers=1`; this includes application migrations under PGlite.
+- `npx tsc --noEmit`, `npm run lint` and `npm run build` passed on the final source; build emitted its existing large-chunk warning. Focused FIN-01 7/7 passed after the P&L edit and before the final order-estimate date guard; the final full suite covers that guard.
+- `npm run test:e2e`: **67/67 passed in 6.4 minutes** on isolated fixture servers. The invalid-financial-record case logged its expected recoverable error. The historical intermittent image-timeout cause remains unconfirmed. No managed Supabase or real SP-API path was exercised. The new migration has local PGlite coverage but remains unapplied and unqualified in managed Storage/Auth/Core.
+
+Production readiness remains **NOT READY**. SEC-01 and SEC-02 managed acceptance, current production backup/restore, owner first use and read-only Amazon reconciliation remain open.
+
+## 19 November 2026 continuation
+
+Local only; no live Supabase, Amazon, Docker, deployment or production mutation. New changes cover an unapplied listing-media Storage migration, non-JSON client errors, ROAS display, overnight UTC repricer windows, PDF header verification and order-page pacing. The nested project copy remains untouched and Git metadata is absent.
+
+- Storage migration regression: failed before migration because the bucket was absent; a later signing-operation test also failed before the operation gate. Isolated PGlite database suite **42/42 passed** after both repairs. The test reapplies the migration and checks private limits, tenant separation, readiness, suspension, session removal and denied direct upload, listing and signing. Managed Storage remains untested.
+- Non-JSON HTTP tests: **2/2 failed before repair**, then focused client/automation transport **4/4 passed**; later structured JSON error compatibility test passed.
+- ROAS test: failed before repair (`formatRoas is not a function`); focused advertising/PPC tests **10/10 passed**.
+- Overnight UTC schedule test: failed before repair; focused repricer/automation tests **40/40 passed**.
+- PDF multi-page header test: focused report-file tests **3/3 passed**; confirms repeated table headers in the generated PDF.
+- Fixed order-page pause test: failed before removal; focused Amazon/schema tests **19/19 passed** with rate-header and `Retry-After` coverage.
+- Velocity scoping test: failed before repair because cross-market orders were counted; then focused repricer tests **33/33 passed**. Strategy and baseline use marketplace/currency-scoped seller-date velocity.
+- `npx tsc --noEmit`: passed after the final sync edit.
+- `npm run lint`: passed after the final velocity edit.
+- `npm test -- --maxWorkers=1`: **522 passed across 77 files** in 139.60 seconds after the final velocity edit; an earlier continuation run passed 521/521.
+- `npm run build`: passed after the final sync edit, with large-chunk warnings.
+- `npm run test:e2e`: **67 passed in 6.5 minutes** before the final sync edit. The intentional invalid-financial-record case logged its expected recoverable error. Historical intermittent image-timeout cause remains unconfirmed.
+
+Remaining verification: managed Supabase Storage/RLS with separate tenant JWTs, Amazon mock sync interruption/checkpoints, live read-only SP-API qualification, Docker runtime, and production backup/canary. Production readiness **NOT READY**.
+
+## 19 November 2026 local repair increment
+
+Scope: root copy only, no Git metadata, no cloud/production operations. The interval bulk worker switched to the existing database eligibility RPC; tests cover the authorization gate and revoked actors. The nested project copy remains untouched and is excluded from root lint. No Amazon writes or deployments occurred.
+
+- `npx vitest run tests/bulk-worker-auth.test.ts --maxWorkers=1`: failed before implementation (`eligibleBulkWorkerJobs is not a function`), then passed.
+- `npx vitest run tests/bulk-worker-auth.test.ts tests/database.test.ts --maxWorkers=1`: 42 tests passed after correcting a test fixture that initially violated the existing one-row minimum.
+- `npx vitest run tests/bulk-api.test.ts tests/dispatch.test.ts tests/bulk-worker-auth.test.ts tests/database.test.ts --maxWorkers=1`: 50 tests passed.
+- `npx tsc --noEmit`: passed.
+- `npm run lint`: initial run failed with 685 parser errors because the nested copy created multiple TypeScript roots; passed after excluding that copy and `.repair-backup/`.
+- `npm run build`: passed, with existing large-chunk warnings.
+- `npm test -- --maxWorkers=1`: 511 tests passed across 75 files in 167.64 seconds.
+
+Limits: no live Supabase authorization test, Docker build, browser suite, or Amazon integration run. The full audit request is not complete; production readiness remains **NOT READY**.
 
 ## R3.4 protected first contact — 28 October 2026
 

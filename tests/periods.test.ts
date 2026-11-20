@@ -22,7 +22,7 @@ it("preserves financial totals across daily, weekly, monthly and yearly buckets"
     expect(Math.round(rows.reduce((n, r) => n + r.sales * 100, 0))).toBe(
       expected.sales,
     );
-    expect(Math.round(rows.reduce((n, r) => n + r.profit * 100, 0))).toBe(
+    expect(Math.round(rows.reduce((n, r) => n + (r.profit ?? 0) * 100, 0))).toBe(
       expected.netProfit,
     );
     expect(rows.reduce((n, r) => n + r.units, 0)).toBe(expected.units);

@@ -68,6 +68,32 @@ test("Amazon setup can be skipped and a refresh does not repeat account onboardi
   await page.reload();
   await expect(page).toHaveURL(/\/app$/);
 });
+test("Settings sign out clears the selected workspace and removes dashboard access", async ({ page }) => {
+  let signedOut = false;
+  await page.route("**/api/account/session", (route) =>
+    signedOut
+      ? route.fulfill({ status: 401, json: { error: "Signed out" } })
+      : route.fulfill({ json: account }),
+  );
+  await page.route("**/api/config", (route) =>
+    route.fulfill({ json: { mode: "live", supabaseUrl: null, publishableKey: null } }),
+  );
+  await page.route("**/api/live/workspace*", (route) =>
+    route.fulfill({ json: { ...createFixture(), mode: "live" } }),
+  );
+  await page.route("**/api/auth/logout", (route) => {
+    signedOut = true;
+    return route.fulfill({ json: { signedOut: true } });
+  });
+  await page.goto("/app#Settings");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem("ledgerboard_workspace", "previous-tenant"));
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("ledgerboard_workspace"))).toBeNull();
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { name: "Sign in to continue" })).toBeVisible();
+});
 test("imported inventory exposes missing quantities without making reorder claims", async ({
   page,
 }) => {

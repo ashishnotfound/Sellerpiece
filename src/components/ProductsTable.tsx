@@ -34,7 +34,7 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 "Net profit",
                 "Margin %",
                 "ROI %",
-                ...(provisional ? ["Accuracy"] : []),
+                "Accuracy",
               ],
               rows.map((r) => [
                 r.product.name,
@@ -45,14 +45,13 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 r.units,
                 provisional ? "Unavailable" : r.refundCount,
                 provisional ? "Unavailable" : r.advertising / 100,
-                provisional
-                  ? "Unavailable: reconcile Amazon sources"
-                  : r.netProfit / 100,
-                provisional ? "Unavailable" : r.margin,
-                provisional ? "Unavailable" : r.roi,
-                ...(provisional
-                  ? ["Provisional read imports; reconcile source completeness"]
-                  : []),
+                provisional || !r.profitComplete ? null : r.netProfit / 100,
+                provisional || !r.profitComplete ? null : r.margin,
+                provisional || !r.profitComplete ? null : r.roi,
+                [
+                  ...(provisional ? ["Provisional read imports; reconcile source completeness"] : []),
+                  ...(!r.profitComplete ? ["Incomplete profit — missing cost"] : []),
+                ].join("; ") || "Cost complete; source reconciliation unverified",
               ]),
             )
           }
@@ -119,7 +118,9 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
               <strong className={r.netProfit < 0 ? "negative" : "positive"}>
                 {provisional
                   ? "Unavailable · reconcile sources"
-                  : money(r.netProfit, filter.currency)}
+                  : r.profitComplete
+                    ? money(r.netProfit, filter.currency)
+                    : "Incomplete — missing cost"}
               </strong>
             ),
           },
@@ -128,14 +129,16 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             label: "Margin",
             numeric: true,
             value: (r) => r.margin ?? 0,
-            render: (r) => (provisional ? "—" : percent(r.margin)),
+            render: (r) =>
+              provisional ? "—" : r.profitComplete ? percent(r.margin) : "Incomplete — missing cost",
           },
           {
             key: "roi",
             label: "ROI",
             numeric: true,
             value: (r) => r.roi ?? 0,
-            render: (r) => (provisional ? "—" : percent(r.roi)),
+            render: (r) =>
+              provisional ? "—" : r.profitComplete ? percent(r.roi) : "Incomplete — missing cost",
           },
         ]}
       />

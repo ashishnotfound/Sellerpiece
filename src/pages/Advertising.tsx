@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useWorkspace } from "../context";
 import { money, percent, ratio } from "../domain/finance";
+import { formatRoas } from "../domain/ppc";
 import {
   DataTable,
   Empty,
@@ -63,10 +64,7 @@ export function Advertising() {
           ["Ad spend", money(total.spend, filter.currency)],
           ["Attributed sales", money(total.sales, filter.currency)],
           ["ACOS", percent(ratio(total.spend, total.sales))],
-          [
-            "ROAS",
-            total.spend ? (total.sales / total.spend).toFixed(2) + "x" : "—",
-          ],
+          ["ROAS", formatRoas(total.spend ? total.sales / total.spend : null)],
         ].map(([name, value]) => (
           <section key={name}>
             <span>{name}</span>
@@ -168,7 +166,7 @@ export function Advertising() {
                 label: "ROAS",
                 numeric: true,
                 value: (r) => r.roas ?? 0,
-                render: (r) => r.roas?.toFixed(2) + "x",
+                render: (r) => formatRoas(r.roas),
               },
             ]}
           />

@@ -6,6 +6,8 @@ export default ts.config(
       "dist/**",
       "dist-server/**",
       "node_modules/**",
+      "Sellerpiece-staging-r3.4/**",
+      ".repair-backup/**",
       // Separately installed skills contain vendor examples, not app source.
       ".agents/**",
       "artifacts/**",

@@ -249,19 +249,44 @@ export async function request<T>(
     headers,
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
-  const data = await response.json();
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw Object.assign(
+      new Error(response.ok ? "Invalid server response" : "Request failed"),
+      { status: response.status },
+    );
+  }
   if (scope && generation !== sessionGeneration)
     throw new TypeError(
       "Signed-in session changed; recover the original operation after signing in",
     );
-  if (!response.ok)
+  if (!response.ok) {
+    const error =
+      data && typeof data === "object"
+        ? (data as {
+            error?: unknown;
+            details?: unknown;
+            code?: unknown;
+            retryAfter?: unknown;
+          })
+        : {};
+    const details = Array.isArray(error.details)
+      ? error.details.filter((item): item is string => typeof item === "string")
+      : [];
     throw Object.assign(
       new Error(
-        (data.error ?? "Request failed") +
-          (data.details?.length ? ": " + data.details.join("; ") : ""),
+        (typeof error.error === "string" ? error.error : "Request failed") +
+          (details.length ? ": " + details.join("; ") : ""),
       ),
-      { status: response.status, code: data.code, retryAfter: data.retryAfter },
+      {
+        status: response.status,
+        code: error.code,
+        retryAfter: error.retryAfter,
+      },
     );
+  }
   if (
     method !== "GET" &&
     /^\/api\/auth\/(login|logout|confirm|verify)/.test(path)

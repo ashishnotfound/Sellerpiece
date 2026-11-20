@@ -40,3 +40,15 @@ it("generates a real PDF with context and rejects unsupported text or excessive 
     }),
   ).rejects.toThrow("10,000");
 });
+it("repeats PDF column headers on later pages", async () => {
+  const bytes = await pdfReport({
+    ...data,
+    rows: Array.from({ length: 140 }, (_, index) => [
+      `row-${index}`,
+      index,
+      null,
+    ]),
+  });
+  const text = new TextDecoder().decode(bytes);
+  expect((text.match(/\(Text\)/g) ?? []).length).toBeGreaterThan(1);
+});

@@ -45,6 +45,7 @@ export function velocityAt(
     .filter(
       (o) =>
         o.productId === product.id &&
+        o.marketplace === product.marketplace &&
         o.currency === product.currency &&
         o.status === "Shipped" &&
         o.date >= start &&

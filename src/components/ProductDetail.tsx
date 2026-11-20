@@ -13,6 +13,7 @@ export function ProductDetail({
 }) {
   const { workspace, filter, save, busy } = useWorkspace();
   const [cost, setCost] = useState(String(product.cost / 100));
+  const [zeroCostConfirmed, setZeroCostConfirmed] = useState(false);
   const [effectiveDate, setEffectiveDate] = useState(filter.start);
   const [tags, setTags] = useState(product.tags.join(", "));
   const [group, setGroup] = useState(product.group);
@@ -46,6 +47,7 @@ export function ProductDetail({
               `products/${product.id}`,
               {
                 cost: Math.round(Number(cost) * 100),
+                ...(Number(cost) === 0 ? { zeroCostConfirmed } : {}),
                 effectiveDate,
                 tags: tags
                   .split(",")
@@ -75,6 +77,11 @@ export function ProductDetail({
             onChange={(e) => setCost(e.target.value)}
           />
         </label>
+        {Number(cost) === 0 && <label>
+          <input type="checkbox" required checked={zeroCostConfirmed}
+            onChange={(e) => setZeroCostConfirmed(e.target.checked)} />
+          I reviewed this SKU and confirm its unit cost is genuinely zero.
+        </label>}
         <label>
           Effective from
           <input

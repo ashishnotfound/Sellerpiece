@@ -219,6 +219,7 @@ export async function loadLiveWorkspace(
     effective_date: string;
     unit_cost: number;
     currency: "INR" | "USD";
+    zero_reviewed_at: string | null;
   }>(client, "cost_history", tenantId);
   const jobs = await client
     .from("sync_jobs")
@@ -268,6 +269,7 @@ export async function loadLiveWorkspace(
       date: c.effective_date,
       cost: c.unit_cost,
       currency: c.currency,
+      reviewedZero: Boolean(c.zero_reviewed_at),
     })),
     preferences: prefs.data?.data ?? {
       businessName: "Seller workspace",
@@ -284,7 +286,12 @@ export async function loadLiveWorkspace(
         (n, r) => n + (r.data.unmapped?.length ?? 0),
         0,
       ),
-      missingCosts: products.filter((p) => p.cost === 0).length,
+      missingCosts: products.filter((p) => {
+        const latest = costs.filter((c) => c.product_id === p.id &&
+          c.currency === p.currency && c.effective_date <= readPeriod.end)
+          .sort((a, b) => b.effective_date.localeCompare(a.effective_date))[0];
+        return !latest || (latest.unit_cost === 0 && !latest.zero_reviewed_at);
+      }).length,
       lastSync: jobs.data?.[0]?.finished_at ?? null,
     },
   };

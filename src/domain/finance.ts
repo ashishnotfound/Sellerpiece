@@ -263,11 +263,16 @@ export function analytics(
       o.date <= filter.end &&
       o.status !== "Cancelled",
   );
+  const missingOrders = workspace.mode === "live"
+    ? orders.filter((order) => !applicableCost(workspace, order.productId, order.currency, order.date))
+    : [];
   return {
     ...summarize(events, workspace.tenantId, filter.currency),
     products,
     events,
     orders,
+    profitComplete: missingOrders.length === 0,
+    missingCostLines: missingOrders.length,
     orderCount: new Set(orders.map((o) => o.id.split(":")[0])).size,
     units: orders.reduce((n, o) => n + o.units, 0),
     refundCount: new Set(
@@ -322,7 +327,9 @@ export function dailyAnalytics(workspace: Workspace, filter: Filter) {
         timeZone: "UTC",
       }).format(date),
       sales: s.sales / 100,
-      profit: s.netProfit / 100,
+      profit: workspace.mode === "live" && all.orders.some((o) =>
+        o.date === iso && !applicableCost(workspace, o.productId, o.currency, o.date),
+      ) ? null : s.netProfit / 100,
       advertising: s.advertising / 100,
       units: unitsByDate.get(iso) ?? 0,
     });
@@ -352,22 +359,14 @@ export function percent(value: number | null) {
 }
 export function repriceCosts(workspace: Workspace) {
   if (!workspace.costPeriods?.length) return workspace.events;
-  const periods = [...workspace.costPeriods].sort((a, b) =>
-    b.date.localeCompare(a.date),
-  );
   const orders = new Map(workspace.orders.map((o) => [o.id, o]));
-  return workspace.events.map((event) => {
+  const repriced = workspace.events.map((event) => {
     if (
       event.kind !== "cogs" ||
       !["fixture", "configured-cogs"].includes(event.source)
     )
       return event;
-    const cost = periods.find(
-      (c) =>
-        c.productId === event.productId &&
-        c.currency === event.currency &&
-        c.date <= event.date,
-    );
+    const cost = applicableCost(workspace, event.productId ?? "", event.currency, event.date);
     if (!cost) return event;
     const order =
       orders.get(event.orderId ?? "") ??
@@ -381,6 +380,23 @@ export function repriceCosts(workspace: Workspace) {
         order.units,
     };
   });
+  if (workspace.mode !== "live") return repriced;
+  const existing = new Set(workspace.events.filter((e) => e.kind === "cogs").map((e) => e.id));
+  for (const order of workspace.orders) {
+    const source = workspace.events.find((e) => e.kind === "sale" && e.source === "order-estimate" &&
+      e.productId === order.productId && e.date === order.date && e.id === `${order.id}:sale`);
+    if (!source || order.status === "Cancelled" || existing.has(`${order.id}:cogs`)) continue;
+    const cost = applicableCost(workspace, order.productId, order.currency, order.date);
+    if (!cost) continue;
+    repriced.push({ ...source, id: `${order.id}:cogs`, kind: "cogs", amount: cost.cost * order.units,
+      source: "configured-cogs", componentKey: `${source.orderId}:${order.productId}:cogs` });
+  }
+  return repriced;
+}
+export function applicableCost(workspace: Workspace, productId: string, currency: Currency, date: string) {
+  const period = workspace.costPeriods?.filter((c) => c.productId === productId && c.currency === currency && c.date <= date)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  return period && (period.cost > 0 || period.reviewedZero) ? period : null;
 }
 export function inventoryPlan(
   workspace: Workspace,

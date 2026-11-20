@@ -16,6 +16,7 @@ import {
 } from "../domain/repricer";
 import {
   effectiveLedger,
+  applicableCost,
   expenseEvents,
   money,
   percent,
@@ -182,6 +183,9 @@ export function RepricerProducts({
         error,
         active,
         protected: protectedProduct,
+        profitComplete: workspace.mode !== "live" || !workspace.orders.some((o) =>
+          o.productId === product.id && o.date >= start && o.date <= end &&
+          o.status !== "Cancelled" && !applicableCost(workspace, o.productId, o.currency, o.date)),
         summary: summarize(
           grouped.get(product.id) ?? [],
           workspace.tenantId,
@@ -520,9 +524,9 @@ export function RepricerProducts({
                 key: "profit",
                 label: "Margin / ROI · 30d",
                 render: (r) =>
-                  r.summary
+                  r.profitComplete
                     ? `${percent(r.summary.margin)} / ${percent(r.summary.roi)}`
-                    : "Unavailable",
+                    : "Incomplete — missing cost",
               },
               {
                 key: "profile",
