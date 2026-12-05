@@ -1,93 +1,95 @@
-# Ledgerboard
+# SellerPiece
 
-An independent Amazon seller analytics application modeled on Sellerboard's public dashboard and documented workflows. **Usable local implementation; full feature parity and production acceptance remain incomplete.** No SellerPlus code, Sellerboard branding or proprietary assets are used.
+**Know your numbers. Control your operations. Grow with confidence.**
 
-## Run locally
+SellerPiece is an independent seller management and analytics platform being built by **Reyo Studio** for Amazon sellers, starting with Amazon India.
 
-Requirements: Node.js 26 (the version tested here) and npm.
+The goal is simple: give sellers a single workspace to understand their business, manage their catalog, monitor inventory, and make informed decisions without jumping between spreadsheets and disconnected tools.
 
-```powershell
-npm ci
-npm run server
-```
+> **Project status:** Active development · Pre-beta · Not yet production-ready for external sellers.
 
-In a second terminal:
+## Why SellerPiece?
 
-```powershell
-npm run dev
-```
+Revenue is not profit. A growing catalog is not necessarily a healthy catalog. And automating a bad decision only makes it happen faster.
 
-Open http://127.0.0.1:5173. The current working session already has both processes running.
+SellerPiece is being designed around reliable financial data, transparent calculations, and seller-controlled automation. It aims to help sellers understand what happened, why it happened, and what deserves their attention next.
 
-Fixture mode works without Supabase or Amazon credentials. It contains independent example products/orders in INR and USD, spanning July–October 2026. It persists edits in `data/fixture-workspace.json`; this is explicitly a fixture file, not a production database. Filter dates, marketplaces, currencies and products; switch dashboard views; inspect orders; edit period costs; add recurring/product-specific/amortized expenses; plan/receive purchase orders; inspect campaigns and download CSV reports. Fixture endpoints are disabled in live mode and limited to loopback connections.
+## Product roadmap
 
-## Supabase setup
+| Module | Intended capabilities | Status |
+| --- | --- | --- |
+| Business dashboard | Sales, orders, performance trends and operational insights | In development |
+| Profit & loss | Revenue, Amazon fees, refunds, product costs, packaging and contribution profit | Foundation implemented; live reconciliation pending |
+| Inventory | SKU-level stock visibility and replenishment insights | In development |
+| Catalog management | Listing review, product organization and bulk editing | In development |
+| Bulk operations | Reviewable jobs, progress tracking and controlled execution | In development |
+| Repricing | Cost-aware pricing recommendations and seller-defined safeguards | Planned; live writes disabled |
+| Advertising | Campaign reporting and profitability insights | Planned |
+| Reports & exports | Business data exports and reconciliation workflows | In development |
+| Seller onboarding | Secure Amazon authorization and isolated seller workspaces | Pending production qualification |
 
-The user's later authorization repurposed the existing `reyo-image-host` project, `owrztiubkhgfnsyiczzi`, after verified external backups and dependency checks. The local environment now uses this cloud backend in live mode. Old SellerPlus source stayed untouched; retired API/database credentials were replaced.
+The roadmap describes intended capabilities, not a guarantee that every feature is currently available.
 
-Signup is open to everyone and provisions an empty owned workspace automatically. Email verification is required; no administrator approval is needed before onboarding. Workspace switching is available in the authenticated account bar. See AUTHENTICATION_GUIDE.md and SUPABASE_INTEGRATION.md. SellerLayer authentication templates are deployed. Gmail SMTP verification delivery and signup were confirmed by the controlled recipient. Recovery was requested successfully; completing the password-reset form and checking its security notification remain pending. See EMAIL_DELIVERY_GUIDE.md.
+## Built around trustworthy data
 
-A disposable local Supabase stack remains optional: install Docker, start it locally, apply the ordered migrations without live seeds and configure private credentials. The Auth trigger handles ownership/provisioning. Do not manually assign another user's workspace or reset the linked cloud database.
+SellerPiece is designed to follow these principles:
 
-Live sessions use encrypted HttpOnly cookies (SameSite=Lax, Secure when `APP_URL` is HTTPS). Session verification and refresh occur server-side. Amazon refresh tokens live only in the private schema, encrypted separately; the service-role key never reaches the browser.
+- **Profit is not a payout.** Sales, settlement transfers, taxes, fees, refunds and expenses are treated as distinct financial concepts.
+- **Missing costs are not zero.** Incomplete cost information must be surfaced rather than silently converted into overstated profits.
+- **Read before writing.** Initial Amazon integration prioritizes read-only access and reconciliation.
+- **Sellers remain in control.** Sensitive marketplace changes should require appropriate permissions, review and explicit approval.
+- **Protected listings stay protected.** Bulk operations and automation must respect seller-defined exclusions.
+- **Security is a launch requirement.** Seller isolation, credential protection, access controls and recovery procedures must be validated before external onboarding.
 
-## Amazon setup and validation
+## Planned public beta
 
-Register and approve the Selling Partner and Advertising applications with the official platforms. Add the exact callback URL, `AMAZON_REDIRECT_URI`, to each registered application. Configure the application IDs, LWA client ID/secret and separate Ads client ID/secret server-side. Development callback permissions depend on Amazon's registered application configuration; never bypass HTTPS or verification requirements.
+SellerPiece is intended to progress from internal testing to a controlled seller beta, followed by broader public access once the necessary technical, security and Amazon authorization requirements are satisfied.
 
-In Settings → Connections, authorize the desired marketplace/provider, then synchronize a selected historical range. Advertising requires an authorized numeric profile ID. View job status and last completion time with Refresh status. Large Orders imports respect conservative rate delays and can take many minutes. Jobs currently run in the API process; persistent worker leasing, automatic scheduling and interrupted-job recovery are still required for production.
+The proposed introductory public beta period is **six months of free access to the core platform**, beginning when public beta access actually launches. Availability may expand gradually as the platform is tested and infrastructure capacity permits.
 
-The adapter uses Orders `2026-01-01`, Finances `2024-06-19`, Listings `2021-08-01`, FBA Inventory `v1`, LWA and separate Ads profile/report endpoints. It stores raw imports, deduplicates natural keys and refuses conflicting actual events. Ads attributed sales never become extra ledger revenue. Unknown charges, missing costs and totals that do not reconcile are flagged; imported summaries must not be treated as complete profit or tax-ready accounts.
+During the beta, the focus will be on:
 
-No seller credentials or authorization were available during implementation, so **no live order, finance, inventory, listing or advertising synchronization has been verified**. India GST/TCS/TDS, actual COD/Easy Ship settlement behavior and comprehensive fee mapping remain open.
+- Accurate reporting and financial reconciliation against real seller data.
+- Reliability, performance and usability across different catalog sizes.
+- Feedback from sellers and prioritization of practical features.
+- Secure onboarding and carefully controlled automation.
 
-Official implementation references: [SP-API authorization](https://developer-docs.amazon.com/sp-api/docs/authorizing-selling-partner-api-applications), [current Orders API](https://developer-docs.amazon.com/sp-api/docs/orders-api), [connection headers](https://developer-docs.amazon.com/sp-api/docs/connecting-to-the-selling-partner-api), [Finances transactions](https://developer-docs.amazon.com/sp-api/reference/listtransactions), [Ads authorization](https://advertising.amazon.com/API/docs/en-us/guides/account-management/authorization/authorization-grants), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+Long-term pricing and any usage limits will be announced separately. Free beta access is not a promise of permanent free service. Beta availability and timing remain subject to readiness and applicable Amazon requirements.
 
-## Verification
+## Technology
 
-```powershell
-npm test
-npm run lint
-npm run build
-npx playwright install chromium
-npm run test:e2e
-```
+SellerPiece is being developed with:
 
-Unit/API/database tests use isolated fixtures and embedded PostgreSQL. Browser tests launch dedicated ports 5174/3002 and `.testdata/e2e-workspace.json`, leaving the app's fixture file alone. Local screenshot baselines are Windows/Chromium; the CI file uses Windows. The workflow file is supplied, but it has not run on GitHub.
+- **Frontend:** React, TypeScript and Vite
+- **Backend:** Node.js and Express
+- **Database and authentication:** Supabase and PostgreSQL
+- **Deployment:** Vercel
+- **Marketplace integration:** Amazon Selling Partner API (SP-API)
 
-Visual reference comparison:
+The engineering approach emphasizes automated tests, explicit permission boundaries, auditable workflows and staged releases. Production behavior must be validated independently of local or preview test results.
 
-```powershell
-npm run visual:capture
-npm run visual:compare -- artifacts/reference-comparison/reference-tiles.png artifacts/reference-comparison/local-tiles.png artifacts/reference-comparison/diff
-```
+## Development status
 
-Download the three public analysis-only images listed in `DESIGN_SYSTEM.md` to `docs/reference` first if the workspace has no local copies. Baselines in `tests/e2e` are the local app's regression checks, not proof of Sellerboard visual parity. See `TEST_RESULTS.md` for actual runs and limits.
+Current priorities are qualifying the internal founder MVP, verifying live Amazon authorization and financial reconciliation, and completing security and operational readiness checks.
 
-## Deployment and recovery
+External seller onboarding, autonomous marketplace changes and billing are not represented as production-ready. Public availability will be announced after the required release gates are met.
 
-`npm run build` creates static assets. `npm start` serves them with the API on port 3001. A Dockerfile is provided but was not built here because Docker is absent. Use TLS and `APP_URL=https://…` in production, configure live mode, server secrets and a dedicated Supabase project. `HOST=0.0.0.0` is for a controlled deployment; leave the local fixture mode bound to loopback.
+## Feedback and access
 
-Keep development, staging and production databases, keys and environment files separate. Configure backups/PITR on the chosen database, retain encrypted-key backups independently, and perform a restore drill in staging before accepting production traffic. Structured API and sync errors are logged without token values. Monitor failed jobs, oldest successful sync time, unresolved financial components and missing costs.
+Seller feedback will be an important part of the beta. Public access instructions and official support channels will be announced when available.
 
-Recovery: stop affected imports, preserve raw imports and job records, restore a verified backup to an isolated environment, replay source events using their natural keys, check unmatched amounts, and only then promote recovered data. Do not alter actual events to force totals to match. Encryption-key rotation requires decrypting and re-encrypting credentials with both keys securely available; losing the key requires fresh seller authorization.
+Please do not post seller credentials, access tokens, customer information, order records or confidential financial data in public GitHub issues, discussions or pull requests.
 
-Full outstanding scope is recorded in `FEATURE_PARITY_MATRIX.md` and `tasks/todo.md`. In particular FIFO/batches, shipping profiles, full PPC automation, autoresponder, cashflow/LTV/search terms, supplier/shipment workflows, reimbursement cases, full tax/settlement reconciliation and exact private-screen reconstruction remain unimplemented.
+## Source code and licensing
 
-## Cashflow and reporting
+Public availability of the SellerPiece service does not by itself make its source code open source. Any permissions to use, modify or redistribute repository contents are governed by an applicable license or explicit permission from the rights holder. This README does not grant a software license.
 
-Open **Cashflow** to enter receipts/payments, edit or remove manual entries, inspect balances, add expected settlements and record the amount actually received. Received settlement records are final; use an Adjustment cash entry for corrections. These cash operations do not alter profit. The forecast only includes pending entered settlements in the next 90 days.
+## Independence
 
-Open **Reports** for twelve report types, including repricing and PPC audits, CSV/Excel/PDF format selection, and saved report definitions. Loading a saved report restores its fixed dates, filters and product columns; downloads use current records. Excel/PDF include context. PDF currently supports Latin text and up to 10,000 rows. Scheduling/delivery remains unimplemented.
+SellerPiece is an independent product. It is not affiliated with, endorsed by or operated by Amazon. Amazon and its related marks belong to their respective owners.
 
-Apply all checked-in migrations for live mode. Local fixture files created before these features remain compatible through optional fields; no synthetic bank payouts are inferred from sales.
+---
 
-## Repricer and PPC simulations
+**Built by Reyo Studio. Built for sellers.**
 
-Open **Repricer → Profiles → Create profile** to choose a strategy, fixed/formula limits and minimum unit profit. Advanced Settings preserves the additional controls. Assigning selected products saves them paused and does not enroll new listings. Use **Add Products to Repricer** to search and explicitly enroll specific SKUs; they start paused. In **Products**, use **Edit pricing** to set per-SKU min/max overrides and review the effective safe range, estimated profits and guarded suggestion. Resume a listing explicitly, configure the global engine under Settings/Safety controls, select exact products and run a preview. Bulk enable/disable and unassignment remain available. Manual approval changes only fixture listing metadata. Protection, emergency stop, configured limits and freshness checks remain mandatory. Actual Amazon prices stay unavailable until synchronized; simulated observations are separately labeled. See [REPRICER_PROFILE_EXPERIENCE.md](REPRICER_PROFILE_EXPERIENCE.md) for the workflow, screenshots and limitations.
-
-**PPC Manager** creates paused simulation campaigns, ad groups and targets. **PPC Automation** configures profit-aware bid/budget rules, thresholds, approvals and stop limits. Existing advertising performance drives the chart and metrics; changing simulated bids never fabricates results or books new spend. Repricing/PPC audit reports are available in Reports. See AUTOMATION_SAFETY.md for mode behavior and live-execution prerequisites.
-
-## Listing drafts and SellerPiece roadmap
-
-Open **Listing Manager** or **Create Listing** in the workspace sidebar. Save factual drafts for India/US, write copy, keep supplied keywords/image references, inspect validation and history, duplicate/archive and export JSON. Amazon requirements and live actions clearly require an authorized connection; live publishing defaults off. Existing Amazon SKUs cannot be overwritten through this initial publisher, and variation families are draft-only. No market statistics are generated. See [SELLERPIECE_IMPLEMENTATION.md](SELLERPIECE_IMPLEMENTATION.md), [the architecture/feature-gap plan](tasks/plan.md) and [remaining milestones](tasks/todo.md).
+*The SellerPiece is real. 🏴‍☠️*
