@@ -1,0 +1,35 @@
+# SellerPiece release readiness
+
+**Decision** Local engineering integration only. Cloud rollout and production readiness remain gated.
+
+**Qualified implementation** `70eee4412996127c5261e1839604a1b7930965b1` on `codex/engineering-remediation`. The following documentation commit leaves the qualified runtime, lockfile and tests unchanged.
+
+| Verification on the implementation | Result |
+| --- | --- |
+| Complete serial unit and integration suite | 608 passed in 91 files on the final source, 176.01 seconds |
+| Complete Playwright suite | 81 passed, 7.0 minutes, including workbook/PDF exports, role isolation, private sync resume, mobile and accessibility |
+| Focused final workspace, API, database and finance regressions | 73 passed in five files |
+| TypeScript, ESLint, production Vite build and serverless build | Passed. Vite retained large-chunk warnings for workbook/import code. |
+| Native PostgreSQL 17.12 | Locally qualified FIN-01 and media SQL with synthetic Auth/Storage fixtures. The legacy recovery RPC produced one terminal write and one audit row under concurrent calls. |
+| Dependency audit, full and production-only | 6 moderate, 0 high, 0 critical. [Advisory review](DEPENDENCY_SECURITY.md) |
+| Git content review | Reviewed changed paths and diff. Local pattern scan of changed material found no matching credential formats. The reports contain synthetic measurements. Test scratch files, browser output, builds and database dumps are excluded from the commits. |
+
+| Status | Scope |
+| --- | --- |
+| Confirmed and fixed locally | At-limit 10,000-row reads, summary overhydration, bounded cursor endpoint, unsafe legacy startup transition, paused private-import discovery, repeated product ledger calculation, and duplicate bulk action opportunity during saves. |
+| Confirmed but unresolved | Legacy jobs with unverified partial writes still require an operator. The existing UI still has a full-workspace dependency. High-volume finance remains bounded per relation after filters. Managed Auth/Storage recovery and production state await qualification. |
+| Implemented but not deployed | Typed frontend bootstrap, cursor collections, finance/operational reads, manual legacy reconciliation RPC and pending FIN-01 and listing-media changes. |
+| Deployed but not qualified | Dev B-backed Preview and R4 private Amazon connection. Owner inbox, SP-API access and finance/settlement reconciliation still require owner-backed acceptance. |
+| Awaiting owner approval | Cloud bucket creation, schema migration, Vercel rollout, tenant-backed canary, and any provider or worker activation. |
+| Awaiting external access | Former project `gzzqfjcjizygacccevta` Dashboard evidence and Vercel team-scoped deployment metadata. Preserve the former project and its backups. |
+| Dependency release gate | Zero critical or high findings after compatible updates. Six moderate package entries inherit the ExcelJS glob advisory. A maintained, compatible workbook dependency path remains to be qualified. |
+
+## Release gates
+
+The next cloud decision requires known build and migration identities, independently recoverable Auth, database and Storage, synthetic permission and recovery checks on the approved target, a narrow signed-in Preview canary, and reconciled source figures over a closed period. Before deployment, show a rollback target and evidence that activation gates remain off. Browser workflow checks remain independent of Amazon or production access.
+
+The prototype can use bootstrap and cursor pages independently of legacy workspace size. Managed PostgREST and RLS query plans, large single-scope financial aggregation, and real source-data validation remain separate gates. Public schema generation against the intended managed-equivalent stack remains pending. The read API uses shared TypeScript contracts and runtime row validation where it projects stored records.
+
+See the [engineering remediation](ENGINEERING_REMEDIATION.md), [application audit](CODEBASE_AUDIT.md), and [infrastructure audit](SUPABASE_INFRASTRUCTURE_AUDIT.md).
+
+The next UI branch should start from the [versioned read API](FRONTEND_INTEGRATION_CONTRACT.md). Keep write flows on the existing contracts until replacement workflows are independently qualified.

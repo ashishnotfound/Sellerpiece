@@ -1,5 +1,16 @@
 # Test results — integrated source, 20 November 2026
 
+## Engineering remediation qualification — 7 December 2026
+
+Qualified implementation `70eee4412996127c5261e1839604a1b7930965b1` on `codex/engineering-remediation`.
+
+- `npm test -- --maxWorkers=1 --reporter=dot` completed on the frozen implementation with **608/608 passing across 91 files** in 176.01 seconds.
+- `npm run test:e2e` completed with **81/81 passing** in 7.0 minutes. The invalid-finance recovery test deliberately logged its rejected synthetic record.
+- The targeted database, legacy compatibility and frontend HTTP run passed **73/73 in five files**. The first hydration failure was traced to the test transport putting PostgREST projection syntax into raw SQL. The transport now translates the alias and checks that raw import payloads stay outside workspace responses. The added API tests first failed on missing routes, then verified role/auth enforcement, cursor scope and projected data, reviewed-zero profit, daily metrics and product-page SQL filters. The original assertions, timeouts and screenshots remained in place.
+- `npm run lint` and `npm run build` passed. The build ran `tsc --noEmit`, Vite and the serverless build, with the existing large-chunk advisory.
+- Local PostgreSQL 17.12 concurrency check returned exactly one true reconciliation and one false, with terminal status `failed` and one audit entry. Tests used the dedicated synthetic cluster. Managed migrations and service activation remain approval-gated.
+- Updated local HTTP, embedded SQL and finance computation timings are in [engineering-scale.json](reports/engineering-scale.json). The full and production-only dependency audits each report six moderate, zero high and zero critical. [Release readiness](docs/RELEASE_READINESS.md)
+
 ## Local PostgreSQL recovery toolchain — 20 November 2026
 
 Official EDB PostgreSQL 17.12 Windows binaries were unpacked outside Git, signature valid, with a local SCRAM cluster bound to `127.0.0.1:55439`. `scripts/local-pg17-recovery.ps1 -Action Verify -Root 'E:\Sellerpiece-recovery-local'` returned `17.12|127.0.0.1|55439`. `scripts/test-local-pg17-recovery.ps1 -Root 'E:\Sellerpiece-recovery-local'` passed an encrypted native `pg_dump`/`pg_restore` round trip of synthetic data: **2 rows, minor-unit sum 500**, encrypted archive SHA-256 `DF85397CFBA8AF8C3F7284B3D7CF152BCAB54026BA5625EF70C4E5639A1B3B76`. A separate `-VerifyOnly -RunDirectory 'E:\Sellerpiece-recovery-local\smoke-dde08164276f'` run passed with the same row count, sum and archive hash. The retained archive and DPAPI-sealed synthetic key are outside Git; plaintext temporary files were absent afterward. Initial GnuPG path handling failed and was repaired before the passing runs. This verifies local tools only: **no Dev B backup or restore occurred**, no pending migration was run on Dev B data, and no managed Auth/Storage recovery was proven. Application unit/typecheck/lint/build suites were not rerun because application source did not change.

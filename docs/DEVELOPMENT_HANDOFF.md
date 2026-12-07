@@ -1,5 +1,11 @@
 # SellerPiece development handoff
 
+## 7 December 2026 engineering remediation
+
+Use `codex/engineering-remediation` for the integrated local changes. It preserves Founder FIN-01 and the existing UI and carries forward verified R5 behavior. See [engineering remediation](ENGINEERING_REMEDIATION.md) and [release readiness](RELEASE_READINESS.md) for evidence, rollout gates and the separate former-project recovery workstream.
+
+The locally qualified implementation is `70eee4412996127c5261e1839604a1b7930965b1`. The [frontend read contract](FRONTEND_INTEGRATION_CONTRACT.md) defines session bootstrap, cursor pages, scoped finance and operating status. Keep the prototype separate until its code is supplied. For advisory status see the [dependency review](DEPENDENCY_SECURITY.md).
+
 ## 20 November 2026 integration (current local source)
 
 Branch `codex/founder-mvp-integration` combines R4 owner/Amazon read/FBM-FBA inventory with local FIN-01 and November repairs. The R4 Preview remains on deployed SHA `921ed4634ca8fd2ec596a3d6936cdae28d3339f4`; this integration is undeployed. The FIN migration additionally preserves R4 inventory missing-flag edits and blocks unreviewed configured-zero COGS from the R4 SQL page importer. Settings logout now clears session storage. Focused database/FIN **57/57**, full unit **581/581**, existing browser **79/79**, new logout browser **1/1**, typecheck/lint/build passed. The media and FIN migrations are unapplied; no managed backup/restore, owner acceptance or live Amazon India read was performed. `docs/FOUNDER_MVP_ROLLOUT.md` records the approval-gated procedure. Older sections below are dated historical evidence, not the state of the integrated branch.

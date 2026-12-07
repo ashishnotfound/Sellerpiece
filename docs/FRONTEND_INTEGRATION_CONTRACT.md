@@ -1,0 +1,65 @@
+# SellerPiece frontend read API
+
+The prototype can boot with one workspace identity request, then load each visible panel independently. The new routes do not call the whole-workspace loader. Existing UI, numbered records, authentication, and write contracts remain compatible.
+
+## Common contract
+
+Base path is `/api/live/frontend/v1`. All routes here use GET and require the existing confirmed, approved SellerPiece session and a membership in the selected workspace. Send same-origin cookies, optionally `X-Tenant-ID` for a particular membership and `X-Expected-Actor` to reject a changed sign-in. The server resolves the tenant and applies RLS. The tenant cannot be selected in query parameters. Supabase credentials and provider checkpoints remain server-side.
+
+Success is `{ data: T, meta: { asOf: string, source: "live", nextCursor?: string | null } }`. The API emits `Cache-Control: no-store`. `asOf` is response time in ISO 8601, independent of upstream freshness. Loading belongs to the client, so keep independent loading, empty and error states for each panel. Successful empty lists return `[]`. After workspace, actor or filter changes, discard outstanding responses and cursors from the prior scope.
+
+Errors use `{ error: { code: string, message: string } }`. Supported outcomes include `400 INVALID_REQUEST`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 WORKSPACE_CHANGED`, `413 RANGE_TOO_LARGE`, `429 RATE_LIMITED` and `500 INTERNAL_ERROR` or `503 UNAVAILABLE`. On rate limit, honor `Retry-After` when present. Read retries are safe with the same scope and cursor. They can see newly committed data.
+
+### Startup and operations
+
+| GET | Parameters | Response data |
+| --- | --- | --- |
+| `/bootstrap` | None | `{tenantId, role, mode:"live"}`. Role derives from the selected membership and is `owner`, `admin` or `viewer`. No catalog, finance, order or job loading. |
+| `/status` | None | `{jobs, asOfLastSuccess}`. Up to 20 recent jobs, newest created first with an ID tie-break. A job contains `id, provider, status, createdAt, startedAt, finishedAt, execution, recovery`. Timestamps can be null where a transition has yet to occur. `execution` is `legacy` or `resumable`. `recovery` is `checkpointed`, `operator_review_if_interrupted` or null. `asOfLastSuccess` is the latest successful Selling Partner job finish independently of the 20-row window. It does not prove completeness or freshness for any individual dataset. |
+| `/recommendations` | None | `{enabled, jobs}`. When enabled, returns up to 20 authorized R3/R33 recommendation job summaries, each with `id, state, total, processed, recommended, held, createdAt, updatedAt`. When disabled the result is `{enabled:false,jobs:[]}`. Existing gated `GET /api/live/automation/v3/jobs/:id/results?checkpoint=0` retrieves the actual batch receipt for a visible job. It retains its existing response contract. |
+
+### Inventory, ledger and order pages
+
+Use `GET /records/:kind` with `limit` between 1 and 100 (default 50), optional `currency=INR|USD` and `marketplace=IN|US`, and optional inclusive ISO calendar dates `start` and `end` where supported. Omit `cursor` or send an empty one on the first page. Forward `meta.nextCursor` unmodified, and stop at null. There is no exact count. Cursors are scoped to collection, tenant and filters. They follow the database key order and do not represent a fixed snapshot across concurrent writes.
+
+| Kind | Date basis | Projected row |
+| --- | --- | --- |
+| `products` | None | Catalog ID, SKU, ASIN, name, currency, marketplace, price. |
+| `inventory` | None | Catalog fields, stored stock and inbound, optional Amazon missing flags, observations and timestamps. A missing channel observation means unavailable, even if a stored stock value is zero. |
+| `orders` | Order date | Order ID, product ID, date, dimensions, units, sales, status, and optional fulfillment, payment class and Amazon order ID. No raw order payload or buyer fields. |
+| `ledger`, `fees`, `refunds`, `reimbursements` | Event date | ID, date, dimensions, kind, signed amount, actual/estimated status, source and optional product/order links. These are recorded ledger views. Use `/finance` for reconciled totals so actuals and estimates are not counted twice. |
+| `expenses` | Original expense date | ID, name, amount, dimensions, date, recurrence, category, optional end date and product link. |
+| `settlements` | Expected payout date | ID, reference, dimensions, covered period, expected payout date and amount, status, optional received date and amount. |
+
+### Financial dashboard and product profitability
+
+| GET | Parameters | Response data |
+| --- | --- | --- |
+| `/finance` | Inclusive `start`, `end`, required `currency`, optional `marketplace`. Up to 366 calendar days. | `{start,end,currency,marketplace,orderCount,units,sourceCoverage,totals,daily,expenseBreakdown}`. Daily rows contain `date`, `units` and the same financial metrics as totals. Missing dates within the requested range are represented by a no-activity row. Expense breakdown is `[{category,amount}]` after recurrence allocation. |
+| `/finance/products` | Same date and currency filters, plus `cursor` and `limit`. | A page of `{product,orderCount,units,...metrics}` in product ID order. The server selects the catalog page before loading orders, events, costs and expenses for its product IDs. Unallocated expenses and fees appear in overall totals but are excluded from product totals. |
+
+Money is integer minor units in the requested currency. The metrics are `sales, netSales, discounts, refunds, amazonFees, reimbursement, expenses, advertising, shipping, taxes, cogs, payout, netProfit, completeness, missingCostLines`. Under FIN-01, an unreviewed zero is unknown. `netProfit` is null for `missing_cost` and `no_activity`. `estimated` means at least one effective estimate remains. `complete` means the available rows have the required cost inputs and no remaining estimates. It does not establish that Amazon imported every source record. `sourceCoverage:"not_verified"` explicitly preserves that distinction.
+
+The finance routes retain the 10,000-row safety bound per input relation **after** SQL filtering. On 413, present a narrower date range or market, or load a bounded detail page. The bootstrap and records routes work independently of that bound. Avoid reconstructing aggregate totals by adding independently rounded display numbers or by summing raw ledger pages. Full unsolicited background retries for legacy imports are unsupported.
+
+## Synthetic examples
+
+`GET /api/live/frontend/v1/bootstrap`
+
+```json
+{"data":{"tenantId":"11111111-1111-4111-8111-111111111111","role":"viewer","mode":"live"},"meta":{"asOf":"2026-12-07T10:00:00.000Z","source":"live"}}
+```
+
+`GET /api/live/frontend/v1/records/orders?currency=INR&marketplace=IN&limit=50`
+
+```json
+{"data":[{"id":"synthetic-order-01","productId":"synthetic-product-01","date":"2026-12-06","marketplace":"IN","currency":"INR","units":2,"sales":299800,"status":"Shipped"}],"meta":{"asOf":"2026-12-07T10:00:00.000Z","source":"live","nextCursor":null}}
+```
+
+`GET /api/live/frontend/v1/finance?start=2026-12-06&end=2026-12-06&currency=INR`, synthetic totals excerpt
+
+```json
+{"sales":299800,"netSales":299800,"discounts":0,"refunds":0,"amazonFees":23000,"reimbursement":0,"expenses":0,"advertising":0,"shipping":0,"taxes":0,"cogs":0,"payout":276800,"netProfit":null,"completeness":"missing_cost","missingCostLines":1}
+```
+
+The runtime record schemas and API envelope types are in [frontend-contract.ts](../src/domain/frontend-contract.ts). [Release gates](RELEASE_READINESS.md)

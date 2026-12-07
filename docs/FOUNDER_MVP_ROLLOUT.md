@@ -1,5 +1,7 @@
 # Founder MVP integration rollout — prepared 20 November 2026
 
+On the engineering remediation branch, provision the private listing-media bucket through the Storage API before applying the media policy migration. The later legacy-job reconciliation RPC has its own approval-gated operator procedure. See [infrastructure procedure](ENGINEERING_REMEDIATION.md#approval-gated-infrastructure-procedure) and [legacy reconciliation](ENGINEERING_REMEDIATION.md#legacy-job-operating-procedure).
+
 ## 20 November 2026 authorized real India canary update
 
 The founder authorized a bounded read-only test of their own account, **after** recovery, migration and matching private Preview gates. Dev B `cmveqcqjfhwlpcgwqhks` was rechecked ACTIVE_HEALTHY on PostgreSQL 17.11.0.003; ledger still ends at R4 wizard `20261030124146`. Read-only metadata found zero connected private Amazon accounts, zero Amazon read runs, no FIN reviewer column/revision table, and no listing-media bucket. Browser roles still lack direct `r40_amazon_read` EXECUTE. Supabase has no development branches. The Vercel connector returned team-scope 403; anonymous alias health returned HTTP 200/live, but the deployed SHA could not be freshly revalidated. No external state changed.
