@@ -1,0 +1,413 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import { createFixture } from "../../src/domain/fixtures";
+import type {
+  FinancialMetrics,
+  FrontendFinance,
+} from "../../src/domain/frontend-contract";
+
+const asOf = "2026-01-11T12:00:00.000Z";
+const account = {
+  full_name: "Synthetic Seller",
+  email: "seller@example.test",
+  userId: "synthetic-actor",
+  approval: "approved",
+  onboarding_completed: true,
+  default_workspace: "synthetic-india",
+  workspaces: [
+    {
+      tenant_id: "synthetic-india",
+      role: "owner",
+      tenants: { name: "India test store" },
+    },
+    {
+      tenant_id: "synthetic-us",
+      role: "viewer",
+      tenants: { name: "US test store" },
+    },
+  ],
+};
+function totals(sales: number, missing = false): FinancialMetrics {
+  return {
+    sales,
+    netSales: sales - 1200,
+    discounts: 400,
+    refunds: 800,
+    amazonFees: 32000,
+    reimbursement: 0,
+    expenses: 14500,
+    advertising: 21300,
+    shipping: 8000,
+    taxes: 0,
+    cogs: missing ? 0 : 18700,
+    payout: sales - 41200,
+    netProfit: missing ? null : sales - 95700,
+    completeness: missing ? "missing_cost" : "complete",
+    missingCostLines: missing ? 1 : 0,
+  };
+}
+function finance(url: URL, missing: boolean): FrontendFinance {
+  const start = url.searchParams.get("start")!;
+  const end = url.searchParams.get("end")!;
+  const currency = url.searchParams.get("currency") === "USD" ? "USD" : "INR";
+  const daily = [];
+  let index = 0;
+  for (
+    let date = Date.parse(start);
+    date <= Date.parse(end);
+    date += 86400000
+  ) {
+    index += 1;
+    const sales = (index % 3 === 0 ? 20400 : 47100) + ((index * 1523) % 28000);
+    daily.push({
+      date: new Date(date).toISOString().slice(0, 10),
+      units: (index % 7) + 1,
+      ...totals(sales, missing),
+    });
+  }
+  return {
+    start,
+    end,
+    currency,
+    marketplace: "all",
+    orderCount: daily.length,
+    units: daily.reduce((sum, row) => sum + row.units, 0),
+    sourceCoverage: "not_verified",
+    totals: totals(
+      daily.reduce((sum, row) => sum + row.sales, 0),
+      missing,
+    ),
+    daily,
+    expenseBreakdown: [{ category: "Packaging", amount: 14500 }],
+  };
+}
+
+async function setup(
+  page: Page,
+  options: { missing?: boolean; deny?: boolean; slow?: boolean } = {},
+) {
+  await page.clock.setFixedTime(new Date(asOf));
+  await page.route("**/api/account/session", (route) =>
+    route.fulfill({ json: account }),
+  );
+  const calls: {
+    path: string;
+    tenant?: string;
+    actor?: string;
+    bytes: number;
+  }[] = [];
+  let workspaceCalls = 0;
+  await page.route("**/api/live/workspace*", (route) => {
+    workspaceCalls++;
+    return route.abort();
+  });
+  await page.route("**/api/live/frontend/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.split("/v1")[1];
+    const { "x-tenant-id": tenant, "x-expected-actor": actor } = route
+      .request()
+      .headers();
+    const reply = (data: unknown, nextCursor?: string | null) => {
+      const body = JSON.stringify({
+        data,
+        meta: { asOf, source: "live", nextCursor },
+      });
+      calls.push({ path, tenant, actor, bytes: Buffer.byteLength(body) });
+      return route.fulfill({ contentType: "application/json", body });
+    };
+    if (path === "/bootstrap" && options.deny) {
+      calls.push({ path, tenant, actor, bytes: 0 });
+      return route.fulfill({
+        status: 403,
+        json: {
+          error: { code: "FORBIDDEN", message: "Workspace access denied." },
+        },
+      });
+    }
+    if (path === "/bootstrap")
+      return reply({
+        tenantId: tenant,
+        mode: "live",
+        role: tenant === account.default_workspace ? "owner" : "viewer",
+      });
+    if (path === "/finance") {
+      const start = url.searchParams.get("start")!;
+      const end = url.searchParams.get("end")!;
+      if (options.slow && end === "2026-01-11" && start === "2025-12-13") {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+      }
+      if (options.missing && start === "2025-02-01") {
+        calls.push({ path, tenant, actor, bytes: 0 });
+        return route.fulfill({
+          status: 413,
+          json: {
+            error: { code: "RANGE_TOO_LARGE", message: "Too many records" },
+          },
+        });
+      }
+      return reply(finance(url, Boolean(options.missing)));
+    }
+    if (path === "/status")
+      return reply({
+        asOfLastSuccess: "2026-01-09T16:10:00.000Z",
+        jobs: [{ id: "synthetic-job", provider: "sp", status: "succeeded" }],
+      });
+    if (path === "/recommendations")
+      return reply({
+        enabled: true,
+        jobs: [{ id: "synthetic-run", state: "completed", recommended: 9 }],
+      });
+    if (path === "/records/settlements")
+      return reply(
+        [
+          {
+            id: "settlement-1",
+            reference: "SYN-PAYOUT-001",
+            currency: "INR",
+            expectedDate: "2026-01-14",
+            expectedAmount: 2783400,
+            status: "Pending",
+          },
+          {
+            id: "settlement-2",
+            reference: "SYN-PAYOUT-002",
+            currency: "INR",
+            expectedDate: "2026-01-06",
+            receivedDate: "2026-01-08",
+            expectedAmount: 1182000,
+            receivedAmount: 1102000,
+            status: "Received",
+          },
+        ],
+        null,
+      );
+    if (path === "/records/orders") {
+      const cursor = url.searchParams.get("cursor");
+      const sku =
+        url.searchParams.get("marketplace") === "US"
+          ? "US-FIRST"
+          : cursor
+            ? "PAGE-TWO"
+            : "PAGE-ONE";
+      if (cursor) expect(cursor).toBe("synthetic-opaque_-9");
+      return reply(
+        [
+          {
+            id: sku,
+            amazonOrderId: sku,
+            productId: "TEST-PRODUCT",
+            date: "2026-01-11",
+            marketplace: "IN",
+            currency: "INR",
+            units: 2,
+            sales: 253499,
+            status: "Shipped",
+          },
+        ],
+        cursor ? null : "synthetic-opaque_-9",
+      );
+    }
+    await route.abort();
+  });
+  return { calls, workspaceCalls: () => workspaceCalls };
+}
+
+test("dashboard uses scoped finance, calendar, status and settlement data without workspace hydration", async ({
+  page,
+}) => {
+  const capture = await setup(page, { slow: true });
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(page.getByText("SYN-PAYOUT-001")).toBeVisible();
+  await expect(page.getByText("Loading revenue…")).toBeVisible();
+  await page.getByRole("button", { name: "Weekly", exact: true }).click();
+  const revenue = page.getByRole("region", { name: "Revenue", exact: true });
+  await expect(
+    revenue.getByRole("button", { name: /ordered sales/i }),
+  ).toHaveCount(7);
+  await page.getByRole("button", { name: "Chart filters" }).click();
+  await page
+    .getByRole("combobox", { name: "Metric", exact: true })
+    .selectOption("units");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(
+    revenue.getByRole("button", { name: /units sold/i }),
+  ).toHaveCount(7);
+  await page
+    .getByRole("button", { name: "5 January 2026", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "5 January 2026", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(page.getByText("December 2025", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Notifications" }).click();
+  await expect(page.getByText(/Last successful Amazon sync:.*9/)).toBeVisible();
+  expect(capture.workspaceCalls()).toBe(0);
+  expect(
+    capture.calls.every(
+      (call) =>
+        call.tenant === account.default_workspace &&
+        call.actor === account.userId,
+    ),
+  ).toBe(true);
+});
+
+test("financial rendering preserves missing manufacturing costs, unknown profit and the aggregation bound", async ({
+  page,
+}) => {
+  await setup(page, { missing: true });
+  await page.goto("/app");
+  await page.getByRole("button", { name: "Chart filters" }).click();
+  await page
+    .getByRole("combobox", { name: "Metric", exact: true })
+    .selectOption("netProfit");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(
+    page.getByText(/Net profit · Incomplete · manufacturing costs missing/),
+  ).toBeVisible();
+  const revenue = page.getByRole("region", { name: "Revenue", exact: true });
+  await expect(
+    revenue.getByRole("button", { name: /Net profit: Unavailable/ }),
+  ).toHaveCount(12);
+  await page.getByRole("button", { name: "Range", exact: true }).click();
+  await page.getByLabel("Start", { exact: true }).fill("2025-02-01");
+  await page.getByLabel("End", { exact: true }).fill("2025-02-28");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(revenue.getByRole("alert")).toContainText("10,000 records");
+  await expect(
+    revenue.getByRole("button", { name: /Net profit: Unavailable/ }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("searchbox", { name: "Search modules" })
+    .fill("Profit & loss");
+  await page.getByRole("link", { name: "Profit & loss", exact: true }).click();
+  const report = page.getByRole("region", { name: "Profit and loss" });
+  await expect(report.getByText("Unknown", { exact: true })).toBeVisible();
+  await expect(report.getByText("—", { exact: true })).toBeVisible();
+});
+
+test("cursor navigation resets on filter changes and workspace switching uses authenticated scope", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app#Sales%20history");
+  await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹2,534.99", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("PAGE-TWO", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Marketplace", exact: true })
+    .selectOption("US");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByText("US-FIRST", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Previous page" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Account and workspaces" }).click();
+  await page
+    .getByRole("combobox", { name: "Switch workspace" })
+    .selectOption("synthetic-us");
+  await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
+  expect(capture.calls.at(-1)?.tenant).toBe("synthetic-us");
+  expect(capture.workspaceCalls()).toBe(0);
+});
+
+test("a rejected workspace bootstrap starts no panel reads", async ({
+  page,
+}) => {
+  const capture = await setup(page, { deny: true });
+  await page.goto("/app");
+  await expect(page.getByRole("alert")).toContainText(
+    "Workspace access denied.",
+  );
+  expect(capture.calls.map(({ path }) => path)).toEqual(["/bootstrap"]);
+  expect(capture.workspaceCalls()).toBe(0);
+});
+
+test("dashboard fits six widths and has no WCAG A/AA axe violations on desktop and mobile", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app");
+  await expect(page.getByText("SYN-PAYOUT-001")).toBeVisible();
+  await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /ordered sales/i }),
+  ).toHaveCount(12);
+  const accessibility = (width: number) => width === 390 || width === 1440;
+  await mkdir("artifacts/ui-comparison", { recursive: true });
+  for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: `artifacts/ui-comparison/integration-${width}.png`,
+      fullPage: true,
+      animations: "disabled",
+    });
+    if (accessibility(width)) {
+      const results = await new AxeBuilder({ page })
+        .include(".sp-dashboard-shell")
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect
+        .soft(
+          results.violations.map(({ id, nodes }) => ({
+            id,
+            impact: nodes[0].impact,
+            target: nodes[0].target,
+          })),
+        )
+        .toEqual([]);
+    }
+  }
+  const bytes = capture.calls.reduce((sum, call) => sum + call.bytes, 0);
+  console.log(
+    `Synthetic dashboard startup: ${capture.calls.length} scoped requests, ${bytes} JSON bytes, ${capture.workspaceCalls()} workspace reads.`,
+  );
+  expect(capture.workspaceCalls()).toBe(0);
+});
+
+test("scoped history and existing tool deep links work inside the same shell", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  let legacyCalls = 0;
+  await page.route("**/api/config", (route) =>
+    route.fulfill({
+      json: { mode: "live", supabaseUrl: null, publishableKey: null },
+    }),
+  );
+  await page.route("**/api/live/workspace*", (route) => {
+    legacyCalls++;
+    return route.fulfill({ json: { ...createFixture(), mode: "live" } });
+  });
+  await page.goto("/app");
+  await expect(page.getByText("SYN-PAYOUT-001", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Modules" }).click();
+  await page.getByRole("link", { name: "Sales history", exact: true }).click();
+  await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
+  expect(legacyCalls).toBe(0);
+  await page.getByRole("link", { name: /Open orders workspace/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Orders", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".sp-embedded-app .workspace-content"),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "artifacts/ui-comparison/integration-orders-1440.png",
+    fullPage: true,
+    animations: "disabled",
+  });
+  expect(legacyCalls).toBeGreaterThanOrEqual(1);
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await expect(page.getByText("SYN-PAYOUT-001", { exact: true })).toBeVisible();
+  expect(capture.workspaceCalls()).toBe(0);
+});

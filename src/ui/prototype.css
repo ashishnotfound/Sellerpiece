@@ -1,0 +1,1517 @@
+.sp-dashboard-shell {
+  color-scheme: dark;
+  --background: #090909;
+  --foreground: #f4f4f5;
+  --surface: #111113;
+  --surface-raised: #171719;
+  --surface-subtle: #1c1c1e;
+  --line: #29292c;
+  --muted: #828287;
+  --blue: #6da4f6;
+  --green: #48cf89;
+}
+
+.sp-dashboard-shell,
+.sp-dashboard-shell * {
+  box-sizing: border-box;
+}
+
+.sp-dashboard-shell {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+}
+.sp-dashboard-shell :is(button, input, select) {
+  font: inherit;
+}
+.sp-dashboard-shell :where(button) {
+  color: inherit;
+}
+.sp-dashboard-shell :is(button, input, select, a):focus-visible {
+  outline: 2px solid #6da4f6;
+  outline-offset: 2px;
+}
+.sp-dashboard-shell {
+  width: 100%;
+  height: 100dvh;
+  min-height: 620px;
+  display: flex;
+  overflow: hidden;
+  background: #090909;
+}
+.sp-sidebar {
+  width: 60px;
+  flex: 0 0 60px;
+  height: 100%;
+  border-right: 1px solid #242426;
+  background: linear-gradient(90deg, #111113, #0b0b0c);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.sp-brand-mark {
+  margin-top: 8px;
+  border: 0;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #323236, #151517);
+  border: 1px solid #3a3a3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px #000;
+}
+.sp-brand-mark span {
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 11px solid #ececee;
+}
+.sp-brand-mark span + span {
+  transform: rotate(180deg);
+}
+.sp-sidebar nav {
+  margin-top: clamp(46px, 8vh, 88px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.sp-nav-button,
+.sp-logout-button {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #8c8c91;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.sp-nav-button:hover,
+.sp-logout-button:hover {
+  color: #fff;
+  background: #202023;
+}
+.sp-nav-active {
+  color: #141416;
+  background: #f7f7f8;
+  box-shadow: 0 2px 8px #0008;
+}
+.sp-nav-active:hover {
+  color: #141416;
+  background: #f7f7f8;
+}
+.sp-sidebar-footer {
+  margin-top: auto;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.sp-logout-button {
+  color: #929297;
+}
+.sp-main-area {
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.sp-topbar {
+  height: 60px;
+  flex: none;
+  padding: 0 20px 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sp-topbar h1 {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.sp-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+}
+.sp-search-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: clamp(170px, 17vw, 270px);
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 22px;
+  border: 1px solid #2c2c2f;
+  background: linear-gradient(115deg, #1b1b1d, #101012);
+  color: #85858a;
+  box-shadow: inset 0 1px 2px #ffffff0a;
+}
+.sp-search-box input {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #eaeaec;
+  font-size: 12px;
+}
+.sp-search-box input::placeholder {
+  color: #77777d;
+}
+.sp-search-box button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  cursor: pointer;
+  color: #aaa;
+}
+.sp-profile-button {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid #2a2a2c;
+  border-radius: 22px;
+  background: #151517;
+  cursor: pointer;
+}
+.sp-avatar {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #c99d82, #665451);
+  font-size: 10px;
+  color: #fff;
+  border: 1px solid #777;
+}
+.sp-profile-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1.1;
+}
+.sp-profile-copy strong {
+  font-size: 11px;
+  font-weight: 500;
+}
+.sp-profile-copy small {
+  font-size: 9px;
+  color: #9a9a9f;
+}
+.sp-icon-button {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #303033;
+  background: linear-gradient(135deg, #1d1d1f, #131315);
+  color: #c4c4c8;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.sp-icon-button:hover,
+.sp-selected-icon {
+  border-color: #515155;
+  background: #27272a;
+}
+.sp-notification-button {
+  position: relative;
+  width: 38px;
+  height: 38px;
+}
+.sp-notification-button i {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ec8057;
+}
+.sp-notice-popover {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  z-index: 5;
+  width: 220px;
+  padding: 16px;
+  border: 1px solid #323235;
+  border-radius: 12px;
+  background: #18181a;
+  box-shadow: 0 10px 30px #0009;
+}
+.sp-notice-popover p {
+  color: #aaa;
+  margin: 9px 0 0;
+  font-size: 12px;
+}
+.sp-dashboard-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 16px 16px;
+  display: grid;
+  grid-template-rows: minmax(0, 56fr) minmax(0, 44fr);
+  gap: 12px;
+}
+.sp-top-grid {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 68fr) minmax(310px, 32fr);
+  gap: 12px;
+}
+.sp-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #29292c;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #131315 0%, #101012 70%, #111113 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff07,
+    0 6px 22px #0003;
+  overflow: hidden;
+}
+.sp-revenue-panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 1.5vw, 24px);
+}
+.sp-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-panel-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.sp-revenue-heading {
+  align-items: flex-start;
+  flex: none;
+}
+.sp-revenue-total {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  font-size: clamp(30px, 2.3vw, 36px);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.sp-growth {
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #39ba7b;
+  color: #ebfff4;
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.sp-last-period {
+  font-size: 11px;
+  color: #85858a;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sp-chart-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sp-segmented {
+  display: flex;
+  height: 34px;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid #414145;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #252527, #171719);
+  box-shadow: inset 0 1px 2px #ffffff0b;
+}
+.sp-segmented button {
+  height: 27px;
+  padding: 0 clamp(10px, 1.15vw, 18px);
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: #b1b1b6;
+  font-size: 11px;
+  cursor: pointer;
+}
+.sp-segmented button.sp-active {
+  background: #f5f5f6;
+  color: #151517;
+  box-shadow: 0 1px 4px #0008;
+  font-weight: 600;
+}
+.sp-chart-area {
+  flex: 1;
+  min-height: 180px;
+  position: relative;
+  margin: 18px 3px 0 2px;
+  padding-left: 48px;
+  padding-bottom: 30px;
+}
+.sp-y-labels {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 31px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #96969b;
+  font-size: 12px;
+  line-height: 1;
+}
+.sp-bar-chart {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(8px, 0.9vw, 16px);
+}
+.sp-bar-column {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.sp-bar {
+  position: absolute;
+  bottom: 29px;
+  width: min(74%, 65px);
+  min-width: 26px;
+  max-height: calc(100% - 35px);
+  border-radius: 9px 9px 3px 3px;
+  border: 1px solid #3b3b3d;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      #ffffff09 0px,
+      #ffffff09 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    linear-gradient(105deg, #262628, #1b1b1d 70%, #202022);
+  box-shadow:
+    inset 0 1px 2px #ffffff0a,
+    0 3px 5px #0005;
+  transition:
+    height 0.3s ease,
+    filter 0.2s;
+}
+.sp-bar::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: #a5a5a833;
+  box-shadow: 0 0 5px #fff2;
+}
+.sp-bar-column:hover .sp-bar {
+  filter: brightness(1.35);
+}
+.sp-bar-column.sp-chosen .sp-bar {
+  border-color: #89b7ff;
+  background: linear-gradient(180deg, #88b8ff, #5794ed);
+  box-shadow:
+    inset 0 1px 2px #ffffff70,
+    0 2px 9px #377dde45;
+}
+.sp-bar-column.sp-chosen .sp-bar::before {
+  background: #fff9;
+}
+.sp-month-label {
+  position: absolute;
+  bottom: 0;
+  color: #96969b;
+  font-size: 12px;
+  line-height: 18px;
+}
+.sp-bar-value {
+  position: absolute;
+  bottom: 41px;
+  z-index: 2;
+  font-size: 10px;
+  color: #e8f1ff;
+}
+.sp-bar-tip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(29px + min(100%, 68%));
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: #5b94e8;
+  color: white;
+  font-size: 10px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #0007;
+}
+.sp-grid-lines {
+  position: absolute;
+  left: 48px;
+  right: 0;
+  top: 0;
+  bottom: 31px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.sp-grid-lines i {
+  height: 1px;
+  background: #ffffff08;
+}
+.sp-filter-popover {
+  position: absolute;
+  right: 20px;
+  top: 76px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #333;
+  border-radius: 12px;
+  background: #1a1a1c;
+  box-shadow: 0 8px 24px #0009;
+  font-size: 12px;
+}
+.sp-filter-popover label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #b3b3b8;
+}
+.sp-filter-popover input {
+  accent-color: #6da4f6;
+}
+.sp-calendar-panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 1.45vw, 22px);
+}
+.sp-calendar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  flex: none;
+  margin-bottom: 12px;
+}
+.sp-calendar-title strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.sp-calendar-title .sp-icon-button {
+  width: 36px;
+  height: 36px;
+  border-color: transparent;
+  background: transparent;
+}
+.sp-calendar-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 22px repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  text-align: center;
+  gap: clamp(4px, 0.55vw, 8px);
+}
+.sp-calendar-grid span,
+.sp-calendar-grid button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  max-width: 58px;
+  max-height: 58px;
+  justify-self: center;
+  align-self: center;
+  aspect-ratio: 1;
+}
+.sp-calendar-grid .sp-weekday {
+  height: 100%;
+  color: #9b9ba0;
+  font-size: 12px;
+}
+.sp-calendar-grid button {
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #222224, #1b1b1d);
+  box-shadow: inset 0 1px 1px #ffffff09;
+  color: #e1e1e3;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sp-calendar-grid button:hover {
+  border-color: #777;
+}
+.sp-calendar-grid button.sp-day-active {
+  background: linear-gradient(135deg, #6c9ee9, #4d80d5);
+  border-color: #89b5ff;
+  color: white;
+  box-shadow: 0 2px 7px #447ccd55;
+}
+.sp-calendar-grid button:nth-child(8),
+.sp-calendar-grid button:nth-child(9),
+.sp-calendar-grid button:nth-child(10),
+.sp-calendar-grid button:nth-child(11),
+.sp-calendar-grid button:nth-child(12) {
+  background: repeating-linear-gradient(135deg, #303033 0 2px, #242426 2px 4px);
+  color: #dedee0;
+}
+.sp-calendar-grid button.sp-day-active {
+  background: linear-gradient(135deg, #6c9ee9, #4d80d5);
+}
+.sp-daily-total {
+  height: 58px;
+  flex: none;
+  margin-top: 12px;
+  padding: 0 12px;
+  border-radius: 28px;
+  border: 1px solid #28282a;
+  background: linear-gradient(115deg, #1a1a1c, #141416);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: inset 0 1px 2px #ffffff08;
+}
+.sp-mini-chart {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #28282a;
+  color: #ddd;
+}
+.sp-daily-total strong {
+  font-size: clamp(26px, 2vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.sp-daily-total small {
+  align-self: center;
+  margin-left: auto;
+  color: #42c780;
+  font-size: 11px;
+}
+.sp-bottom-grid {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.sp-bottom-grid > .sp-panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 1.5vw, 24px);
+}
+.sp-bottom-grid .sp-panel-heading h2 {
+  font-size: 17px;
+}
+.sp-summary-panel .sp-panel-heading {
+  flex: none;
+  margin-bottom: 16px;
+}
+.sp-summary-panel .sp-panel-heading .sp-icon-button {
+  width: 34px;
+  height: 34px;
+}
+.sp-summary-panel .sp-panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+.sp-sparkle {
+  color: #7cb0ff;
+}
+.sp-summary-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.sp-summary-copy,
+.sp-expanded-copy {
+  margin: 0;
+  color: #a1a1a6;
+  font-size: clamp(12px, 0.95vw, 14px);
+  line-height: 1.5;
+}
+.sp-text-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #76a9f5;
+  text-decoration: underline;
+  font-size: inherit;
+  cursor: pointer;
+}
+.sp-expanded-copy {
+  margin-top: 8px;
+}
+.sp-summary-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+  margin-bottom: 12px;
+}
+.sp-summary-stats > div {
+  min-height: clamp(70px, 10vh, 96px);
+  padding: 12px 14px;
+  border: 1px solid #222225;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #19191b, #151517);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.sp-summary-stats span {
+  font-size: 12px;
+  color: #aaaab0;
+}
+.sp-summary-stats strong {
+  font-size: 21px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-pill {
+  font-style: normal;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.sp-stable {
+  background: #5f3020;
+  color: #ffb26f;
+}
+.sp-processed {
+  background: #16593b;
+  color: #63e0a0;
+}
+.sp-ask-form {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  border: 1px solid #323235;
+  border-radius: 22px;
+  background: linear-gradient(105deg, #1d1d1f, #151517);
+  padding: 0 12px 0 15px;
+}
+.sp-ask-form input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #eee;
+  font-size: 12px;
+}
+.sp-ask-form input::placeholder {
+  color: #96969b;
+}
+.sp-ask-form button {
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  color: #aaa;
+  display: flex;
+  cursor: pointer;
+}
+.sp-spending-panel .sp-panel-heading {
+  flex: none;
+  margin-bottom: 12px;
+}
+.sp-period-select {
+  height: 32px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: linear-gradient(145deg, #242426, #18181a);
+  border: 1px solid #313134;
+  border-radius: 16px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.sp-dropdown-wrap {
+  position: relative;
+}
+.sp-period-menu {
+  position: absolute;
+  z-index: 4;
+  top: 38px;
+  right: 0;
+  width: 140px;
+  padding: 5px;
+  background: #202022;
+  border: 1px solid #38383b;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px #0009;
+}
+.sp-period-menu button {
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  color: #ddd;
+  cursor: pointer;
+}
+.sp-period-menu button:hover {
+  background: #303033;
+}
+.sp-spending-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 28px);
+  padding: 2px 0 10px;
+}
+.sp-donut-wrap {
+  position: relative;
+  width: clamp(170px, 46%, 260px);
+  max-width: 260px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.sp-donut {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from -88deg,
+    #f0bd20 0deg 35deg,
+    #966ff1 35deg 60deg,
+    #648fea 60deg 79deg,
+    #f17b35 79deg 164deg,
+    #40c890 164deg 220deg,
+    #f5ab24 220deg 285deg,
+    #28282c 285deg 360deg
+  );
+  position: relative;
+  filter: drop-shadow(0 3px 6px #0006);
+}
+.sp-donut:before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  background: #151517;
+  box-shadow: inset 0 2px 4px #0008;
+}
+.sp-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.sp-donut-center strong {
+  font-size: clamp(21px, 1.8vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.sp-donut-center span {
+  margin-top: 4px;
+  color: #aaaab0;
+  font-size: 12px;
+}
+.sp-donut-tag {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: #1a1a1d;
+  border: 1px solid #323236;
+  color: #dedee0;
+  font-size: 9px;
+}
+.sp-donut-tag b {
+  text-align: center;
+  font-weight: 400;
+}
+.sp-legend {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.1vh, 14px);
+  flex: 1;
+  min-width: 0;
+}
+.sp-legend div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sp-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+}
+.sp-legend span {
+  font-size: 12px;
+  color: #bbb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-spending-note {
+  min-height: 50px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid #242427;
+  border-radius: 11px;
+  background: linear-gradient(100deg, #1b1b1d, #161618);
+}
+.sp-spending-note > span {
+  font-size: 18px;
+  color: #c6c6c9;
+}
+.sp-spending-note p {
+  margin: 0;
+  color: #aaaab0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.sp-invoices-panel .sp-panel-heading {
+  flex: none;
+  margin-bottom: 12px;
+}
+.sp-invoices-panel .sp-panel-heading .sp-icon-button {
+  width: 34px;
+  height: 34px;
+}
+.sp-score-bar {
+  width: 100%;
+  height: 38px;
+  flex: none;
+  margin-bottom: 10px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #252528;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #1b1b1d, #141416);
+  cursor: pointer;
+}
+.sp-score-bar > span {
+  font-size: 11px;
+  color: #a4a4a9;
+  white-space: nowrap;
+}
+.sp-score-bar > i {
+  height: 15px;
+  flex: 1;
+  position: relative;
+  border-radius: 7px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    90deg,
+    #414143 0 3px,
+    transparent 3px 5px
+  );
+}
+.sp-score-bar > i b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #d9be51 0 3px,
+    transparent 3px 5px
+  );
+}
+.sp-score-bar > strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.sp-invoice-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-invoice-row {
+  flex: 1;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns:
+    minmax(64px, 0.9fr) minmax(70px, 0.9fr) minmax(70px, 1fr)
+    auto;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #222225;
+}
+.sp-invoice-date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sp-invoice-date strong,
+.sp-invoice-name,
+.sp-invoice-amount {
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.sp-invoice-date span {
+  font-size: 11px;
+  color: #8f8f94;
+  white-space: nowrap;
+}
+.sp-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #d4d4d7;
+  white-space: nowrap;
+}
+.sp-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e15a55;
+}
+.sp-status.sp-green i {
+  background: #43ca89;
+}
+.sp-status.sp-yellow i {
+  background: #dda93a;
+}
+.sp-invoice-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #e0e0e2;
+}
+.sp-invoice-amount {
+  text-align: right;
+}
+.sp-view-all {
+  flex: none;
+  margin-top: auto;
+  padding: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: #e0e0e2;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sp-view-all span {
+  font-size: 14px;
+}
+@media (min-width: 1920px) {
+  .sp-dashboard-content {
+    gap: 14px;
+    padding: 0 20px 20px;
+  }
+  .sp-top-grid,
+  .sp-bottom-grid {
+    gap: 14px;
+  }
+  .sp-bar-chart {
+    gap: clamp(14px, 1vw, 22px);
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .sp-dashboard-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .sp-main-area {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .sp-topbar {
+    height: 60px;
+  }
+  .sp-dashboard-content {
+    flex: none;
+    min-height: calc(100dvh - 60px);
+    padding: 0 16px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(300px, auto);
+    align-content: start;
+  }
+  .sp-top-grid,
+  .sp-bottom-grid {
+    display: contents;
+  }
+  .sp-revenue-panel {
+    grid-column: 1/-1;
+    min-height: 420px;
+  }
+  .sp-calendar-panel {
+    min-height: 420px;
+  }
+  .sp-summary-panel,
+  .sp-spending-panel,
+  .sp-invoices-panel {
+    min-height: 420px;
+  }
+  .sp-donut-wrap {
+    width: clamp(150px, 40%, 220px);
+  }
+  .sp-invoice-row {
+    grid-template-columns:
+      minmax(58px, 0.8fr) minmax(64px, 0.8fr) minmax(55px, 1fr)
+      auto;
+    gap: 5px;
+  }
+  .sp-invoice-date strong,
+  .sp-invoice-name,
+  .sp-invoice-amount {
+    font-size: 11px;
+  }
+  .sp-invoice-date span,
+  .sp-status {
+    font-size: 10px;
+  }
+}
+@media (max-width: 767px) {
+  .sp-dashboard-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+  .sp-sidebar {
+    width: 100%;
+    height: 58px;
+    min-height: 58px;
+    flex: 0 0 58px;
+    border-right: 0;
+    border-bottom: 1px solid #242426;
+    padding: 0 9px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .sp-brand-mark {
+    width: 38px;
+    height: 38px;
+    margin: 0;
+  }
+  .sp-sidebar nav {
+    margin: 0;
+    flex: 1;
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 2px;
+  }
+  .sp-nav-button,
+  .sp-logout-button {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .sp-sidebar-footer {
+    margin: 0;
+    flex-direction: row;
+    gap: 2px;
+  }
+  .sp-main-area {
+    height: auto;
+    min-height: calc(100dvh - 58px);
+  }
+  .sp-topbar {
+    height: 58px;
+    padding: 0 12px;
+  }
+  .sp-topbar h1 {
+    font-size: 20px;
+  }
+  .sp-top-actions {
+    gap: 5px;
+  }
+  .sp-search-box {
+    width: clamp(86px, 27vw, 150px);
+    height: 34px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .sp-search-box input {
+    font-size: 11px;
+  }
+  .sp-profile-button {
+    width: 36px;
+    height: 36px;
+    padding: 2px;
+    justify-content: center;
+  }
+  .sp-profile-copy,
+  .sp-profile-button > svg {
+    display: none;
+  }
+  .sp-avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .sp-notification-button {
+    width: 36px;
+    height: 36px;
+  }
+  .sp-dashboard-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 12px;
+    padding: 0 12px 16px;
+  }
+  .sp-top-grid,
+  .sp-bottom-grid {
+    display: contents;
+  }
+  .sp-revenue-panel,
+  .sp-calendar-panel,
+  .sp-bottom-grid > .sp-panel {
+    min-height: 320px;
+    height: auto;
+    padding: 17px;
+  }
+  .sp-revenue-panel {
+    min-height: 390px;
+  }
+  .sp-revenue-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sp-chart-tools {
+    justify-content: flex-end;
+  }
+  .sp-revenue-total {
+    font-size: clamp(27px, 7vw, 34px);
+    gap: 6px;
+  }
+  .sp-last-period {
+    font-size: 9px;
+  }
+  .sp-growth {
+    font-size: 9px;
+    padding: 4px 6px;
+  }
+  .sp-revenue-heading {
+    gap: 6px;
+  }
+  .sp-chart-tools {
+    gap: 5px;
+  }
+  .sp-segmented {
+    height: 30px;
+  }
+  .sp-segmented button {
+    height: 23px;
+    padding: 0 clamp(5px, 2vw, 10px);
+    font-size: 9px;
+  }
+  .sp-chart-area {
+    min-height: 220px;
+    margin-top: 15px;
+    padding-left: 35px;
+    padding-bottom: 27px;
+  }
+  .sp-y-labels {
+    font-size: 10px;
+    bottom: 28px;
+  }
+  .sp-bar-chart {
+    gap: clamp(3px, 1.5vw, 8px);
+  }
+  .sp-bar {
+    width: 76%;
+    min-width: 12px;
+    bottom: 27px;
+  }
+  .sp-month-label {
+    font-size: 10px;
+  }
+  .sp-bar-value {
+    bottom: 38px;
+    font-size: 8px;
+  }
+  .sp-grid-lines {
+    left: 35px;
+    bottom: 28px;
+  }
+  .sp-calendar-panel {
+    min-height: 390px !important;
+  }
+  .sp-calendar-title {
+    height: 38px;
+    margin-bottom: 10px;
+  }
+  .sp-calendar-title strong {
+    font-size: 15px;
+  }
+  .sp-calendar-grid {
+    gap: 5px;
+    grid-template-rows: 22px repeat(6, minmax(0, 1fr));
+  }
+  .sp-calendar-grid button {
+    font-size: 13px;
+  }
+  .sp-daily-total {
+    height: 54px;
+  }
+  .sp-daily-total strong {
+    font-size: 27px;
+  }
+  .sp-bottom-grid > .sp-panel {
+    min-height: 300px;
+  }
+  .sp-summary-panel .sp-panel-heading h2 {
+    font-size: 17px;
+  }
+  .sp-summary-copy,
+  .sp-expanded-copy {
+    font-size: 13px;
+  }
+  .sp-summary-stats {
+    margin-top: 22px;
+  }
+  .sp-summary-stats > div {
+    min-height: 76px;
+  }
+  .sp-ask-form {
+    height: 42px;
+  }
+  .sp-spending-content {
+    min-height: 190px;
+    gap: clamp(10px, 5vw, 24px);
+  }
+  .sp-donut-wrap {
+    width: clamp(150px, 48vw, 220px);
+  }
+  .sp-legend {
+    gap: 12px;
+  }
+  .sp-legend span {
+    font-size: 11px;
+  }
+  .sp-spending-note {
+    min-height: 48px;
+  }
+  .sp-invoice-row {
+    min-height: 49px;
+    grid-template-columns:
+      minmax(66px, 0.9fr) minmax(72px, 0.9fr) minmax(75px, 1fr)
+      auto;
+    gap: 6px;
+  }
+  .sp-invoice-date strong,
+  .sp-invoice-name,
+  .sp-invoice-amount {
+    font-size: 11px;
+  }
+  .sp-invoice-date span,
+  .sp-status {
+    font-size: 10px;
+  }
+}
+@media (max-width: 420px) {
+  .sp-sidebar {
+    padding: 0 5px;
+  }
+  .sp-brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .sp-nav-button,
+  .sp-logout-button {
+    width: 34px;
+    height: 36px;
+  }
+  .sp-sidebar nav {
+    justify-content: space-around;
+  }
+  .sp-topbar {
+    padding: 0 9px;
+  }
+  .sp-topbar h1 {
+    font-size: 18px;
+  }
+  .sp-top-actions {
+    gap: 4px;
+  }
+  .sp-search-box {
+    width: 82px;
+    height: 32px;
+    padding: 0 7px;
+  }
+  .sp-notification-button,
+  .sp-profile-button {
+    width: 32px;
+    height: 32px;
+  }
+  .sp-dashboard-content {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+  .sp-revenue-panel,
+  .sp-calendar-panel,
+  .sp-bottom-grid > .sp-panel {
+    padding: 14px;
+  }
+  .sp-panel-heading h2 {
+    font-size: 15px;
+  }
+  .sp-revenue-total {
+    font-size: 25px;
+  }
+  .sp-last-period {
+    font-size: 8px;
+  }
+  .sp-segmented button {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+  .sp-chart-tools .sp-icon-button {
+    display: none;
+  }
+  .sp-chart-area {
+    padding-left: 30px;
+  }
+  .sp-grid-lines {
+    left: 30px;
+  }
+  .sp-y-labels {
+    font-size: 9px;
+  }
+  .sp-bar-chart {
+    gap: 2px;
+  }
+  .sp-bar {
+    width: 83%;
+    min-width: 9px;
+  }
+  .sp-month-label {
+    font-size: 9px;
+  }
+  .sp-calendar-grid {
+    gap: 4px;
+  }
+  .sp-calendar-grid button {
+    font-size: 12px;
+  }
+  .sp-invoice-row {
+    grid-template-columns:
+      minmax(54px, 0.8fr) minmax(62px, 0.8fr) minmax(54px, 1fr)
+      auto;
+    gap: 4px;
+  }
+  .sp-invoice-date strong,
+  .sp-invoice-name,
+  .sp-invoice-amount {
+    font-size: 10px;
+  }
+  .sp-invoice-date span,
+  .sp-status {
+    font-size: 9px;
+  }
+}
+@media (max-height: 720px) and (min-width: 1280px) {
+  .sp-dashboard-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .sp-main-area {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .sp-dashboard-content {
+    min-height: 660px;
+    grid-template-rows: minmax(340px, 56fr) minmax(300px, 44fr);
+  }
+}

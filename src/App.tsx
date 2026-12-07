@@ -86,7 +86,7 @@ const views = [
   { name: "Map", icon: MapPin },
   { name: "Trends", icon: TrendingUp },
 ];
-export default function App() {
+export default function App({ embedded = false }: { embedded?: boolean }) {
   const {
     workspace,
     notice,
@@ -160,75 +160,85 @@ export default function App() {
     setMenu(false);
   }
   return (
-    <div className="app">
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      {menu && (
+    <div className={embedded ? "app sp-embedded-app" : "app"}>
+      {!embedded && (
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+      )}
+      {!embedded && menu && (
         <button
           className="sidebar-overlay"
           aria-label="Close navigation"
           onClick={() => setMenu(false)}
         />
       )}
-      <aside className={"sidebar " + (menu ? "open" : "")}>
-        <div className="brand">
-          <span>
-            <BarChart3 size={22} />
-          </span>
-          ledgerboard<small>BETA</small>
-        </div>
-        <div className="workspace-label">
-          <span className="workspace-avatar">DB</span>
-          <div>
-            <strong>{workspace.preferences.businessName}</strong>
-            <small>
-              {workspace.mode === "fixture"
-                ? "Fixture workspace"
-                : "Live workspace"}
-            </small>
+      {!embedded && (
+        <aside className={"sidebar " + (menu ? "open" : "")}>
+          <div className="brand">
+            <span>
+              <BarChart3 size={22} />
+            </span>
+            ledgerboard<small>BETA</small>
           </div>
-        </div>
-        <nav aria-label="Main navigation">
-          {nav.map((item) => (
-            <div key={item.name}>
-              {item.group && <p className="nav-group">{item.group}</p>}
-              <a
-                href={"#" + item.name}
-                className={page === item.name ? "nav-item active" : "nav-item"}
-                aria-current={page === item.name ? "page" : undefined}
-                onClick={() => setMenu(false)}
-              >
-                <item.icon size={17} />
-                <span>{item.name}</span>
-                {item.name === "Dashboard" && <ChevronDown size={12} />}
-              </a>
+          <div className="workspace-label">
+            <span className="workspace-avatar">DB</span>
+            <div>
+              <strong>{workspace.preferences.businessName}</strong>
+              <small>
+                {workspace.mode === "fixture"
+                  ? "Fixture workspace"
+                  : "Live workspace"}
+              </small>
             </div>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <button onClick={() => setHelp(true)}>
-            <HelpCircle size={17} /> Help & documentation
-          </button>
-          <span>
-            <span className="status-dot" />{" "}
-            {workspace.mode === "fixture"
-              ? "Local fixture mode"
-              : "Live data mode"}
-          </span>
-          <small>Independent seller analytics</small>
-        </div>
-      </aside>
+          </div>
+          <nav aria-label="Main navigation">
+            {nav.map((item) => (
+              <div key={item.name}>
+                {item.group && <p className="nav-group">{item.group}</p>}
+                <a
+                  href={"#" + item.name}
+                  className={
+                    page === item.name ? "nav-item active" : "nav-item"
+                  }
+                  aria-current={page === item.name ? "page" : undefined}
+                  onClick={() => setMenu(false)}
+                >
+                  <item.icon size={17} />
+                  <span>{item.name}</span>
+                  {item.name === "Dashboard" && <ChevronDown size={12} />}
+                </a>
+              </div>
+            ))}
+          </nav>
+          <div className="sidebar-bottom">
+            <button onClick={() => setHelp(true)}>
+              <HelpCircle size={17} /> Help & documentation
+            </button>
+            <span>
+              <span className="status-dot" />{" "}
+              {workspace.mode === "fixture"
+                ? "Local fixture mode"
+                : "Live data mode"}
+            </span>
+            <small>Independent seller analytics</small>
+          </div>
+        </aside>
+      )}
       <div className="app-main">
         <header className="topbar">
-          <button
-            className="icon-button mobile-menu"
-            aria-label="Open navigation"
-            onClick={() => setMenu(true)}
-          >
-            <Menu size={20} />
-          </button>
-          <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
+          {!embedded && (
+            <button
+              className="icon-button mobile-menu"
+              aria-label="Open navigation"
+              onClick={() => setMenu(true)}
+            >
+              <Menu size={20} />
+            </button>
+          )}
+          {!embedded && (
+            <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
+          )}
           {page === "Dashboard" && (
             <nav className="view-tabs" aria-label="Dashboard views">
               {views.map((v) => (
@@ -276,7 +286,12 @@ export default function App() {
             </button>
           </div>
         </header>
-        <main id="main">
+        <section
+          id="main"
+          className="workspace-content"
+          aria-label={embedded ? page : undefined}
+          role={embedded ? undefined : "main"}
+        >
           {(workspace.quality?.amazonReadImports ||
             workspace.products.some((p) => p.amazonObservedAt)) && (
             <div className="notice" role="status">
@@ -365,7 +380,7 @@ export default function App() {
           ) : (
             <Settings />
           )}
-        </main>
+        </section>
         <footer className="app-footer">
           <span>Ledgerboard · Independent Amazon seller analytics</span>
           <span>

@@ -1,0 +1,46 @@
+.sp-auth .public-site,
+.sp-route-loading {
+  background: #090909;
+  color: #f4f4f5;
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+}
+.sp-route-loading {
+  min-height: 100dvh;
+  padding: 18px;
+}
+.sp-auth .public-site :is(.auth-card, .auth-layout aside, .site-copy) {
+  background: linear-gradient(145deg, #151517, #101012);
+  border-color: #29292c;
+  color: #f4f4f5;
+  border-radius: 16px;
+}
+.sp-auth
+  .public-site
+  :is(
+    .auth-layout aside p,
+    .site-copy > p,
+    .auth-card small,
+    .auth-card label,
+    .site-footer,
+    .site-footer small
+  ) {
+  color: #b9b9c1;
+}
+.sp-auth .public-site :is(.site-header, .site-footer) {
+  border-color: #29292c;
+}
+.sp-auth .public-site :is(input, select):not([type="checkbox"]) {
+  background: #18181a;
+  border: 1px solid #3c3c41;
+  border-radius: 8px;
+  color: #f4f4f5;
+}
+.sp-auth .public-site .site-button {
+  background: #91bcfc;
+  border-radius: 10px;
+  color: #151e2d;
+}
+.sp-auth .public-site :is(.auth-links, .site-copy a:not(.site-button)) {
+  color: #a6c9ff;
+}

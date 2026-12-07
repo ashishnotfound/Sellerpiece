@@ -1,0 +1,61 @@
+import type { ReactNode } from "react";
+import type { FinancialMetrics } from "../domain/frontend-contract";
+import type { Read } from "./frontend";
+export function IconButton({
+  label,
+  children,
+  onClick,
+  expanded,
+  className = "",
+}: {
+  label: string;
+  children: ReactNode;
+  onClick: () => void;
+  expanded?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-expanded={expanded}
+      onClick={onClick}
+      className={`sp-icon-button ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function ReadState({
+  read,
+  retry,
+  label,
+}: {
+  read: Read<unknown>;
+  retry: () => void;
+  label: string;
+}) {
+  if (read.state === "ready") return null;
+  return read.state === "loading" ? (
+    <div className="sp-read-state" role="status">
+      <i className="sp-skeleton" />
+      Loading {label}…
+    </div>
+  ) : (
+    <div className="sp-read-state" role="alert">
+      {read.message}{" "}
+      <button className="sp-text-link" onClick={retry}>
+        Retry
+      </button>
+    </div>
+  );
+}
+
+export function completeness(data: FinancialMetrics) {
+  if (data.completeness === "missing_cost")
+    return "Incomplete · manufacturing costs missing";
+  if (data.completeness === "estimated") return "Estimated";
+  if (data.completeness === "no_activity") return "No activity";
+  return "Complete for recorded activity";
+}
