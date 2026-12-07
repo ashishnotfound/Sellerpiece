@@ -4,9 +4,12 @@ import { sessionAccessToken } from "./sessions";
 import { authenticatedActivity } from "./platform-observability";
 import { loadAutomationAuthority } from "./automation-authority";
 import { assertStagingEmail } from "./staging";
+import { createCostLookup, type FinancialWorkspace } from "../src/domain/finance";
 import { isAmazonReadImport } from "./amazon-import-provenance";
+import { quotePostgrestValue } from "./records-pagination";
 import type {
   Workspace,
+  Currency,
   Product,
   Order,
   FinancialEvent,
@@ -112,9 +115,18 @@ export async function readRows<T>(
   table: string,
   tenantId: string,
   period?: { start: string; end: string },
+  columns = "*",
+  filters?: {
+    equals?: Record<string, string>;
+    atMost?: Record<string, string>;
+    productIds?: { column: string; values: string[] };
+  },
 ): Promise<T[]> {
+  const pageSize = 1_000;
+  const interactiveLimit = 10_000;
   const rows: T[] = [];
-  for (let from = 0; from < 10000; from += 1000) {
+  for (let from = 0; from <= interactiveLimit; from += pageSize) {
+    const size = Math.min(pageSize, interactiveLimit + 1 - from);
     let query = (
       table === "financial_events" && period
         ? client
@@ -123,12 +135,12 @@ export async function readRows<T>(
               p_start: period.start,
               p_end: period.end,
             })
-            .select("*")
-        : client.from(table).select("*")
+            .select(columns)
+        : client.from(table).select(columns)
     )
       .eq("tenant_id", tenantId)
       .order("id")
-      .range(from, from + 999);
+      .range(from, from + size - 1);
     if (table === "financial_events")
       query = query.order("marketplace").order("source");
     if (table === "orders") query = query.order("marketplace");
@@ -141,10 +153,21 @@ export async function readRows<T>(
           : null;
     if (dateColumn && period)
       query = query.gte(dateColumn, period.start).lte(dateColumn, period.end);
+    for (const [column, value] of Object.entries(filters?.equals ?? {}))
+      query = query.eq(column, value);
+    for (const [column, value] of Object.entries(filters?.atMost ?? {}))
+      query = query.lte(column, value);
+    if (filters?.productIds) {
+      const values = filters.productIds.values.map((value) =>
+        /^[\w-]+$/.test(value) ? value : quotePostgrestValue(value),
+      );
+      query = query.filter(filters.productIds.column, "in", `(${values.join(",")})`);
+    }
     const { data, error } = await query;
     if (error) throw error;
+    if (rows.length + data.length > interactiveLimit) break;
     rows.push(...(data as T[]));
-    if (data.length < 1000) return rows;
+    if (data.length < size || from === interactiveLimit) return rows;
   }
   throw Object.assign(
     new Error(
@@ -153,6 +176,70 @@ export async function readRows<T>(
     { status: 413 },
   );
 }
+type WorkspacePeriod = { start: string; end: string };
+
+function readData<T>(
+  identity: Identity,
+  table: string,
+  period: WorkspacePeriod,
+  filters?: Parameters<typeof readRows>[5],
+) {
+  return readRows<{ data: T }>(identity.client, table, identity.tenantId, period, "data", filters)
+    .then((rows) => rows.map((row) => row.data));
+}
+
+export async function loadFinancialWorkspace(
+  identity: Identity,
+  period: WorkspacePeriod,
+  scope?: { currency: Currency; marketplace?: string; products?: Product[] },
+): Promise<FinancialWorkspace> {
+  const productsInScope = scope?.products?.map((product) => product.id);
+  const dimensions = (json = false) =>
+    scope && {
+      [json ? "data->>currency" : "currency"]: scope.currency,
+      ...(scope.marketplace ? { [json ? "data->>marketplace" : "marketplace"]: scope.marketplace } : {}),
+    };
+  const productIds = (column: string) =>
+    productsInScope && { column, values: productsInScope };
+  const details = { equals: dimensions(), productIds: productIds("data->>productId") };
+  const [products, orders, events, expenses, costs] = await Promise.all([
+    scope?.products ?? readData<Product>(identity, "products", period, { equals: dimensions() }),
+    readData<Order>(identity, "orders", period, details),
+    readData<FinancialEvent>(identity, "financial_events", period, details),
+    readData<Expense>(identity, "expenses", period, scope && {
+      equals: dimensions(true),
+      atMost: { "data->>date": period.end },
+      productIds: productIds("data->>productId"),
+    }),
+    readRows<{
+      product_id: string;
+      effective_date: string;
+      unit_cost: number;
+      currency: "INR" | "USD";
+      zero_reviewed_at?: string | null;
+    }>(identity.client, "cost_history", identity.tenantId, undefined, "*", scope && {
+      equals: { currency: scope.currency },
+      atMost: { effective_date: period.end },
+      productIds: productIds("product_id"),
+    }),
+  ]);
+  return {
+    mode: "live",
+    tenantId: identity.tenantId,
+    products,
+    orders,
+    events: events.map((event) => ({ ...event, tenantId: identity.tenantId })),
+    expenses,
+    costPeriods: costs.map((cost) => ({
+      productId: cost.product_id,
+      date: cost.effective_date,
+      cost: cost.unit_cost,
+      currency: cost.currency,
+      reviewedZero: Boolean(cost.zero_reviewed_at),
+    })),
+  };
+}
+
 export async function loadLiveWorkspace(
   identity: Identity,
   selectedPeriod?: { start: string; end: string },
@@ -174,15 +261,9 @@ export async function loadLiveWorkspace(
       .slice(0, 10),
     end: period.end,
   };
-  const read = <T>(table: string) =>
-    readRows<{ id: string; data: T }>(client, table, tenantId, readPeriod).then(
-      (rows) => rows.map((r) => r.data),
-    );
+  const read = <T>(table: string) => readData<T>(identity, table, readPeriod);
   const [
-    products,
-    orders,
-    events,
-    expenses,
+    financial,
     campaigns,
     purchaseOrders,
     dismissed,
@@ -191,11 +272,11 @@ export async function loadLiveWorkspace(
     settlements,
     savedReports,
     automation,
+    imports,
+    jobs,
+    account,
   ] = await Promise.all([
-    read<Product>("products"),
-    read<Order>("orders"),
-    read<FinancialEvent>("financial_events"),
-    read<Expense>("expenses"),
+    loadFinancialWorkspace(identity, readPeriod),
     read<Campaign>("campaigns"),
     read<PurchaseOrder>("purchase_orders"),
     readRows<{ id: string }>(client, "dismissed_alerts", tenantId),
@@ -208,35 +289,29 @@ export async function loadLiveWorkspace(
     read<Settlement>("settlements"),
     read<SavedReport>("saved_reports"),
     loadAutomationAuthority(identity),
+    readRows<{
+      provider: string;
+      import_version?: string;
+      unmapped?: unknown[];
+    }>(client, "raw_imports", tenantId, undefined,
+      "provider,import_version:data->>importVersion,unmapped:data->unmapped"),
+    client
+      .from("sync_jobs")
+      .select("finished_at")
+      .eq("tenant_id", tenantId)
+      .eq("status", "succeeded")
+      .order("finished_at", { ascending: false })
+      .limit(1),
+    serviceClient().rpc("read_credential", { p_tenant: tenantId, p_provider: "sp" }),
   ]);
   if (prefs.error) throw prefs.error;
-  const imports = await readRows<{
-    provider: string;
-    data: { unmapped?: unknown[]; importVersion?: string };
-  }>(client, "raw_imports", tenantId);
-  const costs = await readRows<{
-    product_id: string;
-    effective_date: string;
-    unit_cost: number;
-    currency: "INR" | "USD";
-    zero_reviewed_at: string | null;
-  }>(client, "cost_history", tenantId);
-  const jobs = await client
-    .from("sync_jobs")
-    .select("finished_at")
-    .eq("tenant_id", tenantId)
-    .eq("status", "succeeded")
-    .order("finished_at", { ascending: false })
-    .limit(1);
   if (jobs.error) throw jobs.error;
   // Return only non-secret identity metadata. Credential material never enters Workspace.
-  const account = await serviceClient().rpc("read_credential", {
-    p_tenant: tenantId,
-    p_provider: "sp",
-  });
   if (account.error) throw account.error;
   const authorized = account.data?.[0];
+  const costAt = createCostLookup(financial.costPeriods);
   return {
+    ...financial,
     repricerAccount: authorized?.seller_id
       ? {
           sellerId: authorized.seller_id,
@@ -245,13 +320,7 @@ export async function loadLiveWorkspace(
         }
       : undefined,
     version: 1,
-    mode: "live",
     loadedPeriod: readPeriod,
-    tenantId,
-    products,
-    orders,
-    events: events.map((e) => ({ ...e, tenantId })),
-    expenses,
     campaigns: campaigns.map((c) => ({
       ...c,
       daily: c.daily.filter(
@@ -264,13 +333,6 @@ export async function loadLiveWorkspace(
     savedReports,
     automation: automation.state,
     automationV3: automation.versions,
-    costPeriods: costs.map((c) => ({
-      productId: c.product_id,
-      date: c.effective_date,
-      cost: c.unit_cost,
-      currency: c.currency,
-      reviewedZero: Boolean(c.zero_reviewed_at),
-    })),
     preferences: prefs.data?.data ?? {
       businessName: "Seller workspace",
       timezone: "Asia/Calcutta",
@@ -280,18 +342,15 @@ export async function loadLiveWorkspace(
     updatedAt: jobs.data?.[0]?.finished_at ?? null,
     quality: {
       amazonReadImports: imports.some((r) =>
-        isAmazonReadImport(r.provider, r.data),
+        isAmazonReadImport(r.provider, { importVersion: r.import_version }),
       ),
       unmappedComponents: imports.reduce(
-        (n, r) => n + (r.data.unmapped?.length ?? 0),
+        (n, r) => n + (r.unmapped?.length ?? 0),
         0,
       ),
-      missingCosts: products.filter((p) => {
-        const latest = costs.filter((c) => c.product_id === p.id &&
-          c.currency === p.currency && c.effective_date <= readPeriod.end)
-          .sort((a, b) => b.effective_date.localeCompare(a.effective_date))[0];
-        return !latest || (latest.unit_cost === 0 && !latest.zero_reviewed_at);
-      }).length,
+      missingCosts: financial.products.filter((product) =>
+        !costAt(product.id, product.currency, readPeriod.end),
+      ).length,
       lastSync: jobs.data?.[0]?.finished_at ?? null,
     },
   };

@@ -146,13 +146,36 @@ async function runSync(tenant: string, jobId: string, options: Options) {
   const check = (result: { error: unknown }) => {
     if (result.error) throw result.error;
   };
-  check(
-    await server
+  let claimed;
+  try {
+    const claim = await server
       .from("sync_jobs")
       .update({ status: "running", started_at: new Date().toISOString() })
       .eq("id", jobId)
-      .eq("tenant_id", tenant),
-  );
+      .eq("tenant_id", tenant)
+      .eq("status", "queued")
+      .select("id")
+      .maybeSingle();
+    check(claim);
+    claimed = claim.data;
+  } catch (error) {
+    // If the claim committed but its response was lost, leave the running job
+    // for reconciliation. Only a job that is still queued can be released here.
+    check(
+      await server
+        .from("sync_jobs")
+        .update({
+          status: "failed",
+          finished_at: new Date().toISOString(),
+          error_code: "sync_claim_failed",
+        })
+        .eq("id", jobId)
+        .eq("tenant_id", tenant)
+        .eq("status", "queued"),
+    );
+    throw error;
+  }
+  if (!claimed) return;
   try {
     const result =
       options.provider === "sp"
@@ -167,7 +190,8 @@ async function runSync(tenant: string, jobId: string, options: Options) {
           checkpoint: { ...options, ...result },
         })
         .eq("id", jobId)
-        .eq("tenant_id", tenant),
+        .eq("tenant_id", tenant)
+        .eq("status", "running"),
     );
   } catch (error) {
     check(
@@ -176,12 +200,13 @@ async function runSync(tenant: string, jobId: string, options: Options) {
         .update({
           status: "failed",
           finished_at: new Date().toISOString(),
-          error_code: (error as Error).message
+          error_code: (error instanceof Error ? error.message : "Legacy synchronization failed")
             .replace(/[^a-zA-Z0-9 :_-]/g, "")
-            .slice(0, 180),
+            .slice(0, 180) || "Legacy synchronization failed",
         })
         .eq("id", jobId)
-        .eq("tenant_id", tenant),
+        .eq("tenant_id", tenant)
+        .eq("status", "running"),
     );
     throw error;
   }

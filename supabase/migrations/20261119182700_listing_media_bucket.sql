@@ -1,14 +1,7 @@
 begin;
 
--- Storage metadata is managed by Supabase. This creates only the application
--- bucket and its access policy; object bytes are written through Storage API.
-insert into storage.buckets
-  (id, name, public, file_size_limit, allowed_mime_types)
-values
-  ('sellerpiece-listing-media', 'sellerpiece-listing-media', false, 5242880,
-   array['image/png', 'image/jpeg'])
-on conflict (id) do nothing;
-
+-- Provision the bucket through the Storage API before applying this policy.
+-- Validate the managed metadata without editing it directly.
 do $$
 begin
   if not exists (

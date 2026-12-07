@@ -19,6 +19,9 @@ beforeAll(async () => {
   await db.exec(
     `create schema storage; create table storage.buckets(id text primary key,name text not null,public boolean not null default false,file_size_limit bigint,allowed_mime_types text[]); create table storage.objects(id bigint generated always as identity primary key,bucket_id text not null,name text not null); create function storage.allow_only_operation(text) returns boolean language sql stable as $$select current_setting('storage.operation',true) = $1$$; alter table storage.objects enable row level security; grant usage on schema storage to authenticated; grant execute on function storage.allow_only_operation(text) to authenticated; grant select on storage.objects to authenticated;`,
   );
+  // Synthetic Storage metadata emulates successful provisioning through the API.
+  await db.exec(`insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+    values('sellerpiece-listing-media','sellerpiece-listing-media',false,5242880,array['image/png','image/jpeg'])`);
   const files = (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
     .sort();
@@ -43,6 +46,260 @@ async function asUser(user: string, sql: string, operation = "object.get_authent
   }
 }
 describe("Postgres tenant isolation", () => {
+  describe("manual legacy synchronization reconciliation", () => {
+    const startedAt = "2026-10-22T08:30:00.123456Z";
+    const disposition = "confirmed_stopped_and_reconciled";
+    const legacyCheckpoint = {
+      provider: "sp",
+      start: "2026-10-01",
+      end: "2026-10-10",
+    };
+
+    async function insertRunningJob(
+      tenant = tenantA,
+      checkpoint: Record<string, string> = legacyCheckpoint,
+    ) {
+      const jobId = randomUUID();
+      await db.query(
+        `insert into public.sync_jobs
+           (tenant_id, id, provider, status, started_at, checkpoint)
+         values ($1, $2, 'sp', 'running', $3, $4::jsonb)`,
+        [tenant, jobId, startedAt, JSON.stringify(checkpoint)],
+      );
+      return jobId;
+    }
+
+    async function reconcile({
+      tenant = tenantA,
+      jobId,
+      observedStart = startedAt,
+      actor = userA,
+      decision = disposition,
+    }: {
+      tenant?: string;
+      jobId: string;
+      observedStart?: string | null;
+      actor?: string;
+      decision?: string;
+    }) {
+      return (
+        await db.query<{ reconciled: boolean }>(
+          "select public.reconcile_legacy_sync_job($1,$2,$3,$4,$5) reconciled",
+          [tenant, jobId, observedStart, actor, decision],
+        )
+      ).rows[0].reconciled;
+    }
+
+    async function readJob(jobId: string) {
+      return (
+        await db.query<{
+          status: string;
+          error_code: string | null;
+          finished: boolean;
+          checkpoint: Record<string, string>;
+        }>(
+          `select status,error_code,finished_at is not null as finished,checkpoint
+         from public.sync_jobs where id=$1`,
+          [jobId],
+        )
+      ).rows[0];
+    }
+
+    it("closes the exact running job once, retaining its checkpoint and creating no retry", async () => {
+      await db.exec("begin");
+      try {
+        const jobId = await insertRunningJob();
+        await db.exec("set local role service_role");
+        expect(
+          await reconcile({
+            jobId,
+            observedStart: "2026-10-22T08:30:00.123457Z",
+          }),
+        ).toBe(false);
+        expect(await reconcile({ tenant: tenantB, actor: userB, jobId })).toBe(
+          false,
+        );
+        expect(await reconcile({ jobId })).toBe(true);
+        expect(await reconcile({ jobId })).toBe(false);
+        await db.exec("reset role");
+
+        expect(await readJob(jobId)).toEqual({
+          status: "failed",
+          error_code: "legacy_sync_reconciled",
+          finished: true,
+          checkpoint: legacyCheckpoint,
+        });
+        expect(
+          (
+            await db.query(
+              `select tenant_id,actor_id,action,entity from public.audit_logs
+           where action='legacy_sync_reconciled'`,
+            )
+          ).rows,
+        ).toEqual([
+          {
+            tenant_id: tenantA,
+            actor_id: userA,
+            action: "legacy_sync_reconciled",
+            entity: jobId,
+          },
+        ]);
+        expect(
+          (
+            await db.query(
+              "select id,status from public.sync_jobs where tenant_id=$1 and provider='sp'",
+              [tenantA],
+            )
+          ).rows,
+        ).toEqual([{ id: jobId, status: "failed" }]);
+      } finally {
+        await db.exec("rollback");
+      }
+    });
+
+    it("requires service execution and an approved writer with explicit reconciliation evidence", async () => {
+      await db.exec("begin");
+      try {
+        const jobId = await insertRunningJob();
+        const signature =
+          "public.reconcile_legacy_sync_job(uuid,uuid,timestamptz,uuid,text)";
+        expect(
+          (
+            await db.query(
+              `select has_function_privilege('anon',$1,'EXECUTE') as anonymous,
+                  has_function_privilege('authenticated',$1,'EXECUTE') as browser,
+                  has_function_privilege('service_role',$1,'EXECUTE') as service`,
+              [signature],
+            )
+          ).rows,
+        ).toEqual([{ anonymous: false, browser: false, service: true }]);
+
+        await db.exec("savepoint denied_browser; set local role authenticated");
+        await expect(reconcile({ jobId })).rejects.toMatchObject({
+          code: "42501",
+        });
+        await db.exec(
+          "rollback to savepoint denied_browser; set local role service_role",
+        );
+
+        await db.exec("savepoint denied_attestation");
+        await expect(
+          reconcile({ jobId, decision: "retry_after_timeout" }),
+        ).rejects.toMatchObject({ code: "22023" });
+        await db.exec(
+          "rollback to savepoint denied_attestation; savepoint denied_start",
+        );
+        await expect(
+          reconcile({ jobId, observedStart: null }),
+        ).rejects.toMatchObject({ code: "22023" });
+        await db.exec(
+          "rollback to savepoint denied_start; savepoint denied_foreign_actor",
+        );
+        await expect(reconcile({ jobId, actor: userB })).rejects.toMatchObject({
+          code: "42501",
+        });
+        await db.exec("rollback to savepoint denied_foreign_actor; reset role");
+
+        await db.query(
+          "update public.memberships set role='viewer' where tenant_id=$1 and user_id=$2",
+          [tenantA, userA],
+        );
+        await db.exec("savepoint denied_viewer; set local role service_role");
+        await expect(reconcile({ jobId })).rejects.toMatchObject({
+          code: "42501",
+        });
+        await db.exec("rollback to savepoint denied_viewer");
+
+        await db.query(
+          "update public.memberships set role='admin' where tenant_id=$1 and user_id=$2",
+          [tenantA, userA],
+        );
+        await db.query(
+          "update public.account_profiles set approval='suspended' where user_id=$1",
+          [userA],
+        );
+        await db.exec("savepoint denied_suspended; set local role service_role");
+        await expect(reconcile({ jobId })).rejects.toMatchObject({
+          code: "42501",
+        });
+        await db.exec("rollback to savepoint denied_suspended");
+        expect(await readJob(jobId)).toMatchObject({
+          status: "running",
+          finished: false,
+        });
+
+        await db.query(
+          "update public.account_profiles set approval='approved' where user_id=$1",
+          [userA],
+        );
+        await db.exec("set local role service_role");
+        expect(await reconcile({ jobId })).toBe(true);
+      } finally {
+        await db.exec("rollback");
+      }
+    });
+
+    it("protects separately tracked durable jobs and receipts marked durable", async () => {
+      await db.exec("begin");
+      try {
+        const marked = await insertRunningJob(tenantA, {
+          ...legacyCheckpoint,
+          version: "r40a",
+        });
+        const tracked = await insertRunningJob(tenantB);
+        await db.query(
+          "insert into private.amazon_read_runs(id,tenant_id,actor_id,binding) values($1,$2,$3,'{}'::jsonb)",
+          [tracked, tenantB, userB],
+        );
+        await db.exec("set local role service_role");
+        expect(await reconcile({ jobId: marked })).toBe(false);
+        expect(
+          await reconcile({ tenant: tenantB, actor: userB, jobId: tracked }),
+        ).toBe(false);
+        await db.exec("reset role");
+
+        expect(await readJob(marked)).toMatchObject({
+          status: "running",
+          finished: false,
+        });
+        expect(await readJob(tracked)).toMatchObject({
+          status: "running",
+          finished: false,
+        });
+        expect(
+          (
+            await db.query(
+              "select id from public.audit_logs where action='legacy_sync_reconciled'",
+            )
+          ).rows,
+        ).toEqual([]);
+      } finally {
+        await db.exec("rollback");
+      }
+    });
+
+    it("leaves the job running if its audit write fails", async () => {
+      await db.exec("begin");
+      try {
+        const jobId = await insertRunningJob();
+        await db.exec(`alter table public.audit_logs add constraint synthetic_block_reconciliation_audit
+          check (action <> 'legacy_sync_reconciled')`);
+        await db.exec("savepoint denied_audit; set local role service_role");
+        await expect(reconcile({ jobId })).rejects.toMatchObject({
+          code: "23514",
+        });
+        await db.exec("rollback to savepoint denied_audit");
+        expect(await readJob(jobId)).toMatchObject({
+          status: "running",
+          error_code: null,
+          finished: false,
+        });
+      } finally {
+        await db.exec("rollback");
+      }
+    });
+  });
+
   it("does not persist unreviewed zero COGS from a resumable Amazon page", async () => {
     await db.exec("begin");
     try {
@@ -723,12 +980,18 @@ describe("Postgres tenant isolation", () => {
     }
   });
   it("keeps listing media private and scoped to active tenant members", async () => {
-    await db.exec(
-      await readFile(
-        "supabase/migrations/20261119182700_listing_media_bucket.sql",
-        "utf8",
-      ),
+    const policy = await readFile(
+      "supabase/migrations/20261119182700_listing_media_bucket.sql",
+      "utf8",
     );
+    await db.exec(`update storage.buckets set file_size_limit=1 where id='sellerpiece-listing-media'`);
+    try {
+      await expect(db.exec(policy)).rejects.toThrow(/bucket configuration conflicts/);
+    } finally {
+      await db.exec("rollback");
+      await db.exec(`update storage.buckets set file_size_limit=5242880 where id='sellerpiece-listing-media'`);
+    }
+    await db.exec(policy);
     const bucket = await db.query<{
       public: boolean;
       file_size_limit: number;
@@ -798,6 +1061,32 @@ describe("Postgres tenant isolation", () => {
       );
       await db.query("delete from auth.sessions where user_id=$1", [userA]);
       expect(await visible(userA)).toEqual([]);
+    } finally {
+      await db.exec("rollback");
+    }
+  });
+  it("finds a paused private import after newer unrelated sync receipts", async () => {
+    await db.exec("begin");
+    try {
+      const started = await db.query<{ result: { id: string } }>(
+        "select public.r40_amazon_read($1,$2,'start',null,null,$3::jsonb) result",
+        [tenantA, userA, JSON.stringify({ sellerId: "OWNERSELLER", marketplace: "IN", start: "2026-10-01", end: "2026-10-02" })],
+      );
+      const job = started.rows[0].result.id;
+      await db.query(
+        "insert into public.sync_jobs(tenant_id,provider,status,checkpoint,created_at) select $1,'ads','failed','{}'::jsonb,now()+n*interval '1 second' from generate_series(1,15) n",
+        [tenantA],
+      );
+      const oldReceiptPage = await db.query<{ id: string }>(
+        "select id from public.sync_jobs where tenant_id=$1 order by created_at desc limit 15",
+        [tenantA],
+      );
+      expect(oldReceiptPage.rows.some((row) => row.id === job)).toBe(false);
+      const discovered = await db.query<{ id: string }>(
+        "select id from public.sync_jobs where tenant_id=$1 and provider='sp' and checkpoint @> '{\"version\":\"r40a\"}'::jsonb order by created_at desc limit 1",
+        [tenantA],
+      );
+      expect(discovered.rows).toEqual([{ id: job }]);
     } finally {
       await db.exec("rollback");
     }

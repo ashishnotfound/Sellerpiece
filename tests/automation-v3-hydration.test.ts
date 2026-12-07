@@ -8,6 +8,23 @@ vi.mock("@supabase/supabase-js", () => ({
 }));
 import { loadLiveWorkspace, type Identity } from "../server/supabase";
 let f: Awaited<ReturnType<typeof r3Application>>, id: Identity;
+const rawImportProjections: string[] = [];
+
+function sqlProjection(fields: string) {
+  return fields
+    .split(",")
+    .map((field) => {
+      if (/^(\*|[a-z_]+)$/.test(field)) return field;
+      const json = /^([a-z_]+):([a-z_]+)(->>?)([A-Za-z][A-Za-z0-9_]*)$/.exec(
+        field,
+      );
+      if (!json) throw new Error("Unsupported synthetic PostgREST projection");
+      const [, alias, column, operator, key] = json;
+      return `${column}${operator}'${key}' AS ${alias}`;
+    })
+    .join(",");
+}
+
 beforeAll(async () => {
   f = await r3Application();
   vi.stubEnv("SUPABASE_URL", "http://127.0.0.1:55449");
@@ -24,7 +41,8 @@ beforeAll(async () => {
     const orders: string[] = [];
     const query = {
       select: (fields: string) => {
-        columns = fields;
+        if (source === "public.raw_imports") rawImportProjections.push(fields);
+        columns = sqlProjection(fields);
         return query;
       },
       eq: (key: string, value: unknown) => {
@@ -62,16 +80,14 @@ beforeAll(async () => {
       ) => {
         const values = [...args, ...filters.map((x) => x.value)];
         const statement = `select ${columns} from ${source}${filters.length ? " where " + filters.map((x, i) => `${x.key}${x.operator}$${args.length + i + 1}`).join(" and ") : ""}${orders.length ? " order by " + orders.join(",") : ""} limit ${last - first + 1} offset ${first}`;
-        return f.db
-          .query(statement, values)
-          .then(
-            (result) =>
-              resolve({
-                data: single ? (result.rows[0] ?? null) : result.rows,
-                error: null,
-              }),
-            reject,
-          );
+        return f.db.query(statement, values).then(
+          (result) =>
+            resolve({
+              data: single ? (result.rows[0] ?? null) : result.rows,
+              error: null,
+            }),
+          reject,
+        );
       },
     };
     return query;
@@ -107,6 +123,17 @@ afterAll(async () => {
   vi.unstubAllEnvs();
 });
 it("hydrates the actual application loader from normalized records, preserving metadata and excluding credentials", async () => {
+  await f.db.query(
+    "insert into raw_imports(tenant_id,provider,id,data) values($1,'sp-finances','synthetic-finance-import',$2::jsonb)",
+    [
+      f.tenant,
+      JSON.stringify({
+        importVersion: "r40a",
+        unmapped: ["synthetic-fee-a", "synthetic-fee-b"],
+        rawProviderPayload: "synthetic-provider-payload-must-stay-server-side",
+      }),
+    ],
+  );
   const w = await loadLiveWorkspace(id, {
     start: "2026-10-01",
     end: "2026-10-13",
@@ -115,6 +142,16 @@ it("hydrates the actual application loader from normalized records, preserving m
   expect(w.automation?.assignments).toHaveLength(2);
   expect(w.repricerAccount?.sellerId).toBe("synthetic-seller");
   expect(JSON.stringify(w)).not.toContain("synthetic-unusable");
+  expect(w.quality).toMatchObject({
+    amazonReadImports: true,
+    unmappedComponents: 2,
+  });
+  expect(rawImportProjections).toEqual([
+    "provider,import_version:data->>importVersion,unmapped:data->unmapped",
+  ]);
+  expect(JSON.stringify(w)).not.toContain(
+    "synthetic-provider-payload-must-stay-server-side",
+  );
   await saveListingEdit(f.rpc, f.tenant, f.user, {
     eventId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     configVersion: 1,

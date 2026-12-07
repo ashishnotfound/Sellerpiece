@@ -1,9 +1,12 @@
 import express from "express";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { encodeRecordCursor, recordCursorColumns, recordCursorFilter, recordKinds } from "./records-pagination";
+import { frontendReadRouter, sendFrontendError } from "./frontend-read";
 import {
   authenticate,
   loadLiveWorkspace,
+  loadFinancialWorkspace,
   requireWriter,
   serviceClient,
   audit,
@@ -107,6 +110,8 @@ function jobRpc(id: Identity): Rpc {
   };
 }
 liveRouter.use((req, res, next) => {
+  if (process.env.APP_MODE !== "live" && /^\/frontend\/v1(?:\/|$)/.test(req.path))
+    return sendFrontendError(res, { status: 404 });
   if (process.env.APP_MODE !== "live")
     return res.status(404).json({ error: "Live mode is disabled" });
   next();
@@ -191,6 +196,11 @@ liveRouter.use(async (req, res, next) => {
     next(error);
   }
 });
+liveRouter.use("/frontend/v1", frontendReadRouter);
+liveRouter.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (!/^\/frontend\/v1(?:\/|$)/.test(req.path)) return next(error);
+  return sendFrontendError(res, error);
+});
 const identity = (res: express.Response) => res.locals.identity as Identity;
 const periodSchema = z
   .object({ start: z.iso.date(), end: z.iso.date() })
@@ -210,28 +220,27 @@ liveRouter.get("/workspace", async (req, res) => {
     .json(await loadLiveWorkspace(identity(res), period));
 });
 liveRouter.get("/records/:kind", async (req, res) => {
-  const kind = z
-    .enum(["products", "orders", "financial_events", "campaigns"])
-    .parse(req.params.kind);
+  const kind = z.enum(recordKinds).parse(req.params.kind);
   const query = z
     .object({
-      page: z.coerce.number().int().min(1).max(1000000).default(1),
+      page: z.coerce.number().int().min(1).max(1000000).optional(),
+      cursor: z.string().max(8_192).optional(),
       limit: z.coerce.number().int().min(1).max(100).default(50),
       start: z.iso.date().optional(),
       end: z.iso.date().optional(),
       marketplace: z.enum(["IN", "US"]).optional(),
     })
     .strict()
+    .refine((query) => query.page === undefined || query.cursor === undefined, {
+      message: "Use cursor or page, not both",
+    })
     .parse(req.query);
   const id = identity(res);
+  const cursorMode = query.cursor !== undefined;
   let read = id.client
     .from(kind)
-    .select("*", { count: "exact" })
-    .eq("tenant_id", id.tenantId)
-    .order("id");
-  if (kind === "orders") read = read.order("marketplace");
-  if (kind === "financial_events")
-    read = read.order("marketplace").order("source");
+    .select("*", cursorMode ? undefined : { count: "exact" })
+    .eq("tenant_id", id.tenantId);
   if (query.marketplace && kind !== "campaigns")
     read = read.eq("marketplace", query.marketplace);
   const date =
@@ -242,15 +251,32 @@ liveRouter.get("/records/:kind", async (req, res) => {
         : null;
   if (date && query.start) read = read.gte(date, query.start);
   if (date && query.end) read = read.lte(date, query.end);
-  const result = await read.range(
-    (query.page - 1) * query.limit,
-    query.page * query.limit - 1,
-  );
+  if (cursorMode) {
+    const columns = recordCursorColumns(kind);
+    const scope = JSON.stringify([id.tenantId, kind, query.marketplace, query.start, query.end]);
+    for (const column of columns) read = read.order(column);
+    if (query.cursor) read = read.or(recordCursorFilter(query.cursor, scope, columns));
+    const result = await read.limit(query.limit + 1);
+    if (result.error) throw result.error;
+    const rows = result.data.slice(0, query.limit);
+    return res.json({
+      rows,
+      limit: query.limit,
+      nextCursor: result.data.length > query.limit
+        ? encodeRecordCursor(scope, columns, rows[rows.length - 1])
+        : null,
+    });
+  }
+  read = read.order("id");
+  if (kind === "orders" || kind === "financial_events") read = read.order("marketplace");
+  if (kind === "financial_events") read = read.order("source");
+  const page = query.page ?? 1;
+  const result = await read.range((page - 1) * query.limit, page * query.limit - 1);
   if (result.error) throw result.error;
   res.json({
     rows: result.data,
     count: result.count,
-    page: query.page,
+    page,
     limit: query.limit,
   });
 });
@@ -265,7 +291,7 @@ liveRouter.get("/analytics/summary", async (req, res) => {
     .strict()
     .parse(req.query);
   periodSchema.parse({ start: input.start, end: input.end });
-  const workspace = await loadLiveWorkspace(identity(res), input);
+  const workspace = await loadFinancialWorkspace(identity(res), input);
   const { products, events, orders, ...summary } = analytics(workspace, {
     ...input,
     search: "",

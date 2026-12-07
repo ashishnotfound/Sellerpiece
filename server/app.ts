@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { ZodError, z } from "zod";
 import { FixtureStore } from "./store";
 import { liveRouter } from "./live";
+import { sendFrontendError } from "./frontend-read";
 import { authRouter } from "./sessions";
 import { accountRouter } from "./accounts";
 import { createListingRouter } from "./listings";
@@ -65,6 +66,11 @@ export function createApp(
       limit: 300,
       standardHeaders: "draft-8",
       legacyHeaders: false,
+      handler: (req, res, _next, options) => {
+        if (/^\/api\/live\/frontend\/v1(?:[/?]|$)/.test(req.originalUrl))
+          return sendFrontendError(res, { status: 429 });
+        return res.status(options.statusCode).send(options.message);
+      },
     }),
   );
   app.get("/api/health", (_req, res) =>

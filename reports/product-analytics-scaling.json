@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-16",
+  "baseHead": "85cb54f",
+  "scope": "Pure productAnalytics calculation only; synthetic INR catalog with one order and two actual events per product, no cost periods or expenses. Five fresh Node processes per source version; elapsed timing excludes process startup.",
+  "command": "npx tsx benchmarks/product-analytics-scaling.ts",
+  "comparisons": [
+    {
+      "products": 100,
+      "events": 200,
+      "beforeMs": [
+        45.46,
+        25.88,
+        25.04,
+        26.97,
+        27.84
+      ],
+      "afterMs": [
+        2.81,
+        2.58,
+        2.41,
+        2.69,
+        2.79
+      ],
+      "beforeMedianMs": 26.97,
+      "afterMedianMs": 2.69,
+      "reductionPercent": 90.0
+    },
+    {
+      "products": 500,
+      "events": 1000,
+      "beforeMs": [
+        716.41,
+        423.31,
+        747.97,
+        479.95,
+        461.95
+      ],
+      "afterMs": [
+        18.08,
+        11.83,
+        10.2,
+        10.34,
+        10.18
+      ],
+      "beforeMedianMs": 479.95,
+      "afterMedianMs": 10.34,
+      "reductionPercent": 97.8
+    },
+    {
+      "products": 1000,
+      "events": 2000,
+      "beforeMs": [
+        1707.55,
+        1748.53,
+        2121.98,
+        1869.01,
+        1878.26
+      ],
+      "afterMs": [
+        18.71,
+        22.45,
+        13.26,
+        11.64,
+        20.5
+      ],
+      "beforeMedianMs": 1869.01,
+      "afterMedianMs": 18.71,
+      "reductionPercent": 99.0
+    }
+  ],
+  "limitations": [
+    "No browser render, complete application HTTP, database, cloud or real seller workload measurement",
+    "No peak memory claim",
+    "No 5000-product matched baseline"
+  ]
+}

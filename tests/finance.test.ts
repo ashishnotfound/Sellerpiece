@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   analytics,
+  filteredProducts,
+  productAnalytics,
   summarize,
   forecast,
   toCsv,
@@ -132,6 +134,70 @@ describe("financial ledger", () => {
   });
 });
 describe("operating calculations", () => {
+  it("keeps product rows identical to independent analytics across filters and ledger precedence", () => {
+    const workspace = createFixture();
+    const product = workspace.products[0];
+    const order = workspace.orders.find((o) => o.productId === product.id)!;
+    workspace.costPeriods = [
+      {
+        productId: product.id,
+        date: "2026-07-01",
+        cost: product.cost + 25,
+        currency: product.currency,
+      },
+    ];
+    workspace.events.push({
+      id: "actual-order-total",
+      tenantId: workspace.tenantId,
+      marketplace: order.marketplace,
+      currency: order.currency,
+      date: "2026-10-02",
+      kind: "sale",
+      amount: order.sales,
+      orderId: order.id,
+      status: "actual",
+      componentKey: "actual-order-total",
+      source: "test",
+    });
+    const filters = [
+      {
+        start: "2026-10-01",
+        end: "2026-10-13",
+        currency: "INR" as const,
+        marketplace: "IN",
+        search: "",
+      },
+      {
+        start: "2026-09-01",
+        end: "2026-09-30",
+        currency: "INR" as const,
+        marketplace: "all",
+        search: product.sku,
+      },
+      {
+        start: "2026-10-01",
+        end: "2026-10-13",
+        currency: "USD" as const,
+        marketplace: "all",
+        search: "",
+      },
+      {
+        start: "2026-10-01",
+        end: "2026-10-13",
+        currency: "INR" as const,
+        marketplace: "IN",
+        search: "no matching product",
+      },
+    ];
+    for (const filter of filters) {
+      expect(productAnalytics(workspace, filter)).toEqual(
+        filteredProducts(workspace, filter).map((p) => ({
+          product: p,
+          ...analytics(workspace, filter, p.id),
+        })),
+      );
+    }
+  });
   it("replaces estimates before period filtering so actuals cannot be counted again in another period", () => {
     const w = createFixture();
     w.expenses = [];

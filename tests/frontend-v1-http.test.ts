@@ -1,0 +1,460 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Request } from "express";
+import type { Server } from "node:http";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+
+const auth = vi.hoisted(() => ({
+  client: undefined as SupabaseClient | undefined,
+}));
+
+vi.mock("../server/platform-observability", async (original) => ({
+  ...(await original<object>()),
+  observeRequests: (_request: unknown, _response: unknown, next: () => void) =>
+    next(),
+}));
+
+vi.mock("../server/supabase", async (original) => ({
+  ...(await original<object>()),
+  authenticate: async (request: Request) => {
+    const tenantId = request.get("x-test-verified-tenant");
+    if (!tenantId)
+      throw Object.assign(new Error("Synthetic session required"), {
+        status: 401,
+      });
+    return {
+      client: auth.client,
+      tenantId,
+      userId: "synthetic-viewer",
+      role: "viewer",
+    };
+  },
+  serviceClient: () => {
+    throw new Error("This contract must use tenant-scoped reads");
+  },
+}));
+
+import { createApp } from "../server/app";
+
+const tenant = "tenant-synthetic-a";
+const timestamp = "2026-11-20T12:30:00.000Z";
+const lastAmazonSuccess = "2026-11-18T10:00:00.000Z";
+const product = {
+  id: "product-synthetic-1",
+  sku: "sku-synthetic-1",
+  asin: "asin-synthetic-1",
+  name: "Synthetic product",
+  marketplace: "IN",
+  currency: "INR",
+  price: 6_250,
+  category: "Synthetic category",
+  color: "Blue",
+  cost: 0,
+  stock: 1,
+  inbound: 0,
+  leadDays: 3,
+  safetyDays: 1,
+  tags: [],
+  group: "Synthetic group",
+};
+const syntheticOrders = ["a", "b"].map((suffix) => ({
+  id: "order-" + suffix,
+  productId: product.id,
+  date: "2026-11-20",
+  marketplace: "IN",
+  currency: "INR",
+  units: 2,
+  sales: 12_500,
+  status: "Shipped",
+}));
+const financeEvents = (
+  [
+    ["sale", 25_000],
+    ["fees", 1_000],
+    ["refund", 500],
+    ["reimbursement", 100],
+  ] as const
+).map(([kind, amount]) => ({
+  id: "event-" + kind,
+  tenantId: tenant,
+  marketplace: "IN",
+  currency: "INR",
+  date: "2026-11-20",
+  productId: product.id,
+  kind,
+  amount,
+  status: "actual",
+  componentKey: "component-" + kind,
+  source: "synthetic-amazon",
+}));
+const expense = {
+  id: "expense-synthetic-1",
+  name: "Synthetic storage expense",
+  category: "Storage",
+  amount: 250,
+  marketplace: "IN",
+  currency: "INR",
+  date: "2026-11-20",
+  productId: product.id,
+  recurrence: "Once",
+};
+const seen: {
+  resource: string;
+  query: URLSearchParams;
+  prefer: string | null;
+}[] = [];
+const safeMeta = { asOf: expect.any(String), source: "live" };
+let root: string;
+let server: Server;
+let zeroHasReview = false;
+
+beforeAll(async () => {
+  vi.stubEnv("APP_MODE", "live");
+  vi.stubEnv("SUPABASE_URL", undefined);
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", undefined);
+  auth.client = createClient("http://127.0.0.1:1", "synthetic-test-key", {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: async (input, init) => {
+        const url = new URL(input instanceof Request ? input.url : input);
+        const resource = url.pathname.replace("/rest/v1/", "");
+        const query = url.searchParams;
+        seen.push({
+          resource,
+          query,
+          prefer: new Headers(init?.headers).get("prefer"),
+        });
+        expect(query.get("tenant_id")).toBe("eq." + tenant);
+        if (resource === "orders") {
+          const rows = query.has("or")
+            ? syntheticOrders.slice(1)
+            : syntheticOrders;
+          return Response.json(
+            rows.map((data) => ({
+              id: data.id,
+              marketplace: data.marketplace,
+              order_date: data.date,
+              data: {
+                ...data,
+                privateMarker: "strip-uncontracted-order-field",
+              },
+            })),
+          );
+        }
+        if (resource === "products") {
+          const rows =
+            query.get("select") === "id,data"
+              ? [product, { ...product, id: "product-synthetic-2" }]
+              : [product];
+          return Response.json(rows.map((data) => ({ id: data.id, data })));
+        }
+        if (resource === "rpc/financial_window") {
+          expect(JSON.parse(String(init?.body))).toEqual({
+            p_tenant: tenant,
+            p_start: "2026-11-20",
+            p_end: "2026-11-21",
+          });
+          return Response.json(financeEvents.map((data) => ({ data })));
+        }
+        if (resource === "expenses") return Response.json([{ data: expense }]);
+        if (resource === "cost_history") {
+          expect(query.get("select")).toBe("*");
+          return Response.json([
+            {
+              product_id: product.id,
+              effective_date: "2026-11-01",
+              unit_cost: 0,
+              currency: "INR",
+              ...(zeroHasReview ? { zero_reviewed_at: timestamp } : {}),
+            },
+          ]);
+        }
+        if (resource === "sync_jobs") {
+          if (query.get("status") === "eq.succeeded")
+            return Response.json([{ finished_at: lastAmazonSuccess }]);
+          return Response.json([
+            {
+              id: "d047471c-11c7-4c87-8c44-ffeed1de7142",
+              provider: "ads",
+              status: "running",
+              created_at: timestamp,
+              started_at: timestamp,
+              finished_at: null,
+              checkpoint: { profileId: "strip-private-legacy-checkpoint" },
+              error_code: "strip-private-worker-diagnostic",
+            },
+            {
+              id: "90c8251d-6618-4f5a-b907-8951544985ba",
+              provider: "sp",
+              status: "running",
+              created_at: timestamp,
+              started_at: timestamp,
+              finished_at: null,
+              checkpoint_version: "r40a",
+              checkpoint: {
+                version: "r40a",
+                continuation: "strip-provider-cursor",
+              },
+            },
+          ]);
+        }
+        throw new Error("Unexpected synthetic storage request for " + resource);
+      },
+    },
+  });
+  server = createApp().listen(0, "127.0.0.1");
+  await new Promise<void>((resolve) => server.once("listening", resolve));
+  root = "http://127.0.0.1:" + (server.address() as { port: number }).port;
+});
+
+beforeEach(() => {
+  seen.length = 0;
+  zeroHasReview = false;
+});
+
+afterAll(async () => {
+  if (server)
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  vi.unstubAllEnvs();
+});
+
+function read(path: string, workspace: string | null = tenant) {
+  return fetch(root + "/api/live/frontend/v1" + path, {
+    headers: workspace ? { "x-test-verified-tenant": workspace } : undefined,
+  });
+}
+
+it("returns a lean authenticated startup contract without fetching workspace data", async () => {
+  const response = await read("/bootstrap");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    data: { tenantId: tenant, role: "viewer", mode: "live" },
+    meta: safeMeta,
+  });
+  expect(seen).toEqual([]);
+});
+
+it("returns only contracted order data and continues on stable tenant-scoped keys", async () => {
+  const filter = "limit=1&marketplace=IN&start=2026-11-01&end=2026-11-30";
+  const response = await read("/records/orders?" + filter);
+  expect(response.status).toBe(200);
+  const page = await response.json();
+  expect(page).toEqual({
+    data: syntheticOrders.slice(0, 1),
+    meta: { ...safeMeta, nextCursor: expect.any(String) },
+  });
+
+  const continuation =
+    "/records/orders?" +
+    filter +
+    "&cursor=" +
+    encodeURIComponent(page.meta.nextCursor);
+  const foreign = await read(continuation, "tenant-synthetic-b");
+  expect(foreign.status).toBe(400);
+  const changedWindow = await read(
+    continuation.replace("2026-11-30", "2026-11-29"),
+  );
+  expect(changedWindow.status).toBe(400);
+  expect(seen).toHaveLength(1);
+
+  const second = await read(continuation);
+  expect(second.status).toBe(200);
+  expect(await second.json()).toEqual({
+    data: syntheticOrders.slice(1),
+    meta: { ...safeMeta, nextCursor: null },
+  });
+  expect(seen.map((request) => request.resource)).toEqual(["orders", "orders"]);
+  for (const { query, prefer } of seen) {
+    expect(prefer ?? "").not.toContain("count=");
+    expect(query.get("offset")).toBeNull();
+    expect(query.get("limit")).toBe("2");
+    expect(query.get("order")).toBe("marketplace.asc,id.asc");
+    expect(query.get("marketplace")).toBe("eq.IN");
+    expect(query.getAll("order_date")).toEqual([
+      "gte.2026-11-01",
+      "lte.2026-11-30",
+    ]);
+  }
+  expect(seen[1].query.get("or")).toContain('id.gt."order-a"');
+});
+
+it("returns machine-readable validation and session errors without database reads", async () => {
+  const invalid = await read("/records/orders?limit=101");
+  expect(invalid.status).toBe(400);
+  expect(await invalid.json()).toEqual({
+    error: { code: "INVALID_REQUEST", message: expect.any(String) },
+  });
+  const signedOut = await read("/bootstrap", null);
+  expect(signedOut.status).toBe(401);
+  expect(await signedOut.json()).toEqual({
+    error: { code: "UNAUTHENTICATED", message: expect.any(String) },
+  });
+  expect(seen).toEqual([]);
+});
+
+it("reports safe recovery status without returning private checkpoints or worker errors", async () => {
+  const response = await read("/status");
+  expect(response.status).toBe(200);
+  const body = await response.json();
+  expect(body).toEqual({
+    data: {
+      jobs: [
+        {
+          id: "d047471c-11c7-4c87-8c44-ffeed1de7142",
+          provider: "ads",
+          status: "running",
+          createdAt: timestamp,
+          startedAt: timestamp,
+          finishedAt: null,
+          execution: "legacy",
+          recovery: "operator_review_if_interrupted",
+        },
+        {
+          id: "90c8251d-6618-4f5a-b907-8951544985ba",
+          provider: "sp",
+          status: "running",
+          createdAt: timestamp,
+          startedAt: timestamp,
+          finishedAt: null,
+          execution: "resumable",
+          recovery: "checkpointed",
+        },
+      ],
+      asOfLastSuccess: lastAmazonSuccess,
+    },
+    meta: safeMeta,
+  });
+  expect(seen).toHaveLength(2);
+  const latest = seen.find(
+    ({ query }) => query.get("status") === "eq.succeeded",
+  );
+  expect(latest?.query.get("provider")).toBe("eq.sp");
+  expect(latest?.query.get("limit")).toBe("1");
+  const recent = seen.find(({ query }) => !query.has("status"));
+  expect(recent?.query.get("select")).toContain(
+    "checkpoint_version:checkpoint->>version",
+  );
+  for (const { resource, query } of seen) {
+    expect(resource).toBe("sync_jobs");
+    const select = query.get("select") ?? "";
+    expect(select.split(",")).not.toContain("checkpoint");
+    expect(select).not.toContain("error_code");
+  }
+});
+
+const financialFilters =
+  "start=2026-11-20&end=2026-11-21&currency=INR&marketplace=IN";
+
+it("uses bounded tenant financial sources, masks unknown costs, and distinguishes zero reviewed COGS", async () => {
+  const response = await read("/finance?" + financialFilters);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    data: {
+      currency: "INR",
+      marketplace: "IN",
+      sourceCoverage: "not_verified",
+      orderCount: 2,
+      units: 4,
+      totals: {
+        sales: 25_000,
+        amazonFees: 1_000,
+        refunds: 500,
+        reimbursement: 100,
+        expenses: 250,
+        netProfit: null,
+        completeness: "missing_cost",
+        missingCostLines: 2,
+      },
+      daily: [
+        {
+          date: "2026-11-20",
+          units: 4,
+          completeness: "missing_cost",
+          netProfit: null,
+        },
+        {
+          date: "2026-11-21",
+          units: 0,
+          completeness: "no_activity",
+          netProfit: null,
+        },
+      ],
+      expenseBreakdown: [{ category: "Storage", amount: 250 }],
+    },
+    meta: safeMeta,
+  });
+  expect(seen.map(({ resource }) => resource).sort()).toEqual([
+    "cost_history",
+    "expenses",
+    "orders",
+    "products",
+    "rpc/financial_window",
+  ]);
+  for (const { resource, query } of seen) {
+    expect(
+      query.get(resource === "expenses" ? "data->>currency" : "currency"),
+    ).toBe("eq.INR");
+    if (resource !== "cost_history")
+      expect(
+        query.get(
+          resource === "expenses" ? "data->>marketplace" : "marketplace",
+        ),
+      ).toBe("eq.IN");
+  }
+  expect(
+    seen
+      .find(({ resource }) => resource === "expenses")
+      ?.query.get("data->>date"),
+  ).toBe("lte.2026-11-21");
+  expect(
+    seen
+      .find(({ resource }) => resource === "cost_history")
+      ?.query.get("effective_date"),
+  ).toBe("lte.2026-11-21");
+
+  zeroHasReview = true;
+  const reviewed = await read("/finance?" + financialFilters);
+  expect(reviewed.status).toBe(200);
+  expect(await reviewed.json()).toMatchObject({
+    data: {
+      totals: {
+        completeness: "complete",
+        missingCostLines: 0,
+        cogs: 0,
+        netProfit: 23_350,
+      },
+      daily: [
+        { date: "2026-11-20", completeness: "complete", netProfit: 23_350 },
+        { date: "2026-11-21", completeness: "no_activity", netProfit: null },
+      ],
+    },
+  });
+});
+
+it("hydrates product profitability only for the requested catalog page", async () => {
+  const response = await read(
+    "/finance/products?" + financialFilters + "&limit=1",
+  );
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({
+    data: [
+      {
+        product: { id: product.id, name: product.name },
+        completeness: "missing_cost",
+        missingCostLines: 2,
+        netProfit: null,
+      },
+    ],
+    meta: { ...safeMeta, nextCursor: expect.any(String) },
+  });
+  expect(seen.filter(({ resource }) => resource === "products")).toHaveLength(
+    1,
+  );
+  const scoped = seen.filter(({ resource }) => resource !== "products");
+  expect(scoped).toHaveLength(4);
+  for (const { resource, query } of scoped) {
+    const relation =
+      resource === "cost_history" ? "product_id" : "data->>productId";
+    expect(query.get(relation)).toBe("in.(" + product.id + ")");
+  }
+});

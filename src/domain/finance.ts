@@ -7,6 +7,11 @@ import type {
   Workspace,
 } from "./types";
 
+export type FinancialWorkspace = Pick<
+  Workspace,
+  "mode" | "tenantId" | "products" | "orders" | "events" | "expenses" | "costPeriods"
+>;
+
 export function ratio(numerator: number, denominator: number) {
   return denominator === 0 ? null : (numerator / denominator) * 100;
 }
@@ -220,7 +225,7 @@ export function expenseEvents(
     }));
   });
 }
-export function filteredProducts(workspace: Workspace, filter: Filter) {
+export function filteredProducts(workspace: Pick<Workspace, "products">, filter: Filter) {
   const query = filter.search.trim().toLowerCase();
   return workspace.products.filter(
     (p) =>
@@ -233,7 +238,7 @@ export function filteredProducts(workspace: Workspace, filter: Filter) {
   );
 }
 export function analytics(
-  workspace: Workspace,
+  workspace: FinancialWorkspace,
   filter: Filter,
   productId?: string,
 ) {
@@ -263,16 +268,29 @@ export function analytics(
       o.date <= filter.end &&
       o.status !== "Cancelled",
   );
-  const missingOrders = workspace.mode === "live"
-    ? orders.filter((order) => !applicableCost(workspace, order.productId, order.currency, order.date))
-    : [];
+  return analyticsResult(workspace, filter, products, events, orders, createCostLookup(workspace.costPeriods));
+}
+function analyticsResult(
+  workspace: FinancialWorkspace,
+  filter: Filter,
+  products: Product[],
+  events: FinancialEvent[],
+  orders: Workspace["orders"],
+  costAt: ReturnType<typeof createCostLookup>,
+) {
+  const missingCostLines =
+    workspace.mode === "live"
+      ? orders.filter((order) =>
+          !costAt(order.productId, order.currency, order.date),
+        ).length
+      : 0;
   return {
     ...summarize(events, workspace.tenantId, filter.currency),
     products,
     events,
     orders,
-    profitComplete: missingOrders.length === 0,
-    missingCostLines: missingOrders.length,
+    profitComplete: missingCostLines === 0,
+    missingCostLines,
     orderCount: new Set(orders.map((o) => o.id.split(":")[0])).size,
     units: orders.reduce((n, o) => n + o.units, 0),
     refundCount: new Set(
@@ -282,10 +300,56 @@ export function analytics(
     ).size,
   };
 }
-export function productAnalytics(workspace: Workspace, filter: Filter) {
-  return filteredProducts(workspace, filter).map((product) => ({
+export function productAnalytics(workspace: FinancialWorkspace, filter: Filter) {
+  const products = filteredProducts(workspace, filter);
+  if (!products.length) return [];
+  const productIds = new Set(products.map((product) => product.id));
+  const eventsByProduct = new Map<string, FinancialEvent[]>();
+  const ordersByProduct = new Map<string, Workspace["orders"]>();
+  const events = effectiveLedger(
+    [
+      ...repriceCosts(workspace),
+      ...expenseEvents(workspace.expenses, workspace.tenantId, filter.end),
+    ],
+    workspace.tenantId,
+    filter.currency,
+  );
+  for (const event of events) {
+    if (
+      !event.productId ||
+      !productIds.has(event.productId) ||
+      event.date < filter.start ||
+      event.date > filter.end ||
+      (filter.marketplace !== "all" && event.marketplace !== filter.marketplace)
+    )
+      continue;
+    const group = eventsByProduct.get(event.productId) ?? [];
+    group.push(event);
+    eventsByProduct.set(event.productId, group);
+  }
+  for (const order of workspace.orders) {
+    if (
+      !productIds.has(order.productId) ||
+      order.date < filter.start ||
+      order.date > filter.end ||
+      order.status === "Cancelled"
+    )
+      continue;
+    const group = ordersByProduct.get(order.productId) ?? [];
+    group.push(order);
+    ordersByProduct.set(order.productId, group);
+  }
+  const costAt = createCostLookup(workspace.costPeriods);
+  return products.map((product) => ({
     product,
-    ...analytics(workspace, filter, product.id),
+    ...analyticsResult(
+      workspace,
+      filter,
+      [product],
+      eventsByProduct.get(product.id) ?? [],
+      ordersByProduct.get(product.id) ?? [],
+      costAt,
+    ),
   }));
 }
 export function dailyAnalytics(workspace: Workspace, filter: Filter) {
@@ -302,11 +366,21 @@ export function dailyAnalytics(workspace: Workspace, filter: Filter) {
     eventsByDate.set(event.date, events);
   }
   const unitsByDate = new Map<string, number>();
-  for (const order of all.orders)
+  const missingCostDates = new Set<string>();
+  const costAt = createCostLookup(workspace.costPeriods);
+  for (const order of all.orders) {
     unitsByDate.set(
       order.date,
       (unitsByDate.get(order.date) ?? 0) + order.units,
     );
+    if (workspace.mode === "live" && !costAt(order.productId, order.currency, order.date))
+      missingCostDates.add(order.date);
+  }
+  const dateLabel = new Intl.DateTimeFormat("en", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
   const days = [];
   for (
     let date = new Date(filter.start + "T00:00:00Z");
@@ -321,15 +395,9 @@ export function dailyAnalytics(workspace: Workspace, filter: Filter) {
     );
     days.push({
       date: iso,
-      label: new Intl.DateTimeFormat("en", {
-        day: "numeric",
-        month: "short",
-        timeZone: "UTC",
-      }).format(date),
+      label: dateLabel.format(date),
       sales: s.sales / 100,
-      profit: workspace.mode === "live" && all.orders.some((o) =>
-        o.date === iso && !applicableCost(workspace, o.productId, o.currency, o.date),
-      ) ? null : s.netProfit / 100,
+      profit: missingCostDates.has(iso) ? null : s.netProfit / 100,
       advertising: s.advertising / 100,
       units: unitsByDate.get(iso) ?? 0,
     });
@@ -357,20 +425,24 @@ export function money(amount: number, currency: Currency, decimals = 2) {
 export function percent(value: number | null) {
   return value === null ? "—" : value.toFixed(2) + "%";
 }
-export function repriceCosts(workspace: Workspace) {
+export function repriceCosts(workspace: FinancialWorkspace) {
   if (!workspace.costPeriods?.length) return workspace.events;
+  const costAt = createCostLookup(workspace.costPeriods);
   const orders = new Map(workspace.orders.map((o) => [o.id, o]));
+  const firstOrder = new Map<string, Workspace["orders"][number]>();
+  for (const order of workspace.orders)
+    if (!firstOrder.has(order.id)) firstOrder.set(order.id, order);
   const repriced = workspace.events.map((event) => {
     if (
       event.kind !== "cogs" ||
       !["fixture", "configured-cogs"].includes(event.source)
     )
       return event;
-    const cost = applicableCost(workspace, event.productId ?? "", event.currency, event.date);
+    const cost = costAt(event.productId ?? "", event.currency, event.date);
     if (!cost) return event;
     const order =
       orders.get(event.orderId ?? "") ??
-      workspace.orders.find((o) => o.id + ":cogs" === event.id);
+      (event.id.endsWith(":cogs") ? firstOrder.get(event.id.slice(0, -5)) : undefined);
     if (!order) return event;
     return {
       ...event,
@@ -382,21 +454,60 @@ export function repriceCosts(workspace: Workspace) {
   });
   if (workspace.mode !== "live") return repriced;
   const existing = new Set(workspace.events.filter((e) => e.kind === "cogs").map((e) => e.id));
+  const sales = new Map<string, FinancialEvent>();
+  const saleKey = (id: string, productId: string | undefined, date: string) =>
+    JSON.stringify([id, productId, date]);
+  for (const event of workspace.events) {
+    if (event.kind !== "sale" || event.source !== "order-estimate") continue;
+    const key = saleKey(event.id, event.productId, event.date);
+    if (!sales.has(key)) sales.set(key, event);
+  }
   for (const order of workspace.orders) {
-    const source = workspace.events.find((e) => e.kind === "sale" && e.source === "order-estimate" &&
-      e.productId === order.productId && e.date === order.date && e.id === `${order.id}:sale`);
+    const source = sales.get(saleKey(`${order.id}:sale`, order.productId, order.date));
     if (!source || order.status === "Cancelled" || existing.has(`${order.id}:cogs`)) continue;
-    const cost = applicableCost(workspace, order.productId, order.currency, order.date);
+    const cost = costAt(order.productId, order.currency, order.date);
     if (!cost) continue;
     repriced.push({ ...source, id: `${order.id}:cogs`, kind: "cogs", amount: cost.cost * order.units,
       source: "configured-cogs", componentKey: `${source.orderId}:${order.productId}:cogs` });
   }
   return repriced;
 }
-export function applicableCost(workspace: Workspace, productId: string, currency: Currency, date: string) {
-  const period = workspace.costPeriods?.filter((c) => c.productId === productId && c.currency === currency && c.date <= date)
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
-  return period && (period.cost > 0 || period.reviewedZero) ? period : null;
+export function applicableCost(workspace: FinancialWorkspace, productId: string, currency: Currency, date: string) {
+  let latest: NonNullable<Workspace["costPeriods"]>[number] | undefined;
+  for (const period of workspace.costPeriods ?? []) {
+    if (
+      period.productId === productId &&
+      period.currency === currency &&
+      period.date <= date &&
+      (!latest || period.date > latest.date)
+    )
+      latest = period;
+  }
+  return latest && (latest.cost > 0 || latest.reviewedZero) ? latest : null;
+}
+
+export function createCostLookup(periods: Workspace["costPeriods"]) {
+  const indexed = new Map<string, NonNullable<Workspace["costPeriods"]>>();
+  for (const period of periods ?? []) {
+    const key = `${period.currency}:${period.productId}`;
+    const rows = indexed.get(key) ?? [];
+    rows.push(period);
+    indexed.set(key, rows);
+  }
+  for (const rows of indexed.values()) rows.sort((a, b) => b.date.localeCompare(a.date));
+  return (productId: string, currency: Currency, date: string) => {
+    const rows = indexed.get(`${currency}:${productId}`);
+    if (!rows) return null;
+    let low = 0;
+    let high = rows.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (rows[mid].date > date) low = mid + 1;
+      else high = mid;
+    }
+    const period = rows[low];
+    return period && (period.cost > 0 || period.reviewedZero) ? period : null;
+  };
 }
 export function inventoryPlan(
   workspace: Workspace,

@@ -1,0 +1,696 @@
+{
+  "method": {
+    "samples": 5,
+    "pageSize": 100,
+    "financeMax": 100000,
+    "database": "PGlite (PostgreSQL 18.6 (PGlite 0.5.9) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit)",
+    "scope": "Synthetic standalone SQL and real localhost SellerPiece records route with a local Auth/PostgREST adapter. Serial timings, warmed, sampled whole-process RSS, no browser or managed-service claim.",
+    "runNote": "Initial trial stopped at one million with a localhost Windows ECONNRESET. The completed run closed HTTP connections between calls to isolate measurements."
+  },
+  "measurements": [
+    {
+      "records": 1000,
+      "seedMs": 35.65,
+      "exactCount": {
+        "medianMs": 1.05,
+        "maxMs": 1.6,
+        "sampledRssMiB": 591.1,
+        "rows": 1000
+      },
+      "sqlDeepOffset": {
+        "medianMs": 3.53,
+        "maxMs": 5.7,
+        "sampledRssMiB": 598.3,
+        "rows": 100
+      },
+      "sqlDeepCursor": {
+        "medianMs": 2.51,
+        "maxMs": 4.83,
+        "sampledRssMiB": 602.7,
+        "rows": 100
+      },
+      "httpFirst": {
+        "medianMs": 24.38,
+        "maxMs": 35.04,
+        "sampledRssMiB": 447.5,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23836
+      },
+      "httpDeep": {
+        "medianMs": 18.17,
+        "maxMs": 21.23,
+        "sampledRssMiB": 447.7,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23946
+      },
+      "httpCursorFirst": {
+        "medianMs": 16.53,
+        "maxMs": 18.55,
+        "sampledRssMiB": 447.8,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23953
+      },
+      "httpCursorDeep": {
+        "medianMs": 17.12,
+        "maxMs": 17.77,
+        "sampledRssMiB": 447.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23941
+      },
+      "sharedFinance": {
+        "medianMs": 6.54,
+        "maxMs": 8.31,
+        "sampledRssMiB": 448.3,
+        "products": 100,
+        "financialEvents": 2000
+      }
+    },
+    {
+      "records": 10000,
+      "seedMs": 200.64,
+      "exactCount": {
+        "medianMs": 2.39,
+        "maxMs": 4.07,
+        "sampledRssMiB": 457.7,
+        "rows": 10000
+      },
+      "sqlDeepOffset": {
+        "medianMs": 5.58,
+        "maxMs": 7.25,
+        "sampledRssMiB": 457.8,
+        "rows": 100
+      },
+      "sqlDeepCursor": {
+        "medianMs": 2.57,
+        "maxMs": 4.6,
+        "sampledRssMiB": 457.8,
+        "rows": 100
+      },
+      "httpFirst": {
+        "medianMs": 19.73,
+        "maxMs": 21.31,
+        "sampledRssMiB": 415.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23837
+      },
+      "httpDeep": {
+        "medianMs": 19.76,
+        "maxMs": 22.26,
+        "sampledRssMiB": 415.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24044
+      },
+      "httpCursorFirst": {
+        "medianMs": 15.02,
+        "maxMs": 18.88,
+        "sampledRssMiB": 416.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23953
+      },
+      "httpCursorDeep": {
+        "medianMs": 18.27,
+        "maxMs": 28.67,
+        "sampledRssMiB": 417,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24037
+      },
+      "sharedFinance": {
+        "medianMs": 70.51,
+        "maxMs": 82.77,
+        "sampledRssMiB": 436.8,
+        "products": 1000,
+        "financialEvents": 20000
+      }
+    },
+    {
+      "records": 50000,
+      "seedMs": 805.92,
+      "exactCount": {
+        "medianMs": 9.64,
+        "maxMs": 10.06,
+        "sampledRssMiB": 522.8,
+        "rows": 50000
+      },
+      "sqlDeepOffset": {
+        "medianMs": 50.05,
+        "maxMs": 56.73,
+        "sampledRssMiB": 542.9,
+        "rows": 100
+      },
+      "sqlDeepCursor": {
+        "medianMs": 2.37,
+        "maxMs": 3.93,
+        "sampledRssMiB": 516.8,
+        "rows": 100
+      },
+      "httpFirst": {
+        "medianMs": 36.39,
+        "maxMs": 40.44,
+        "sampledRssMiB": 465.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23837
+      },
+      "httpDeep": {
+        "medianMs": 80.27,
+        "maxMs": 86.7,
+        "sampledRssMiB": 519.6,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24044
+      },
+      "httpCursorFirst": {
+        "medianMs": 17.57,
+        "maxMs": 42.27,
+        "sampledRssMiB": 466,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23953
+      },
+      "httpCursorDeep": {
+        "medianMs": 19.06,
+        "maxMs": 33.3,
+        "sampledRssMiB": 466,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24037
+      },
+      "sharedFinance": {
+        "medianMs": 314.58,
+        "maxMs": 324.52,
+        "sampledRssMiB": 578.3,
+        "products": 5000,
+        "financialEvents": 100000
+      }
+    },
+    {
+      "records": 100000,
+      "seedMs": 771.56,
+      "exactCount": {
+        "medianMs": 15.4,
+        "maxMs": 17.57,
+        "sampledRssMiB": 579.6,
+        "rows": 100000
+      },
+      "sqlDeepOffset": {
+        "medianMs": 94.43,
+        "maxMs": 102.65,
+        "sampledRssMiB": 632.8,
+        "rows": 100
+      },
+      "sqlDeepCursor": {
+        "medianMs": 2.01,
+        "maxMs": 4.02,
+        "sampledRssMiB": 617.5,
+        "rows": 100
+      },
+      "httpFirst": {
+        "medianMs": 49.81,
+        "maxMs": 52.08,
+        "sampledRssMiB": 557.6,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23838
+      },
+      "httpDeep": {
+        "medianMs": 118.77,
+        "maxMs": 125.9,
+        "sampledRssMiB": 620.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24046
+      },
+      "httpCursorFirst": {
+        "medianMs": 12.38,
+        "maxMs": 14.26,
+        "sampledRssMiB": 534.6,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23953
+      },
+      "httpCursorDeep": {
+        "medianMs": 12.13,
+        "maxMs": 13.34,
+        "sampledRssMiB": 534.7,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24037
+      },
+      "sharedFinance": {
+        "medianMs": 656.49,
+        "maxMs": 839.21,
+        "sampledRssMiB": 774.8,
+        "products": 10000,
+        "financialEvents": 200000
+      }
+    },
+    {
+      "records": 1000000,
+      "seedMs": 11645.13,
+      "exactCount": {
+        "medianMs": 175.26,
+        "maxMs": 196.2,
+        "sampledRssMiB": 1095,
+        "rows": 1000000
+      },
+      "sqlDeepOffset": {
+        "medianMs": 1163.08,
+        "maxMs": 1179.77,
+        "sampledRssMiB": 1177.7,
+        "rows": 100
+      },
+      "sqlDeepCursor": {
+        "medianMs": 2.44,
+        "maxMs": 3.09,
+        "sampledRssMiB": 1177.7,
+        "rows": 100
+      },
+      "httpFirst": {
+        "medianMs": 436.37,
+        "maxMs": 487.8,
+        "sampledRssMiB": 1182.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23839
+      },
+      "httpDeep": {
+        "medianMs": 1331.31,
+        "maxMs": 1538.06,
+        "sampledRssMiB": 1185.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24048
+      },
+      "httpCursorFirst": {
+        "medianMs": 10.6,
+        "maxMs": 11.41,
+        "sampledRssMiB": 1185.9,
+        "status": 200,
+        "rows": 100,
+        "bytes": 23953
+      },
+      "httpCursorDeep": {
+        "medianMs": 12.37,
+        "maxMs": 13.05,
+        "sampledRssMiB": 1186,
+        "status": 200,
+        "rows": 100,
+        "bytes": 24037
+      },
+      "sharedFinance": null
+    }
+  ],
+  "resumedFrontend": {
+    "method": {
+      "samples": 5,
+      "pageSize": 100,
+      "financeMax": 100000,
+      "database": "PGlite (PostgreSQL 18.6 (PGlite 0.5.9) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit)",
+      "scope": "Synthetic standalone SQL and real localhost SellerPiece records route with a local Auth/PostgREST adapter. Serial timings, warmed, sampled whole-process RSS, no browser or managed-service claim."
+    },
+    "measurements": [
+      {
+        "records": 1000,
+        "seedMs": 37.95,
+        "exactCount": {
+          "medianMs": 1.08,
+          "maxMs": 1.22,
+          "sampledRssMiB": 777.4,
+          "rows": 1000
+        },
+        "sqlDeepOffset": {
+          "medianMs": 4.89,
+          "maxMs": 24.66,
+          "sampledRssMiB": 780.9,
+          "rows": 100
+        },
+        "sqlDeepCursor": {
+          "medianMs": 5.27,
+          "maxMs": 6.49,
+          "sampledRssMiB": 722.3,
+          "rows": 100
+        },
+        "httpFirst": {
+          "medianMs": 22.06,
+          "maxMs": 24.15,
+          "sampledRssMiB": 459.4,
+          "status": 200,
+          "rows": 100,
+          "bytes": 32936
+        },
+        "httpDeep": {
+          "medianMs": 18.73,
+          "maxMs": 21.56,
+          "sampledRssMiB": 459.7,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33046
+        },
+        "httpCursorFirst": {
+          "medianMs": 13.14,
+          "maxMs": 15.14,
+          "sampledRssMiB": 459.6,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33053
+        },
+        "httpCursorDeep": {
+          "medianMs": 12.6,
+          "maxMs": 13.34,
+          "sampledRssMiB": 459.9,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33041
+        },
+        "frontendBootstrap": {
+          "medianMs": 6.87,
+          "maxMs": 9.41,
+          "sampledRssMiB": 460.6,
+          "status": 200,
+          "bytes": 148
+        },
+        "frontendOrdersDeep": {
+          "medianMs": 13.48,
+          "maxMs": 14.38,
+          "sampledRssMiB": 460.9,
+          "status": 200,
+          "rows": 100,
+          "bytes": 13888
+        },
+        "sharedFinance": {
+          "medianMs": 6.27,
+          "maxMs": 13.56,
+          "sampledRssMiB": 465.4,
+          "products": 100,
+          "financialEvents": 2000
+        }
+      },
+      {
+        "records": 10000,
+        "seedMs": 174.91,
+        "exactCount": {
+          "medianMs": 2.19,
+          "maxMs": 2.42,
+          "sampledRssMiB": 486.5,
+          "rows": 10000
+        },
+        "sqlDeepOffset": {
+          "medianMs": 5.45,
+          "maxMs": 5.98,
+          "sampledRssMiB": 486.6,
+          "rows": 100
+        },
+        "sqlDeepCursor": {
+          "medianMs": 2.39,
+          "maxMs": 2.87,
+          "sampledRssMiB": 486.7,
+          "rows": 100
+        },
+        "httpFirst": {
+          "medianMs": 16.38,
+          "maxMs": 16.58,
+          "sampledRssMiB": 435.9,
+          "status": 200,
+          "rows": 100,
+          "bytes": 32937
+        },
+        "httpDeep": {
+          "medianMs": 17.29,
+          "maxMs": 18.36,
+          "sampledRssMiB": 442.6,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33144
+        },
+        "httpCursorFirst": {
+          "medianMs": 12.14,
+          "maxMs": 14.86,
+          "sampledRssMiB": 442.6,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33053
+        },
+        "httpCursorDeep": {
+          "medianMs": 11.24,
+          "maxMs": 11.93,
+          "sampledRssMiB": 442.7,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33137
+        },
+        "frontendBootstrap": {
+          "medianMs": 5.58,
+          "maxMs": 5.65,
+          "sampledRssMiB": 442.7,
+          "status": 200,
+          "bytes": 148
+        },
+        "frontendOrdersDeep": {
+          "medianMs": 11.45,
+          "maxMs": 15.31,
+          "sampledRssMiB": 443,
+          "status": 200,
+          "rows": 100,
+          "bytes": 13984
+        },
+        "sharedFinance": {
+          "medianMs": 54.41,
+          "maxMs": 55.4,
+          "sampledRssMiB": 454.4,
+          "products": 1000,
+          "financialEvents": 20000
+        }
+      },
+      {
+        "records": 50000,
+        "seedMs": 698.54,
+        "exactCount": {
+          "medianMs": 8.35,
+          "maxMs": 8.7,
+          "sampledRssMiB": 475.2,
+          "rows": 50000
+        },
+        "sqlDeepOffset": {
+          "medianMs": 63.75,
+          "maxMs": 66.51,
+          "sampledRssMiB": 535.2,
+          "rows": 100
+        },
+        "sqlDeepCursor": {
+          "medianMs": 2,
+          "maxMs": 2.12,
+          "sampledRssMiB": 529.4,
+          "rows": 100
+        },
+        "httpFirst": {
+          "medianMs": 32.79,
+          "maxMs": 36.12,
+          "sampledRssMiB": 507.9,
+          "status": 200,
+          "rows": 100,
+          "bytes": 32937
+        },
+        "httpDeep": {
+          "medianMs": 83.6,
+          "maxMs": 91.78,
+          "sampledRssMiB": 597.6,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33144
+        },
+        "httpCursorFirst": {
+          "medianMs": 11.5,
+          "maxMs": 12.02,
+          "sampledRssMiB": 524.7,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33053
+        },
+        "httpCursorDeep": {
+          "medianMs": 10.95,
+          "maxMs": 11.57,
+          "sampledRssMiB": 525.8,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33137
+        },
+        "frontendBootstrap": {
+          "medianMs": 5.79,
+          "maxMs": 6.85,
+          "sampledRssMiB": 525.9,
+          "status": 200,
+          "bytes": 148
+        },
+        "frontendOrdersDeep": {
+          "medianMs": 14.65,
+          "maxMs": 33.57,
+          "sampledRssMiB": 530.1,
+          "status": 200,
+          "rows": 100,
+          "bytes": 13984
+        },
+        "sharedFinance": {
+          "medianMs": 270.09,
+          "maxMs": 282.42,
+          "sampledRssMiB": 594.4,
+          "products": 5000,
+          "financialEvents": 100000
+        }
+      },
+      {
+        "records": 100000,
+        "seedMs": 897.96,
+        "exactCount": {
+          "medianMs": 15.71,
+          "maxMs": 16.09,
+          "sampledRssMiB": 639,
+          "rows": 100000
+        },
+        "sqlDeepOffset": {
+          "medianMs": 123.11,
+          "maxMs": 127.23,
+          "sampledRssMiB": 658.6,
+          "rows": 100
+        },
+        "sqlDeepCursor": {
+          "medianMs": 2.07,
+          "maxMs": 2.13,
+          "sampledRssMiB": 641.7,
+          "rows": 100
+        },
+        "httpFirst": {
+          "medianMs": 49.6,
+          "maxMs": 51.73,
+          "sampledRssMiB": 641.8,
+          "status": 200,
+          "rows": 100,
+          "bytes": 32938
+        },
+        "httpDeep": {
+          "medianMs": 146.48,
+          "maxMs": 226.17,
+          "sampledRssMiB": 674.6,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33146
+        },
+        "httpCursorFirst": {
+          "medianMs": 11.74,
+          "maxMs": 16.13,
+          "sampledRssMiB": 623.7,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33053
+        },
+        "httpCursorDeep": {
+          "medianMs": 38.81,
+          "maxMs": 44.24,
+          "sampledRssMiB": 623.7,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33137
+        },
+        "frontendBootstrap": {
+          "medianMs": 5.69,
+          "maxMs": 7.59,
+          "sampledRssMiB": 623.7,
+          "status": 200,
+          "bytes": 148
+        },
+        "frontendOrdersDeep": {
+          "medianMs": 39.03,
+          "maxMs": 40.8,
+          "sampledRssMiB": 623.9,
+          "status": 200,
+          "rows": 100,
+          "bytes": 13984
+        },
+        "sharedFinance": {
+          "medianMs": 594.4,
+          "maxMs": 732.69,
+          "sampledRssMiB": 766.7,
+          "products": 10000,
+          "financialEvents": 200000
+        }
+      },
+      {
+        "records": 1000000,
+        "seedMs": 12982.56,
+        "exactCount": {
+          "medianMs": 198.47,
+          "maxMs": 203.02,
+          "sampledRssMiB": 1174.2,
+          "rows": 1000000
+        },
+        "sqlDeepOffset": {
+          "medianMs": 1310.92,
+          "maxMs": 1365.93,
+          "sampledRssMiB": 1586.4,
+          "rows": 100
+        },
+        "sqlDeepCursor": {
+          "medianMs": 1.94,
+          "maxMs": 2.11,
+          "sampledRssMiB": 1586.3,
+          "rows": 100
+        },
+        "httpFirst": {
+          "medianMs": 462.09,
+          "maxMs": 466.66,
+          "sampledRssMiB": 1586.5,
+          "status": 200,
+          "rows": 100,
+          "bytes": 32939
+        },
+        "httpDeep": {
+          "medianMs": 1494.69,
+          "maxMs": 1519.76,
+          "sampledRssMiB": 1586.9,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33148
+        },
+        "httpCursorFirst": {
+          "medianMs": 10.18,
+          "maxMs": 10.75,
+          "sampledRssMiB": 1587.4,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33053
+        },
+        "httpCursorDeep": {
+          "medianMs": 10.1,
+          "maxMs": 12.18,
+          "sampledRssMiB": 1588.1,
+          "status": 200,
+          "rows": 100,
+          "bytes": 33137
+        },
+        "frontendBootstrap": {
+          "medianMs": 4.72,
+          "maxMs": 5.16,
+          "sampledRssMiB": 1588.1,
+          "status": 200,
+          "bytes": 148
+        },
+        "frontendOrdersDeep": {
+          "medianMs": 9.96,
+          "maxMs": 10.4,
+          "sampledRssMiB": 1588.2,
+          "status": 200,
+          "rows": 100,
+          "bytes": 13984
+        },
+        "sharedFinance": null
+      }
+    ]
+  }
+}

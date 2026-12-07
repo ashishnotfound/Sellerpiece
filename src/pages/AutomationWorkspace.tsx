@@ -1141,14 +1141,14 @@ export function AutomationWorkspace({ page }: { page: Page }) {
                 <>
                   <button
                     className="button"
-                    disabled={!selected.length || !s.rules.length}
+                    disabled={busy || !selected.length || !s.rules.length}
                     onClick={() => assignment(true)}
                   >
                     Bulk enable
                   </button>
                   <button
                     className="button"
-                    disabled={!selected.length}
+                    disabled={busy || !selected.length}
                     onClick={() => assignment(false)}
                   >
                     Bulk disable
