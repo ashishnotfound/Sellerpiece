@@ -673,7 +673,7 @@ async function syncAds(tenant: string, options: Options) {
         "Content-Type": "application/vnd.createasyncreportrequest.v3+json",
       },
       body: JSON.stringify({
-        name: "Ledgerboard campaign import",
+        name: "Amazon campaign import",
         startDate: options.start,
         endDate: options.end,
         configuration: {

@@ -45,7 +45,7 @@ export function Connections() {
   async function connect(provider: string) {
     if (workspace.mode === "fixture") {
       setNotice(
-        "Live authorization requires APP_MODE=live, local Supabase and registered Amazon credentials. See README setup.",
+        "Amazon authorization is unavailable in this demo. Open your SellerPiece workspace to connect an Amazon account.",
       );
       return;
     }

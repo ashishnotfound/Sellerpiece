@@ -48,14 +48,14 @@ export default function WorkspaceRoot({
     );
   return (
     <div className="startup">
-      <div className="startup-card">
-        <h1>ledgerboard</h1>
+      <div className="startup-card sp-recovery">
+        <h1>SellerPiece</h1>
         {loading ? (
           <>
             <p>Loading your workspace…</p>
             <div className="skeleton" />
           </>
-        ) : live ? (
+        ) : live && !embedded ? (
           <>
             <h2>Sign in to your seller workspace</h2>
             <form
@@ -106,13 +106,12 @@ export default function WorkspaceRoot({
         ) : (
           <>
             <h2>Workspace unavailable</h2>
-            <p role="alert">{error}</p>
-            <p>
-              Start the local API with <code>npm run server</code>.
-            </p>
+            <p role="alert">SellerPiece could not open this workspace.</p>
+            <p>Retry the request or return to Overview.</p>
             <button className="button primary" onClick={load}>
               Try again
             </button>
+            {embedded && <a href="#Overview">Return to Overview</a>}
           </>
         )}
       </div>

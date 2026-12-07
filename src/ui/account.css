@@ -44,3 +44,27 @@
 .sp-auth .public-site :is(.auth-links, .site-copy a:not(.site-button)) {
   color: #a6c9ff;
 }
+
+.sp-recovery {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: clamp(16px, 4vw, 30px);
+  background: #161618;
+  color: #f4f4f5;
+  border: 1px solid #323237;
+  border-radius: 16px;
+}
+.sp-recovery p {
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.sp-recovery a,
+.sp-recovery button {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #44444b;
+  background: #25262b;
+  color: #eef1fa;
+}

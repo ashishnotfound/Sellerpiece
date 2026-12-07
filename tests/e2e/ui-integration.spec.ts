@@ -411,3 +411,93 @@ test("scoped history and existing tool deep links work inside the same shell", a
   await expect(page.getByText("SYN-PAYOUT-001", { exact: true })).toBeVisible();
   expect(capture.workspaceCalls()).toBe(0);
 });
+
+test("Catalog keeps page search and sorting separate from server pagination", async ({
+  page,
+}) => {
+  const captured = await setup(page);
+  await page.route("**/api/live/frontend/v1/records/products*", (route) =>
+    route.fulfill({
+      json: {
+        meta: { asOf, source: "live", nextCursor: null },
+        data: [
+          {
+            id: "b",
+            name: "Beta sample",
+            sku: "DEMO-2",
+            asin: "TEST000002",
+            marketplace: "IN",
+            currency: "INR",
+            price: 10100,
+          },
+          {
+            id: "a",
+            name: "Alpha sample",
+            sku: "DEMO-1",
+            asin: "TEST000001",
+            marketplace: "IN",
+            currency: "INR",
+            price: 9999,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/app#Catalog");
+  const table = page.getByRole("table");
+  await expect(table.getByRole("row").nth(1)).toContainText("Beta sample");
+  await page.getByRole("button", { name: "Sort this page by Price" }).click();
+  await expect(table.getByRole("row").nth(1)).toContainText("Alpha sample");
+  await page
+    .getByRole("searchbox", { name: "Search this page" })
+    .fill("missing");
+  await expect(
+    page.getByText("No matches on this page.", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search this page" }).fill("alpha");
+  await expect(table.getByRole("row")).toHaveCount(2);
+  expect(captured.workspaceCalls()).toBe(0);
+});
+
+test("Returns activity switches between scoped refunds and reimbursements", async ({
+  page,
+}) => {
+  const captured = await setup(page);
+  await page.route("**/api/live/frontend/v1/records/refunds*", (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          {
+            id: "ref",
+            date: "2026-01-10",
+            amount: 6500,
+            currency: "INR",
+            marketplace: "IN",
+            status: "actual",
+            source: "Synthetic refund",
+            orderId: "SAMPLE-REF",
+          },
+        ],
+        meta: { asOf, source: "live", nextCursor: null },
+      },
+    }),
+  );
+  await page.route("**/api/live/frontend/v1/records/reimbursements*", (route) =>
+    route.fulfill({
+      json: {
+        data: [],
+        meta: { asOf, source: "live", nextCursor: null },
+      },
+    }),
+  );
+  await page.goto("/app#Returns%20%26%20refunds");
+  await expect(
+    page.getByRole("heading", { name: "Returns & refunds" }),
+  ).toBeVisible();
+  await expect(page.getByText("SAMPLE-REF", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Reimbursements", exact: true })
+    .click();
+  await expect(page.getByText("No records match these filters.")).toBeVisible();
+  expect(captured.workspaceCalls()).toBe(0);
+});

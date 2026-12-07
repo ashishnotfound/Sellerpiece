@@ -565,3 +565,107 @@
 .sp-embedded-app :is(.empty h3, .table-footer, .filter-control) {
   font-size: 12px;
 }
+.sp-dashboard-shell .sp-growth.sp-neutral {
+  background: #292c33;
+  color: #e1e5ee;
+}
+.sp-daily-total small {
+  color: #c1c3cb;
+}
+.sp-fin-loss {
+  color: #ffaca8;
+}
+.sp-fin-gain {
+  color: #9ae4b8;
+}
+.sp-fin-neutral {
+  color: #bec3cf;
+}
+.sp-embedded-app .workspace-content {
+  overflow-wrap: anywhere;
+}
+.sp-embedded-app
+  .workspace-content
+  :is(.listing-shell, .bulk-shell, .panel, .table-scroll) {
+  max-width: 100%;
+  min-width: 0;
+}
+.sp-embedded-app
+  .workspace-content
+  :is(.table-scroll, .listing-table-wrap, .bulk-table-wrap) {
+  overflow-x: auto;
+}
+.sp-embedded-app .workspace-content p {
+  line-height: 1.55;
+}
+.sp-record-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 14px;
+  margin: 14px 0;
+}
+.sp-record-tools label {
+  font-size: 12px;
+}
+.sp-record-table th button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+.sp-module-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+}
+.sp-module-switch [aria-pressed="true"] {
+  background: #d7e7ff;
+  color: #142541;
+  border-color: #d7e7ff;
+}
+.sp-main-content {
+  max-width: 100%;
+}
+.sp-record-tools {
+  padding-top: 10px;
+  border-top: 1px solid #29292e;
+}
+.sp-record-tools > span {
+  align-self: center;
+  color: #b7b8c2;
+  font-size: 12px;
+}
+.sp-record-action {
+  margin-inline-start: auto;
+  width: fit-content;
+}
+.sp-sort-mark {
+  margin-inline-start: 6px;
+  font-size: 11px;
+  color: #a7bad6;
+}
+.sp-table-scroll {
+  max-height: min(62vh, 640px);
+}
+.sp-record-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.sp-embedded-app .local-filters > span {
+  color: #b8b8c1;
+}
+.sp-embedded-app .subtabs button {
+  background: #1b1b1e;
+  color: #d5d7e0;
+  border-color: #36363d;
+}
+.sp-embedded-app .subtabs button.active,
+.sp-embedded-app .subtabs button[aria-pressed="true"] {
+  background: #d7e7ff;
+  color: #142541;
+  border-color: #d7e7ff;
+}

@@ -32,15 +32,7 @@ const groups = [
   {
     label: "Modules",
     Icon: MoreHorizontal,
-    pages: [
-      "Sales history",
-      "Catalog",
-      "Stock",
-      "Orders",
-      "Products",
-      "Inventory",
-      "Returns",
-    ],
+    pages: ["Sales history", "Catalog", "Stock"],
   },
   {
     label: "Analytics",
@@ -51,7 +43,6 @@ const groups = [
       "Advertising",
       "PPC Manager",
       "Reports",
-      "Dashboard",
     ],
   },
   {
@@ -60,11 +51,8 @@ const groups = [
     pages: [
       "Settlements",
       "Amazon fees",
-      "Refunds",
-      "Reimbursements",
+      "Returns & refunds",
       "Expense history",
-      "Expenses",
-      "Cashflow",
     ],
   },
   {
@@ -83,9 +71,21 @@ const groups = [
     ],
   },
 ] as const;
+const workflowParents: Record<string, string> = {
+  Orders: "Sales history",
+  Products: "Catalog",
+  Inventory: "Stock",
+  Returns: "Returns & refunds",
+  Refunds: "Returns & refunds",
+  Reimbursements: "Returns & refunds",
+  Expenses: "Expense history",
+  Dashboard: "Profit & loss",
+  Cashflow: "Settlements",
+};
 const supported = new Set<string>([
   "Overview",
   "Settings",
+  ...Object.keys(workflowParents),
   ...groups.flatMap(({ pages }) => [...pages]),
 ]);
 const scoped = new Set<string>([
@@ -97,6 +97,7 @@ const scoped = new Set<string>([
   "Amazon fees",
   "Refunds",
   "Reimbursements",
+  "Returns & refunds",
   "Expense history",
   "Settlements",
 ] satisfies ScopedPage[]);
@@ -191,12 +192,14 @@ export default function SellerShell({
   const scope = { tenantId, actorId: account.userId };
   const isScoped = page === "Overview" || scoped.has(page);
   const activeGroup = groups.find((group) =>
-    (group.pages as readonly string[]).includes(page),
+    (group.pages as readonly string[]).includes(workflowParents[page] ?? page),
   );
   const query = search.trim().toLowerCase();
-  const matches = [...supported].filter((name) =>
-    name.toLowerCase().includes(query),
-  );
+  const matches = [
+    "Overview",
+    "Settings",
+    ...groups.flatMap(({ pages }) => [...pages]),
+  ].filter((name) => name.toLowerCase().includes(query));
 
   useEffect(() => {
     const onHashChange = () => {

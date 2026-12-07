@@ -50,18 +50,18 @@ if (provided) {
     throw new Error("Use the provider's supported secure SMTP submission port");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.SMTP_FROM!))
     throw new Error("A verified sender email is required");
-  configuration += `[auth.email.smtp]\nenabled = true\nhost = ${string(process.env.SMTP_HOST!)}\nport = ${port}\nuser = ${string(process.env.SMTP_USER!)}\npass = ${string(process.env.SMTP_PASS!)}\nadmin_email = ${string(process.env.SMTP_FROM!)}\nsender_name = ${string(process.env.SMTP_SENDER_NAME ?? "SellerLayer")}\n`;
+  configuration += `[auth.email.smtp]\nenabled = true\nhost = ${string(process.env.SMTP_HOST!)}\nport = ${port}\nuser = ${string(process.env.SMTP_USER!)}\npass = ${string(process.env.SMTP_PASS!)}\nadmin_email = ${string(process.env.SMTP_FROM!)}\nsender_name = ${string(process.env.SMTP_SENDER_NAME ?? "SellerPiece")}\n`;
 }
 if (smtpReady) {
   for (const [kind, subject] of [
-    ["confirmation", "Verify your email address | SellerLayer"],
-    ["recovery", "Reset your SellerLayer password"],
-    ["email_change", "Confirm your SellerLayer email change"],
-    ["magic_link", "Your secure SellerLayer sign-in link"],
+    ["confirmation", "Verify your email address | SellerPiece"],
+    ["recovery", "Reset your SellerPiece password"],
+    ["email_change", "Confirm your SellerPiece email change"],
+    ["magic_link", "Your secure SellerPiece sign-in link"],
   ])
     configuration += `[auth.email.template.${kind}]\nsubject = ${string(subject)}\ncontent_path = "./supabase/templates/${kind}.html"\n`;
   configuration +=
-    '[auth.email.notification.password_changed]\nenabled = true\nsubject = "Your SellerLayer password was changed"\ncontent_path = "./supabase/templates/password_changed.html"\n';
+    '[auth.email.notification.password_changed]\nenabled = true\nsubject = "Your SellerPiece password was changed"\ncontent_path = "./supabase/templates/password_changed.html"\n';
 }
 await writeFile(path.join(directory, "supabase/config.toml"), configuration, {
   mode: 0o600,

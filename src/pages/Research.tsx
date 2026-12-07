@@ -88,6 +88,7 @@ export function Research() {
     [groupFilter, setGroupFilter] = useState(""),
     [sessionFilter, setSessionFilter] = useState(""),
     [refresh, setRefresh] = useState(0),
+    [configurationRetry, setConfigurationRetry] = useState(0),
     [manualPhrase, setManualPhrase] = useState(""),
     [groupName, setGroupName] = useState(""),
     [groupTags, setGroupTags] = useState(""),
@@ -106,8 +107,8 @@ export function Research() {
     if (!demo)
       void request<Configuration>("/api/research/config")
         .then(setConfiguration)
-        .catch((e) => setError((e as Error).message));
-  }, [demo]);
+        .catch(() => setError("Research availability could not be checked."));
+  }, [demo, configurationRetry]);
   const params = new URLSearchParams({
     page: String(page),
     q: query,
@@ -341,9 +342,25 @@ export function Research() {
         ))}
       </nav>
       {error && (
-        <p className="bulk-message bulk-error" role="alert">
-          {error}
-        </p>
+        <div className="bulk-message bulk-error" role="alert">
+          <p>
+            {error === "Request failed"
+              ? "SellerPiece could not complete this research request."
+              : error}
+          </p>
+          {error === "Research availability could not be checked." && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setError("");
+                setConfigurationRetry((attempt) => attempt + 1);
+              }}
+            >
+              Check availability again
+            </button>
+          )}
+        </div>
       )}
       {notice && <p role="status">{notice}</p>}
       {busy && <p role="status">Working…</p>}

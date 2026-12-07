@@ -168,7 +168,9 @@ function RevenuePanel({
           <div className="sp-revenue-total">
             <span>{amountText(value)}</span>
             {change !== null && (
-              <span className={`sp-growth ${change < 0 ? "sp-negative" : ""}`}>
+              <span
+                className={`sp-growth ${change < 0 ? "sp-negative" : change === 0 ? "sp-neutral" : ""}`}
+              >
                 {change > 0 ? "↗" : change < 0 ? "↘" : "→"}{" "}
                 {Math.abs(change).toFixed(1)}%
               </span>
@@ -492,7 +494,17 @@ function CalendarPanel({
           </div>
           <small>
             {daily.units} units · Profit{" "}
-            {money(daily.netProfit, filters.currency)}
+            <span
+              className={
+                daily.netProfit === null || daily.netProfit === 0
+                  ? "sp-fin-neutral"
+                  : daily.netProfit < 0
+                    ? "sp-fin-loss"
+                    : "sp-fin-gain"
+              }
+            >
+              {money(daily.netProfit, filters.currency)}
+            </span>
             {daily.completeness === "estimated" ? " est." : ""}
           </small>
         </div>

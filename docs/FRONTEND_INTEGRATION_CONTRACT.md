@@ -83,3 +83,9 @@ The authenticated `/app` shell waits for the existing account, approval and onbo
 Dashboard cards render independently after bootstrap. Exact in-flight duplicates for the same workspace and actor are shared. Each subscriber ignores obsolete results, and the request is aborted when its last subscriber leaves. Completed responses are retained only in the component displaying them. Collection pages request 50 rows, forward the cursor untouched and discard page cursors when filters change. The frontend exposes the finance aggregation limit and keeps prior-scope results out of the new view during loading.
 
 Original editing, reporting/export and approval workflows continue through the existing contracts. They are loaded only when a user follows a corresponding tool link. Historical `/#<tool>` links and the explicit public fixture demonstration continue on the existing compatibility surface. No fixture data is substituted for failed or empty reads in `/app`.
+
+## Secondary-page refinement
+
+Financial activity groups Refunds and Reimbursements under Returns & refunds. Each view uses its own scoped ledger collection and filters. The existing Returns workspace remains available from the contextual action for reconciliation.
+
+Collection search and header sorting apply to the downloaded cursor page. The API supplies the full collection filters and canonical cursor ordering. Sorting or searching the visible rows leaves the server cursor unchanged.

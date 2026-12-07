@@ -19,7 +19,11 @@ import {
   type Scope,
 } from "./frontend";
 
-type Column<T> = { label: string; render: (row: T) => ReactNode };
+type Column<T> = {
+  label: string;
+  render: (row: T) => ReactNode;
+  sortValue?: (row: T) => unknown;
+};
 type Kind = keyof FrontendRecordMap;
 type TableConfig<T> = {
   path: string;
@@ -30,7 +34,11 @@ type TableConfig<T> = {
 };
 
 function field<T, K extends keyof T>(key: K, label: string): Column<T> {
-  return { label, render: (row) => String(row[key] ?? "—") };
+  return {
+    label,
+    sortValue: (row) => row[key],
+    render: (row) => String(row[key] ?? "—"),
+  };
 }
 function amount<T extends { currency: Currency }>(
   key: keyof T,
@@ -38,6 +46,7 @@ function amount<T extends { currency: Currency }>(
 ): Column<T> {
   return {
     label,
+    sortValue: (row) => row[key],
     render: (row) => {
       const value = row[key];
       return money(typeof value === "number" ? value : null, row.currency);
@@ -89,10 +98,12 @@ const profitability: TableConfig<ProductProfitRow> = {
     field("units", "Units"),
     {
       label: "Net sales",
+      sortValue: (row) => row.netSales,
       render: ({ netSales, product }) => money(netSales, product.currency),
     },
     {
       label: "Net profit",
+      sortValue: (row) => row.netProfit,
       render: ({ netProfit, product }) => money(netProfit, product.currency),
     },
     { label: "Completeness", render: completeness },
@@ -219,6 +230,35 @@ function RecordTable<T>({
     limit: "50",
   });
   const { read, retry } = useRead<T[]>(path, scope);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<{ label: string; descending: boolean }>();
+  const textValue = (column: Column<T>, row: T) =>
+    String(column.render(row) ?? "");
+  const column = config.columns.find(({ label }) => label === sort?.label);
+  const rows =
+    read.state === "ready"
+      ? read.data.filter((row) =>
+          config.columns.some((field) =>
+            textValue(field, row)
+              .toLocaleLowerCase()
+              .includes(query.trim().toLocaleLowerCase()),
+          ),
+        )
+      : [];
+  if (column && sort)
+    rows.sort((a, b) => {
+      const first = column.sortValue?.(a);
+      const second = column.sortValue?.(b);
+      const order =
+        typeof first === "number" && typeof second === "number"
+          ? first - second
+          : textValue(column, a).localeCompare(
+              textValue(column, b),
+              undefined,
+              { numeric: true },
+            );
+      return order * (sort.descending ? -1 : 1);
+    });
   return (
     <section className="sp-panel sp-module-panel" aria-label={title}>
       <FilterForm
@@ -227,16 +267,41 @@ function RecordTable<T>({
         windowBound={config.path.startsWith("/finance")}
         onApply={(next) => setParams({ filter: next, cursors: [] })}
       />
-      {config.workflow && (
-        <a className="sp-text-link sp-tool-link" href={`#${config.workflow}`}>
-          Open {config.workflow.toLowerCase()} workspace ↗
-        </a>
-      )}
       <ReadState read={read} retry={retry} label={title.toLowerCase()} />
+      {((read.state === "ready" && read.data.length > 0) ||
+        config.workflow) && (
+        <div className="sp-record-tools">
+          {read.state === "ready" && read.data.length > 0 && (
+            <>
+              <label>
+                Search this page
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <span aria-live="polite">
+                {rows.length} of {read.data.length} records on this page
+              </span>
+            </>
+          )}
+          {config.workflow && (
+            <a
+              className="sp-period-select sp-record-action"
+              href={`#${config.workflow}`}
+            >
+              Open {config.workflow.toLowerCase()} workspace ↗
+            </a>
+          )}
+        </div>
+      )}
       {read.state === "ready" &&
-        (!read.data.length ? (
+        (!rows.length ? (
           <p className="sp-empty">
-            No matching records. Change the filters to search a different range.
+            {query
+              ? "No matches on this page. Clear the search or browse another page."
+              : "No records match these filters."}
           </p>
         ) : (
           <div
@@ -249,14 +314,42 @@ function RecordTable<T>({
               <thead>
                 <tr>
                   {config.columns.map(({ label }) => (
-                    <th key={label} scope="col">
-                      {label}
+                    <th
+                      key={label}
+                      scope="col"
+                      aria-sort={
+                        sort?.label === label
+                          ? sort.descending
+                            ? "descending"
+                            : "ascending"
+                          : undefined
+                      }
+                    >
+                      <button
+                        aria-label={`Sort this page by ${label}`}
+                        onClick={() =>
+                          setSort({
+                            label,
+                            descending:
+                              sort?.label === label && !sort.descending,
+                          })
+                        }
+                      >
+                        {label}
+                        <span className="sp-sort-mark" aria-hidden="true">
+                          {sort?.label === label
+                            ? sort.descending
+                              ? "↓"
+                              : "↑"
+                            : "↕"}
+                        </span>
+                      </button>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {read.data.map((row) => (
+                {rows.map((row) => (
                   <tr key={config.id(row)}>
                     {config.columns.map(({ label, render }) => (
                       <td key={label}>{render(row)}</td>
@@ -267,26 +360,28 @@ function RecordTable<T>({
             </table>
           </div>
         ))}
-      <nav className="sp-page-controls" aria-label="Result pages">
-        <button
-          className="sp-period-select"
-          disabled={!cursors.length}
-          onClick={() => setParams({ filter, cursors: cursors.slice(0, -1) })}
-        >
-          Previous page
-        </button>
-        <span aria-live="polite">Page {cursors.length + 1}</span>
-        <button
-          className="sp-period-select"
-          disabled={read.state !== "ready" || !read.next}
-          onClick={() => {
-            if (read.state === "ready" && read.next)
-              setParams({ filter, cursors: [...cursors, read.next] });
-          }}
-        >
-          Next page
-        </button>
-      </nav>
+      {(cursors.length > 0 || (read.state === "ready" && read.next)) && (
+        <nav className="sp-page-controls" aria-label="Result pages">
+          <button
+            className="sp-period-select"
+            disabled={!cursors.length}
+            onClick={() => setParams({ filter, cursors: cursors.slice(0, -1) })}
+          >
+            Previous page
+          </button>
+          <span aria-live="polite">Page {cursors.length + 1}</span>
+          <button
+            className="sp-period-select"
+            disabled={read.state !== "ready" || !read.next}
+            onClick={() => {
+              if (read.state === "ready" && read.next)
+                setParams({ filter, cursors: [...cursors, read.next] });
+            }}
+          >
+            Next page
+          </button>
+        </nav>
+      )}
     </section>
   );
 }
@@ -337,7 +432,17 @@ function ProfitLoss({ scope }: { scope: Scope }) {
               return (
                 <div key={key}>
                   <dt>{label}</dt>
-                  <dd>
+                  <dd
+                    className={
+                      key === "netProfit"
+                        ? value === null || value === 0
+                          ? "sp-fin-neutral"
+                          : value < 0
+                            ? "sp-fin-loss"
+                            : "sp-fin-gain"
+                        : undefined
+                    }
+                  >
                     {isPartialCost
                       ? value === null
                         ? "Unknown"
@@ -362,6 +467,40 @@ function ProfitLoss({ scope }: { scope: Scope }) {
   );
 }
 
+function ReturnsActivity({ scope }: { scope: Scope }) {
+  const [view, setView] = useState<"refunds" | "reimbursements">("refunds");
+  return (
+    <>
+      <div
+        className="sp-module-switch"
+        role="group"
+        aria-label="Returns activity"
+      >
+        <button
+          className="sp-period-select"
+          aria-pressed={view === "refunds"}
+          onClick={() => setView("refunds")}
+        >
+          Refunds
+        </button>
+        <button
+          className="sp-period-select"
+          aria-pressed={view === "reimbursements"}
+          onClick={() => setView("reimbursements")}
+        >
+          Reimbursements
+        </button>
+      </div>
+      <RecordTable
+        key={view}
+        scope={scope}
+        title={view === "refunds" ? "Refunds" : "Reimbursements"}
+        config={ledger(view, "Returns")}
+      />
+    </>
+  );
+}
+
 export const scopedPages = [
   "Profit & loss",
   "Sales history",
@@ -371,6 +510,7 @@ export const scopedPages = [
   "Amazon fees",
   "Refunds",
   "Reimbursements",
+  "Returns & refunds",
   "Expense history",
   "Settlements",
 ] as const;
@@ -384,6 +524,8 @@ export default function ScopedModule({
   page: ScopedPage;
 }) {
   switch (page) {
+    case "Returns & refunds":
+      return <ReturnsActivity scope={scope} />;
     case "Profit & loss":
       return <ProfitLoss scope={scope} />;
     case "Sales history":

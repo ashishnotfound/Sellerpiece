@@ -179,7 +179,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
             <span>
               <BarChart3 size={22} />
             </span>
-            ledgerboard<small>BETA</small>
+            SellerPiece<small>BETA</small>
           </div>
           <div className="workspace-label">
             <span className="workspace-avatar">DB</span>
@@ -382,7 +382,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
           )}
         </section>
         <footer className="app-footer">
-          <span>Ledgerboard · Independent Amazon seller analytics</span>
+          <span>SellerPiece · Independent Amazon seller analytics</span>
           <span>
             <CalendarClock size={12} />
             {workspace.mode === "fixture"
@@ -415,9 +415,8 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
       {help && (
         <Modal title="About this workspace" onClose={() => setHelp(false)}>
           <p>
-            Ledgerboard is an independent seller analytics application built
-            from publicly observable workflows. It is not affiliated with
-            Sellerboard.
+            SellerPiece brings Amazon seller analytics and operations into one
+            workspace.
           </p>
           <h3>Explore the dashboard</h3>
           <p>
@@ -426,19 +425,9 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
             profitability and edit its cost. Exports include the active filters.
           </p>
           <h3>Data & integration status</h3>
-          <p>
-            This workspace uses clearly labeled fixtures. Live mode needs a
-            dedicated Supabase database and authorized Amazon credentials. See
-            the project README and feature matrix for setup and remaining parity
-            gaps.
-          </p>
-          <a
-            href="https://help.sellerboard.com/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-button"
-          >
-            Public reference documentation ↗
+          <p>Check Settings for connection status and data availability.</p>
+          <a href="/support" className="text-button">
+            SellerPiece support ↗
           </a>
         </Modal>
       )}

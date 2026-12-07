@@ -11,8 +11,8 @@ export class ErrorBoundary extends Component<
     if (!this.state.error) return this.props.children;
     return (
       <div className="startup">
-        <div className="startup-card" role="alert">
-          <h1>Workspace needs review</h1>
+        <section className="sp-recovery" role="alert">
+          <h2>Workspace needs review</h2>
           <p>
             A financial record or configuration could not be calculated safely.
             Review the source data before using these results.
@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<
           <button className="button" onClick={() => window.location.reload()}>
             Try again
           </button>
-        </div>
+        </section>
       </div>
     );
   }

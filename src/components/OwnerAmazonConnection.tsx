@@ -46,9 +46,7 @@ const emptyCredentials = {
 const activeRun = (run: Run | null) =>
   !!run && ["queued", "running"].includes(run.status);
 const indiaDayAgo = (days: number) =>
-  new Date(Date.now() + (330 - days * 1440) * 60000)
-    .toISOString()
-    .slice(0, 10);
+  new Date(Date.now() + (330 - days * 1440) * 60000).toISOString().slice(0, 10);
 
 /** Secrets exist only in current form state and HTTPS submission, never browser storage. */
 export function OwnerAmazonConnection({
@@ -88,9 +86,15 @@ export function OwnerAmazonConnection({
     if (!state.eligible) return;
     setRun(await request<Run | null>(base + "/sync/latest"));
   }, []);
-  useEffect(() => {
-    void refresh().catch((e) => setError(e.message));
+  const checkConnection = useCallback(() => {
+    setError("");
+    void refresh().catch(() =>
+      setError("Amazon connection status is temporarily unavailable."),
+    );
   }, [refresh]);
+  useEffect(() => {
+    checkConnection();
+  }, [checkConnection]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -543,9 +547,9 @@ export function OwnerAmazonConnection({
                 </button>
               </div>
               <p>
-                Choose up to seven completed India days for the first orders and finances canary. Listings
-                and inventory are current snapshots, independent of that
-                historical window.
+                Choose up to seven completed India days for the first orders and
+                finances canary. Listings and inventory are current snapshots,
+                independent of that historical window.
               </p>
             </div>
           )}
@@ -630,7 +634,24 @@ export function OwnerAmazonConnection({
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div role="alert">
+          <p>
+            {error === "Request failed"
+              ? "SellerPiece could not complete this request."
+              : error}
+          </p>
+          {error === "Amazon connection status is temporarily unavailable." && (
+            <button
+              type="button"
+              className="site-button"
+              onClick={checkConnection}
+            >
+              Check connection status again
+            </button>
+          )}
+        </div>
+      )}
       <p>
         Financial data can lag 48 hours. Missing costs, unavailable datasets and
         unmapped transactions need review; imports do not prove reconciled
