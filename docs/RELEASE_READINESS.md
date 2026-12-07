@@ -32,4 +32,12 @@ The prototype can use bootstrap and cursor pages independently of legacy workspa
 
 See the [engineering remediation](ENGINEERING_REMEDIATION.md), [application audit](CODEBASE_AUDIT.md), and [infrastructure audit](SUPABASE_INFRASTRUCTURE_AUDIT.md).
 
-The next UI branch should start from the [versioned read API](FRONTEND_INTEGRATION_CONTRACT.md). Keep write flows on the existing contracts until replacement workflows are independently qualified.
+## UI integration candidate
+
+The local branch `codex/ui-integration` uses the supplied SellerPiece prototype on authenticated `/app` routes. The dashboard opens with a lightweight bootstrap. Panel requests and paginated read modules use the versioned frontend API. Existing editing, exports, approvals and Amazon connection workflows remain on their established routes and authorization gates. The source prototype and qualified engineering branch passed preservation checks.
+
+The [UI integration progress report](UI_INTEGRATION_PROGRESS.md) records the completed screens, screenshot pairs, exact verification results and local performance measurements. The [frontend contract](FRONTEND_INTEGRATION_CONTRACT.md) records route mappings, pagination, error and completeness behavior.
+
+Before rollout, qualify an approved Preview workspace with signed-in tenant isolation and owner-backed Amazon source reconciliation. Verify the managed query plans and the already documented FIN-01 and listing-media deployment prerequisites. High-volume financial aggregation still has explicit record bounds. Existing editing and export tools still use the legacy workspace provider after navigation. Protected and approval-gated paths must retain their current operational controls.
+
+The qualified UI implementation is `ab393844b260d02d56dbaf13dc0705b860a4e7f5`. The complete browser suite passed 87 tests, including the six new integration cases. The complete serial Vitest suite passed 608 tests in 91 files. TypeScript, ESLint, and the production and serverless builds passed. The prototype comparison includes all six requested widths. Live Preview approval and reconciliation remain open.

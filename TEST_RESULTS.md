@@ -420,3 +420,21 @@ Full final automated regression: **559 tests / 82 files passed**, zero failures 
 An earlier concurrent automated/browser run retained two unchanged five-second automated timeout failures; the subsequent full automated rerun passed all559. No assertions/timeouts were weakened, and the timeout cause is not independently established. Initial TDD missing-module failure and the obsolete RPC-call-position expectation were resolved with implementation and updated persistence-boundary assertions. See reports/r40a-amazon-wizard-verification.json and the wizard report for deployment evidence and exact limits. No real Amazon credential, seller import or genuine owner/inbox acceptance is represented by mocks.
 
 Hosted runtime `921ed4634ca8fd2ec596a3d6936cdae28d3339f4` is READY on existing Preview;18 access checks pass on both immutable and stable URLs, plus5 automated signed-out browser checks and a native in-app sign-in-gate inspection. Genuine owner/Amazon qualification remains pending. See the wizard hosted receipts.
+
+## SellerPiece UI integration
+
+Qualified implementation `ab393844b260d02d56dbaf13dc0705b860a4e7f5` on `codex/ui-integration`.
+
+| Check | Result |
+| --- | --- |
+| `npm test -- --maxWorkers=1` | 608 passed across 91 files in 204.84 s |
+| `npm run test:e2e` | 87 passed in 7.9 minutes |
+| `npm run lint` | Passed |
+| `npm run build` | TypeScript, Vite and serverless builds passed. Existing workbook/import chunk warning remains. |
+| Responsive Chromium rendering | Dashboard verified at 1920, 1440, 1280, 1024, 768 and 390 px. At 390 px, the Sales history table scrolls inside the viewport. |
+| Accessibility | Overview passed WCAG 2.x A/AA axe checks at 1440 and 390 px. Existing signup, account verification and workflow accessibility checks passed. |
+| Financial rendering | Preserves missing manufacturing costs, unknown profit, actual settlement amounts, and the 10,000-record range error. |
+| Authorization and workflow | Verified denied bootstrap, workspace and actor scope, switching, cursor reset, protected workflow regressions, and access to the existing tools. |
+| Performance | Seven scoped dashboard startup reads, zero workspace hydration calls, 984.2 ms production-bundle median with synthetic responses. One-million-order local cursor benchmark passed. |
+
+The [UI integration progress report](docs/UI_INTEGRATION_PROGRESS.md) contains screenshot pairs, implementation limits and full benchmarking context.
