@@ -378,7 +378,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
           ) : page === "Alerts" ? (
             <Alerts />
           ) : (
-            <Settings />
+            <Settings embedded={embedded} />
           )}
         </section>
         <footer className="app-footer">

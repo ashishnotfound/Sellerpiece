@@ -86,6 +86,11 @@ test("Settings sign out clears the selected workspace and removes dashboard acce
     return route.fulfill({ json: { signedOut: true } });
   });
   await page.goto("/app#Settings");
+  const sections = page.getByRole("navigation", { name: "Settings sections" });
+  await sections.getByRole("button", { name: "Data & accuracy" }).click();
+  await expect(page.getByRole("heading", { name: "Data & accuracy" })).toBeVisible();
+  await expect(sections.getByRole("link", { name: "Appearance" })).toHaveAttribute("href", "#Appearance");
+  await sections.getByRole("button", { name: "General" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.evaluate(() => sessionStorage.setItem("ledgerboard_workspace", "previous-tenant"));
   await page.getByRole("button", { name: "Sign out" }).click();

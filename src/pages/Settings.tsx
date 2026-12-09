@@ -1,34 +1,69 @@
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Database,
+  FileUp,
+  LayoutGrid,
+  Paintbrush,
+  Plug,
+  Settings2,
+} from "lucide-react";
 import { useWorkspace } from "../context";
 import { Connections } from "../components/Connections";
 import { request } from "../api";
 import { RecordImport } from "../components/RecordImport";
-export function Settings() {
+import "./settings.css";
+
+const sections = [
+  { name: "General", icon: Settings2 },
+  { name: "Connections", icon: Plug },
+  { name: "Data & accuracy", icon: Database },
+  { name: "Import records", icon: FileUp },
+] as const;
+
+export function Settings({ embedded = false }: { embedded?: boolean }) {
   const { workspace, save, busy } = useWorkspace();
-  const [section, setSection] = useState("General");
+  const [section, setSection] =
+    useState<(typeof sections)[number]["name"]>("General");
   return (
-    <>
-      <div className="subtabs">
-        {[
-          "General",
-          "Connections",
-          "Data & accuracy",
-          ...(workspace.mode === "live" ? ["Import records"] : []),
-        ].map((s) => (
-          <button
-            key={s}
-            className={section === s ? "active" : ""}
-            onClick={() => setSection(s)}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+    <div className="sp-settings-workspace">
+      <nav
+        className="panel sp-settings-sections"
+        aria-label="Settings sections"
+      >
+        {sections
+          .filter(
+            ({ name }) =>
+              name !== "Import records" || workspace.mode === "live",
+          )
+          .map(({ name, icon: Icon }) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={section === name}
+              onClick={() => setSection(name)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              {name}
+            </button>
+          ))}
+        {embedded && (
+          <div className="sp-settings-links">
+            <a href="#Appearance">
+              <Paintbrush size={16} aria-hidden="true" />
+              Appearance
+            </a>
+            <a href="#Overview">
+              <LayoutGrid size={16} aria-hidden="true" />
+              Dashboard
+            </a>
+          </div>
+        )}
+      </nav>
       {section === "Import records" ? (
         <RecordImport />
       ) : (
-        <section className="panel settings-panel">
+        <section className="panel settings-panel sp-settings-content">
           {section === "General" ? (
             <>
               <div className="panel-heading">
@@ -146,6 +181,6 @@ export function Settings() {
           )}
         </section>
       )}
-    </>
+    </div>
   );
 }
