@@ -56,8 +56,29 @@ const tagList = (v: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 export function Research() {
-  const { workspace } = useWorkspace(),
-    demo = workspace.mode === "fixture" && appConfig.mode === "live";
+  const { workspace } = useWorkspace();
+  return (
+    <ResearchWorkspace
+      demo={workspace.mode === "fixture" && appConfig.mode === "live"}
+    />
+  );
+}
+
+export function ScopedResearch() {
+  return (
+    <div className="sp-embedded-app sp-bulk-operations">
+      <ResearchWorkspace demo={false} modern />
+    </div>
+  );
+}
+
+function ResearchWorkspace({
+  demo,
+  modern = false,
+}: {
+  demo: boolean;
+  modern?: boolean;
+}) {
   const [configuration, setConfiguration] = useState<Configuration | null>(
       null,
     ),
@@ -103,6 +124,7 @@ export function Research() {
     [selected, setSelected] = useState<string[]>([]);
   const requestId = useRef(crypto.randomUUID()),
     generation = useRef(0);
+  const imageInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!demo)
       void request<Configuration>("/api/research/config")
@@ -313,8 +335,14 @@ export function Research() {
     <div className="listing-shell bulk-shell research-shell">
       <header className="listing-heading">
         <div>
-          <span className="listing-eyebrow">SELLERPIECE · RESEARCH</span>
-          <h1>Keyword Intelligence</h1>
+          {!modern && (
+            <span className="listing-eyebrow">SELLERPIECE · RESEARCH</span>
+          )}
+          {modern ? (
+            <h2>Keyword and product intelligence</h2>
+          ) : (
+            <h1>Keyword Intelligence</h1>
+          )}
           <p>
             AI suggestions from your product facts. Search volume, organic rank,
             CPC and sales are not verified marketplace data.
@@ -379,183 +407,208 @@ export function Research() {
             </p>
             <fieldset
               disabled={!canWrite || busy}
-              className="listing-fieldset research-fields"
+              className={`listing-fieldset research-fields ${modern ? "sp-research-fieldset" : ""}`}
             >
-              <label>
-                Product title
-                <input
-                  value={facts.title}
-                  onChange={(e) =>
-                    setFacts({ ...facts, title: e.target.value })
-                  }
-                  maxLength={500}
-                />
-              </label>
-              <label>
-                Product description
-                <textarea
-                  aria-label="Product description"
-                  value={facts.description}
-                  onChange={(e) =>
-                    setFacts({ ...facts, description: e.target.value })
-                  }
-                  rows={4}
-                />
-              </label>
-              <label>
-                Bullet points — one per line
-                <textarea
-                  aria-label="Bullet points — one per line"
-                  value={facts.bullets.join("\n")}
-                  onChange={(e) =>
-                    setFacts({ ...facts, bullets: e.target.value.split("\n") })
-                  }
-                  rows={3}
-                />
-              </label>
-              <div className="bulk-controls">
+              <div className="sp-research-facts">
                 <label>
-                  Product category
+                  Product title
                   <input
-                    value={facts.category}
+                    value={facts.title}
                     onChange={(e) =>
-                      setFacts({ ...facts, category: e.target.value })
+                      setFacts({ ...facts, title: e.target.value })
                     }
+                    maxLength={500}
                   />
                 </label>
                 <label>
-                  Research marketplace
-                  <select
-                    value={facts.marketplace}
+                  Product description
+                  <textarea
+                    aria-label="Product description"
+                    value={facts.description}
+                    onChange={(e) =>
+                      setFacts({ ...facts, description: e.target.value })
+                    }
+                    rows={4}
+                  />
+                </label>
+                <label>
+                  Bullet points — one per line
+                  <textarea
+                    aria-label="Bullet points — one per line"
+                    value={facts.bullets.join("\n")}
                     onChange={(e) =>
                       setFacts({
                         ...facts,
-                        marketplace: e.target.value as "IN" | "US",
+                        bullets: e.target.value.split("\n"),
                       })
                     }
-                  >
-                    <option value="IN">India</option>
-                    <option value="US">United States</option>
-                  </select>
-                </label>
-                <label>
-                  Product tags, comma separated
-                  <input
-                    value={tags}
-                    onChange={(e) => setTags(e.target.value)}
+                    rows={3}
                   />
                 </label>
+                <div className="bulk-controls">
+                  <label>
+                    Product category
+                    <input
+                      value={facts.category}
+                      onChange={(e) =>
+                        setFacts({ ...facts, category: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Research marketplace
+                    <select
+                      value={facts.marketplace}
+                      onChange={(e) =>
+                        setFacts({
+                          ...facts,
+                          marketplace: e.target.value as "IN" | "US",
+                        })
+                      }
+                    >
+                      <option value="IN">India</option>
+                      <option value="US">United States</option>
+                    </select>
+                  </label>
+                  <label>
+                    Product tags, comma separated
+                    <input
+                      value={tags}
+                      onChange={(e) => setTags(e.target.value)}
+                    />
+                  </label>
+                </div>
+                <details
+                  className={modern ? "sp-research-advanced" : undefined}
+                  open={modern ? undefined : true}
+                >
+                  <summary hidden={!modern}>Advanced research context</summary>
+                  <label>
+                    Product attributes JSON
+                    <textarea
+                      aria-label="Product attributes JSON"
+                      value={attributes}
+                      onChange={(e) => setAttributes(e.target.value)}
+                      rows={3}
+                    />
+                    <small>
+                      Use string values for facts you know. Hidden
+                      specifications are never inferred from images.
+                    </small>
+                  </label>
+                  <label>
+                    Supplied competitor context
+                    <textarea
+                      aria-label="Supplied competitor context"
+                      value={facts.competitorInfo}
+                      onChange={(e) =>
+                        setFacts({ ...facts, competitorInfo: e.target.value })
+                      }
+                      rows={2}
+                    />
+                    <small>
+                      Competitor claims do not become facts about your product.
+                    </small>
+                  </label>
+                </details>
+                <div className="bulk-controls">
+                  <button
+                    onClick={() =>
+                      void act(saveProduct, "Product saved in this workspace")
+                    }
+                  >
+                    Save research product
+                  </button>
+                  <button
+                    onClick={() => {
+                      setProduct(null);
+                      setFacts({ ...blank });
+                      setAttributes("{}");
+                      setTags("");
+                      setSession(null);
+                      setImages([]);
+                      setConsent(false);
+                    }}
+                  >
+                    New research product
+                  </button>
+                </div>
               </div>
-              <label>
-                Product attributes JSON
-                <textarea
-                  aria-label="Product attributes JSON"
-                  value={attributes}
-                  onChange={(e) => setAttributes(e.target.value)}
-                  rows={3}
-                />
-                <small>
-                  Use string values for facts you know. Hidden specifications
-                  are never inferred from images.
-                </small>
-              </label>
-              <label>
-                Supplied competitor context
-                <textarea
-                  aria-label="Supplied competitor context"
-                  value={facts.competitorInfo}
-                  onChange={(e) =>
-                    setFacts({ ...facts, competitorInfo: e.target.value })
-                  }
-                  rows={2}
-                />
-                <small>
-                  Competitor claims do not become facts about your product.
-                </small>
-              </label>
-              <div className="bulk-controls">
-                <button
-                  onClick={() =>
-                    void act(saveProduct, "Product saved in this workspace")
-                  }
-                >
-                  Save research product
-                </button>
-                <button
-                  onClick={() => {
-                    setProduct(null);
-                    setFacts({ ...blank });
-                    setAttributes("{}");
-                    setTags("");
-                    setSession(null);
-                    setImages([]);
-                    setConsent(false);
-                  }}
-                >
-                  New research product
-                </button>
-              </div>
-              <label>
-                Product images for visible attributes
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg"
-                  multiple
-                  onChange={(e) =>
-                    void act(
-                      () => imageFiles(e.target.files),
-                      "Images prepared locally. They are sent only when you request image analysis.",
-                    )
-                  }
-                />
-              </label>
-              <p>
-                {images.length} image(s) prepared. Images are resized and
-                metadata removed locally; image bytes are not retained in the
-                research library.
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
-                />
-                I allow these product facts or images to be sent to the
-                configured AI providers for this request.
-              </label>
-              <div className="bulk-controls">
-                <button
-                  disabled={
-                    !configuration?.aiEnabled ||
-                    !configuration?.limits?.enabled ||
-                    !consent
-                  }
-                  onClick={() =>
-                    void act(
-                      () => generate("keywords"),
-                      "Keyword research is ready for review",
-                    )
-                  }
-                >
-                  Generate keyword suggestions
-                </button>
-                <button
-                  disabled={
-                    !configuration?.aiEnabled ||
-                    !configuration?.limits?.enabled ||
-                    !consent ||
-                    !images.length
-                  }
-                  onClick={() =>
-                    void act(
-                      () => generate("vision"),
-                      "Visible-attribute suggestions are ready for review",
-                    )
-                  }
-                >
-                  Analyze visible attributes
-                </button>
-              </div>
+              <aside className="sp-research-context">
+                {modern && <h3>Images and provider consent</h3>}
+                <label>
+                  Product images for visible attributes
+                  <input
+                    ref={imageInput}
+                    hidden={modern}
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    multiple
+                    onChange={(e) =>
+                      void act(
+                        () => imageFiles(e.target.files),
+                        "Images prepared locally. They are sent only when you request image analysis.",
+                      )
+                    }
+                  />
+                </label>
+                {modern && (
+                  <button
+                    type="button"
+                    className="sp-research-upload"
+                    onClick={() => imageInput.current?.click()}
+                  >
+                    Choose PNG or JPEG images
+                  </button>
+                )}
+                <p>
+                  {images.length} image(s) prepared. Images are resized and
+                  metadata removed locally; image bytes are not retained in the
+                  research library.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                  />
+                  I allow these product facts or images to be sent to the
+                  configured AI providers for this request.
+                </label>
+                <div className="bulk-controls">
+                  <button
+                    disabled={
+                      !configuration?.aiEnabled ||
+                      !configuration?.limits?.enabled ||
+                      !consent
+                    }
+                    onClick={() =>
+                      void act(
+                        () => generate("keywords"),
+                        "Keyword research is ready for review",
+                      )
+                    }
+                  >
+                    Generate keyword suggestions
+                  </button>
+                  <button
+                    disabled={
+                      !configuration?.aiEnabled ||
+                      !configuration?.limits?.enabled ||
+                      !consent ||
+                      !images.length
+                    }
+                    onClick={() =>
+                      void act(
+                        () => generate("vision"),
+                        "Visible-attribute suggestions are ready for review",
+                      )
+                    }
+                  >
+                    Analyze visible attributes
+                  </button>
+                </div>
+              </aside>
             </fieldset>
           </section>
           {session?.task === "vision" && (

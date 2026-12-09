@@ -27,10 +27,16 @@ The existing `financial_window` reconciliation and 10,000-row bound remain autho
 
 ## Open scope
 
-Research, Repricing, Advertising, Automation, Reports and Settings still need purpose-built reconstruction. The new themed dropdowns cover Studio controls. Calendar, account and legacy controls still need conversion. The command center currently offers the scoped samples above. Advanced chart families, event annotations and event comparisons, product comparisons, multi-axis or linked charts, user targets and scalable aggregation are pending. No backend schema, deployment, Amazon write gate or provider setup was changed.
+Repricing, Advertising, Automation, Reports and Settings still need purpose-built reconstruction. The new themed dropdowns cover Studio controls. Calendar, account and legacy controls still need conversion. The command center currently offers the scoped samples above. Advanced chart families, event annotations and event comparisons, product comparisons, multi-axis or linked charts, user targets and scalable aggregation are pending. No backend schema, deployment, Amazon write gate or provider setup was changed.
 
 ## Verification checkpoint
 
 The complete browser run passed 94 tests before the final comparison and named-layout changes. The three focused browser tests passed afterward, including prior-period request alignment, workspace isolation, and invalid layout recovery. Four focused calculation and validation tests passed, as did TypeScript, ESLint and both builds. The serial full-suite attempt recorded 609 passes and three existing database test timeouts. The assertions and timers were preserved.
 
 The synthetic Overview started with seven scoped reads and zero full-workspace reads. The 1440 × 900 comparison against the previous Overview capture found no RGB difference above five levels in the chart and panel crop. All six Appearance presets passed automated contrast checks on the sampled Appearance screen. These checks complement visual review and do not certify every themed route.
+
+## Research workspace increment
+
+The authenticated Research route now opens after scoped bootstrap and reads Research configuration directly. Product facts and advanced context sit in a separate region from image preparation and provider consent. The existing saved products, keyword groups, sessions and review flows remain available. The image chooser prepares files locally. Provider actions still require the existing configuration, eligibility and affirmative consent.
+
+The focused browser run passed 14 tests, including both existing Research workflows and the new scoped-entry and consent test. The captured mobile Research page had no automated accessibility violations. The preview recorded zero full-workspace reads for Research. [Desktop Research](../artifacts/interaction/research-1440.png) · [Mobile Research](../artifacts/interaction/research-390.png)

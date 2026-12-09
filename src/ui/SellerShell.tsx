@@ -48,6 +48,11 @@ const SellerDashboard = lazy(() => import("./SellerDashboard"));
 const CommandCenter = lazy(() => import("./CommandCenter"));
 const IntelligenceStudio = lazy(() => import("./IntelligenceStudio"));
 const ScopedModule = lazy(() => import("./ScopedModule"));
+const ResearchTools = lazy(() =>
+  import("../pages/Research").then((module) => ({
+    default: module.ScopedResearch,
+  })),
+);
 const ListingTools = lazy(() =>
   import("../pages/Listings").then((module) => ({
     default: module.ScopedListings,
@@ -244,6 +249,8 @@ function ScopedContent({ page, scope }: { page: string; scope: Scope }) {
         <OverviewSections scope={scope} />
       ) : page === "Sales Intelligence" ? (
         <IntelligenceStudio scope={scope} />
+      ) : page === "Research" ? (
+        <ResearchTools />
       ) : page === "Bulk Jobs" ? (
         <BulkOperations viewer={read.data.role === "viewer"} />
       ) : page === "Listing Manager" || page === "Create Listing" ? (
@@ -327,6 +334,7 @@ function WorkspaceShell({
       "Listing Manager",
       "Create Listing",
       "Sales Intelligence",
+      "Research",
       "Appearance",
     ].includes(page) || scoped.has(page);
   const activeGroup = groups.find((group) =>

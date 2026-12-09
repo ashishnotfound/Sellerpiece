@@ -635,3 +635,40 @@ test("Overview protects the initial request budget and restores named layouts", 
   ).toHaveCount(0);
   expect(capture.workspaceCalls()).toBe(0);
 });
+
+test("Research opens from authenticated bootstrap and leaves provider actions gated by consent", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.route("**/api/research/config", (route) =>
+    route.fulfill({
+      json: {
+        canWrite: true,
+        aiEnabled: true,
+        limits: { enabled: true },
+        providers: [],
+        reason: "Synthetic research configuration",
+      },
+    }),
+  );
+  let writes = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/research/") && request.method() !== "GET")
+      writes++;
+  });
+  await page.goto("/app#Research");
+  await expect(
+    page.getByRole("heading", { name: "Keyword and product intelligence" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Synthetic research configuration"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Generate keyword suggestions" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Analyze visible attributes" }),
+  ).toBeDisabled();
+  expect(capture.workspaceCalls()).toBe(0);
+  expect(writes).toBe(0);
+});
