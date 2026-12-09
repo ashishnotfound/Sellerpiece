@@ -669,3 +669,77 @@
   color: #142541;
   border-color: #d7e7ff;
 }
+.sp-embedded-app .listing-intro {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 4px 16px;
+}
+.sp-embedded-app .listing-eyebrow {
+  color: #a6b9d7;
+  letter-spacing: 0.09em;
+}
+.sp-embedded-app .listing-intro h2 {
+  font-size: clamp(20px, 2vw, 25px);
+}
+.sp-embedded-app
+  :is(
+    .listing-fieldset,
+    .listing-review aside,
+    .listing-json,
+    .bulk-shell pre
+  ) {
+  background: #17171a;
+  color: #e5e5ec;
+  border: 1px solid #33333a;
+  border-radius: 12px;
+  min-width: 0;
+}
+.sp-embedded-app .listing-form-grid > * {
+  min-width: 0;
+}
+.sp-embedded-app :is(.listing-error, .bulk-error) {
+  background: #2a1a1b;
+  color: #ffcbca;
+  border-color: #634044;
+}
+.sp-embedded-app :is(.listing-error, .bulk-error) p {
+  color: inherit;
+}
+.sp-embedded-app :is(.listing-notice, .bulk-message:not(.bulk-error)) {
+  background: #192824;
+  color: #b8ecd4;
+  border-color: #355247;
+}
+.sp-editor-feedback {
+  padding: 12px;
+}
+.sp-editor-feedback button {
+  margin-block-start: 8px;
+}
+.sp-embedded-app .bulk-controls > label {
+  min-width: min(100%, 150px);
+}
+.sp-embedded-app .bulk-controls input[type="file"] {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .sp-embedded-app :is(.listing-form-grid, .listing-review) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-embedded-app .listing-toolbar {
+    padding-inline: 12px;
+  }
+  .sp-embedded-app .listing-toolbar label {
+    min-width: min(100%, 150px);
+  }
+}
+@media (max-width: 600px) {
+  .sp-embedded-app .listing-tabs {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sp-embedded-app .listing-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

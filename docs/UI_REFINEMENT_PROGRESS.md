@@ -33,3 +33,13 @@ Secondary read tables are refined across their shared component, and existing wo
 - TypeScript, ESLint, and the production and serverless builds passed. The local preview uses synthetic fixtures at `http://127.0.0.1:5319/app`.
 
 [Accessibility checks](../artifacts/ui-comparison/refinement-accessibility-final.json) · [Catalog recovery capture](../artifacts/ui-comparison/refinement-catalog-recovery.png)
+
+## Listing and bulk editor follow-up
+
+Listing Manager and Bulk Jobs now distinguish loading, completed empty reads and unavailable reads. Read-only retries leave write and approval behavior in place. Local Bulk Builder clears the active view when workspace verification fails, ignores obsolete verification responses and offers a fresh verification before showing drafts.
+
+The editor tabs wrap on narrow screens while keeping labels whole. Listing forms and review areas stack on mobile, and bulk tables keep their own scroll region. Listing Manager, Create Listing, Bulk Jobs and Local Bulk Builder were exercised with synthetic data at 390, 768, 1024 and 1440 px without document-level overflow. The Local Bulk Builder preview check supplied an isolated read-only workspace fixture.
+
+Nine focused Playwright tests passed, covering loading, empty results, manual retries, listing editing, a 1,000-row bulk import, workbook persistence, and workspace isolation. ESLint, TypeScript and both production builds passed.
+
+[Mobile listing editor](../artifacts/ui-comparison/editor-create-listing-390.png) · [Mobile Local Bulk Builder](../artifacts/ui-comparison/editor-local-bulk-builder-390.png)

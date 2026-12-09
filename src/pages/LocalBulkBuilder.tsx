@@ -59,6 +59,8 @@ export function LocalBulkBuilder() {
     [dimension, setDimension] = useState(""),
     [usage, setUsage] = useState<{ usage?: number; quota?: number }>({}),
     [visible, setVisible] = useState(true);
+  const [verificationAttempt, setVerificationAttempt] = useState(0);
+  const [verificationFailed, setVerificationFailed] = useState(false);
   const input = useRef<HTMLInputElement>(null),
     worker = useRef<Worker | null>(null),
     scopeRef = useRef(""),
@@ -77,10 +79,12 @@ export function LocalBulkBuilder() {
   }
   useEffect(() => {
     let active = true;
+    let generation = 0;
     const verify = async () => {
+      const checking = ++generation;
       try {
         const s = await request<LocalScope>("/api/bulk-listings/local-context");
-        if (!active) return;
+        if (!active || checking !== generation) return;
         if (scopeRef.current && scopeRef.current !== scopeKey(s)) {
           setJob(null);
           setDrafts([]);
@@ -88,13 +92,30 @@ export function LocalBulkBuilder() {
           setSelected([]);
         }
         scopeRef.current = scopeKey(s);
+        setVerificationFailed(false);
         setScope(s);
-        await refreshDrafts(s);
-      } catch (e) {
-        if (active) {
+        try {
+          const drafts = await store.list(s);
+          const estimate = await navigator.storage?.estimate?.();
+          if (active && checking === generation) {
+            setDrafts(drafts);
+            if (estimate) setUsage(estimate);
+          }
+        } catch {
+          if (active && checking === generation)
+            setError(
+              "SellerPiece could not read the drafts saved in this browser.",
+            );
+        }
+      } catch {
+        if (active && checking === generation) {
+          scopeRef.current = "";
+          setScope(null);
           setJob(null);
+          setDefs([]);
           setDrafts([]);
-          setError((e as Error).message);
+          setSelected([]);
+          setVerificationFailed(true);
         }
       }
     };
@@ -121,7 +142,7 @@ export function LocalBulkBuilder() {
       channel?.close();
       worker.current?.terminate();
     };
-  }, []);
+  }, [verificationAttempt]);
   useEffect(() => {
     if (!scope) return;
     let active = true;
@@ -376,8 +397,28 @@ export function LocalBulkBuilder() {
     return (
       <section className="panel bulk-section">
         <h2>Local Bulk Builder</h2>
-        <p>Verifying user and workspace before opening local drafts…</p>
-        {error && <p role="alert">{error}</p>}
+        {verificationFailed ? (
+          <div className="sp-editor-feedback" role="alert">
+            <p>
+              SellerPiece could not verify access to drafts saved in this
+              browser.
+            </p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setVerificationFailed(false);
+                setVerificationAttempt((attempt) => attempt + 1);
+              }}
+            >
+              Verify workspace again
+            </button>
+          </div>
+        ) : (
+          <p role="status">
+            Verifying user and workspace before opening local drafts…
+          </p>
+        )}
       </section>
     );
   if (job?.creation)

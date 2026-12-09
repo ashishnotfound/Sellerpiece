@@ -131,6 +131,13 @@ export function Listings({ page }: { page: string }) {
     [query, setQuery] = useState(""),
     [archived, setArchived] = useState(false),
     [refresh, setRefresh] = useState(0);
+  const [draftRead, setDraftRead] = useState<{
+    key: string;
+    failed: boolean;
+  }>();
+  const draftKey = JSON.stringify([pageNumber, query, archived, refresh]);
+  const draftReadPending = !readOnlyDemo && draftRead?.key !== draftKey;
+  const draftReadFailed = !draftReadPending && draftRead?.failed;
   const [saved, setSaved] = useState<ListingDraft | null>(null),
     [data, setData] = useState<ListingData | null>(
       page === "Create Listing" ? empty : null,
@@ -203,15 +210,16 @@ export function Listings({ page }: { page: string }) {
           setSettings(c);
           setItems(list.items);
           setTotal(list.total);
+          setDraftRead({ key: draftKey, failed: false });
         }
       })
-      .catch((e) => {
-        if (current) setError((e as Error).message);
+      .catch(() => {
+        if (current) setDraftRead({ key: draftKey, failed: true });
       });
     return () => {
       current = false;
     };
-  }, [readOnlyDemo, pageNumber, query, archived, refresh]);
+  }, [readOnlyDemo, pageNumber, query, archived, draftKey]);
   async function act(work: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -478,6 +486,17 @@ export function Listings({ page }: { page: string }) {
           {error}
         </p>
       )}
+      {draftReadFailed && (
+        <div className="listing-error sp-editor-feedback" role="alert">
+          <p>
+            SellerPiece could not load your listing drafts and connection
+            settings.
+          </p>
+          <button type="button" onClick={() => setRefresh((n) => n + 1)}>
+            Retry loading listings
+          </button>
+        </div>
+      )}
       {notice && (
         <p className="listing-notice" role="status">
           {notice}
@@ -506,7 +525,9 @@ export function Listings({ page }: { page: string }) {
           <div className="panel-heading">
             <h2>
               Listing Manager{" "}
-              <span className="listing-muted">{total} drafts</span>
+              {!draftReadPending && !draftReadFailed && (
+                <span className="listing-muted">{total} drafts</span>
+              )}
             </h2>
             <button
               className="button primary"
@@ -596,30 +617,37 @@ export function Listings({ page }: { page: string }) {
                 </tr>
               </thead>
               <tbody>
-                {items.map((d) => (
-                  <tr key={d.id}>
-                    <td>
-                      <strong>{d.data.name}</strong>
-                      <small>{d.data.sku || "SKU not chosen"}</small>
-                    </td>
-                    <td>{d.data.marketplace}</td>
-                    <td>{d.data.productType || "Not selected"}</td>
-                    <td>{d.revision}</td>
-                    <td>{new Date(d.updatedAt).toLocaleDateString()}</td>
-                    <td>
-                      <button
-                        className="button small"
-                        onClick={() => void act(() => open(d.id))}
-                      >
-                        Open draft
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {!draftReadPending &&
+                  !draftReadFailed &&
+                  items.map((d) => (
+                    <tr key={d.id}>
+                      <td>
+                        <strong>{d.data.name}</strong>
+                        <small>{d.data.sku || "SKU not chosen"}</small>
+                      </td>
+                      <td>{d.data.marketplace}</td>
+                      <td>{d.data.productType || "Not selected"}</td>
+                      <td>{d.revision}</td>
+                      <td>{new Date(d.updatedAt).toLocaleDateString()}</td>
+                      <td>
+                        <button
+                          className="button small"
+                          onClick={() => void act(() => open(d.id))}
+                        >
+                          Open draft
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
-          {!items.length && (
+          {draftReadPending && (
+            <p className="sp-editor-feedback" role="status">
+              Loading listing drafts…
+            </p>
+          )}
+          {!draftReadPending && !draftReadFailed && !items.length && (
             <div className="listing-empty">
               <FileCheck size={32} />
               <h3>

@@ -113,6 +113,22 @@ export function BulkListings() {
   const input = useRef<HTMLInputElement>(null),
     dirty = Object.keys(pending).length > 0;
   const loadSequence = useRef(0);
+  const [readAttempt, setReadAttempt] = useState(0);
+  const [readResult, setReadResult] = useState<{
+    key: string;
+    failed: boolean;
+  }>();
+  const readKey = JSON.stringify([
+    id,
+    page,
+    q,
+    filter,
+    sort,
+    jobsPage,
+    readAttempt,
+  ]);
+  const readPending = readResult?.key !== readKey;
+  const readFailed = !readPending && readResult?.failed;
   const load = useCallback(async () => {
     if (readOnly) return;
     const sequence = ++loadSequence.current;
@@ -134,13 +150,18 @@ export function BulkListings() {
   }, [id, page, q, filter, sort, jobsPage, readOnly]);
   useEffect(() => {
     let active = true;
-    load().catch((e: Error) => {
-      if (active) setError(e.message);
-    });
+    if (!readOnly)
+      void load()
+        .then(() => {
+          if (active) setReadResult({ key: readKey, failed: false });
+        })
+        .catch(() => {
+          if (active) setReadResult({ key: readKey, failed: true });
+        });
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [load, readKey, readOnly]);
   useEffect(() => {
     if (readOnly) return;
     let active = true;
@@ -394,6 +415,24 @@ export function BulkListings() {
           {notice}
         </div>
       )}
+      {readFailed && (
+        <div
+          className="bulk-message bulk-error sp-editor-feedback"
+          role="alert"
+        >
+          <p>
+            {id
+              ? "SellerPiece could not load this bulk job."
+              : "SellerPiece could not load your bulk jobs."}
+          </p>
+          <button
+            type="button"
+            onClick={() => setReadAttempt((attempt) => attempt + 1)}
+          >
+            Retry loading bulk jobs
+          </button>
+        </div>
+      )}
       {!id ? (
         <>
           <form className="panel bulk-import" onSubmit={upload}>
@@ -445,36 +484,43 @@ export function BulkListings() {
                 </tr>
               </thead>
               <tbody>
-                {jobs.map((j) => (
-                  <tr key={j.id}>
-                    <td>{j.filename}</td>
-                    <td>{j.marketplace}</td>
-                    <td>{j.total}</td>
-                    <td>
-                      {j.valid} / {j.invalid}
-                    </td>
-                    <td>{j.submitted}</td>
-                    <td>
-                      {j.successful} / {j.failed}
-                    </td>
-                    <td>{j.status.replaceAll("_", " ")}</td>
-                    <td>{new Date(j.updatedAt).toLocaleString()}</td>
-                    <td>
-                      <button
-                        onClick={() => {
-                          setId(j.id);
-                          setPage(1);
-                          setSelected([]);
-                        }}
-                      >
-                        Open job
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {!readPending &&
+                  !readFailed &&
+                  jobs.map((j) => (
+                    <tr key={j.id}>
+                      <td>{j.filename}</td>
+                      <td>{j.marketplace}</td>
+                      <td>{j.total}</td>
+                      <td>
+                        {j.valid} / {j.invalid}
+                      </td>
+                      <td>{j.submitted}</td>
+                      <td>
+                        {j.successful} / {j.failed}
+                      </td>
+                      <td>{j.status.replaceAll("_", " ")}</td>
+                      <td>{new Date(j.updatedAt).toLocaleString()}</td>
+                      <td>
+                        <button
+                          onClick={() => {
+                            setId(j.id);
+                            setPage(1);
+                            setSelected([]);
+                          }}
+                        >
+                          Open job
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
-            {!jobs.length && (
+            {readPending && (
+              <p className="sp-editor-feedback" role="status">
+                Loading bulk jobs…
+              </p>
+            )}
+            {!readPending && !readFailed && !jobs.length && (
               <p>No imports yet. Start with your own product facts.</p>
             )}
           </div>
@@ -497,7 +543,11 @@ export function BulkListings() {
           </div>
         </>
       ) : !detail ? (
-        <p role="status">Loading bulk job…</p>
+        readPending && (
+          <p className="sp-editor-feedback" role="status">
+            Loading bulk job…
+          </p>
+        )
       ) : (
         <>
           <div className="listing-actions">
