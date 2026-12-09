@@ -71,11 +71,34 @@ async function download(path: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function BulkListings() {
+  const { workspace } = useWorkspace();
+  return (
+    <BulkWorkspace
+      readOnly={config.mode === "live" && workspace.mode === "fixture"}
+    />
+  );
+}
+
+export function BulkOperations({ viewer }: { viewer: boolean }) {
+  return (
+    <div className="sp-embedded-app sp-bulk-operations">
+      <BulkWorkspace readOnly={false} modern viewer={viewer} />
+    </div>
+  );
+}
+
+function BulkWorkspace({
+  readOnly,
+  modern = false,
+  viewer = false,
+}: {
+  readOnly: boolean;
+  modern?: boolean;
+  viewer?: boolean;
+}) {
   const [presetAttributes, setPresetAttributes] = useState("{}"),
     [presetName, setPresetName] = useState(""),
     [sourceDraft, setSourceDraft] = useState("");
-  const { workspace } = useWorkspace(),
-    readOnly = config.mode === "live" && workspace.mode === "fixture";
   const [jobs, setJobs] = useState<BulkSummary[]>([]),
     [total, setTotal] = useState(0),
     [jobsPage, setJobsPage] = useState(1),
@@ -112,6 +135,13 @@ export function BulkListings() {
     [expanded, setExpanded] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null),
     dirty = Object.keys(pending).length > 0;
+  const [importFile, setImportFile] = useState<File>();
+  const validFile = Boolean(
+    importFile &&
+    /\.(xlsx|csv|json)$/i.test(importFile.name) &&
+    importFile.size <= 8 * 1024 * 1024 &&
+    importFile.size > 0,
+  );
   const loadSequence = useRef(0);
   const [readAttempt, setReadAttempt] = useState(0);
   const [readResult, setReadResult] = useState<{
@@ -228,8 +258,8 @@ export function BulkListings() {
     );
   async function upload(e: FormEvent) {
     e.preventDefault();
-    const file = input.current?.files?.[0];
-    if (!file) return;
+    const file = modern ? importFile : input.current?.files?.[0];
+    if (!file || viewer || (modern && !validFile)) return;
     await action(async () => {
       const tenant = sessionStorage.getItem("ledgerboard_workspace");
       const r = await fetch(
@@ -395,7 +425,9 @@ export function BulkListings() {
       <div className="listing-intro">
         <div>
           <span className="listing-eyebrow">LISTINGS / BULK WORKSPACE</span>
-          <h2>{id ? "Bulk Listing Builder" : "Bulk Jobs"}</h2>
+          {(!modern || id) && (
+            <h2>{id ? "Bulk Listing Builder" : "Bulk Jobs"}</h2>
+          )}
           <p>
             Import product facts, confirm mappings and review every row. Drafts
             persist as you work.
@@ -404,6 +436,16 @@ export function BulkListings() {
         <span className="listing-safety">
           Live writes {canPublish ? "require confirmation" : "disabled"}
         </span>
+        {modern && !id && (
+          <button
+            type="button"
+            className="button primary"
+            disabled={viewer}
+            onClick={() => input.current?.click()}
+          >
+            New import
+          </button>
+        )}
       </div>
       {error && (
         <div className="bulk-message bulk-error" role="alert">
@@ -435,38 +477,146 @@ export function BulkListings() {
       )}
       {!id ? (
         <>
-          <form className="panel bulk-import" onSubmit={upload}>
-            <h3>Import a spreadsheet</h3>
-            <p>
-              XLSX, CSV or SellerPiece JSON · up to 5,000 rows · 8 MiB maximum.
-              Upload a single header row and one worksheet. Files remain private
-              to your workspace.
-            </p>
-            <div className="bulk-controls">
-              <label>
-                Marketplace
-                <select
-                  value={market}
-                  onChange={(e) => setMarket(e.target.value as "IN" | "US")}
+          {modern && !readPending && !readFailed && (
+            <dl
+              className="sp-analysis-metrics"
+              aria-label="Job counts on this page"
+            >
+              {[
+                ["Active", "queued", "processing"],
+                ["Completed", "completed"],
+                ["Pending review", "draft", "waiting_authorization"],
+                [
+                  "Needs attention",
+                  "failed",
+                  "cancelled",
+                  "partially_completed",
+                  "requires_reconciliation",
+                ],
+              ].map(([label, ...states]) => (
+                <div className="sp-panel" key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {jobs.filter((job) => states.includes(job.status)).length}
+                  </dd>
+                  <dd className="sp-metric-note">Jobs on this page</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className={modern ? "sp-bulk-import-grid" : undefined}>
+            <form className="panel bulk-import" onSubmit={upload}>
+              <h3>Import a spreadsheet</h3>
+              <p>
+                XLSX, CSV or SellerPiece JSON · up to 5,000 rows · 8 MiB
+                maximum. Upload a single header row and one worksheet. Files
+                remain private to your workspace.
+              </p>
+              <div className="bulk-controls">
+                <label>
+                  Marketplace
+                  <select
+                    value={market}
+                    onChange={(e) => setMarket(e.target.value as "IN" | "US")}
+                  >
+                    <option value="IN">Amazon India</option>
+                    <option value="US">Amazon US</option>
+                  </select>
+                </label>
+                {modern ? (
+                  <div
+                    className="sp-file-drop"
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      if (!viewer && !busy)
+                        setImportFile(event.dataTransfer.files[0]);
+                    }}
+                  >
+                    <input
+                      ref={input}
+                      type="file"
+                      accept=".xlsx,.csv,.json"
+                      hidden
+                      disabled={viewer || busy}
+                      onChange={(event) => {
+                        setImportFile(event.currentTarget.files?.[0]);
+                        event.currentTarget.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={viewer || busy}
+                      onClick={() => input.current?.click()}
+                    >
+                      ↑ &nbsp; Choose a file
+                    </button>
+                    <p>
+                      {importFile
+                        ? importFile.name
+                        : "or drop a spreadsheet here"}
+                    </p>
+                    {importFile && (
+                      <p role="status">
+                        {validFile
+                          ? `${Math.ceil(importFile.size / 1024)} KiB · Ready to import`
+                          : "Choose a non-empty XLSX, CSV or JSON file up to 8 MiB."}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <label>
+                    Listing file
+                    <input
+                      ref={input}
+                      type="file"
+                      accept=".xlsx,.csv,.json"
+                      required
+                    />
+                  </label>
+                )}
+                <button
+                  className="primary"
+                  disabled={busy || viewer || (modern && !validFile)}
                 >
-                  <option value="IN">Amazon India</option>
-                  <option value="US">Amazon US</option>
-                </select>
-              </label>
-              <label>
-                Listing file
-                <input
-                  ref={input}
-                  type="file"
-                  accept=".xlsx,.csv,.json"
-                  required
-                />
-              </label>
-              <button className="primary" disabled={busy}>
-                Import file
-              </button>
-            </div>
-          </form>
+                  Import file
+                </button>
+              </div>
+            </form>
+            {modern && (
+              <aside className="sp-panel sp-analysis-support">
+                <h2>Import workflow</h2>
+                <ol className="sp-bulk-steps">
+                  <li aria-current="step">
+                    Upload
+                    <small>
+                      {validFile
+                        ? "File selected and ready"
+                        : "Choose a spreadsheet"}
+                    </small>
+                  </li>
+                  <li>
+                    Validate<small>Check file limits and row structure</small>
+                  </li>
+                  <li>
+                    Map<small>Match columns to listing fields</small>
+                  </li>
+                  <li>
+                    Review
+                    <small>
+                      Resolve validation and protected listing issues
+                    </small>
+                  </li>
+                  <li>
+                    Submit
+                    <small>
+                      Requires eligible publishing and explicit confirmation
+                    </small>
+                  </li>
+                </ol>
+              </aside>
+            )}
+          </div>
           <div className="panel bulk-table-wrap">
             <table>
               <caption>Persistent bulk listing jobs</caption>
@@ -496,9 +646,26 @@ export function BulkListings() {
                       </td>
                       <td>{j.submitted}</td>
                       <td>
+                        {modern && j.total > 0 && (
+                          <progress
+                            aria-label="Processed rows"
+                            max={j.total}
+                            value={Math.min(j.total, j.successful + j.failed)}
+                          />
+                        )}
                         {j.successful} / {j.failed}
                       </td>
-                      <td>{j.status.replaceAll("_", " ")}</td>
+                      <td>
+                        <span
+                          className={
+                            modern
+                              ? `sp-job-status sp-job-${j.status}`
+                              : undefined
+                          }
+                        >
+                          {j.status.replaceAll("_", " ")}
+                        </span>
+                      </td>
                       <td>{new Date(j.updatedAt).toLocaleString()}</td>
                       <td>
                         <button
@@ -548,6 +715,30 @@ export function BulkListings() {
             Loading bulk job…
           </p>
         )
+      ) : viewer ? (
+        <section
+          className="sp-panel sp-analysis-support"
+          aria-label="Bulk job details"
+        >
+          <h2>{detail.job.filename}</h2>
+          <p>
+            {detail.job.marketplace} · {detail.job.total} rows ·{" "}
+            {detail.job.status.replaceAll("_", " ")}
+          </p>
+          <p>
+            {detail.job.valid} valid · {detail.job.invalid} invalid ·{" "}
+            {detail.job.successful} processed · {detail.job.failed} failed
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setId("");
+              setDetail(null);
+            }}
+          >
+            Back to job history
+          </button>
+        </section>
       ) : (
         <>
           <div className="listing-actions">

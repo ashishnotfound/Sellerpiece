@@ -28,6 +28,16 @@ import "./integration.css";
 
 const SellerDashboard = lazy(() => import("./SellerDashboard"));
 const ScopedModule = lazy(() => import("./ScopedModule"));
+const ListingTools = lazy(() =>
+  import("../pages/Listings").then((module) => ({
+    default: module.ScopedListings,
+  })),
+);
+const BulkOperations = lazy(() =>
+  import("../pages/BulkListings").then((module) => ({
+    default: module.BulkOperations,
+  })),
+);
 const groups = [
   {
     label: "Modules",
@@ -163,6 +173,10 @@ function ScopedContent({ page, scope }: { page: string; scope: Scope }) {
     >
       {page === "Overview" ? (
         <SellerDashboard scope={scope} />
+      ) : page === "Bulk Jobs" ? (
+        <BulkOperations viewer={read.data.role === "viewer"} />
+      ) : page === "Listing Manager" || page === "Create Listing" ? (
+        <ListingTools page={page} scope={scope} />
       ) : (
         <ScopedModule key={page} page={page as ScopedPage} scope={scope} />
       )}
@@ -190,7 +204,10 @@ export default function SellerShell({
     ? requestedWorkspace!
     : account.default_workspace;
   const scope = { tenantId, actorId: account.userId };
-  const isScoped = page === "Overview" || scoped.has(page);
+  const isScoped =
+    ["Overview", "Bulk Jobs", "Listing Manager", "Create Listing"].includes(
+      page,
+    ) || scoped.has(page);
   const activeGroup = groups.find((group) =>
     (group.pages as readonly string[]).includes(workflowParents[page] ?? page),
   );
@@ -348,7 +365,13 @@ export default function SellerShell({
       </aside>
       <div className="sp-main-area">
         <header className="sp-topbar">
-          <h1>{page === "Returns" ? "Returns & refunds" : page}</h1>
+          <h1>
+            {page === "Returns"
+              ? "Returns & refunds"
+              : page === "Bulk Jobs"
+                ? "Bulk Operations"
+                : page}
+          </h1>
           <div className="sp-top-actions">
             <div className="sp-search-box">
               <Search size={14} />

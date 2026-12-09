@@ -90,6 +90,22 @@ export const settlementRecord = z.object({
   receivedAmount: minor.optional(),
 });
 
+export type SettlementSummary = {
+  expected: number;
+  received: number;
+  outstanding: number;
+  discrepancies: number;
+  unverifiedReceipts: number;
+  pending: number;
+  settled: number;
+  upcoming: {
+    reference: string;
+    expectedDate: string;
+    expectedAmount: number;
+  }[];
+  timeline: { date: string; expected: number; received: number | null }[];
+};
+
 export const syncJobRow = z.object({
   id: z.string(),
   provider: z.string(),

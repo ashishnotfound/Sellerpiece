@@ -1,4 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import {
+  MetricStrip,
+  ReturnsAnalysis,
+  SalesAnalysis,
+  SettlementAnalysis,
+  TexturedHistory,
+} from "./AnalysisWorkspace";
 import type {
   FrontendFinance,
   FrontendRecordMap,
@@ -29,6 +36,8 @@ type TableConfig<T> = {
   path: string;
   dated?: boolean;
   workflow?: string;
+  analysis?: "sales" | "settlements";
+  inspection?: string;
   columns: Column<T>[];
   id: (row: T) => string;
 };
@@ -212,15 +221,21 @@ function RecordTable<T>({
   scope,
   config,
   title,
+  returnsAnalytics = false,
 }: {
   scope: Scope;
   config: TableConfig<T>;
   title: string;
+  returnsAnalytics?: boolean;
 }) {
   const [params, setParams] = useState<{ filter: Filter; cursors: string[] }>(
     () => ({ filter: initialFilter(), cursors: [] }),
   );
   const { filter, cursors } = params;
+  const [collectionQuery, setCollectionQuery] = useState("");
+  const [collectionDraft, setCollectionDraft] = useState("");
+  const canSearchCollection =
+    config.path === "/records/orders" || config.path === "/records/products";
   const path = endpoint(config.path, {
     start: config.dated ? filter.start : "",
     end: config.dated ? filter.end : "",
@@ -228,10 +243,24 @@ function RecordTable<T>({
     marketplace: filter.market === "all" ? "" : filter.market,
     cursor: cursors.at(-1) ?? "",
     limit: "50",
+    q: canSearchCollection ? collectionQuery : "",
   });
   const { read, retry } = useRead<T[]>(path, scope);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ label: string; descending: boolean }>();
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [selected, setSelected] = useState<T>();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const detailTitle =
+    config.inspection ??
+    (config.analysis === "sales"
+      ? "Order details"
+      : config.analysis
+        ? "Settlement details"
+        : undefined);
+  const displayedColumns = config.columns.filter(
+    ({ label }) => !hidden.includes(label),
+  );
   const textValue = (column: Column<T>, row: T) =>
     String(column.render(row) ?? "");
   const column = config.columns.find(({ label }) => label === sort?.label);
@@ -259,130 +288,304 @@ function RecordTable<T>({
             );
       return order * (sort.descending ? -1 : 1);
     });
+  const toolbar = (
+    <FilterForm
+      filter={filter}
+      dated={config.dated}
+      windowBound={
+        returnsAnalytics ||
+        Boolean(config.analysis) ||
+        config.path.startsWith("/finance")
+      }
+      onApply={(next) => setParams({ filter: next, cursors: [] })}
+    />
+  );
   return (
-    <section className="sp-panel sp-module-panel" aria-label={title}>
-      <FilterForm
-        filter={filter}
-        dated={config.dated}
-        windowBound={config.path.startsWith("/finance")}
-        onApply={(next) => setParams({ filter: next, cursors: [] })}
-      />
-      <ReadState read={read} retry={retry} label={title.toLowerCase()} />
-      {((read.state === "ready" && read.data.length > 0) ||
-        config.workflow) && (
-        <div className="sp-record-tools">
-          {read.state === "ready" && read.data.length > 0 && (
-            <>
-              <label>
-                Search this page
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-              <span aria-live="polite">
-                {rows.length} of {read.data.length} records on this page
-              </span>
-            </>
-          )}
-          {config.workflow && (
-            <a
-              className="sp-period-select sp-record-action"
-              href={`#${config.workflow}`}
-            >
-              Open {config.workflow.toLowerCase()} workspace ↗
-            </a>
-          )}
+    <div
+      className={
+        detailTitle || returnsAnalytics ? "sp-analysis-workspace" : undefined
+      }
+    >
+      {returnsAnalytics && (
+        <>
+          <div className="sp-analysis-heading">
+            <p>
+              Review recorded financial impact and trace individual adjustments.
+            </p>
+          </div>
+          <div className="sp-panel sp-analysis-toolbar">{toolbar}</div>
+          <ReturnsAnalysis scope={scope} filter={filter} />
+        </>
+      )}
+      {config.inspection && (
+        <div className="sp-analysis-heading">
+          <p>
+            {config.path === "/records/products"
+              ? "Search product name, SKU or ASIN and review recorded prices."
+              : "Review recorded stock and compare Amazon inventory observations."}
+          </p>
+          <a className="sp-period-select" href={"#" + config.workflow}>
+            Open management tools ↗
+          </a>
         </div>
       )}
-      {read.state === "ready" &&
-        (!rows.length ? (
-          <p className="sp-empty">
-            {query
-              ? "No matches on this page. Clear the search or browse another page."
-              : "No records match these filters."}
-          </p>
-        ) : (
-          <div
-            className="sp-table-scroll"
-            tabIndex={0}
-            role="region"
-            aria-label={`${title} results`}
-          >
-            <table className="sp-record-table">
-              <thead>
-                <tr>
-                  {config.columns.map(({ label }) => (
-                    <th
-                      key={label}
-                      scope="col"
-                      aria-sort={
-                        sort?.label === label
-                          ? sort.descending
-                            ? "descending"
-                            : "ascending"
-                          : undefined
-                      }
-                    >
-                      <button
-                        aria-label={`Sort this page by ${label}`}
-                        onClick={() =>
-                          setSort({
-                            label,
-                            descending:
-                              sort?.label === label && !sort.descending,
-                          })
-                        }
-                      >
-                        {label}
-                        <span className="sp-sort-mark" aria-hidden="true">
-                          {sort?.label === label
-                            ? sort.descending
-                              ? "↓"
-                              : "↑"
-                            : "↕"}
-                        </span>
-                      </button>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={config.id(row)}>
-                    {config.columns.map(({ label, render }) => (
-                      <td key={label}>{render(row)}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {config.analysis && (
+        <>
+          <div className="sp-analysis-heading">
+            <p>
+              {config.analysis === "sales"
+                ? "Track order activity and recorded financial performance."
+                : "Track Amazon payout expectations, receipts, and reconciliation differences."}
+            </p>
+            <a className="sp-period-select" href={`#${config.workflow}`}>
+              {config.analysis === "sales"
+                ? "Open orders workspace & export ↗"
+                : "Reconcile & export ↗"}
+            </a>
           </div>
-        ))}
-      {(cursors.length > 0 || (read.state === "ready" && read.next)) && (
-        <nav className="sp-page-controls" aria-label="Result pages">
-          <button
-            className="sp-period-select"
-            disabled={!cursors.length}
-            onClick={() => setParams({ filter, cursors: cursors.slice(0, -1) })}
-          >
-            Previous page
-          </button>
-          <span aria-live="polite">Page {cursors.length + 1}</span>
-          <button
-            className="sp-period-select"
-            disabled={read.state !== "ready" || !read.next}
-            onClick={() => {
-              if (read.state === "ready" && read.next)
-                setParams({ filter, cursors: [...cursors, read.next] });
+          <div className="sp-panel sp-analysis-toolbar">{toolbar}</div>
+          {config.analysis === "sales" ? (
+            <SalesAnalysis scope={scope} filter={filter} />
+          ) : (
+            <SettlementAnalysis scope={scope} filter={filter} />
+          )}
+        </>
+      )}
+      <section
+        className={`sp-panel sp-module-panel ${config.analysis ? "sp-analysis-table" : ""}`}
+        aria-label={title}
+      >
+        {config.analysis ? (
+          <h2>
+            {config.analysis === "sales" ? "Orders" : "Settlement history"}
+          </h2>
+        ) : returnsAnalytics ? (
+          <h2>{title} ledger</h2>
+        ) : (
+          toolbar
+        )}
+        {canSearchCollection && (
+          <form
+            className="sp-record-tools"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setCollectionQuery(collectionDraft.trim());
+              setParams({ filter, cursors: [] });
             }}
           >
-            Next page
-          </button>
-        </nav>
+            <label>
+              {config.path === "/records/orders"
+                ? "Search all matching Amazon orders"
+                : "Search the catalog"}
+              <input
+                type="search"
+                maxLength={80}
+                pattern={"[\\p{L}\\p{N} \\-]+"}
+                title="Use letters, numbers, spaces, and hyphens"
+                value={collectionDraft}
+                onChange={(event) => setCollectionDraft(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="sp-period-select">
+              Search collection
+            </button>
+          </form>
+        )}
+        <ReadState read={read} retry={retry} label={title.toLowerCase()} />
+        {((read.state === "ready" && read.data.length > 0) ||
+          config.workflow) && (
+          <div className="sp-record-tools">
+            {read.state === "ready" && read.data.length > 0 && (
+              <>
+                {config.analysis !== "sales" && (
+                  <label>
+                    Search this page
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                    />
+                  </label>
+                )}
+                <span aria-live="polite">
+                  {rows.length} of {read.data.length} records on this page
+                </span>
+              </>
+            )}
+            {config.workflow && !config.analysis && (
+              <a
+                className="sp-period-select sp-record-action"
+                href={`#${config.workflow}`}
+              >
+                Open {config.workflow.toLowerCase()} workspace ↗
+              </a>
+            )}
+            {config.analysis && (
+              <details className="sp-column-picker">
+                <summary>Columns</summary>
+                {config.columns.map(({ label }) => (
+                  <label key={label}>
+                    <input
+                      type="checkbox"
+                      checked={!hidden.includes(label)}
+                      disabled={
+                        !hidden.includes(label) && displayedColumns.length === 1
+                      }
+                      onChange={() =>
+                        setHidden((current) =>
+                          current.includes(label)
+                            ? current.filter((item) => item !== label)
+                            : [...current, label],
+                        )
+                      }
+                    />
+                    {label}
+                  </label>
+                ))}
+              </details>
+            )}
+          </div>
+        )}
+        {read.state === "ready" &&
+          (!rows.length ? (
+            <p className="sp-empty">
+              {query
+                ? "No matches on this page. Clear the search or browse another page."
+                : "No records match these filters."}
+            </p>
+          ) : (
+            <div
+              className="sp-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label={`${title} results`}
+            >
+              <table className="sp-record-table">
+                <thead>
+                  <tr>
+                    {displayedColumns.map(({ label }) => (
+                      <th
+                        key={label}
+                        scope="col"
+                        aria-sort={
+                          sort?.label === label
+                            ? sort.descending
+                              ? "descending"
+                              : "ascending"
+                            : undefined
+                        }
+                      >
+                        <button
+                          aria-label={`Sort this page by ${label}`}
+                          onClick={() =>
+                            setSort({
+                              label,
+                              descending:
+                                sort?.label === label && !sort.descending,
+                            })
+                          }
+                        >
+                          {label}
+                          <span className="sp-sort-mark" aria-hidden="true">
+                            {sort?.label === label
+                              ? sort.descending
+                                ? "↓"
+                                : "↑"
+                              : "↕"}
+                          </span>
+                        </button>
+                      </th>
+                    ))}
+                    {detailTitle && <th scope="col">Details</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={config.id(row)}>
+                      {displayedColumns.map(({ label, render }) => (
+                        <td key={label}>{render(row)}</td>
+                      ))}
+                      {detailTitle && (
+                        <td>
+                          <button
+                            type="button"
+                            className="sp-period-select"
+                            onClick={() => {
+                              setSelected(row);
+                              drawer.current?.showModal();
+                            }}
+                          >
+                            View
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        {(cursors.length > 0 || (read.state === "ready" && read.next)) && (
+          <nav className="sp-page-controls" aria-label="Result pages">
+            <button
+              className="sp-period-select"
+              disabled={!cursors.length}
+              onClick={() =>
+                setParams({ filter, cursors: cursors.slice(0, -1) })
+              }
+            >
+              Previous page
+            </button>
+            <span aria-live="polite">Page {cursors.length + 1}</span>
+            <button
+              className="sp-period-select"
+              disabled={read.state !== "ready" || !read.next}
+              onClick={() => {
+                if (read.state === "ready" && read.next)
+                  setParams({ filter, cursors: [...cursors, read.next] });
+              }}
+            >
+              Next page
+            </button>
+          </nav>
+        )}
+      </section>
+      {detailTitle && (
+        <dialog
+          className="sp-record-drawer"
+          ref={drawer}
+          aria-label={detailTitle}
+        >
+          <header>
+            <h2>{detailTitle}</h2>
+            <button
+              type="button"
+              className="sp-period-select"
+              onClick={() => drawer.current?.close()}
+            >
+              Close
+            </button>
+          </header>
+          {selected !== undefined && (
+            <dl>
+              {config.columns.map(({ label, render }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{render(selected)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <a className="sp-text-link" href={`#${config.workflow}`}>
+            {config.analysis === "sales"
+              ? "Open order workspace ↗"
+              : config.analysis
+                ? "Open reconciliation ↗"
+                : "Open management tools ↗"}
+          </a>
+        </dialog>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -411,56 +614,102 @@ function ProfitLoss({ scope }: { scope: Scope }) {
     ["netProfit", "Net profit"],
   ] as const;
   return (
-    <section className="sp-panel sp-module-panel" aria-label="Profit and loss">
-      <FilterForm filter={filter} onApply={setFilter} dated windowBound />
-      <a className="sp-text-link sp-tool-link" href="#Dashboard">
-        Open dashboard views and exports ↗
-      </a>
+    <section className="sp-analysis-workspace" aria-label="Profit and loss">
+      <div className="sp-analysis-heading">
+        <p>
+          Review recorded earnings, costs, and coverage for the selected period.
+        </p>
+        <a className="sp-period-select" href="#Dashboard">
+          Open dashboard views and exports ↗
+        </a>
+      </div>
+      <div className="sp-panel sp-analysis-toolbar">
+        <FilterForm filter={filter} onApply={setFilter} dated windowBound />
+      </div>
       <ReadState read={read} retry={retry} label="financials" />
       {read.state === "ready" && (
         <>
-          <p className="sp-finance-caption">
-            {completeness(read.data.totals)} · Amazon source coverage unverified
-          </p>
-          <dl className="sp-metric-list">
-            {rows.map(([key, label]) => {
-              const { totals, currency } = read.data;
-              const isPartialCost =
-                key === "cogs" && totals.missingCostLines > 0;
-              const value =
-                isPartialCost && totals.cogs === 0 ? null : totals[key];
-              return (
-                <div key={key}>
-                  <dt>{label}</dt>
-                  <dd
-                    className={
-                      key === "netProfit"
-                        ? value === null || value === 0
-                          ? "sp-fin-neutral"
-                          : value < 0
-                            ? "sp-fin-loss"
-                            : "sp-fin-gain"
-                        : undefined
-                    }
-                  >
-                    {isPartialCost
-                      ? value === null
-                        ? "Unknown"
-                        : `${money(value, currency)} known`
-                      : money(value, currency)}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-          <dl className="sp-metric-list">
-            {read.data.expenseBreakdown.map(({ category, amount: value }) => (
-              <div key={category}>
-                <dt>{category}</dt>
-                <dd>{money(value, read.data.currency)}</dd>
-              </div>
-            ))}
-          </dl>
+          <MetricStrip
+            metrics={[
+              {
+                label: "Net sales",
+                value: money(read.data.totals.netSales, filter.currency),
+              },
+              {
+                label: "Amazon fees",
+                value: money(read.data.totals.amazonFees, filter.currency),
+              },
+              {
+                label: "Operating expenses",
+                value: money(read.data.totals.expenses, filter.currency),
+              },
+              {
+                label: "Financial completeness",
+                value: completeness(read.data.totals),
+                note: "Amazon source coverage unverified",
+              },
+            ]}
+          />
+          <TexturedHistory
+            title="Daily net sales"
+            points={read.data.daily.map((day) => ({
+              date: day.date,
+              value: day.netSales,
+            }))}
+            format={(value) => money(value, filter.currency)}
+          />
+          <div className="sp-analysis-split">
+            <section className="sp-panel sp-analysis-support">
+              <h2>Profit and loss statement</h2>
+              <dl className="sp-statement">
+                {rows.map(([key, label]) => {
+                  const { totals, currency } = read.data;
+                  const isPartialCost =
+                    key === "cogs" && totals.missingCostLines > 0;
+                  const value =
+                    isPartialCost && totals.cogs === 0 ? null : totals[key];
+                  return (
+                    <div key={key}>
+                      <dt>{label}</dt>
+                      <dd
+                        className={
+                          key === "netProfit"
+                            ? value === null || value === 0
+                              ? "sp-fin-neutral"
+                              : value < 0
+                                ? "sp-fin-loss"
+                                : "sp-fin-gain"
+                            : undefined
+                        }
+                      >
+                        {isPartialCost
+                          ? value === null
+                            ? "Unknown"
+                            : `${money(value, currency)} known`
+                          : money(value, currency)}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+            <section className="sp-panel sp-analysis-support">
+              <h2>Operating expense categories</h2>
+              {!read.data.expenseBreakdown.length && (
+                <p>No recorded operating expenses in this period.</p>
+              )}
+              <dl className="sp-statement">
+                {read.data.expenseBreakdown.map(
+                  ({ category, amount: value }) => (
+                    <div key={category}>
+                      <dt>{category}</dt>
+                      <dd>{money(value, read.data.currency)}</dd>
+                    </div>
+                  ),
+                )}
+              </dl>
+            </section>
+          </div>
         </>
       )}
     </section>
@@ -493,6 +742,7 @@ function ReturnsActivity({ scope }: { scope: Scope }) {
       </div>
       <RecordTable
         key={view}
+        returnsAnalytics
         scope={scope}
         title={view === "refunds" ? "Refunds" : "Reimbursements"}
         config={ledger(view, "Returns")}
@@ -535,6 +785,7 @@ export default function ScopedModule({
           scope={scope}
           config={columnsFor("orders", {
             dated: true,
+            analysis: "sales",
             workflow: "Orders",
             id: (row) => JSON.stringify([row.marketplace, row.id]),
             columns: [
@@ -556,6 +807,7 @@ export default function ScopedModule({
           scope={scope}
           config={columnsFor("products", {
             workflow: "Products",
+            inspection: "Product details",
             columns: [...productColumns, amount("price", "Price")],
           })}
         />
@@ -569,6 +821,7 @@ export default function ScopedModule({
           scope={scope}
           config={columnsFor("inventory", {
             workflow: "Inventory",
+            inspection: "Inventory details",
             columns: [
               ...productColumns,
               {
@@ -657,14 +910,27 @@ export default function ScopedModule({
           scope={scope}
           config={columnsFor("settlements", {
             dated: true,
+            analysis: "settlements",
             workflow: "Cashflow",
             columns: [
               field("reference", "Reference"),
-              field("expectedDate", "Expected date"),
               amount("expectedAmount", "Expected payout"),
-              field("receivedDate", "Received date"),
               amount("receivedAmount", "Received payout"),
+              {
+                label: "Difference",
+                render: (row) =>
+                  money(
+                    row.receivedAmount === undefined
+                      ? null
+                      : row.receivedAmount - row.expectedAmount,
+                    row.currency,
+                  ),
+              },
               field("status", "Status"),
+              field("expectedDate", "Expected date"),
+              field("receivedDate", "Received date"),
+              field("periodStart", "Period start"),
+              field("periodEnd", "Period end"),
             ],
           })}
         />

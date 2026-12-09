@@ -50,6 +50,13 @@ const recordsQuery = z
     ...dimensions,
     start: z.iso.date().optional(),
     end: z.iso.date().optional(),
+    q: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[\p{L}\p{N} -]+$/u)
+      .optional(),
   })
   .refine((q) => !q.start || !q.end || q.start <= q.end);
 const financeFields = {
@@ -217,6 +224,7 @@ async function collectionPage(
     input.currency,
     input.start,
     input.end,
+    ...(input.q ? [input.q] : []),
   ]);
   let query = id.client
     .from(collection.table)
@@ -232,6 +240,21 @@ async function collectionPage(
     if (input.end) query = query.lte(collection.date, input.end);
   }
   if ("kind" in collection) query = query.eq("kind", collection.kind);
+  if (input.q) {
+    if (collection === collections.orders)
+      query = query.ilike("data->>amazonOrderId", `%${input.q}%`);
+    else if (collection === collections.products)
+      query = query.or(
+        ["name", "sku", "asin"]
+          .map((key) => `data->>${key}.ilike.*${input.q}*`)
+          .join(","),
+      );
+    else
+      throw Object.assign(
+        new Error("This collection does not support search"),
+        { status: 400 },
+      );
+  }
   for (const key of collection.keys) query = query.order(key);
   if (input.cursor)
     query = query.or(recordCursorFilter(input.cursor, scope, collection.keys));
@@ -311,6 +334,101 @@ function financialMetrics(
 }
 
 export const frontendReadRouter = Router();
+frontendReadRouter.get("/settlements/summary", async (req, res) => {
+  const input = z
+    .strictObject(financeFields)
+    .refine(boundedWindow)
+    .parse(req.query);
+  const summary: import("../src/domain/frontend-contract").SettlementSummary = {
+    expected: 0,
+    received: 0,
+    outstanding: 0,
+    discrepancies: 0,
+    unverifiedReceipts: 0,
+    pending: 0,
+    settled: 0,
+    upcoming: [],
+    timeline: [],
+  };
+  const days = new Map<
+    string,
+    { date: string; expected: number; received: number; unverified: boolean }
+  >();
+  let cursor: string | undefined;
+  let count = 0;
+  do {
+    const { page, nextCursor } = await collectionPage(
+      identity(res),
+      collections.settlements,
+      { ...input, limit: 100, cursor },
+      "settlement-summary",
+    );
+    count += page.length;
+    if (count > 10000)
+      throw Object.assign(
+        new Error("Settlement range exceeds the supported limit"),
+        { status: 413 },
+      );
+    for (const entry of page) {
+      const row = parseStored(settlementRecord, entry.data);
+      const day = days.get(row.expectedDate) ?? {
+        date: row.expectedDate,
+        expected: 0,
+        received: 0,
+        unverified: false,
+      };
+      day.expected += row.expectedAmount;
+      summary.expected += row.expectedAmount;
+      if (row.status === "Pending") {
+        summary.pending++;
+        summary.outstanding += row.expectedAmount;
+        if (row.expectedDate >= new Date().toISOString().slice(0, 10))
+          summary.upcoming.push({
+            reference: row.reference,
+            expectedDate: row.expectedDate,
+            expectedAmount: row.expectedAmount,
+          });
+      } else {
+        summary.settled++;
+        if (row.receivedAmount === undefined) {
+          summary.unverifiedReceipts++;
+          day.unverified = true;
+        } else {
+          summary.received += row.receivedAmount;
+          day.received += row.receivedAmount;
+          if (row.receivedAmount !== row.expectedAmount)
+            summary.discrepancies++;
+        }
+      }
+      if (
+        [
+          summary.expected,
+          summary.received,
+          summary.outstanding,
+          day.expected,
+          day.received,
+        ].some((value) => !Number.isSafeInteger(value))
+      )
+        throw new Error("Settlement totals exceed the supported amount range");
+      days.set(day.date, day);
+    }
+    cursor = nextCursor ?? undefined;
+  } while (cursor);
+  summary.upcoming.sort(
+    (a, b) =>
+      a.expectedDate.localeCompare(b.expectedDate) ||
+      a.reference.localeCompare(b.reference),
+  );
+  summary.upcoming = summary.upcoming.slice(0, 3);
+  summary.timeline = [...days.values()]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(({ date, expected, received, unverified }) => ({
+      date,
+      expected,
+      received: unverified ? null : received,
+    }));
+  return send(res, summary);
+});
 frontendReadRouter.get("/bootstrap", (req, res) => {
   noQuery.parse(req.query);
   const id = identity(res);

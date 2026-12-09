@@ -89,3 +89,9 @@ Original editing, reporting/export and approval workflows continue through the e
 Financial activity groups Refunds and Reimbursements under Returns & refunds. Each view uses its own scoped ledger collection and filters. The existing Returns workspace remains available from the contextual action for reconciliation.
 
 Collection search and header sorting apply to the downloaded cursor page. The API supplies the full collection filters and canonical cursor ordering. Sorting or searching the visible rows leaves the server cursor unchanged.
+
+## Secondary reconstruction APIs
+
+- `GET /records/orders?q=…` searches Amazon order identifiers across the filtered collection. `GET /records/products?q=…` searches product name, SKU and ASIN. The optional search value allows letters, numbers, spaces and hyphens, up to 80 characters. Cursors are bound to the search value, tenant and other filters. Column-header sorting is still page-local.
+- `GET /settlements/summary?start=…&end=…&currency=…&marketplace=…` aggregates matching settlements in bounded server-side cursor batches, using expected date for filters and chart grouping. It reports known receipt amounts, expected and outstanding payouts, pending and received counts, discrepancy count, and missing receipt count. Dates with unverified receipts have a null received chart value. A window over 10,000 rows returns the existing range error.
+- Bulk Operations uses the existing authorized Bulk Jobs APIs after lightweight workspace bootstrap. The temporary preview uses an isolated synthetic adapter. Existing Orders export and Cashflow reconciliation remain available through the original workflows.

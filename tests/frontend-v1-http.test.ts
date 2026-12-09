@@ -124,6 +124,29 @@ beforeAll(async () => {
           prefer: new Headers(init?.headers).get("prefer"),
         });
         expect(query.get("tenant_id")).toBe("eq." + tenant);
+        if (resource === "settlements") {
+          const rows = Array.from({ length: 101 }, (_, index) => {
+            const id = `settlement-${String(index).padStart(3, "0")}`;
+            return {
+              id,
+              data: {
+                id,
+                reference: id,
+                marketplace: "IN",
+                currency: "INR",
+                periodStart: "2026-11-01",
+                periodEnd: "2026-11-14",
+                expectedDate: "2026-11-20",
+                expectedAmount: 5000,
+                status: index === 100 ? "Pending" : "Received",
+                ...(index < 99
+                  ? { receivedAmount: index === 0 ? 4900 : 5000 }
+                  : {}),
+              },
+            };
+          });
+          return Response.json(query.has("or") ? rows.slice(100) : rows);
+        }
         if (resource === "orders") {
           const rows = query.has("or")
             ? syntheticOrders.slice(1)
@@ -222,6 +245,33 @@ function read(path: string, workspace: string | null = tenant) {
     headers: workspace ? { "x-test-verified-tenant": workspace } : undefined,
   });
 }
+
+it("summarizes all scoped settlements across cursor boundaries and counts missing receipts separately", async () => {
+  const response = await read(
+    "/settlements/summary?start=2026-11-01&end=2026-11-30&currency=INR&marketplace=IN",
+  );
+  expect(response.status).toBe(200);
+  expect((await response.json()).data).toMatchObject({
+    expected: 505000,
+    received: 494900,
+    outstanding: 5000,
+    discrepancies: 1,
+    unverifiedReceipts: 1,
+    pending: 1,
+    settled: 100,
+    timeline: [{ date: "2026-11-20", expected: 505000, received: null }],
+  });
+  expect(seen).toHaveLength(2);
+  expect(seen[1].query.get("or")).toContain("settlement-099");
+  expect(seen[0].query.get("data->>currency")).toBe("eq.INR");
+});
+
+it("applies identifier search before the order cursor and rejects unsupported filter syntax", async () => {
+  const response = await read("/records/orders?q=ORDER-123&limit=1");
+  expect(response.status).toBe(200);
+  expect(seen[0].query.get("data->>amazonOrderId")).toBe("ilike.%ORDER-123%");
+  expect((await read("/records/orders?q=a%2Cb")).status).toBe(400);
+});
 
 it("returns a lean authenticated startup contract without fetching workspace data", async () => {
   const response = await read("/bootstrap");

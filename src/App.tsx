@@ -322,7 +322,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
               ) : page === "Bulk Jobs" ? (
                 <BulkListings />
               ) : (
-                <Listings page={page} />
+                <Listings page={page} embedded={embedded} />
               )}
             </Suspense>
           ) : workspace.mode === "live" && (busy || !periodLoaded) ? (

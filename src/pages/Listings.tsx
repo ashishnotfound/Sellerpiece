@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { request, config as appConfig } from "../api";
 import { useWorkspace } from "../context";
+import type { FrontendRecordMap } from "../domain/frontend-contract";
+import { useRead, type Scope } from "../ui/frontend";
 import type {
   ListingData,
   ListingDraft,
@@ -121,9 +123,63 @@ function JsonField({
     </label>
   );
 }
-export function Listings({ page }: { page: string }) {
-  const { workspace } = useWorkspace(),
-    readOnlyDemo = workspace.mode === "fixture" && appConfig.mode === "live";
+type CatalogObservation = Pick<
+  FrontendRecordMap["inventory"],
+  "id" | "sku" | "asin" | "name" | "amazonObservedAt" | "amazonMissing"
+>;
+
+export function Listings({
+  page,
+  embedded = false,
+}: {
+  page: string;
+  embedded?: boolean;
+}) {
+  const { workspace } = useWorkspace();
+  return (
+    <ListingWorkspace
+      page={page}
+      embedded={embedded}
+      observations={workspace.products}
+      readOnlyDemo={workspace.mode === "fixture" && appConfig.mode === "live"}
+    />
+  );
+}
+
+export function ScopedListings({
+  page,
+  scope,
+}: {
+  page: string;
+  scope: Scope;
+}) {
+  const { read } = useRead<FrontendRecordMap["inventory"][]>(
+    page === "Listing Manager" ? "/records/inventory?limit=12" : null,
+    scope,
+  );
+  return (
+    <div className="sp-embedded-app sp-bulk-operations">
+      <ListingWorkspace
+        page={page}
+        embedded
+        readOnlyDemo={false}
+        observations={read.state === "ready" ? read.data : []}
+      />
+    </div>
+  );
+}
+
+function ListingWorkspace({
+  page,
+  embedded,
+  readOnlyDemo,
+  observations,
+}: {
+  page: string;
+  embedded: boolean;
+  readOnlyDemo: boolean;
+  observations: CatalogObservation[];
+}) {
   const [settings, setSettings] = useState<Settings | null>(null),
     [items, setItems] = useState<ListingDraft[]>([]),
     [total, setTotal] = useState(0),
@@ -422,44 +478,55 @@ export function Listings({ page }: { page: string }) {
     );
   return (
     <section className="listing-shell" aria-label="Listing workspace">
-      {workspace.products.some((p) => p.amazonObservedAt) && (
+      {observations.some((p) => p.amazonObservedAt) && (
         <section className="panel" aria-label="Imported Amazon catalog">
           <h2>Imported Amazon listings · read-only</h2>
           <p>
             These observations are separate from editable listing drafts.
             Publishing remains disabled.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>ASIN</th>
-                <th>Title</th>
-                <th>Observed</th>
-                <th>Missing data</th>
-              </tr>
-            </thead>
-            <tbody>
-              {workspace.products
-                .filter((p) => p.amazonObservedAt)
-                .slice(0, 100)
-                .map((p) => (
-                  <tr key={p.id}>
-                    <td>{p.sku}</td>
-                    <td>{p.asin}</td>
-                    <td>{p.name}</td>
-                    <td>{new Date(p.amazonObservedAt!).toLocaleString()}</td>
-                    <td>
-                      {p.amazonMissing?.join(", ") ||
-                        "Review source completeness"}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+          <div
+            className="listing-table-wrap"
+            tabIndex={0}
+            aria-label="Imported catalog observations"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>ASIN</th>
+                  <th>Title</th>
+                  <th>Observed</th>
+                  <th>Missing data</th>
+                </tr>
+              </thead>
+              <tbody>
+                {observations
+                  .filter((p) => p.amazonObservedAt)
+                  .slice(0, 100)
+                  .map((p) => (
+                    <tr key={p.id}>
+                      <td>{p.sku}</td>
+                      <td>{p.asin}</td>
+                      <td>{p.name}</td>
+                      <td>{new Date(p.amazonObservedAt!).toLocaleString()}</td>
+                      <td>
+                        {p.amazonMissing?.join(", ") ||
+                          "Review source completeness"}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
           <p>
-            Showing up to 100 observations; use Products for the complete loaded
-            catalog.
+            {embedded ? (
+              <a className="sp-text-link" href="#Stock">
+                View paginated stock observations ↗
+              </a>
+            ) : (
+              "Showing up to 100 observations; use Products for the complete loaded catalog."
+            )}
           </p>
         </section>
       )}
@@ -681,7 +748,11 @@ export function Listings({ page }: { page: string }) {
           </div>
         </div>
       ) : (
-        <form ref={form} onSubmit={save}>
+        <form
+          ref={form}
+          onSubmit={save}
+          className={embedded ? "sp-listing-workspace" : undefined}
+        >
           <div className="listing-actions">
             <button
               className="button"
@@ -1346,6 +1417,50 @@ export function Listings({ page }: { page: string }) {
               </div>
             )}
           </fieldset>
+          {embedded && (
+            <aside
+              className="sp-panel sp-analysis-support sp-listing-preview"
+              aria-label="Draft preview"
+            >
+              <h2>Draft preview</h2>
+              <p className="sp-draft-title">{data.name || "Unnamed draft"}</p>
+              <span className="sp-job-status">
+                {saved ? `Saved revision ${saved.revision}` : "Unsaved draft"}
+              </span>
+              <dl className="sp-statement">
+                <div>
+                  <dt>Marketplace</dt>
+                  <dd>
+                    {data.marketplace === "IN" ? "Amazon India" : "Amazon US"}
+                  </dd>
+                </div>
+                {data.sku && (
+                  <div>
+                    <dt>SKU</dt>
+                    <dd>{data.sku}</dd>
+                  </div>
+                )}
+                {data.asin && (
+                  <div>
+                    <dt>ASIN</dt>
+                    <dd>{data.asin}</dd>
+                  </div>
+                )}
+                {data.productType && (
+                  <div>
+                    <dt>Product type</dt>
+                    <dd>{data.productType}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Image references</dt>
+                  <dd>
+                    {(data.imageAssets?.length ?? 0) + data.images.length}
+                  </dd>
+                </div>
+              </dl>
+            </aside>
+          )}
           {saved && (
             <div className="listing-actions">
               <button

@@ -743,3 +743,331 @@
     white-space: nowrap;
   }
 }
+.sp-analysis-workspace {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 16px 16px;
+}
+.sp-analysis-workspace .sp-module-panel {
+  margin: 0;
+}
+.sp-analysis-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-analysis-heading p,
+.sp-analysis-plot header p,
+.sp-analysis-support p {
+  color: #b2b3bf;
+  line-height: 1.4;
+}
+.sp-analysis-toolbar,
+.sp-analysis-status {
+  padding: 12px 16px;
+}
+.sp-analysis-metrics {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.sp-analysis-metrics > div {
+  padding: 13px 16px;
+  min-height: 88px;
+  min-width: 0;
+}
+.sp-analysis-metrics dt,
+.sp-metric-note {
+  color: #b7b7c1;
+  font-size: 12px;
+}
+.sp-analysis-metrics dd {
+  margin: 7px 0 0;
+}
+.sp-analysis-metrics dd:first-of-type {
+  color: #f6f7fa;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sp-analysis-split {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 14px;
+}
+.sp-analysis-plot,
+.sp-analysis-support {
+  padding: 16px;
+}
+.sp-analysis-plot header {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  justify-content: space-between;
+}
+.sp-analysis-plot header p {
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.sp-plot-control {
+  font-size: 12px;
+}
+.sp-analysis-chart {
+  overflow-x: auto;
+  min-width: 0;
+  padding: 10px 4px 0;
+}
+.sp-analysis-bars {
+  display: grid;
+  height: 170px;
+  gap: 4px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 32px,
+    #ffffff0c 32px 33px
+  );
+}
+.sp-analysis-bars .sp-bar {
+  min-width: 0;
+  width: 62%;
+  bottom: 29px;
+  border-radius: 5px 5px 2px 2px;
+}
+.sp-analysis-bars .sp-loss-bar {
+  border-color: #b76e76;
+  background: repeating-linear-gradient(
+    135deg,
+    #ba646b26 0px 2px,
+    #492929 2px 6px
+  );
+}
+.sp-analysis-bars .sp-comparison-bar {
+  position: absolute;
+  bottom: 29px;
+  width: 84%;
+  max-height: calc(100% - 35px);
+  border: 1px solid #8590a7;
+  background: #5567812c;
+  border-radius: 5px 5px 2px 2px;
+}
+.sp-axis-date {
+  position: absolute;
+  bottom: 5px;
+  white-space: nowrap;
+  font-size: 10px;
+  color: #babbc4;
+}
+.sp-analysis-support ul {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.sp-analysis-support li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0;
+  border-block-start: 1px solid #303039;
+  font-variant-numeric: tabular-nums;
+}
+.sp-analysis-support :is(p, small) {
+  display: block;
+  margin-top: 6px;
+}
+.sp-analysis-table {
+  font-variant-numeric: tabular-nums;
+}
+.sp-column-picker {
+  min-width: 85px;
+}
+.sp-column-picker summary {
+  cursor: pointer;
+}
+.sp-column-picker label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 12px;
+}
+.sp-record-drawer {
+  margin: 0 0 0 auto;
+  height: 100%;
+  max-height: 100%;
+  max-width: min(95vw, 440px);
+  width: 100%;
+  padding: 24px;
+  background: #151517;
+  border: 1px solid #35353f;
+  color: #f4f4f5;
+}
+.sp-record-drawer::backdrop {
+  background: #0009;
+}
+.sp-record-drawer header,
+.sp-record-drawer dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+.sp-record-drawer dl div {
+  border-bottom: 1px solid #303038;
+}
+.sp-record-drawer dt {
+  color: #b4b5c1;
+}
+.sp-record-drawer dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.sp-bulk-operations {
+  padding: 0 16px 20px;
+}
+.sp-bulk-operations .listing-shell {
+  width: 100%;
+}
+.sp-bulk-operations .sp-analysis-metrics {
+  margin-bottom: 14px;
+}
+.sp-bulk-import-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.sp-bulk-import-grid .bulk-import {
+  margin: 0;
+}
+.sp-bulk-import-grid .bulk-controls {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.sp-file-drop {
+  grid-column: 1/-1;
+  text-align: center;
+  border: 1px dashed #526883;
+  border-radius: 14px;
+  padding: 20px 12px;
+  background: #1a202a;
+  overflow-wrap: anywhere;
+}
+.sp-file-drop p {
+  margin-top: 6px;
+}
+.sp-bulk-steps {
+  padding-left: 22px;
+  margin: 8px 0 0;
+}
+.sp-bulk-steps li {
+  padding: 7px 0;
+}
+.sp-bulk-steps small {
+  display: block;
+}
+.sp-bulk-operations progress {
+  display: block;
+  width: 90px;
+  height: 7px;
+  accent-color: #83aff6;
+}
+@media (max-width: 767px) {
+  .sp-analysis-workspace {
+    margin-inline: 9px;
+  }
+  .sp-analysis-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-analysis-split,
+  .sp-bulk-import-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-analysis-bars {
+    height: 150px;
+  }
+  .sp-bulk-operations {
+    padding-inline: 9px;
+  }
+}
+.sp-statement {
+  margin: 10px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.sp-statement > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #303039;
+}
+.sp-statement dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.sp-job-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #242732;
+  color: #d7def0;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.sp-job-completed {
+  background: #18332a;
+  color: #a2e3c1;
+}
+.sp-job-failed,
+.sp-job-requires_reconciliation,
+.sp-job-partially_completed {
+  background: #382729;
+  color: #ffb7b6;
+}
+.sp-job-processing,
+.sp-job-queued {
+  background: #20314d;
+  color: #bad4ff;
+}
+.sp-listing-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 14px;
+  align-items: start;
+}
+.sp-listing-workspace > * {
+  min-width: 0;
+}
+.sp-listing-preview {
+  position: sticky;
+  top: 12px;
+}
+.sp-listing-preview .sp-draft-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #f6f6f8;
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .sp-listing-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-listing-preview {
+    position: static;
+  }
+}
+.sp-listing-workspace > :not(.listing-fieldset, .sp-listing-preview) {
+  grid-column: 1/-1;
+}
+@media (min-width: 1280px) {
+  .sp-main-content:has(.sp-analysis-workspace, .sp-bulk-operations) {
+    overflow: auto;
+  }
+}
