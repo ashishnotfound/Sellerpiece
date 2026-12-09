@@ -41,3 +41,11 @@ The [UI integration progress report](UI_INTEGRATION_PROGRESS.md) records the com
 Before rollout, qualify an approved Preview workspace with signed-in tenant isolation and owner-backed Amazon source reconciliation. Verify the managed query plans and the already documented FIN-01 and listing-media deployment prerequisites. High-volume financial aggregation still has explicit record bounds. Existing editing and export tools still use the legacy workspace provider after navigation. Protected and approval-gated paths must retain their current operational controls.
 
 The qualified UI implementation is `ab393844b260d02d56dbaf13dc0705b860a4e7f5`. The complete browser suite passed 87 tests, including the six new integration cases. The complete serial Vitest suite passed 608 tests in 91 files. TypeScript, ESLint, and the production and serverless builds passed. The prototype comparison includes all six requested widths. Live Preview approval and reconciliation remain open.
+
+## Interaction Studio local candidate
+
+The interaction branch `codex/interaction-studio` builds on the preserved secondary reconstruction commit `558c9092ba74c26b5e893b35de2104f7916934d5`. The latest application source is `653b1f3212f178b489676a8e5b5d696010a579b4`. The approved first Overview viewport, lightweight startup and versioned frontend reads remain the basis of this candidate. Browser-local Appearance and dashboard preferences are scoped to the signed-in actor and selected workspace.
+
+The [Interaction Studio report](INTERACTION_STUDIO_PROGRESS.md) records implementation commits, test evidence, screenshots and the finance aggregation investigation. The full serial unit and integration run passed 614 tests and the final Playwright suite passed 96 tests. TypeScript, ESLint, Vite production and serverless builds passed. The local synthetic startup check recorded seven scoped reads, 20,024 JSON bytes and zero legacy workspace reads. Reports and Settings still use legacy workspace reads when opened.
+
+Release work remains for high-volume finance, completion of the operational page reconstruction, managed deployment qualification and the existing owner-side reconciliation gates. All work in this phase is local.
