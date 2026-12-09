@@ -60,7 +60,7 @@
   color: var(--sp-ink, #263347);
 }
 
-.sp-settings-content .accuracy p {
+.sp-settings-workspace .sp-settings-content :is(.accuracy p, .panel-note) {
   color: var(--sp-caption, #4c586c);
   font-size: 0.85rem;
   line-height: 1.55;
