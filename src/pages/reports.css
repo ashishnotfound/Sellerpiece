@@ -1,0 +1,151 @@
+.sp-reports-workspace {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: start;
+}
+
+.sp-reports-workspace > :is(.panel, .sp-report-shortcuts) {
+  min-width: 0;
+}
+
+.sp-reports-workspace .panel {
+  padding: 20px;
+  border: 1px solid var(--sp-edge, var(--border));
+  border-radius: 16px;
+  background: var(--sp-panel, white);
+  color: var(--sp-ink, inherit);
+}
+
+.sp-report-heading {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.sp-reports-workspace h2 {
+  font-size: 1rem;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.sp-report-heading p,
+.sp-report-export p,
+.sp-report-preview,
+.sp-report-note,
+.sp-report-empty {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--sp-caption, #4c586c);
+  margin: 6px 0 0;
+}
+
+.sp-report-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sp-report-fields label,
+.sp-report-library .sp-report-heading label {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+}
+
+.sp-reports-workspace :is(select, input[type="search"]) {
+  width: 100%;
+  min-height: 36px;
+  border-color: var(--sp-edge, var(--border));
+  border-radius: 8px;
+  background: var(--sp-raised, white);
+  color: var(--sp-ink, inherit);
+}
+
+.sp-report-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 8px 14px;
+  min-width: 0;
+  margin: 18px 0 14px;
+  padding: 12px;
+  border: 1px solid var(--sp-edge, var(--border));
+  border-radius: 10px;
+}
+
+.sp-report-metrics legend {
+  padding-inline: 5px;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.sp-report-metrics label {
+  margin: 0;
+  min-width: 0;
+  white-space: normal;
+  color: var(--sp-ink, #263347);
+}
+
+.sp-report-metrics input {
+  flex: none;
+}
+
+.sp-report-builder .actions {
+  margin-block: 12px 8px;
+  flex-wrap: wrap;
+}
+
+.sp-report-library .table-scroll {
+  border: 1px solid var(--sp-edge, var(--border));
+  border-radius: 10px;
+}
+
+.sp-report-library .sp-report-empty {
+  border: 1px dashed var(--sp-edge, var(--border));
+  border-radius: 10px;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.sp-report-shortcuts {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sp-reports-workspace .sp-report-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.sp-report-export > div {
+  flex: 1 1 165px;
+}
+
+.sp-report-export h3 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 1100px) {
+  .sp-reports-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-report-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sp-reports-workspace .panel {
+    padding: 14px;
+  }
+}

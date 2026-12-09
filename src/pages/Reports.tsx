@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Download, FileSpreadsheet, Save, Trash2 } from "lucide-react";
 import { useWorkspace } from "../context";
 import { buildReport, reportKinds, reportMetrics } from "../domain/reports";
 import type { ReportKind, SavedReport } from "../domain/types";
 import { exportCsv, Modal, DataTable } from "../components/Shared";
 import { request } from "../api";
+import "./reports.css";
 
 export function Reports() {
   const { workspace, filter, setFilter, save, busy, setNotice } =
@@ -14,7 +15,15 @@ export function Reports() {
   const [format, setFormat] = useState("CSV");
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const report = buildReport(workspace, filter, kind, metrics);
+  const [search, setSearch] = useState("");
+  const report = useMemo(
+    () => buildReport(workspace, filter, kind, metrics),
+    [workspace, filter, kind, metrics],
+  );
+  const savedReports = workspace.savedReports ?? [];
+  const matchingReports = savedReports.filter(({ name }) =>
+    name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  );
   async function download(type = kind) {
     setExporting(true);
     try {
@@ -24,7 +33,8 @@ export function Reports() {
           { kind: type, filter },
           "POST",
         );
-      const data = buildReport(workspace, filter, type, metrics);
+      const data =
+        type === kind ? report : buildReport(workspace, filter, type, metrics);
       const name =
         type === "products"
           ? "custom-product-report"
@@ -67,45 +77,47 @@ export function Reports() {
     setNotice("Saved report filters loaded.");
   }
   return (
-    <section className="panel reports">
-      <div className="panel-heading">
-        <h2>Reports & exports</h2>
-        <label>
-          File format
-          <select
-            aria-label="Report format"
-            value={format}
-            onChange={(e) => setFormat(e.target.value)}
-          >
-            {["CSV", "XLSX", "PDF"].map((f) => (
-              <option key={f}>{f}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p className="panel-note">
-        Exports are generated from your workspace records. Monetary values use
-        major currency units unless labeled otherwise. Excel and PDF include
-        filter and source context. Saved reports preserve filters and columns;
-        they do not freeze source data.
-      </p>
-      <div className="report-options">
-        <h3>Custom report</h3>
-        <label>
-          Report type
-          <select
-            value={kind}
-            onChange={(e) => setKind(e.target.value as ReportKind)}
-          >
-            {reportKinds.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </label>
+    <div className="sp-reports-workspace">
+      <section
+        className="panel sp-report-builder"
+        aria-labelledby="report-builder-heading"
+      >
+        <header className="sp-report-heading">
+          <div>
+            <h2 id="report-builder-heading">Reports &amp; exports</h2>
+            <p>Configure a report for the current workspace filters.</p>
+          </div>
+        </header>
+        <div className="sp-report-fields">
+          <label>
+            Report type
+            <select
+              value={kind}
+              onChange={(e) => setKind(e.target.value as ReportKind)}
+            >
+              {reportKinds.map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            File format
+            <select
+              aria-label="Report format"
+              value={format}
+              onChange={(e) => setFormat(e.target.value)}
+            >
+              {["CSV", "XLSX", "PDF"].map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+        </div>
         {kind === "products" && (
-          <div className="metric-selection">
+          <fieldset className="sp-report-metrics">
+            <legend>Product report columns</legend>
             {reportMetrics.map((m) => (
               <label key={m.key} className="check">
                 <input
@@ -122,9 +134,9 @@ export function Reports() {
                 {m.label}
               </label>
             ))}
-          </div>
+          </fieldset>
         )}
-        <p className="hint">
+        <p className="sp-report-preview">
           {report.scope} {report.rows.length.toLocaleString()} rows.{" "}
           {workspace.mode === "fixture"
             ? "Explicit test fixtures."
@@ -148,78 +160,118 @@ export function Reports() {
             Save report
           </button>
         </div>
-      </div>
-      <div className="report-options">
-        <h3>Saved reports</h3>
-        <DataTable
-          rows={workspace.savedReports ?? []}
-          rowKey={(r) => r.id}
-          columns={[
-            {
-              key: "name",
-              label: "Report",
-              value: (r) => r.name,
-              render: (r) => (
-                <button className="row-link" onClick={() => load(r)}>
-                  {r.name}
-                </button>
-              ),
-            },
-            {
-              key: "type",
-              label: "Type",
-              render: (r) => reportKinds.find((k) => k.key === r.kind)?.label,
-            },
-            {
-              key: "period",
-              label: "Saved period",
-              render: (r) => `${r.filter.start} – ${r.filter.end}`,
-            },
-            {
-              key: "currency",
-              label: "Currency",
-              render: (r) => r.filter.currency,
-            },
-            {
-              key: "actions",
-              label: "Actions",
-              render: (r) => (
-                <button
-                  className="icon-button"
-                  aria-label={`Remove report ${r.name}`}
-                  disabled={busy}
-                  onClick={() =>
-                    save(`saved-reports/${r.id}`, undefined, "DELETE")
-                  }
-                >
-                  <Trash2 size={14} />
-                </button>
-              ),
-            },
-          ]}
-        />
-      </div>
-      {(["daily", "ledger"] as const).map((type) => (
-        <div key={type} className="report-row">
-          <FileSpreadsheet size={24} />
+        <p className="sp-report-note">
+          Amounts use major currency units unless labeled otherwise. Excel and
+          PDF include the filters and data sources.
+        </p>
+      </section>
+      <section
+        className="panel sp-report-library"
+        aria-labelledby="saved-reports-heading"
+      >
+        <header className="sp-report-heading">
           <div>
-            <h3>{reportKinds.find((r) => r.key === type)?.label}</h3>
+            <h2 id="saved-reports-heading">Saved reports</h2>
             <p>
-              {type === "daily"
-                ? "Daily sales, profit, ad spend and units."
-                : "Event-level records for reconciliation and review."}
+              Reopen saved filters and columns with the latest workspace data.
             </p>
           </div>
-          <button
-            className="button"
-            disabled={exporting}
-            onClick={() => download(type)}
-          >
-            <Download size={14} />
-            Download {format}
-          </button>
-        </div>
-      ))}
+          {!!savedReports.length && (
+            <label>
+              Search saved reports
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+          )}
+        </header>
+        {matchingReports.length ? (
+          <DataTable
+            key={search.trim().toLocaleLowerCase()}
+            rows={matchingReports}
+            rowKey={(r) => r.id}
+            ariaLabel="Saved reports table"
+            columns={[
+              {
+                key: "name",
+                label: "Report",
+                value: (r) => r.name,
+                render: (r) => (
+                  <button className="row-link" onClick={() => load(r)}>
+                    {r.name}
+                  </button>
+                ),
+              },
+              {
+                key: "type",
+                label: "Type",
+                value: (r) =>
+                  reportKinds.find((k) => k.key === r.kind)?.label ?? r.kind,
+                render: (r) => reportKinds.find((k) => k.key === r.kind)?.label,
+              },
+              {
+                key: "period",
+                label: "Saved period",
+                value: (r) => r.filter.start,
+                render: (r) => `${r.filter.start} – ${r.filter.end}`,
+              },
+              {
+                key: "currency",
+                label: "Currency",
+                value: (r) => r.filter.currency,
+                render: (r) => r.filter.currency,
+              },
+              {
+                key: "actions",
+                label: "Actions",
+                render: (r) => (
+                  <button
+                    className="icon-button"
+                    aria-label={`Remove report ${r.name}`}
+                    disabled={busy}
+                    onClick={() =>
+                      save(`saved-reports/${r.id}`, undefined, "DELETE")
+                    }
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                ),
+              },
+            ]}
+          />
+        ) : (
+          <p className="sp-report-empty" role="status">
+            {search.trim()
+              ? "No saved reports match your search."
+              : "Save a report to reuse its configuration here."}
+          </p>
+        )}
+      </section>
+      <section className="sp-report-shortcuts" aria-label="Quick exports">
+        {(["daily", "ledger"] as const).map((type) => (
+          <div key={type} className="panel sp-report-export">
+            <FileSpreadsheet size={21} aria-hidden="true" />
+            <div>
+              <h3>{reportKinds.find((r) => r.key === type)?.label}</h3>
+              <p>
+                {type === "daily"
+                  ? "Daily sales, profit, ad spend and units."
+                  : "Event-level records for reconciliation and review."}
+              </p>
+            </div>
+            <button
+              className="button"
+              disabled={exporting}
+              onClick={() => download(type)}
+            >
+              <Download size={14} />
+              Download {format}
+            </button>
+          </div>
+        ))}
+      </section>
       {saving && (
         <Modal
           title="Save report configuration"
@@ -254,6 +306,6 @@ export function Reports() {
           </form>
         </Modal>
       )}
-    </section>
+    </div>
   );
 }

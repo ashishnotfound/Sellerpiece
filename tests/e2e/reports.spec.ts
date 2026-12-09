@@ -9,6 +9,15 @@ test("saved report persistence, filter loading and real Excel/PDF downloads", as
   await page.getByLabel("Report name").fill("E2E monthly profit");
   await page.getByRole("button", { name: "Save configuration" }).click();
   await page.reload();
+  const search = page.getByRole("searchbox", { name: "Search saved reports" });
+  await search.fill("another workspace");
+  await expect(
+    page.getByText("No saved reports match your search."),
+  ).toBeVisible();
+  await search.fill("MONTHLY");
+  await expect(
+    page.getByRole("region", { name: "Saved reports table" }),
+  ).toBeVisible();
   await page.getByLabel("Report type").selectOption("orders");
   await page
     .getByRole("button", { name: "E2E monthly profit", exact: true })
