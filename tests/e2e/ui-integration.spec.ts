@@ -501,3 +501,137 @@ test("Returns activity switches between scoped refunds and reimbursements", asyn
   await expect(page.getByText("No records match these filters.")).toBeVisible();
   expect(captured.workspaceCalls()).toBe(0);
 });
+
+test("command navigation and appearance preview stay scoped to the workspace", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/app");
+  await expect(
+    page.getByRole("searchbox", { name: "Search modules" }),
+  ).toBeVisible();
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Go to a workspace page" });
+  await expect(palette).toBeVisible();
+  await palette.getByRole("searchbox").fill("Appearance");
+  await palette.getByRole("searchbox").press("Enter");
+  const panel = page.getByRole("region", { name: "Appearance preferences" });
+  const shell = page.locator(".sp-dashboard-shell");
+  await panel.getByRole("radio", { name: "Midnight" }).check();
+  await expect(shell).toHaveAttribute("data-theme", "midnight");
+  await panel.getByRole("button", { name: "Discard preview" }).click();
+  await expect(shell).toHaveAttribute("data-theme", "obsidian");
+  await panel.getByRole("radio", { name: "Graphite" }).check();
+  await panel.getByRole("button", { name: "Apply appearance" }).click();
+  await page.getByRole("button", { name: "Expand navigation" }).click();
+  await page.reload();
+  await expect(shell).toHaveAttribute("data-theme", "graphite");
+  await expect(
+    page.getByRole("button", { name: "Collapse navigation" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Account and workspaces" }).click();
+  await page
+    .getByRole("combobox", { name: "Switch workspace" })
+    .selectOption("synthetic-us");
+  await expect(shell).toHaveAttribute("data-theme", "obsidian");
+  await expect(
+    page.getByRole("button", { name: "Expand navigation" }),
+  ).toBeVisible();
+});
+
+test("Studio changes chart presentation and zoom without refetching the financial series", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app#Sales%20Intelligence");
+  await expect(
+    page.getByRole("region", { name: "Metric by period" }),
+  ).toBeVisible();
+  const chart = page.getByRole("region", { name: "Chart workspace" });
+  await chart.getByText("Chart: Textured bars", { exact: true }).click();
+  await chart.getByRole("button", { name: "Line", exact: true }).click();
+  await expect(
+    chart.getByRole("img", { name: "Selected metric trend" }),
+  ).toBeVisible();
+  await chart.getByRole("button", { name: "Zoom in" }).click();
+  await chart.getByLabel("Pan date window").fill("1");
+  await chart.getByRole("button", { name: "Reset zoom" }).click();
+  await page.getByLabel("View name").fill("Morning review");
+  await page.getByRole("button", { name: "Save chart view" }).click();
+  expect(capture.calls.filter((call) => call.path === "/finance")).toHaveLength(
+    1,
+  );
+  const priorRequest = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return (
+      url.pathname.endsWith("/finance") &&
+      url.searchParams.get("start") === "2025-11-13" &&
+      url.searchParams.get("end") === "2025-12-12"
+    );
+  });
+  await chart
+    .getByRole("checkbox", { name: "Compare previous period" })
+    .check();
+  await priorRequest;
+  await expect(chart.getByText(/Dotted line · previous period/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Morning review" }).click();
+  await expect(
+    chart.getByRole("img", { name: "Selected metric trend" }),
+  ).toBeVisible();
+  expect(capture.workspaceCalls()).toBe(0);
+});
+
+test("Overview protects the initial request budget and restores named layouts", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("layout-seeded")) return;
+    sessionStorage.setItem("layout-seeded", "yes");
+    localStorage.setItem(
+      'sellerpiece:v1:["synthetic-actor","synthetic-india","overview-widgets"]',
+      JSON.stringify({ version: 999, entries: [] }),
+    );
+  });
+  await page.goto("/app");
+  await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  expect(
+    capture.calls.filter(
+      (call) =>
+        call.path === "/records/inventory" || call.path === "/finance/products",
+    ),
+  ).toHaveLength(0);
+  const center = page.getByRole("region", { name: "Business command center" });
+  const scroll = () =>
+    page
+      .locator("#sp-main")
+      .evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await scroll();
+  await expect(
+    center.getByRole("heading", { name: "Recent adjustments" }),
+  ).toBeVisible();
+  await center.getByRole("button", { name: "Edit sections" }).click();
+  await center.getByRole("checkbox", { name: "Recent adjustments" }).uncheck();
+  await center.getByLabel("Layout name").fill("Inventory focus");
+  await center.getByRole("button", { name: "Save named layout" }).click();
+  await page.reload();
+  await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  await scroll();
+  await center.getByRole("button", { name: "Edit sections" }).click();
+  await expect(
+    center.getByRole("heading", { name: "Recent adjustments" }),
+  ).toHaveCount(0);
+  await center
+    .getByRole("button", { name: "Restore default sections" })
+    .click();
+  await expect(
+    center.getByRole("heading", { name: "Recent adjustments" }),
+  ).toBeVisible();
+  await center.getByRole("button", { name: "Inventory focus" }).click();
+  await expect(
+    center.getByRole("heading", { name: "Recent adjustments" }),
+  ).toHaveCount(0);
+  expect(capture.workspaceCalls()).toBe(0);
+});

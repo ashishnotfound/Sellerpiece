@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   Bell,
   ChartNoAxesColumn,
@@ -9,6 +17,8 @@ import {
   House,
   LogOut,
   MoreHorizontal,
+  PanelLeft,
+  ArrowUpRight,
   Search,
   Settings,
   X,
@@ -23,10 +33,20 @@ import type { Account } from "../pages/PublicSite";
 import { IconButton, ReadState } from "./shared";
 import { type Scope, formatDate, useRead } from "./frontend";
 import type { ScopedPage } from "./ScopedModule";
+import {
+  accents,
+  AppearanceEditor,
+  preferenceKey,
+  readAppearance,
+  type Appearance,
+} from "./appearance";
 import "./prototype.css";
 import "./integration.css";
+import "./interaction.css";
 
 const SellerDashboard = lazy(() => import("./SellerDashboard"));
+const CommandCenter = lazy(() => import("./CommandCenter"));
+const IntelligenceStudio = lazy(() => import("./IntelligenceStudio"));
 const ScopedModule = lazy(() => import("./ScopedModule"));
 const ListingTools = lazy(() =>
   import("../pages/Listings").then((module) => ({
@@ -48,6 +68,7 @@ const groups = [
     label: "Analytics",
     Icon: ChartNoAxesColumn,
     pages: [
+      "Sales Intelligence",
       "Profit & loss",
       "Product profitability",
       "Advertising",
@@ -95,6 +116,7 @@ const workflowParents: Record<string, string> = {
 const supported = new Set<string>([
   "Overview",
   "Settings",
+  "Appearance",
   ...Object.keys(workflowParents),
   ...groups.flatMap(({ pages }) => [...pages]),
 ]);
@@ -111,6 +133,12 @@ const scoped = new Set<string>([
   "Expense history",
   "Settlements",
 ] satisfies ScopedPage[]);
+
+function showCommands(dialog: HTMLDialogElement | null) {
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  dialog.querySelector("input")?.focus();
+}
 
 function currentPage() {
   try {
@@ -149,6 +177,47 @@ function Notifications({ scope }: { scope: Scope }) {
   );
 }
 
+function OverviewSections({ scope }: { scope: Scope }) {
+  const marker = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = marker.current;
+    if (!node) return;
+    const main = node.closest("main");
+    let intersecting = false;
+    const reveal = () => {
+      if (intersecting && ((main?.scrollTop ?? 0) > 32 || window.scrollY > 32))
+        setVisible(true);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      intersecting = entries.some((entry) => entry.isIntersecting);
+      reveal();
+    });
+    observer.observe(node);
+    main?.addEventListener("scroll", reveal, { passive: true });
+    window.addEventListener("scroll", reveal, { passive: true });
+    return () => {
+      observer.disconnect();
+      main?.removeEventListener("scroll", reveal);
+      window.removeEventListener("scroll", reveal);
+    };
+  }, []);
+  return (
+    <>
+      <SellerDashboard scope={scope} />
+      <div className="sp-center-entry" ref={marker}>
+        {visible ? (
+          <CommandCenter scope={scope} />
+        ) : (
+          <button className="sp-period-select" onClick={() => setVisible(true)}>
+            Load business command center
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
 function ScopedContent({ page, scope }: { page: string; scope: Scope }) {
   const { read, retry } = useRead<FrontendBootstrap>("/bootstrap", scope);
   if (read.state !== "ready")
@@ -172,7 +241,9 @@ function ScopedContent({ page, scope }: { page: string; scope: Scope }) {
       }
     >
       {page === "Overview" ? (
-        <SellerDashboard scope={scope} />
+        <OverviewSections scope={scope} />
+      ) : page === "Sales Intelligence" ? (
+        <IntelligenceStudio scope={scope} />
       ) : page === "Bulk Jobs" ? (
         <BulkOperations viewer={read.data.role === "viewer"} />
       ) : page === "Listing Manager" || page === "Create Listing" ? (
@@ -191,12 +262,6 @@ export default function SellerShell({
   account: Account;
   legacy: ReactNode;
 }) {
-  const [page, setPage] = useState(currentPage);
-  const [popover, setPopover] = useState("");
-  const [search, setSearch] = useState("");
-  const [actionError, setActionError] = useState("");
-  const [signingOut, setSigningOut] = useState(false);
-  const [sessionChanged, setSessionChanged] = useState(false);
   const requestedWorkspace = sessionStorage.getItem("ledgerboard_workspace");
   const tenantId = account.workspaces.some(
     (entry) => entry.tenant_id === requestedWorkspace,
@@ -204,10 +269,66 @@ export default function SellerShell({
     ? requestedWorkspace!
     : account.default_workspace;
   const scope = { tenantId, actorId: account.userId };
+  return (
+    <WorkspaceShell
+      key={JSON.stringify(scope)}
+      account={account}
+      legacy={legacy}
+      scope={scope}
+    />
+  );
+}
+
+function WorkspaceShell({
+  account,
+  legacy,
+  scope,
+}: {
+  account: Account;
+  legacy: ReactNode;
+  scope: Scope;
+}) {
+  const [page, setPage] = useState(currentPage);
+  const [popover, setPopover] = useState("");
+  const [search, setSearch] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+  const [sessionChanged, setSessionChanged] = useState(false);
+  const { tenantId } = scope;
+  const key = preferenceKey(scope, "appearance");
+  const [appearance, setAppearance] = useState(() => readAppearance(key));
+  const [appearancePreview, setAppearancePreview] = useState<Appearance | null>(
+    null,
+  );
+  const [appearanceNotice, setAppearanceNotice] = useState("");
+  const style = appearancePreview ?? appearance;
+  const commandDialog = useRef<HTMLDialogElement>(null);
+  const [commandQuery, setCommandQuery] = useState("");
+  const commands = [...supported].filter((name) =>
+    name.toLowerCase().includes(commandQuery.trim().toLowerCase()),
+  );
+  const expanded = style.navigation === "Expanded";
+  function saveAppearance(value: Appearance) {
+    setAppearance(value);
+    setAppearancePreview(null);
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      setAppearanceNotice("Appearance saved in this browser.");
+    } catch {
+      setAppearanceNotice(
+        "Browser storage is unavailable. Changes apply until you reload.",
+      );
+    }
+  }
   const isScoped =
-    ["Overview", "Bulk Jobs", "Listing Manager", "Create Listing"].includes(
-      page,
-    ) || scoped.has(page);
+    [
+      "Overview",
+      "Bulk Jobs",
+      "Listing Manager",
+      "Create Listing",
+      "Sales Intelligence",
+      "Appearance",
+    ].includes(page) || scoped.has(page);
   const activeGroup = groups.find((group) =>
     (group.pages as readonly string[]).includes(workflowParents[page] ?? page),
   );
@@ -215,6 +336,7 @@ export default function SellerShell({
   const matches = [
     "Overview",
     "Settings",
+    "Appearance",
     ...groups.flatMap(({ pages }) => [...pages]),
   ].filter((name) => name.toLowerCase().includes(query));
 
@@ -223,6 +345,7 @@ export default function SellerShell({
       setPage(currentPage());
       setPopover("");
       setSearch("");
+      setAppearancePreview(null);
     };
     const onSessionChanged = () => setSessionChanged(true);
     const channel =
@@ -232,6 +355,14 @@ export default function SellerShell({
     channel?.addEventListener("message", onSessionChanged);
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("sellerpiece-session-changed", onSessionChanged);
+    const keyboard = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (commandDialog.current?.open) commandDialog.current.close();
+        else showCommands(commandDialog.current);
+      }
+    };
+    window.addEventListener("keydown", keyboard);
     return () => {
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener(
@@ -239,6 +370,7 @@ export default function SellerShell({
         onSessionChanged,
       );
       channel?.close();
+      window.removeEventListener("keydown", keyboard);
     };
   }, []);
 
@@ -283,7 +415,19 @@ export default function SellerShell({
 
   return (
     <div
-      className="sp-dashboard-shell"
+      className={`sp-dashboard-shell ${expanded ? "sp-sidebar-expanded" : ""}`}
+      data-theme={style.theme.toLowerCase()}
+      data-density={style.density.toLowerCase()}
+      data-accent={style.customAccent ? "Custom" : style.accent}
+      data-motion={style.motion.toLowerCase()}
+      data-panels={style.panel.toLowerCase()}
+      style={
+        {
+          "--sp-accent": style.customAccent ?? accents[style.accent],
+          "--sp-nav-width": style.sidebar + "px",
+          "--sp-text": style.text / 100,
+        } as CSSProperties
+      }
       onKeyDown={(event) => {
         if (event.key === "Escape" && popover) {
           setPopover("");
@@ -310,6 +454,21 @@ export default function SellerShell({
           <span />
           <span />
         </a>
+        <button
+          className="sp-nav-expander"
+          type="button"
+          aria-label={expanded ? "Collapse navigation" : "Expand navigation"}
+          aria-expanded={expanded}
+          onClick={() => {
+            setPopover("");
+            saveAppearance({
+              ...appearance,
+              navigation: expanded ? "Compact" : "Expanded",
+            });
+          }}
+        >
+          <PanelLeft size={15} />
+        </button>
         <nav aria-label="Main navigation">
           <a
             href="#Overview"
@@ -319,6 +478,7 @@ export default function SellerShell({
             className={`sp-nav-button ${page === "Overview" ? "sp-nav-active" : ""}`}
           >
             <House size={20} />
+            {expanded && <span>Overview</span>}
           </a>
           {groups.map(({ label, Icon }) => (
             <button
@@ -330,6 +490,7 @@ export default function SellerShell({
               className={`sp-nav-button ${activeGroup?.label === label ? "sp-nav-active" : ""}`}
             >
               <Icon size={20} />
+              {expanded && <span>{label}</span>}
             </button>
           ))}
         </nav>
@@ -351,6 +512,7 @@ export default function SellerShell({
             aria-current={page === "Settings" ? "page" : undefined}
           >
             <Settings size={20} />
+            {expanded && <span>Settings</span>}
           </a>
           <button
             className="sp-logout-button"
@@ -360,6 +522,7 @@ export default function SellerShell({
             onClick={() => void logout()}
           >
             <LogOut size={18} />
+            {expanded && <span>Log out</span>}
           </button>
         </div>
       </aside>
@@ -397,6 +560,16 @@ export default function SellerShell({
                   }}
                 >
                   <X size={12} />
+                </button>
+              )}
+              {!search && (
+                <button
+                  className="sp-command-trigger"
+                  type="button"
+                  aria-label="Open command palette"
+                  onClick={() => showCommands(commandDialog.current)}
+                >
+                  ⌘K
                 </button>
               )}
             </div>
@@ -454,6 +627,9 @@ export default function SellerShell({
                 <a className="sp-text-link" href="/account">
                   Account settings
                 </a>
+                <a className="sp-text-link" href="#Appearance">
+                  Appearance
+                </a>
                 <a className="sp-text-link" href="/connect-amazon">
                   Amazon connection
                 </a>
@@ -478,7 +654,7 @@ export default function SellerShell({
           </p>
         )}
         <main
-          className={`sp-main-content ${isScoped ? "" : "sp-legacy-module"}`}
+          className={`sp-main-content ${isScoped ? "" : "sp-legacy-module"} ${page === "Overview" ? "sp-overview-scroll" : ""} ${page === "Appearance" || page === "Sales Intelligence" ? "sp-feature-scroll" : ""}`}
           id="sp-main"
           tabIndex={-1}
         >
@@ -490,6 +666,19 @@ export default function SellerShell({
                   Reload the workspace
                 </a>
               </div>
+            ) : page === "Appearance" ? (
+              <>
+                <AppearanceEditor
+                  value={appearance}
+                  onPreview={setAppearancePreview}
+                  onApply={saveAppearance}
+                />
+                {appearanceNotice && (
+                  <p className="sp-preference-notice" role="status">
+                    {appearanceNotice}
+                  </p>
+                )}
+              </>
             ) : isScoped ? (
               <ScopedContent
                 key={JSON.stringify(scope)}
@@ -510,6 +699,56 @@ export default function SellerShell({
           </ErrorBoundary>
         </main>
       </div>
+      <dialog
+        className="sp-command-dialog"
+        aria-labelledby="sp-command-heading"
+        ref={commandDialog}
+        onClose={() => setCommandQuery("")}
+      >
+        <header>
+          <h2 id="sp-command-heading">Go to a workspace page</h2>
+          <button
+            className="sp-icon-button"
+            aria-label="Close command palette"
+            onClick={() => commandDialog.current?.close()}
+          >
+            <X size={16} />
+          </button>
+        </header>
+        <input
+          type="search"
+          aria-label="Find a workspace page"
+          autoFocus
+          value={commandQuery}
+          onChange={(event) => setCommandQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              commandDialog.current
+                ?.querySelector<HTMLAnchorElement>("nav a")
+                ?.focus();
+            }
+            if (event.key === "Enter" && commands.length) {
+              event.preventDefault();
+              location.hash = commands[0];
+              commandDialog.current?.close();
+            }
+          }}
+        />
+        <nav aria-label="Command results">
+          {commands.map((name) => (
+            <a
+              key={name}
+              href={`#${name}`}
+              onClick={() => commandDialog.current?.close()}
+            >
+              {name}
+              <ArrowUpRight size={14} />
+            </a>
+          ))}
+          {commands.length === 0 && <p>No matching pages.</p>}
+        </nav>
+      </dialog>
     </div>
   );
 }
