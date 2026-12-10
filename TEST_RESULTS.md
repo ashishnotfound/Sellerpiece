@@ -1,5 +1,12 @@
 # Test results — integrated source, 20 November 2026
 
+## Business Command Center — 10 December 2026
+
+- Complete serial Vitest run passed **617 tests in 93 files** in 203.79 seconds. The scoped HTTP tests cover authorized ranking, unknown stock classification, and a `413` at 10,001 records.
+- The full UI integration Playwright file passed **14 tests** in 53 seconds. The test for manual reveal now uses keyboard activation after a pointer-based test raced with automatic scroll reveal. The loading, failure, empty and incomplete assertions are unchanged.
+- TypeScript, ESLint, Vite and the serverless build passed. Vite reported its existing large-chunk advisory.
+- Isolated Chromium screenshots and accessibility checks covered the Command Center, its editor and its responsive states. Overview startup remained at seven scoped requests and zero full-workspace reads. [Visual evidence and limitations](docs/INTERACTION_STUDIO_PROGRESS.md#business-command-center-reconstruction)
+
 ## Engineering remediation qualification — 7 December 2026
 
 Qualified implementation `70eee4412996127c5261e1839604a1b7930965b1` on `codex/engineering-remediation`.

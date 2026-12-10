@@ -213,8 +213,23 @@
 }
 .sp-sidebar-expanded .sp-sidebar > nav {
   align-items: stretch;
+  margin-top: 25px;
   padding: 0 10px;
   gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.sp-sidebar-expanded .sp-brand-mark {
+  align-self: flex-start;
+  margin-inline-start: 11px;
+}
+.sp-expanded-wordmark {
+  position: absolute;
+  inset: 17px auto auto 60px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--sp-ink);
 }
 .sp-sidebar-expanded :is(.sp-nav-button, .sp-logout-button) {
   display: flex;
@@ -233,17 +248,59 @@
   right: 12px;
   top: 15px;
 }
-.sp-sidebar-expanded .sp-sidebar .sp-nav-popover {
-  position: static;
-  width: calc(100% - 20px);
+.sp-inline-nav-group {
   min-width: 0;
-  margin: 8px 0;
-  max-height: 35dvh;
-  box-shadow: none;
+  flex: none;
 }
-.sp-sidebar-expanded .sp-sidebar .sp-nav-popover nav {
+.sp-inline-nav-group .sp-nav-button {
+  text-align: left;
+}
+.sp-inline-nav-group .sp-nav-button > span {
+  flex: 1;
+  min-width: 0;
+}
+.sp-nav-chevron {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+.sp-inline-nav-group [aria-expanded="true"] .sp-nav-chevron {
+  transform: rotate(90deg);
+}
+.sp-inline-nav-content:not([hidden]) {
   display: grid;
-  gap: 1px;
+  gap: 2px;
+  border-inline-start: 1px solid var(--sp-edge);
+  margin: 4px 0 3px 19px;
+  padding-inline-start: 8px;
+}
+.sp-inline-nav-content a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 31px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-size: 0.85em;
+  color: var(--sp-caption);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.sp-inline-nav-content a:is(:hover, [aria-current]) {
+  color: var(--sp-ink);
+  background: var(--sp-raised);
+}
+.sp-inline-nav-marker {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.sp-inline-nav-content a[aria-current] .sp-inline-nav-marker {
+  background: currentColor;
 }
 .sp-command-trigger {
   font-size: 10px;
@@ -437,68 +494,6 @@
   flex: none;
   padding: 0 16px 16px;
 }
-.sp-command-center header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.sp-command-center header p,
-.sp-widget-note {
-  color: var(--sp-caption);
-  margin: 6px 0;
-}
-.sp-center-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 12px 0;
-}
-.sp-widget-wide {
-  grid-column: span 2;
-}
-.sp-center-widget {
-  padding: 14px;
-}
-.sp-center-widget ul {
-  list-style: none;
-  padding: 0;
-  margin: 8px 0;
-}
-.sp-center-widget li {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  border-top: 1px solid var(--sp-edge);
-  padding: 8px 0;
-}
-.sp-center-widget li span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.sp-center-widget li strong {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.sp-center-widget a {
-  color: #a8c7fc;
-  text-decoration: underline;
-}
-.sp-layout-editor {
-  margin-top: 10px;
-  display: grid;
-  gap: 6px;
-}
-.sp-layout-editor > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-block: 6px;
-  border-bottom: 1px solid var(--sp-edge);
-}
 @media (min-width: 1280px) and (min-height: 721px) {
   .sp-overview-scroll {
     overflow: auto;
@@ -529,6 +524,9 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 4px;
+    align-items: start;
+    max-height: 42dvh;
+    margin-top: 7px;
   }
   .sp-sidebar-expanded .sp-sidebar-footer {
     flex-direction: row;
@@ -536,18 +534,15 @@
   .sp-sidebar-expanded .sp-sidebar-footer > * {
     width: auto;
   }
-  .sp-sidebar-expanded .sp-sidebar .sp-nav-popover {
-    max-height: 35dvh;
-  }
-  .sp-center-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sp-widget-wide {
-    grid-column: auto;
-  }
   .sp-center-entry,
   .sp-preference-panel {
     padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-nav-chevron,
+  .sp-inline-nav-content a {
+    transition: none;
   }
 }
 .sp-dashboard-shell:not([data-theme="obsidian"]) .sp-donut::before {

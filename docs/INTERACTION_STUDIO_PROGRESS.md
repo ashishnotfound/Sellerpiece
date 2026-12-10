@@ -87,3 +87,15 @@ The theme matrix also exercised the Reports workspace and the Settings Data & ac
 ## Final browser and build verification
 
 The combined branch passed all 96 Playwright tests in 7.8 minutes. The suite covered demo and authenticated paths, tenant switching, six dashboard widths, scoped startup and filters, report creation and export, the Amazon connection wizard with synthetic receipts, listing protections, and existing automation recovery. TypeScript, ESLint, Vite and the serverless bundle passed. The Vite build still warns about large chunks. [Final browser run](../artifacts/interaction/browser-final.log) · [Final build](../artifacts/interaction/build-finishing.log)
+
+## Business Command Center reconstruction
+
+The Command Center now uses compact financial bands, textured posting-day trends, product ranks, stock risk and operational panels. Reconciled finance is shared by the financial and adjustment cards. Alerts reference recorded zero stock, missing manufacturing costs and the latest sync attempts in the job window. Recent activity combines scoped finance with workspace-wide sync and recommendation jobs. The optimization card shows the latest completed recommendation batch, with review and approval available through Repricer.
+
+Two authenticated, read-only endpoints supply the product and inventory cards. Rankings are computed over all matching products with activity, while the stock watchlist represents the lowest recorded quantities within the matching catalog. Both endpoints keep the existing fail-closed 10,000-row bounds. The inventory view describes recorded stock and separates unknown quantities. It does not infer channel availability or safety from an unobserved quantity. [Frontend contracts](FRONTEND_INTEGRATION_CONTRACT.md)
+
+Widgets can use four widths, independent visibility and drag or keyboard reordering. The financial band displays one to four selected metrics. Version-two layouts preserve valid previous named and current layouts through migration, with actor and tenant isolation. Expanded sidebar links now appear within their parent disclosure, with active-route marking and keyboard collapse.
+
+Before reveal the local Overview made seven scoped requests and zero full-workspace reads. At 1440 × 900, the original build and updated build rendered the same chart-and-panel region with zero RGB channel differences above five levels. Isolated Chromium captures covered populated desktop and mobile, Light, widget editing, empty, loading and unavailable states. The sampled desktop, editor, mobile and Light Command Center views recorded zero horizontal overflow and zero WCAG 2.0/2.1 A/AA axe violations.
+
+[Desktop Command Center](../artifacts/command-center/center-desktop.png) · [Operations](../artifacts/command-center/center-operations-desktop.png) · [Mobile](../artifacts/command-center/center-mobile.png) · [Expanded navigation](../artifacts/command-center/expanded-sidebar.png) · [Verification](../artifacts/command-center/verification.json)

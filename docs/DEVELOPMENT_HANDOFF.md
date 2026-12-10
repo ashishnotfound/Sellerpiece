@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## 10 December 2026 Business Command Center
+
+Use `codex/interaction-studio` for the local Command Center and inline expanded navigation. The earlier implementation remains available at `3cae8096c7e2ae36df0d18c97ad0a07614dbc13b`. The current Overview adds the Command Center only on reveal. Its data comes through scoped finance, product ranking, recorded inventory, sync and recommendation reads. The new aggregate reads preserve the 10,000-row limit, tenant scope and missing-cost semantics. Review the [implementation and visual evidence](INTERACTION_STUDIO_PROGRESS.md) and [frontend contract](FRONTEND_INTEGRATION_CONTRACT.md) before changing the panels.
+
 ## 7 December 2026 engineering remediation
 
 Use `codex/engineering-remediation` for the integrated local changes. It preserves Founder FIN-01 and the existing UI and carries forward verified R5 behavior. See [engineering remediation](ENGINEERING_REMEDIATION.md) and [release readiness](RELEASE_READINESS.md) for evidence, rollout gates and the separate former-project recovery workstream.

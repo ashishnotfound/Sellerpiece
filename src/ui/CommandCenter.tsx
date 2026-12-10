@@ -1,236 +1,205 @@
 import { useState } from "react";
-import { z } from "zod";
+import {
+  Activity,
+  BellRing,
+  ChartNoAxesColumnIncreasing,
+  LayoutGrid,
+  Package,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
 import type {
-  FrontendRecordMap,
-  ProductProfitRow,
+  FrontendFinance,
+  FrontendInventoryHealth,
+  FrontendProductLeaders,
+  FrontendRecommendations,
+  FrontendSyncStatus,
 } from "../domain/frontend-contract";
+import { preferenceKey } from "./appearance";
 import {
   dateKey,
   endpoint,
-  formatDate,
-  money,
   shiftDate,
   useRead,
+  type Currency,
+  type Market,
   type Scope,
 } from "./frontend";
-import { ReadState } from "./shared";
-import { preferenceKey } from "./appearance";
+import {
+  readCommandLayout,
+  readNamedLayouts,
+  type CommandLayout,
+  type WidgetName,
+} from "./command-layout";
+import { CommandLayoutEditor } from "./CommandLayoutEditor";
+import {
+  Adjustments,
+  FinancialPulse,
+  ProductPerformance,
+} from "./CommandFinance";
+import {
+  InventoryHealth,
+  OperationalAlerts,
+  Opportunities,
+  RecentActivity,
+  SyncStatus,
+} from "./CommandOperations";
+import {
+  Widget,
+  WidgetRead,
+  WidgetSkeleton,
+  WidgetState,
+} from "./CommandWidget";
+import "./command-center.css";
 
-const widgets = [
-  "Product performance",
-  "Inventory observations",
-  "Recent adjustments",
-] as const;
-type Widget = (typeof widgets)[number];
-type Entry = { name: Widget; wide: boolean; shown: boolean };
-const layoutSchema = z
-  .object({
-    version: z.literal(1),
-    entries: z
-      .array(
-        z.object({
-          name: z.enum(widgets),
-          wide: z.boolean(),
-          shown: z.boolean(),
-        }),
-      )
-      .length(widgets.length),
-  })
-  .refine(
-    (value) =>
-      new Set(value.entries.map((entry) => entry.name)).size === widgets.length,
-  );
-const defaults: Entry[] = widgets.map((name) => ({
-  name,
-  wide: false,
-  shown: true,
-}));
-function readLayout(key: string): Entry[] {
-  try {
-    return layoutSchema.parse(JSON.parse(localStorage.getItem(key) ?? "null"))
-      .entries;
-  } catch {
-    return defaults;
-  }
-}
-function Products({ scope }: { scope: Scope }) {
-  const end = dateKey(new Date());
-  const result = useRead<ProductProfitRow[]>(
-    endpoint("/finance/products", {
-      start: shiftDate(end, -29),
-      end,
-      currency: "INR",
-      limit: "5",
-    }),
-    scope,
-  );
-  return (
-    <>
-      <ReadState {...result} label="product performance" />
-      {result.read.state === "ready" &&
-        (result.read.data.length ? (
-          <ul>
-            {result.read.data.map((row) => (
-              <li key={row.product.id}>
-                <span>
-                  {row.product.name}
-                  <small>
-                    {row.units} units · {row.completeness.replaceAll("_", " ")}
-                  </small>
-                </span>
-                <strong>{money(row.netProfit, "INR")}</strong>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No product records in this scope.</p>
-        ))}
-      <a href="#Product%20profitability">Product profitability ↗</a>
-      <p className="sp-widget-note">First five products · last 30 days · INR</p>
-    </>
-  );
-}
-function Stock({ scope }: { scope: Scope }) {
-  const result = useRead<FrontendRecordMap["inventory"][]>(
-    "/records/inventory?limit=5",
-    scope,
-  );
-  return (
-    <>
-      <ReadState {...result} label="inventory observations" />
-      {result.read.state === "ready" &&
-        (result.read.data.length ? (
-          <ul>
-            {result.read.data.map((row) => (
-              <li key={row.id}>
-                <span>
-                  {row.name}
-                  <small>{row.sku}</small>
-                </span>
-                <strong>
-                  {row.amazonFba
-                    ? row.amazonFba.quantity + " FBA"
-                    : row.amazonMissing?.includes("stock")
-                      ? "Unavailable"
-                      : row.stock + " recorded"}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No inventory records in this scope.</p>
-        ))}
-      <a href="#Stock">Open stock workspace ↗</a>
-      <p className="sp-widget-note">First five inventory records</p>
-    </>
-  );
-}
-function Adjustments({ scope }: { scope: Scope }) {
-  const [kind, setKind] = useState<"refunds" | "reimbursements">("refunds");
-  const end = dateKey(new Date());
-  const result = useRead<FrontendRecordMap[typeof kind][]>(
-    endpoint("/records/" + kind, {
-      start: shiftDate(end, -29),
-      end,
-      currency: "INR",
-      limit: "5",
-    }),
-    scope,
-  );
-  return (
-    <>
-      <div className="sp-choice-list">
-        {(["refunds", "reimbursements"] as const).map((value) => (
-          <button
-            type="button"
-            className="sp-period-select"
-            aria-pressed={kind === value}
-            onClick={() => setKind(value)}
-            key={value}
-          >
-            {value === "refunds" ? "Refunds" : "Reimbursements"}
-          </button>
-        ))}
-      </div>
-      <ReadState {...result} label={kind} />
-      {result.read.state === "ready" &&
-        (result.read.data.length ? (
-          <ul>
-            {result.read.data.map((row) => (
-              <li key={JSON.stringify([row.marketplace, row.source, row.id])}>
-                <span>
-                  {formatDate(row.date)}
-                  <small>{row.status}</small>
-                </span>
-                <strong>{money(row.amount, row.currency)}</strong>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No recorded {kind} in this scope.</p>
-        ))}
-      <a href="#Returns%20%26%20refunds">Returns &amp; refunds ↗</a>
-      <p className="sp-widget-note">
-        First five matching entries · last 30 days · INR
-      </p>
-    </>
-  );
-}
+const widgetDetails = {
+  "Financial pulse": [Activity, "Open P&L", "#Profit%20%26%20loss"],
+  "Product performance": [
+    ChartNoAxesColumnIncreasing,
+    "Product profitability",
+    "#Product%20profitability",
+  ],
+  "Inventory health": [Package, "Open stock", "#Stock"],
+  "Recent adjustments": [
+    RotateCcw,
+    "Returns & refunds",
+    "#Returns%20%26%20refunds",
+  ],
+  "Operational alerts": [BellRing, "Open alerts", "#Alerts"],
+  "Recent activity": [Wallet, "Sales history", "#Sales%20history"],
+  "Optimization opportunities": [Sparkles, "Review in Repricer", "#Repricer"],
+  "Sync & automation": [RefreshCw, "Amazon connection", "/connect-amazon"],
+} as const;
+
 export default function CommandCenter({ scope }: { scope: Scope }) {
   const key = preferenceKey(scope, "overview-widgets");
   const namedKey = preferenceKey(scope, "named-overview-layouts");
-  const namedSchema = z.object({
-    version: z.literal(1),
-    items: z
-      .array(
-        z.object({
-          name: z.string().trim().min(1).max(40),
-          layout: layoutSchema,
-        }),
-      )
-      .max(8),
-  });
-  const [named, setNamed] = useState(() => {
-    try {
-      return namedSchema.parse(
-        JSON.parse(localStorage.getItem(namedKey) ?? "null"),
-      ).items;
-    } catch {
-      return [];
-    }
-  });
-  const [layoutName, setLayoutName] = useState("");
-  const [layout, setLayout] = useState(() => readLayout(key));
+  const [layout, setLayout] = useState(() => readCommandLayout(key));
+  const [named, setNamed] = useState(() => readNamedLayouts(namedKey));
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
-  function save(next: Entry[]) {
+  const [days, setDays] = useState(30);
+  const [currency, setCurrency] = useState<Currency>("INR");
+  const [market, setMarket] = useState<Market>("all");
+  const [end] = useState(() => dateKey(new Date()));
+  const dimensions = { currency, marketplace: market === "all" ? "" : market };
+  const window = { ...dimensions, start: shiftDate(end, 1 - days), end };
+  const shown = layout.entries.filter((entry) => entry.shown);
+  const uses = (...names: WidgetName[]) =>
+    shown.some(({ name }) => names.includes(name));
+  const finance = useRead<FrontendFinance>(
+    uses(
+      "Financial pulse",
+      "Recent adjustments",
+      "Operational alerts",
+      "Recent activity",
+    )
+      ? endpoint("/finance", window)
+      : null,
+    scope,
+  );
+  const products = useRead<FrontendProductLeaders>(
+    uses("Product performance")
+      ? endpoint("/finance/product-leaders", window)
+      : null,
+    scope,
+  );
+  const stock = useRead<FrontendInventoryHealth>(
+    uses("Inventory health", "Operational alerts")
+      ? endpoint("/inventory/health", dimensions)
+      : null,
+    scope,
+  );
+  const sync = useRead<FrontendSyncStatus>(
+    uses("Sync & automation", "Operational alerts", "Recent activity")
+      ? "/status"
+      : null,
+    scope,
+  );
+  const recommendations = useRead<FrontendRecommendations>(
+    uses("Optimization opportunities", "Sync & automation", "Recent activity")
+      ? "/recommendations"
+      : null,
+    scope,
+  );
+  const sources = {
+    finance: finance.read.state === "ready" ? finance.read.data : undefined,
+    inventory: stock.read.state === "ready" ? stock.read.data : undefined,
+    sync: sync.read.state === "ready" ? sync.read.data : undefined,
+    recommendations:
+      recommendations.read.state === "ready"
+        ? recommendations.read.data
+        : undefined,
+  };
+  const content = {
+    "Financial pulse": (
+      <WidgetRead result={finance} label="Financial trends">
+        {(data) => <FinancialPulse data={data} metrics={layout.metrics} />}
+      </WidgetRead>
+    ),
+    "Product performance": (
+      <WidgetRead result={products} label="Product rankings">
+        {(data) => <ProductPerformance data={data} currency={currency} />}
+      </WidgetRead>
+    ),
+    "Inventory health": (
+      <WidgetRead
+        result={stock}
+        label="Inventory health"
+        tooLarge="This catalog exceeds the 10,000-record aggregation limit. Select one marketplace for a narrower scope."
+      >
+        {(data) => <InventoryHealth data={data} />}
+      </WidgetRead>
+    ),
+    "Recent adjustments": (
+      <WidgetRead result={finance} label="Adjustment trends">
+        {(data) => <Adjustments data={data} />}
+      </WidgetRead>
+    ),
+    "Operational alerts": [finance.read, stock.read, sync.read].some(
+      (read) => read.state === "loading",
+    ) ? (
+      <WidgetSkeleton label="operational alerts" />
+    ) : (
+      <OperationalAlerts {...sources} />
+    ),
+    "Recent activity": [finance.read, sync.read, recommendations.read].some(
+      (read) => read.state === "loading",
+    ) ? (
+      <WidgetSkeleton label="recent activity" />
+    ) : (
+      <RecentActivity {...sources} />
+    ),
+    "Optimization opportunities": (
+      <WidgetRead result={recommendations} label="Recommendation jobs">
+        {(data) => <Opportunities data={data} />}
+      </WidgetRead>
+    ),
+    "Sync & automation": (
+      <WidgetRead result={sync} label="Synchronization status">
+        {() => <SyncStatus {...sources} />}
+      </WidgetRead>
+    ),
+  };
+  function save(next: CommandLayout) {
     setLayout(next);
     try {
-      localStorage.setItem(key, JSON.stringify({ version: 1, entries: next }));
+      localStorage.setItem(key, JSON.stringify(next));
       setMessage("Layout saved in this browser.");
     } catch {
       setMessage("Layout changes apply until you reload.");
     }
   }
-  function move(from: Widget, to: Widget) {
-    if (from === to) return;
-    const next = layout.slice();
-    const position = next.findIndex((entry) => entry.name === to);
-    const index = next.findIndex((entry) => entry.name === from);
-    if (index < 0 || position < 0) return;
-    next.splice(position, 0, next.splice(index, 1)[0]);
-    save(next);
-  }
-  function saveNamed() {
-    const name = layoutName.trim();
-    if (!name) return;
+  function saveNamed(name: string) {
     const items = [
-      { name, layout: { version: 1 as const, entries: layout } },
+      { name, layout },
       ...named.filter((item) => item.name !== name),
     ].slice(0, 8);
     setNamed(items);
     try {
-      localStorage.setItem(namedKey, JSON.stringify({ version: 1, items }));
+      localStorage.setItem(namedKey, JSON.stringify({ version: 2, items }));
       setMessage("Named layout saved in this browser.");
     } catch {
       setMessage("Named layout is available until reload.");
@@ -238,165 +207,92 @@ export default function CommandCenter({ scope }: { scope: Scope }) {
   }
   return (
     <section className="sp-command-center" aria-labelledby="sp-center-heading">
-      <header>
+      <header className="sp-cc-header">
         <div>
           <h2 id="sp-center-heading">Business command center</h2>
-          <p>
-            Inspect product, inventory, and financial activity in this
-            workspace.
-          </p>
+          <p>Financial trends, stock risks and operational activity</p>
         </div>
-        <button
-          className="sp-period-select"
-          aria-pressed={editing}
-          onClick={() => setEditing(!editing)}
-        >
-          {editing ? "Finish editing" : "Edit sections"}
-        </button>
+        <div className="sp-cc-filters">
+          <label>
+            <span>Period</span>
+            <select
+              value={days}
+              onChange={(event) => setDays(Number(event.target.value))}
+            >
+              {[7, 30, 90].map((day) => (
+                <option key={day} value={day}>
+                  Last {day} days
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>Marketplace</span>
+            <select
+              value={market}
+              onChange={(event) => setMarket(event.target.value as Market)}
+            >
+              <option value="all">All marketplaces</option>
+              <option value="IN">India</option>
+              <option value="US">United States</option>
+            </select>
+          </label>
+          <label>
+            <span>Currency</span>
+            <select
+              value={currency}
+              onChange={(event) => setCurrency(event.target.value as Currency)}
+            >
+              <option>INR</option>
+              <option>USD</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            className="sp-cc-control sp-cc-edit"
+            aria-expanded={editing}
+            aria-controls={editing ? "sp-cc-editor" : undefined}
+            onClick={() => setEditing(!editing)}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />{" "}
+            {editing ? "Finish editing" : "Edit sections"}
+          </button>
+        </div>
       </header>
       {editing && (
-        <div className="sp-panel sp-layout-editor">
-          {layout.map(({ name, wide, shown }, index) => (
-            <div
-              key={name}
-              draggable
-              onDragStart={(e) => e.dataTransfer.setData("text/plain", name)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const value = e.dataTransfer.getData("text/plain");
-                if (widgets.includes(value as Widget))
-                  move(value as Widget, name);
-              }}
-            >
-              <label>
-                <input
-                  type="checkbox"
-                  checked={shown}
-                  onChange={() =>
-                    save(
-                      layout.map((item) =>
-                        item.name === name ? { ...item, shown: !shown } : item,
-                      ),
-                    )
-                  }
-                />
-                {name}
-              </label>
-              <button
-                className="sp-period-select"
-                onClick={() =>
-                  save(
-                    layout.map((item) =>
-                      item.name === name ? { ...item, wide: !wide } : item,
-                    ),
-                  )
-                }
-              >
-                {wide ? "Use standard width" : "Use wide panel"}
-              </button>
-              <button
-                className="sp-period-select"
-                aria-label={"Move " + name + " up"}
-                disabled={!index}
-                onClick={() => move(name, layout[index - 1].name)}
-              >
-                ↑
-              </button>
-              <button
-                className="sp-period-select"
-                aria-label={"Move " + name + " down"}
-                disabled={index === layout.length - 1}
-                onClick={() => move(name, layout[index + 1].name)}
-              >
-                ↓
-              </button>
-            </div>
-          ))}
-          <button className="sp-period-select" onClick={() => save(defaults)}>
-            Restore default sections
-          </button>
-          <div className="sp-choice-list">
-            <button
-              className="sp-period-select"
-              onClick={() =>
-                save(
-                  defaults.map((entry) => ({
-                    ...entry,
-                    shown: entry.name !== "Inventory observations",
-                    wide: entry.name === "Product performance",
-                  })),
-                )
-              }
-            >
-              Financial template
-            </button>
-            <button
-              className="sp-period-select"
-              onClick={() =>
-                save(
-                  defaults.map((entry) => ({
-                    ...entry,
-                    shown: entry.name !== "Recent adjustments",
-                    wide: entry.name === "Inventory observations",
-                  })),
-                )
-              }
-            >
-              Inventory template
-            </button>
-          </div>
-          <div className="sp-choice-list">
-            <label>
-              Layout name
-              <input
-                maxLength={40}
-                value={layoutName}
-                onChange={(event) => setLayoutName(event.target.value)}
-              />
-            </label>
-            <button
-              className="sp-period-select"
-              disabled={!layoutName.trim()}
-              onClick={saveNamed}
-            >
-              Save named layout
-            </button>
-            {named.map((item) => (
-              <button
-                className="sp-period-select"
-                key={item.name}
-                onClick={() => {
-                  setLayoutName(item.name);
-                  save(item.layout.entries);
-                }}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-        </div>
+        <CommandLayoutEditor
+          layout={layout}
+          named={named}
+          onChange={save}
+          onSaveNamed={saveNamed}
+        />
       )}
-      {message && editing && <p role="status">{message}</p>}
-      <div className="sp-center-grid">
-        {layout
-          .filter((entry) => entry.shown)
-          .map(({ name, wide }) => (
-            <section
-              key={name}
-              className={`sp-panel sp-center-widget ${wide ? "sp-widget-wide" : ""}`}
+      {message && editing && (
+        <p className="sp-cc-note" role="status">
+          {message}
+        </p>
+      )}
+      <div className="sp-cc-grid">
+        {shown.map((entry) => {
+          const [Icon, label, href] = widgetDetails[entry.name];
+          return (
+            <Widget
+              entry={entry}
+              key={entry.name}
+              icon={<Icon size={17} />}
+              action={{ label, href }}
             >
-              <h3>{name}</h3>
-              {name === "Product performance" ? (
-                <Products scope={scope} />
-              ) : name === "Inventory observations" ? (
-                <Stock scope={scope} />
-              ) : (
-                <Adjustments scope={scope} />
-              )}
-            </section>
-          ))}
+              {content[entry.name]}
+            </Widget>
+          );
+        })}
       </div>
+      {!shown.length && (
+        <WidgetState
+          title="All sections are hidden"
+          detail="Edit sections to show widgets or restore the default layout."
+        />
+      )}
     </section>
   );
 }

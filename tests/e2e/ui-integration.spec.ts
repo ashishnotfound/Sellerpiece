@@ -2,6 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { createFixture } from "../../src/domain/fixtures";
+import {
+  centerInventory,
+  centerProducts,
+  centerRecommendations,
+  centerSync,
+} from "../fixtures/command-center";
 import type {
   FinancialMetrics,
   FrontendFinance,
@@ -148,16 +154,14 @@ async function setup(
       }
       return reply(finance(url, Boolean(options.missing)));
     }
+    if (path === "/finance/product-leaders") return reply(centerProducts);
+    if (path === "/inventory/health") return reply(centerInventory);
     if (path === "/status")
       return reply({
         asOfLastSuccess: "2026-01-09T16:10:00.000Z",
-        jobs: [{ id: "synthetic-job", provider: "sp", status: "succeeded" }],
+        jobs: centerSync.jobs.filter((job) => job.provider === "sp"),
       });
-    if (path === "/recommendations")
-      return reply({
-        enabled: true,
-        jobs: [{ id: "synthetic-run", state: "completed", recommended: 9 }],
-      });
+    if (path === "/recommendations") return reply(centerRecommendations);
     if (path === "/records/settlements")
       return reply(
         [
@@ -598,11 +602,16 @@ test("Overview protects the initial request budget and restores named layouts", 
   await page.goto("/app");
   await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
   expect(
-    capture.calls.filter(
-      (call) =>
-        call.path === "/records/inventory" || call.path === "/finance/products",
+    capture.calls.filter((call) =>
+      [
+        "/inventory/health",
+        "/finance/product-leaders",
+        "/records/inventory",
+        "/finance/products",
+      ].includes(call.path),
     ),
   ).toHaveLength(0);
+  expect(capture.calls).toHaveLength(7);
   const center = page.getByRole("region", { name: "Business command center" });
   const scroll = () =>
     page
@@ -612,7 +621,22 @@ test("Overview protects the initial request budget and restores named layouts", 
   await expect(
     center.getByRole("heading", { name: "Recent adjustments" }),
   ).toBeVisible();
+  await expect(
+    center.getByText("48 products with activity", { exact: false }),
+  ).toBeVisible();
+  await expect(center.getByText("3 records out of stock")).toBeVisible();
+  await expect(
+    center.getByText("9 recommendations", { exact: true }),
+  ).toBeVisible();
   await center.getByRole("button", { name: "Edit sections" }).click();
+  await center.getByRole("checkbox", { name: "Net sales" }).uncheck();
+  await center.getByRole("checkbox", { name: "Advertising spend" }).check();
+  await center
+    .getByRole("combobox", { name: "Inventory health size" })
+    .selectOption("Wide");
+  await center
+    .getByRole("button", { name: "Move Inventory health up" })
+    .click();
   await center.getByRole("checkbox", { name: "Recent adjustments" }).uncheck();
   await center.getByLabel("Layout name").fill("Inventory focus");
   await center.getByRole("button", { name: "Save named layout" }).click();
@@ -633,7 +657,105 @@ test("Overview protects the initial request budget and restores named layouts", 
   await expect(
     center.getByRole("heading", { name: "Recent adjustments" }),
   ).toHaveCount(0);
+  await expect(
+    center.getByRole("checkbox", { name: "Advertising spend" }),
+  ).toBeChecked();
+  await expect(
+    center.getByRole("combobox", { name: "Inventory health size" }),
+  ).toHaveValue("Wide");
+  await expect(
+    center.getByRole("heading", { name: "Inventory health" }),
+  ).toBeVisible();
   expect(capture.workspaceCalls()).toBe(0);
+});
+
+test("command center renders independent loading, failure, empty and incomplete states", async ({
+  page,
+}) => {
+  await setup(page, { missing: true });
+  let release = () => {};
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let attempts = 0;
+  await page.route(
+    "**/api/live/frontend/v1/inventory/health*",
+    async (route) => {
+      if (++attempts === 1) {
+        await delayed;
+        return route.fulfill({
+          status: 503,
+          json: {
+            error: {
+              code: "UNAVAILABLE",
+              message: "Stock data is temporarily unavailable.",
+            },
+          },
+        });
+      }
+      return route.fulfill({
+        json: {
+          data: {
+            total: 0,
+            healthy: 0,
+            low: 0,
+            out: 0,
+            unknown: 0,
+            lowThreshold: 5,
+            risks: [],
+          },
+          meta: { source: "live", asOf },
+        },
+      });
+    },
+  );
+  await page.goto("/app");
+  const loadCenter = page.getByRole("button", {
+    name: "Load business command center",
+  });
+  await loadCenter.focus();
+  await expect(loadCenter).toBeFocused();
+  await page.keyboard.press("Enter");
+  const center = page.getByRole("region", { name: "Business command center" });
+  await expect(
+    center.getByRole("status", { name: "Loading Inventory health" }),
+  ).toBeVisible();
+  await expect(
+    center.getByText("Manufacturing costs missing", { exact: true }).first(),
+  ).toBeVisible();
+  release();
+  await expect(
+    center.getByText("Stock data is temporarily unavailable."),
+  ).toBeVisible();
+  await center.getByRole("button", { name: "Retry" }).click();
+  await expect(
+    center.getByText("No stock records in this scope"),
+  ).toBeVisible();
+  await expect(
+    center.getByText("48 products with activity", { exact: false }),
+  ).toBeVisible();
+});
+
+test("expanded navigation uses inline disclosures and preserves active ancestors", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/app#Sales%20history");
+  await page.getByRole("button", { name: "Expand navigation" }).click();
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const modules = nav.getByRole("button", { name: "Modules" });
+  await expect(modules).toHaveAttribute("aria-expanded", "true");
+  const sales = nav.getByRole("link", { name: "Sales history" });
+  await expect(sales).toHaveAttribute("aria-current", "page");
+  await sales.focus();
+  await page.keyboard.press("Escape");
+  await expect(modules).toBeFocused();
+  await expect(sales).toBeHidden();
+  await nav.getByRole("button", { name: "Analytics" }).click();
+  await expect(
+    nav.getByRole("link", { name: "Sales Intelligence" }),
+  ).toBeVisible();
+  await expect(page.locator(".sp-sidebar .sp-nav-popover")).toHaveCount(0);
 });
 
 test("Research opens from authenticated bootstrap and leaves provider actions gated by consent", async ({

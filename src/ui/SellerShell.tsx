@@ -11,6 +11,7 @@ import {
   Bell,
   ChartNoAxesColumn,
   ChevronDown,
+  ChevronRight,
   Clock3,
   FileText,
   Grid2X2,
@@ -191,7 +192,11 @@ function OverviewSections({ scope }: { scope: Scope }) {
     const main = node.closest("main");
     let intersecting = false;
     const reveal = () => {
-      if (intersecting && ((main?.scrollTop ?? 0) > 32 || window.scrollY > 32))
+      if (
+        intersecting &&
+        !node.contains(document.activeElement) &&
+        ((main?.scrollTop ?? 0) > 32 || window.scrollY > 32)
+      )
         setVisible(true);
     };
     const observer = new IntersectionObserver((entries) => {
@@ -212,7 +217,15 @@ function OverviewSections({ scope }: { scope: Scope }) {
       <SellerDashboard scope={scope} />
       <div className="sp-center-entry" ref={marker}>
         {visible ? (
-          <CommandCenter scope={scope} />
+          <Suspense
+            fallback={
+              <p className="sp-bootstrap" role="status">
+                Loading business command center…
+              </p>
+            }
+          >
+            <CommandCenter scope={scope} />
+          </Suspense>
         ) : (
           <button className="sp-period-select" onClick={() => setVisible(true)}>
             Load business command center
@@ -297,6 +310,7 @@ function WorkspaceShell({
 }) {
   const [page, setPage] = useState(currentPage);
   const [popover, setPopover] = useState("");
+  const [expandedGroup, setExpandedGroup] = useState<string>();
   const [search, setSearch] = useState("");
   const [actionError, setActionError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -340,6 +354,7 @@ function WorkspaceShell({
   const activeGroup = groups.find((group) =>
     (group.pages as readonly string[]).includes(workflowParents[page] ?? page),
   );
+  const visibleGroup = expandedGroup ?? activeGroup?.label;
   const query = search.trim().toLowerCase();
   const matches = [
     "Overview",
@@ -352,6 +367,7 @@ function WorkspaceShell({
     const onHashChange = () => {
       setPage(currentPage());
       setPopover("");
+      setExpandedGroup(undefined);
       setSearch("");
       setAppearancePreview(null);
     };
@@ -405,17 +421,22 @@ function WorkspaceShell({
       .slice(0, 2)
       .map((name) => name[0]?.toUpperCase())
       .join("") || "SP";
-  function pageLink(name: string) {
+  function pageLink(name: string, inline = false) {
     return (
       <a
         key={name}
         href={`#${name}`}
-        aria-current={page === name ? "page" : undefined}
+        aria-current={
+          (inline ? (workflowParents[page] ?? page) : page) === name
+            ? "page"
+            : undefined
+        }
         onClick={() => {
           setPopover("");
           setSearch("");
         }}
       >
+        {inline && <span className="sp-inline-nav-marker" aria-hidden="true" />}
         {name}
       </a>
     );
@@ -462,6 +483,11 @@ function WorkspaceShell({
           <span />
           <span />
         </a>
+        {expanded && (
+          <span className="sp-expanded-wordmark" aria-hidden="true">
+            SellerPiece
+          </span>
+        )}
         <button
           className="sp-nav-expander"
           type="button"
@@ -469,6 +495,7 @@ function WorkspaceShell({
           aria-expanded={expanded}
           onClick={() => {
             setPopover("");
+            setExpandedGroup(undefined);
             saveAppearance({
               ...appearance,
               navigation: expanded ? "Compact" : "Expanded",
@@ -488,26 +515,63 @@ function WorkspaceShell({
             <House size={20} />
             {expanded && <span>Overview</span>}
           </a>
-          {groups.map(({ label, Icon }) => (
-            <button
-              key={label}
-              aria-label={label}
-              title={label}
-              aria-expanded={popover === label}
-              onClick={() => toggle(label)}
-              className={`sp-nav-button ${activeGroup?.label === label ? "sp-nav-active" : ""}`}
-            >
-              <Icon size={20} />
-              {expanded && <span>{label}</span>}
-            </button>
-          ))}
+          {groups.map(({ label, Icon, pages }, index) => {
+            const open = expanded ? visibleGroup === label : popover === label;
+            const id = `sp-inline-nav-${index}`;
+            const trigger = (
+              <button
+                key={label}
+                aria-label={label}
+                title={label}
+                aria-expanded={open}
+                aria-controls={expanded ? id : undefined}
+                onClick={() =>
+                  expanded ? setExpandedGroup(open ? "" : label) : toggle(label)
+                }
+                className={`sp-nav-button ${activeGroup?.label === label ? "sp-nav-active" : ""}`}
+              >
+                <Icon size={20} />
+                {expanded && (
+                  <>
+                    <span>{label}</span>
+                    <ChevronRight
+                      className="sp-nav-chevron"
+                      size={14}
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+              </button>
+            );
+            return expanded ? (
+              <div
+                className="sp-inline-nav-group"
+                key={label}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape" || !open) return;
+                  setExpandedGroup("");
+                  event.currentTarget.querySelector("button")?.focus();
+                }}
+              >
+                {trigger}
+                <div className="sp-inline-nav-content" id={id} hidden={!open}>
+                  {open && pages.map((name) => pageLink(name, true))}
+                </div>
+              </div>
+            ) : (
+              trigger
+            );
+          })}
         </nav>
         {groups.map(
           ({ label, pages }) =>
+            !expanded &&
             popover === label && (
               <div className="sp-nav-popover" key={label}>
                 <strong>{label}</strong>
-                <nav aria-label={label}>{pages.map(pageLink)}</nav>
+                <nav aria-label={label}>
+                  {pages.map((name) => pageLink(name))}
+                </nav>
               </div>
             ),
         )}
@@ -585,7 +649,7 @@ function WorkspaceShell({
               <div className="sp-notice-popover">
                 <nav aria-label="Module search results">
                   {matches.length ? (
-                    matches.map(pageLink)
+                    matches.map((name) => pageLink(name))
                   ) : (
                     <p>No matching modules.</p>
                   )}
