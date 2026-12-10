@@ -30,3 +30,33 @@ it("isolates preference namespaces by both workspace and actor", () => {
     preferenceKey({ actorId, tenantId }, "appearance");
   expect(new Set([key("a", "b"), key("b", "a"), key("a", "c")]).size).toBe(3);
 });
+
+it("preserves original rendering for old preferences and validates independent hybrid chart options", () => {
+  const { look, chart, intensity, dots, corner, texture, ...older } =
+    defaultAppearance;
+  expect(parseAppearance(older)).toMatchObject({
+    look,
+    chart,
+    intensity,
+    dots,
+    corner,
+    texture,
+  });
+  expect(
+    parseAppearance({
+      ...older,
+      look: "Hybrid",
+      chart: "Pulse",
+      chartColor: "#477bb0",
+      corner: 20,
+    }),
+  ).toMatchObject({
+    look: "Hybrid",
+    chart: "Pulse",
+    chartColor: "#477bb0",
+    corner: 20,
+  });
+  expect(
+    parseAppearance({ ...older, theme: "Light", chart: "custom", corner: 200 }),
+  ).toMatchObject({ theme: "Light", chart: "Follow layout", corner: 16 });
+});

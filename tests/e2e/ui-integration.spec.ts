@@ -794,3 +794,89 @@ test("Research opens from authenticated bootstrap and leaves provider actions ga
   expect(capture.workspaceCalls()).toBe(0);
   expect(writes).toBe(0);
 });
+
+test("hybrid appearance stays opt-in and the chart investigation uses existing scoped finance", async ({
+  page,
+}) => {
+  const capture = await setup(page, { missing: true });
+  await page.goto("/app");
+  await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  const shell = page.locator(".sp-dashboard-shell");
+  await expect(shell).toHaveAttribute("data-look", "original");
+  await expect(
+    page.getByRole("button", { name: /Investigate this chart/ }),
+  ).toHaveCount(0);
+  await page.goto("/app#Appearance");
+  await page.getByRole("radio", { name: "Hybrid", exact: true }).check();
+  await expect(shell).toHaveAttribute("data-chart", "aurora");
+  await page.getByRole("button", { name: "Discard preview" }).click();
+  await expect(shell).toHaveAttribute("data-look", "original");
+  await page.getByRole("radio", { name: "Hybrid", exact: true }).check();
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  await page.getByRole("button", { name: "Apply appearance" }).click();
+  const beforeOverview = capture.calls.length;
+  await page.goto("/app#Overview");
+  await expect(shell).toHaveAttribute("data-theme", "light");
+  await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  await expect.poll(() => capture.calls.length - beforeOverview).toBe(7);
+  await page.getByRole("button", { name: /Investigate this chart/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Chart investigation" });
+  await expect(
+    dialog.getByText("Ordered sales", { exact: true }),
+  ).toBeVisible();
+  await expect(dialog.getByText(/manufacturing costs missing/)).toBeVisible();
+  await expect(
+    dialog.getByText(/Conversational analysis requires setup/),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("link", { name: "Open product profitability" }),
+  ).toHaveAttribute("href", "#Product%20profitability");
+  await page.keyboard.press("Escape");
+  expect(capture.calls.length - beforeOverview).toBe(7);
+  expect(capture.workspaceCalls()).toBe(0);
+});
+
+test("Studio renders stepped and dot-matrix charts independently of appearance without refetching", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app#Sales%20Intelligence");
+  await expect(
+    page.getByRole("region", { name: "Metric by period" }),
+  ).toBeVisible();
+  const initial = capture.calls.filter(
+    (call) => call.path === "/finance",
+  ).length;
+  await page.getByText("Chart: Textured bars", { exact: true }).click();
+  await page.getByRole("button", { name: "Stepped", exact: true }).click();
+  const plot = page.getByRole("img", { name: "Selected metric trend" });
+  const line = plot.locator("polyline").first();
+  await expect(line).toBeVisible();
+  const coordinates = (await line.getAttribute("points"))!.split(" ");
+  expect(coordinates[0].split(",")[1]).toBe(coordinates[1].split(",")[1]);
+  await page.getByText("Chart: Stepped", { exact: true }).click();
+  await page.getByRole("button", { name: "Dot matrix", exact: true }).click();
+  await page
+    .getByText("Chart appearance: Use workspace", { exact: true })
+    .click();
+  await page.getByRole("button", { name: "Pulse", exact: true }).click();
+  await expect(plot.locator("[data-dot-date]")).toHaveCount(30);
+  await expect(page.locator(".sp-studio-panel")).toHaveAttribute(
+    "data-chart",
+    "pulse",
+  );
+  await page.getByRole("checkbox", { name: "Show chart grid" }).check();
+  await expect(plot.locator(".sp-studio-gridline")).toHaveCount(5);
+  const box = (await plot.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.36, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5, {
+    steps: 4,
+  });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Reset zoom" })).toBeEnabled();
+  expect(await plot.locator("[data-dot-date]").count()).toBeLessThan(30);
+  expect(capture.calls.filter((call) => call.path === "/finance")).toHaveLength(
+    initial,
+  );
+});

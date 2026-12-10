@@ -1,5 +1,18 @@
 import { useState } from "react";
 import type { Scope } from "./frontend";
+import { z } from "zod";
+import { chartIntensity, chartPresets, dotSizes } from "./chart-appearance";
+import { DesignChoice } from "./DesignChoice";
+
+const designOptions = z.object({
+  look: z.enum(["Original", "Hybrid"]).default("Original"),
+  chart: z.enum(["Follow layout", ...chartPresets]).default("Follow layout"),
+  chartColor: z.string().refine(accessibleAccent).optional(),
+  intensity: z.enum(chartIntensity).default("Balanced"),
+  dots: z.enum(dotSizes).default("Regular"),
+  corner: z.union([z.literal(12), z.literal(16), z.literal(20)]).default(16),
+  texture: z.boolean().default(true),
+});
 
 export const themes = [
   "Obsidian",
@@ -26,7 +39,7 @@ export function accessibleAccent(color: string) {
     0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
   return luminance >= 0.17 && luminance <= 0.29;
 }
-export type Appearance = {
+export type Appearance = z.infer<typeof designOptions> & {
   version: 1;
   theme: (typeof themes)[number];
   accent: keyof typeof accents;
@@ -39,6 +52,7 @@ export type Appearance = {
   panel: "Soft" | "Defined";
 };
 export const defaultAppearance: Appearance = {
+  ...designOptions.parse({}),
   version: 1,
   theme: "Obsidian",
   accent: "Blue",
@@ -94,7 +108,9 @@ export function parseAppearance(value: unknown): Appearance {
     (panel !== "Soft" && panel !== "Defined")
   )
     return defaultAppearance;
+  const design = designOptions.safeParse(value);
   return {
+    ...(design.success ? design.data : designOptions.parse({})),
     version,
     theme,
     accent,
@@ -119,6 +135,7 @@ export function AppearanceEditor({
 }) {
   const [draft, setDraft] = useState(value);
   const [accentInput, setAccentInput] = useState(value.customAccent ?? "");
+  const [chartInput, setChartInput] = useState(value.chartColor ?? "");
   function edit<K extends keyof Appearance>(key: K, value: Appearance[K]) {
     const next = { ...draft, [key]: value };
     setDraft(next);
@@ -131,6 +148,36 @@ export function AppearanceEditor({
         in this browser.
       </p>
       <div className="sp-panel sp-preference-panel">
+        <fieldset className="sp-look-selection">
+          <legend>Overview appearance</legend>
+          <div className="sp-choice-list">
+            {(["Original", "Hybrid"] as const).map((look) => (
+              <label key={look}>
+                <input
+                  type="radio"
+                  name="overview-look"
+                  checked={draft.look === look}
+                  onChange={() => edit("look", look)}
+                />
+                {look}
+              </label>
+            ))}
+          </div>
+          <div
+            className="sp-look-demo"
+            aria-label="Chart style preview with sample values"
+          >
+            {[29, 53, 43, 66, 52, 81, 69, 88, 74, 93, 76, 85].map(
+              (height, index) => (
+                <i
+                  key={index}
+                  className="sp-style-bar"
+                  style={{ height: `${height}%` }}
+                />
+              ),
+            )}
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Theme</legend>
           <div className="sp-preset-grid">
@@ -152,6 +199,62 @@ export function AppearanceEditor({
           </div>
         </fieldset>
         <div className="sp-preference-options">
+          <fieldset>
+            <legend>Chart appearance</legend>
+            <div className="sp-choice-list">
+              <DesignChoice
+                label="Chart preset"
+                value={draft.chart}
+                options={(["Follow layout", ...chartPresets] as const).map(
+                  (value) => ({ value, label: value }),
+                )}
+                onChange={(value) => edit("chart", value)}
+              />
+              <DesignChoice
+                label="Intensity"
+                value={draft.intensity}
+                options={chartIntensity.map((value) => ({
+                  value,
+                  label: value,
+                }))}
+                onChange={(value) => edit("intensity", value)}
+              />
+              <DesignChoice
+                label="Dot size"
+                value={draft.dots}
+                options={dotSizes.map((value) => ({ value, label: value }))}
+                onChange={(value) => edit("dots", value)}
+              />
+            </div>
+            <label>
+              Custom chart colour
+              <input
+                value={chartInput}
+                maxLength={7}
+                placeholder="Use accent"
+                onChange={(event) => {
+                  const color = event.target.value;
+                  setChartInput(color);
+                  if (!color || accessibleAccent(color))
+                    edit("chartColor", color || undefined);
+                }}
+              />
+            </label>
+            {chartInput && !accessibleAccent(chartInput) && (
+              <p role="status">
+                Enter a six-digit hex colour with enough contrast for light and
+                dark surfaces.
+              </p>
+            )}
+            <label className="sp-motion-choice">
+              <input
+                type="checkbox"
+                checked={draft.texture}
+                onChange={(event) => edit("texture", event.target.checked)}
+              />{" "}
+              Show chart texture
+            </label>
+          </fieldset>
           <fieldset>
             <legend>Accent and charts</legend>
             <div className="sp-choice-list">
@@ -272,6 +375,19 @@ export function AppearanceEditor({
                 </label>
               ))}
             </div>
+            <div className="sp-choice-list">
+              <DesignChoice
+                label="Corner radius"
+                value={String(draft.corner)}
+                options={[12, 16, 20].map((value) => ({
+                  value: String(value),
+                  label: `${value} px`,
+                }))}
+                onChange={(value) =>
+                  edit("corner", Number(value) as Appearance["corner"])
+                }
+              />
+            </div>
           </fieldset>
           <label className="sp-motion-choice">
             <input
@@ -291,6 +407,7 @@ export function AppearanceEditor({
           onClick={() => {
             setDraft(defaultAppearance);
             setAccentInput("");
+            setChartInput("");
             onPreview(defaultAppearance);
           }}
         >
@@ -301,6 +418,7 @@ export function AppearanceEditor({
           onClick={() => {
             setDraft(value);
             setAccentInput(value.customAccent ?? "");
+            setChartInput(value.chartColor ?? "");
             onPreview(null);
           }}
         >
@@ -308,7 +426,10 @@ export function AppearanceEditor({
         </button>
         <button
           className="sp-period-select sp-action-primary"
-          disabled={Boolean(accentInput && !accessibleAccent(accentInput))}
+          disabled={Boolean(
+            (accentInput && !accessibleAccent(accentInput)) ||
+            (chartInput && !accessibleAccent(chartInput)),
+          )}
           onClick={() => onApply(draft)}
         >
           Apply appearance

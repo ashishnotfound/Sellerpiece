@@ -30,6 +30,8 @@ import {
 } from "./frontend";
 
 import { IconButton, ReadState, completeness } from "./shared";
+import { ChartInvestigation } from "./ChartInvestigation";
+import { InsightSurface } from "./InsightSurface";
 
 type Filters = { currency: Currency; market: Market };
 type Range = "Weekly" | "Monthly" | "Yearly" | "Range";
@@ -88,11 +90,13 @@ function RevenuePanel({
   filters,
   setFilters,
   today,
+  hybrid,
 }: {
   scope: Scope;
   filters: Filters;
   setFilters: (filters: Filters) => void;
   today: string;
+  hybrid: boolean;
 }) {
   const [range, setRange] = useState<Range>("Monthly");
   const [custom, setCustom] = useState(() => bounds("Monthly", today));
@@ -246,7 +250,7 @@ function RevenuePanel({
                   <span className="sp-bar-track">
                     {item.amount !== null && (
                       <span
-                        className="sp-bar"
+                        className={`sp-bar ${item.amount < 0 ? "sp-hybrid-negative" : ""}`}
                         style={{
                           bottom: `${position(Math.min(item.amount, 0))}%`,
                           height: `${Math.max(0.65, (Math.abs(item.amount) * 100) / spread)}%`,
@@ -296,6 +300,28 @@ function RevenuePanel({
           </>
         )}
       </p>
+      {hybrid && data && (
+        <ChartInvestigation
+          metric={metrics[metric]}
+          kind={metric === "netProfit" ? "profit" : "sales"}
+          scope={dates}
+          market={filters.market}
+          currency={filters.currency}
+          selection={
+            activePoint && {
+              start: activePoint.start,
+              end: activePoint.end,
+              value: amountText(activePoint.amount),
+            }
+          }
+          comparison={
+            previous.state === "ready" && compare
+              ? { start: previous.data.start, end: previous.data.end }
+              : undefined
+          }
+          coverage={completeness(data.totals)}
+        />
+      )}
       {filterOpen && (
         <form
           className="sp-filter-popover sp-controls"
@@ -637,7 +663,7 @@ function SpendingPanel({
   );
 }
 
-function SummaryPanel({ scope }: { scope: Scope }) {
+function SummaryPanel({ scope, hybrid }: { scope: Scope; hybrid: boolean }) {
   const status = useRead<FrontendSyncStatus>("/status", scope);
   const recommendations = useRead<FrontendRecommendations>(
     "/recommendations",
@@ -652,6 +678,7 @@ function SummaryPanel({ scope }: { scope: Scope }) {
     status.read.state === "ready" ? status.read.data.jobs[0] : undefined;
   const lastSuccess =
     status.read.state === "ready" ? status.read.data.asOfLastSuccess : null;
+  const featured = hybrid ? completed : undefined;
   return (
     <section
       className="sp-panel sp-summary-panel"
@@ -671,7 +698,7 @@ function SummaryPanel({ scope }: { scope: Scope }) {
       </div>
       <ReadState {...status} label="synchronization status" />
       <ReadState {...recommendations} label="recommendations" />
-      {recommendations.read.state === "ready" && (
+      {recommendations.read.state === "ready" && !featured && (
         <p className="sp-summary-copy">
           {!recommendations.read.data.enabled
             ? "Recommendation runs are unavailable for this workspace."
@@ -680,6 +707,13 @@ function SummaryPanel({ scope }: { scope: Scope }) {
               : "No completed recommendation runs yet."}
         </p>
       )}
+      {featured && (
+        <InsightSurface
+          title="Recommendations in latest completed run"
+          value={number.format(featured.recommended)}
+          detail={`${number.format(featured.processed)} processed · ${number.format(featured.held)} held`}
+        />
+      )}
       {expanded && (
         <p className="sp-expanded-copy">
           {latest
@@ -687,7 +721,7 @@ function SummaryPanel({ scope }: { scope: Scope }) {
             : "No synchronization job is available."}
         </p>
       )}
-      <div className="sp-summary-stats">
+      <div className={featured ? "sp-hybrid-sync-line" : "sp-summary-stats"}>
         <div>
           <span>Last successful Amazon sync</span>
           <strong>
@@ -700,10 +734,12 @@ function SummaryPanel({ scope }: { scope: Scope }) {
             )}
           </strong>
         </div>
-        <div>
-          <span>Recommendations in latest completed run</span>
-          <strong>{completed?.recommended ?? "—"}</strong>
-        </div>
+        {!featured && (
+          <div>
+            <span>Recommendations in latest completed run</span>
+            <strong>{completed?.recommended ?? "—"}</strong>
+          </div>
+        )}
       </div>
       <div className="sp-ask-form sp-insight-link">
         <Activity size={14} />
@@ -800,7 +836,13 @@ function SettlementsPanel({
   );
 }
 
-export default function SellerDashboard({ scope }: { scope: Scope }) {
+export default function SellerDashboard({
+  scope,
+  hybrid,
+}: {
+  scope: Scope;
+  hybrid: boolean;
+}) {
   const [filters, setFilters] = useState<Filters>({
     currency: "INR",
     market: "all",
@@ -814,11 +856,12 @@ export default function SellerDashboard({ scope }: { scope: Scope }) {
           filters={filters}
           setFilters={setFilters}
           today={today}
+          hybrid={hybrid}
         />
         <CalendarPanel scope={scope} filters={filters} today={today} />
       </div>
       <div className="sp-bottom-grid">
-        <SummaryPanel scope={scope} />
+        <SummaryPanel scope={scope} hybrid={hybrid} />
         <SpendingPanel scope={scope} filters={filters} today={today} />
         <SettlementsPanel scope={scope} filters={filters} />
       </div>

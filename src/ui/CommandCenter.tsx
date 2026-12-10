@@ -53,6 +53,7 @@ import {
   WidgetState,
 } from "./CommandWidget";
 import "./command-center.css";
+import { DesignChoice } from "./DesignChoice";
 
 const widgetDetails = {
   "Financial pulse": [Activity, "Open P&L", "#Profit%20%26%20loss"],
@@ -73,7 +74,52 @@ const widgetDetails = {
   "Sync & automation": [RefreshCw, "Amazon connection", "/connect-amazon"],
 } as const;
 
-export default function CommandCenter({ scope }: { scope: Scope }) {
+function CenterFilter<T extends string>({
+  hybrid,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  hybrid: boolean;
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  if (hybrid)
+    return (
+      <DesignChoice
+        label={label}
+        value={value}
+        options={options}
+        onChange={onChange}
+      />
+    );
+  return (
+    <label>
+      <span>{label}</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value as T)}
+      >
+        {options.map((item) => (
+          <option value={item.value} key={item.value}>
+            {item.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export default function CommandCenter({
+  scope,
+  hybrid,
+}: {
+  scope: Scope;
+  hybrid: boolean;
+}) {
   const key = preferenceKey(scope, "overview-widgets");
   const namedKey = preferenceKey(scope, "named-overview-layouts");
   const [layout, setLayout] = useState(() => readCommandLayout(key));
@@ -213,40 +259,37 @@ export default function CommandCenter({ scope }: { scope: Scope }) {
           <p>Financial trends, stock risks and operational activity</p>
         </div>
         <div className="sp-cc-filters">
-          <label>
-            <span>Period</span>
-            <select
-              value={days}
-              onChange={(event) => setDays(Number(event.target.value))}
-            >
-              {[7, 30, 90].map((day) => (
-                <option key={day} value={day}>
-                  Last {day} days
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Marketplace</span>
-            <select
-              value={market}
-              onChange={(event) => setMarket(event.target.value as Market)}
-            >
-              <option value="all">All marketplaces</option>
-              <option value="IN">India</option>
-              <option value="US">United States</option>
-            </select>
-          </label>
-          <label>
-            <span>Currency</span>
-            <select
-              value={currency}
-              onChange={(event) => setCurrency(event.target.value as Currency)}
-            >
-              <option>INR</option>
-              <option>USD</option>
-            </select>
-          </label>
+          <CenterFilter
+            hybrid={hybrid}
+            label="Period"
+            value={String(days)}
+            options={[7, 30, 90].map((day) => ({
+              value: String(day),
+              label: `Last ${day} days`,
+            }))}
+            onChange={(value) => setDays(Number(value))}
+          />
+          <CenterFilter<Market>
+            hybrid={hybrid}
+            label="Marketplace"
+            value={market}
+            options={[
+              { value: "all", label: "All marketplaces" },
+              { value: "IN", label: "India" },
+              { value: "US", label: "United States" },
+            ]}
+            onChange={setMarket}
+          />
+          <CenterFilter<Currency>
+            hybrid={hybrid}
+            label="Currency"
+            value={currency}
+            options={[
+              { value: "INR", label: "INR" },
+              { value: "USD", label: "USD" },
+            ]}
+            onChange={setCurrency}
+          />
           <button
             type="button"
             className="sp-cc-control sp-cc-edit"

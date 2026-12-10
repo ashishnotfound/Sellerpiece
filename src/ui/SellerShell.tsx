@@ -44,6 +44,8 @@ import {
 import "./prototype.css";
 import "./integration.css";
 import "./interaction.css";
+import "./hybrid.css";
+import { resolvedChart } from "./chart-appearance";
 
 const SellerDashboard = lazy(() => import("./SellerDashboard"));
 const CommandCenter = lazy(() => import("./CommandCenter"));
@@ -183,7 +185,13 @@ function Notifications({ scope }: { scope: Scope }) {
   );
 }
 
-function OverviewSections({ scope }: { scope: Scope }) {
+function OverviewSections({
+  scope,
+  hybrid,
+}: {
+  scope: Scope;
+  hybrid: boolean;
+}) {
   const marker = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -214,7 +222,7 @@ function OverviewSections({ scope }: { scope: Scope }) {
   }, []);
   return (
     <>
-      <SellerDashboard scope={scope} />
+      <SellerDashboard scope={scope} hybrid={hybrid} />
       <div className="sp-center-entry" ref={marker}>
         {visible ? (
           <Suspense
@@ -224,7 +232,7 @@ function OverviewSections({ scope }: { scope: Scope }) {
               </p>
             }
           >
-            <CommandCenter scope={scope} />
+            <CommandCenter scope={scope} hybrid={hybrid} />
           </Suspense>
         ) : (
           <button className="sp-period-select" onClick={() => setVisible(true)}>
@@ -236,7 +244,15 @@ function OverviewSections({ scope }: { scope: Scope }) {
   );
 }
 
-function ScopedContent({ page, scope }: { page: string; scope: Scope }) {
+function ScopedContent({
+  page,
+  scope,
+  hybrid,
+}: {
+  page: string;
+  scope: Scope;
+  hybrid: boolean;
+}) {
   const { read, retry } = useRead<FrontendBootstrap>("/bootstrap", scope);
   if (read.state !== "ready")
     return (
@@ -259,9 +275,9 @@ function ScopedContent({ page, scope }: { page: string; scope: Scope }) {
       }
     >
       {page === "Overview" ? (
-        <OverviewSections scope={scope} />
+        <OverviewSections scope={scope} hybrid={hybrid} />
       ) : page === "Sales Intelligence" ? (
-        <IntelligenceStudio scope={scope} />
+        <IntelligenceStudio scope={scope} hybrid={hybrid} />
       ) : page === "Research" ? (
         <ResearchTools />
       ) : page === "Bulk Jobs" ? (
@@ -323,6 +339,7 @@ function WorkspaceShell({
   );
   const [appearanceNotice, setAppearanceNotice] = useState("");
   const style = appearancePreview ?? appearance;
+  const hybrid = style.look === "Hybrid";
   const commandDialog = useRef<HTMLDialogElement>(null);
   const [commandQuery, setCommandQuery] = useState("");
   const commands = [...supported].filter((name) =>
@@ -446,6 +463,12 @@ function WorkspaceShell({
     <div
       className={`sp-dashboard-shell ${expanded ? "sp-sidebar-expanded" : ""}`}
       data-theme={style.theme.toLowerCase()}
+      data-look={style.look.toLowerCase()}
+      data-chart={resolvedChart(style.chart, hybrid).toLowerCase()}
+      data-chart-intensity={style.intensity.toLowerCase()}
+      data-dot-size={style.dots.toLowerCase()}
+      data-chart-texture={style.texture ? "on" : "off"}
+      data-panel-radius={style.corner}
       data-density={style.density.toLowerCase()}
       data-accent={style.customAccent ? "Custom" : style.accent}
       data-motion={style.motion.toLowerCase()}
@@ -453,6 +476,9 @@ function WorkspaceShell({
       style={
         {
           "--sp-accent": style.customAccent ?? accents[style.accent],
+          "--sp-chart-color":
+            style.chartColor ?? style.customAccent ?? accents[style.accent],
+          "--sp-panel-radius": `${style.corner}px`,
           "--sp-nav-width": style.sidebar + "px",
           "--sp-text": style.text / 100,
         } as CSSProperties
@@ -756,6 +782,7 @@ function WorkspaceShell({
                 key={JSON.stringify(scope)}
                 page={page}
                 scope={scope}
+                hybrid={hybrid}
               />
             ) : (
               <Suspense

@@ -1,0 +1,631 @@
+/* The original Overview styles stay in prototype.css. The hybrid look is opt-in. */
+.sp-dashboard-shell[data-look="hybrid"] {
+  --sp-hybrid-surface: color-mix(in srgb, var(--sp-panel) 96%, #536279);
+  --sp-hybrid-highlight: color-mix(
+    in srgb,
+    var(--sp-hybrid-surface) 88%,
+    var(--sp-raised)
+  );
+  --sp-hybrid-border: color-mix(
+    in srgb,
+    var(--sp-edge) 84%,
+    var(--sp-hybrid-surface)
+  );
+  --sp-hybrid-shadow: 0 12px 30px #0003;
+  --sp-hybrid-depth: inset 0 1px #ffffff0a;
+  background: radial-gradient(
+    ellipse at 38% 0%,
+    color-mix(in srgb, var(--sp-base) 86%, #435570),
+    var(--sp-base) 46%
+  );
+}
+.sp-dashboard-shell[data-look="hybrid"][data-theme="light"] {
+  --sp-base: #eeefed;
+  --sp-panel: #fcfdfb;
+  --sp-raised: #e8eceb;
+  --sp-edge: #bfc8cb;
+  --sp-ink: #18262c;
+  --sp-caption: #43555e;
+  --sp-hybrid-shadow: 0 10px 24px #314b5512, 0 1px 2px #26364012;
+  --sp-hybrid-depth: inset 0 1px #fff;
+}
+@media (prefers-color-scheme: light) {
+  .sp-dashboard-shell[data-look="hybrid"][data-theme="system"] {
+    --sp-base: #eeefed;
+    --sp-panel: #fcfdfb;
+    --sp-raised: #e8eceb;
+    --sp-edge: #bfc8cb;
+    --sp-ink: #18262c;
+    --sp-caption: #43555e;
+    --sp-hybrid-shadow: 0 10px 24px #314b5512, 0 1px 2px #26364012;
+    --sp-hybrid-depth: inset 0 1px #fff;
+  }
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  :is(.sp-panel, .sp-cc-widget, .sp-cc-editor, .sp-embedded-app .panel) {
+  background: linear-gradient(
+    145deg,
+    var(--sp-hybrid-highlight),
+    var(--sp-hybrid-surface) 58%
+  );
+  color: var(--sp-ink);
+  border-color: var(--sp-hybrid-border);
+  border-radius: var(--sp-panel-radius, 16px);
+  box-shadow: var(--sp-hybrid-depth), var(--sp-hybrid-shadow);
+}
+.sp-dashboard-shell[data-look="hybrid"][data-panels="defined"]
+  :is(.sp-panel, .sp-cc-widget, .sp-embedded-app .panel) {
+  border-color: var(--sp-edge);
+}
+.sp-dashboard-shell:not([data-panel-radius="16"])
+  :is(.sp-panel, .sp-cc-widget, .sp-cc-editor) {
+  border-radius: var(--sp-panel-radius);
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  :is(
+    .sp-panel-heading h2,
+    .sp-cc-widget-heading h3,
+    .sp-analysis-heading h2,
+    .sp-module-panel h2
+  ) {
+  font-weight: 550;
+  letter-spacing: -0.022em;
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  :is(
+    .sp-revenue-total,
+    .sp-daily-total,
+    .sp-summary-stats,
+    .sp-donut-center,
+    .sp-cc-metric,
+    .sp-record-table,
+    .sp-analysis-workspace
+  ) {
+  font-variant-numeric: tabular-nums;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-revenue-total > span:first-child {
+  font-weight: 550;
+  letter-spacing: -0.048em;
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  :is(
+    .sp-period-select,
+    .sp-cc-control,
+    .sp-cc-action,
+    .sp-choice-popup summary,
+    .sp-filter-popover select,
+    .sp-cc-filters select
+  ) {
+  background: var(--sp-raised);
+  color: var(--sp-ink);
+  border-color: var(--sp-hybrid-border);
+  box-shadow: var(--sp-hybrid-depth);
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  :is(
+    .sp-period-select,
+    .sp-cc-control,
+    .sp-cc-action,
+    .sp-choice-popup summary
+  ):hover {
+  border-color: color-mix(in srgb, var(--sp-edge) 67%, var(--sp-visual-ink));
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  :is(.sp-choice-options, .sp-filter-popover, .sp-notice-popover) {
+  background: var(--sp-hybrid-surface);
+  color: var(--sp-ink);
+  border-color: var(--sp-edge);
+  box-shadow: var(--sp-hybrid-shadow);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-segmented {
+  background: color-mix(in srgb, var(--sp-base) 62%, var(--sp-raised));
+  border-color: var(--sp-edge);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-segmented .sp-active {
+  color: var(--sp-ink);
+  background: var(--sp-hybrid-highlight);
+  box-shadow: 0 1px 5px #0002;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-summary-stats {
+  border: 1px solid var(--sp-hybrid-border);
+  border-radius: 11px;
+  background:
+    radial-gradient(
+      ellipse at 92% 12%,
+      color-mix(in srgb, var(--sp-visual-ink) 27%, transparent),
+      transparent 66%
+    ),
+    linear-gradient(130deg, var(--sp-raised), var(--sp-panel));
+  gap: 0;
+  overflow: hidden;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-summary-stats > div {
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sp-ink);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-summary-stats > div + div {
+  border-inline-start: 1px solid var(--sp-edge);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-summary-stats > div > span {
+  color: var(--sp-caption);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-summary-stats strong {
+  font-size: 1.25em;
+  font-weight: 550;
+}
+.sp-insight-surface {
+  flex: 1;
+  min-height: 116px;
+  padding: 13px;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 5px;
+  border: 1px solid var(--sp-hybrid-border);
+  border-radius: 11px;
+  background:
+    radial-gradient(
+      ellipse at 80% 3%,
+      color-mix(in srgb, var(--sp-visual-ink) 43%, transparent),
+      transparent 64%
+    ),
+    repeating-linear-gradient(
+      128deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--sp-visual-ink) 10%, transparent) 5px 6px
+    ),
+    linear-gradient(144deg, var(--sp-raised), var(--sp-panel));
+}
+.sp-insight-surface > span,
+.sp-insight-surface > p {
+  color: var(--sp-caption);
+  font-size: 0.82em;
+  margin: 0;
+}
+.sp-insight-surface > strong {
+  font-size: 2.15em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 540;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.sp-hybrid-sync-line > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.8em;
+}
+.sp-hybrid-sync-line > div > span {
+  color: var(--sp-caption);
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  .sp-embedded-app
+  .topbar-right
+  :is(.account-button, button[aria-label="Alerts"]) {
+  display: none;
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  .sp-embedded-app
+  .topbar:not(:has(.view-tabs)) {
+  min-height: 32px;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-cc-metric {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 6px 10px;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-cc-metric + .sp-cc-metric {
+  border-inline-start: 1px solid var(--sp-hybrid-border);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-cc-metric strong {
+  font-weight: 560;
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  .sp-cc-adjustments
+  .sp-cc-metric:first-child {
+  --sp-visual-ink: var(--cc-warning);
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  .sp-cc-adjustments
+  .sp-cc-metric:nth-child(2) {
+  --sp-visual-ink: var(--cc-positive);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-cc-operational-metric {
+  background: radial-gradient(
+    ellipse at 90% 20%,
+    color-mix(in srgb, var(--sp-visual-ink) 21%, var(--sp-raised)),
+    var(--sp-raised) 72%
+  );
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-cc-stock-bar i {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 4px, #0002 4px 5px),
+    var(--cc-tone, var(--sp-caption));
+}
+
+/* Appearance is shared across overview, command center and analytics. */
+.sp-dashboard-shell {
+  --sp-visual-ink: var(--sp-chart-color, var(--sp-accent));
+  --sp-visual-gradient: 74%;
+  --sp-visual-pattern: repeating-linear-gradient(
+    135deg,
+    #ffffff3c 0 1px,
+    transparent 1px 5px
+  );
+  --sp-visual-loss: #e5969b;
+  --sp-dot-cell: 6px;
+  --sp-dot-radius: 1.55px;
+}
+.sp-dashboard-shell[data-theme="light"] {
+  --sp-visual-ink: color-mix(
+    in srgb,
+    var(--sp-chart-color, var(--sp-accent)) 57%,
+    #143e79
+  );
+  --sp-visual-loss: #a5333a;
+}
+@media (prefers-color-scheme: light) {
+  .sp-dashboard-shell[data-theme="system"] {
+    --sp-visual-ink: color-mix(
+      in srgb,
+      var(--sp-chart-color, var(--sp-accent)) 57%,
+      #143e79
+    );
+    --sp-visual-loss: #a5333a;
+  }
+}
+.sp-dashboard-shell[data-chart-intensity="soft"] {
+  --sp-visual-gradient: 55%;
+}
+.sp-dashboard-shell[data-chart-intensity="vivid"] {
+  --sp-visual-gradient: 91%;
+}
+.sp-dashboard-shell[data-dot-size="fine"] {
+  --sp-dot-cell: 5px;
+  --sp-dot-radius: 1.15px;
+}
+.sp-dashboard-shell[data-dot-size="bold"] {
+  --sp-dot-cell: 7px;
+  --sp-dot-radius: 2.1px;
+}
+.sp-dashboard-shell[data-chart-texture="off"] {
+  --sp-visual-pattern: none;
+}
+/* Prefer the nearest chart preset, including a saved Studio override. */
+@scope ([data-chart="aurora"]) to ([data-chart]) {
+  :scope
+    :is(
+      .sp-revenue-panel .sp-bar,
+      .sp-analysis-bars .sp-bar,
+      .sp-cc-spark i,
+      .sp-cc-rank-track i,
+      .sp-look-demo .sp-style-bar
+    ) {
+    background:
+      var(--sp-visual-pattern),
+      linear-gradient(
+        180deg,
+        var(--sp-series-ink, var(--sp-visual-ink)),
+        color-mix(
+            in srgb,
+            var(--sp-series-ink, var(--sp-visual-ink)) var(--sp-visual-gradient),
+            transparent
+          )
+          44%,
+        transparent
+      );
+  }
+}
+@scope ([data-chart="pulse"]) to ([data-chart]) {
+  :scope
+    :is(
+      .sp-revenue-panel .sp-bar,
+      .sp-analysis-bars .sp-bar,
+      .sp-cc-spark i,
+      .sp-cc-rank-track i,
+      .sp-look-demo .sp-style-bar
+    ) {
+    background: radial-gradient(
+        circle,
+        var(--sp-series-ink, var(--sp-visual-ink)) var(--sp-dot-radius),
+        transparent calc(var(--sp-dot-radius) + 0.4px)
+      )
+      center bottom / var(--sp-dot-cell) var(--sp-dot-cell);
+  }
+}
+@scope ([data-chart="precision"]) to ([data-chart]) {
+  :scope
+    :is(
+      .sp-revenue-panel .sp-bar,
+      .sp-analysis-bars .sp-bar,
+      .sp-cc-spark i,
+      .sp-cc-rank-track i,
+      .sp-look-demo .sp-style-bar
+    ) {
+    background: linear-gradient(
+      90deg,
+      color-mix(
+        in srgb,
+        var(--sp-series-ink, var(--sp-visual-ink)) 32%,
+        transparent
+      ),
+      var(--sp-series-ink, var(--sp-visual-ink))
+    );
+  }
+}
+@scope ([data-chart="minimal"]) to ([data-chart]) {
+  :scope
+    :is(
+      .sp-revenue-panel .sp-bar,
+      .sp-analysis-bars .sp-bar,
+      .sp-cc-spark i,
+      .sp-cc-rank-track i,
+      .sp-look-demo .sp-style-bar
+    ) {
+    background: var(--sp-series-ink, var(--sp-visual-ink));
+  }
+}
+
+.sp-dashboard-shell
+  :is(.sp-hybrid-negative, .sp-loss-bar, [data-negative="true"]) {
+  --sp-series-ink: var(--sp-visual-loss);
+}
+.sp-dashboard-shell[data-look="hybrid"][data-chart="aurora"]
+  .sp-revenue-panel
+  .sp-chosen
+  .sp-bar {
+  background:
+    var(--sp-visual-pattern),
+    linear-gradient(
+      180deg,
+      var(--sp-series-ink, var(--sp-visual-ink)),
+      color-mix(
+        in srgb,
+        var(--sp-series-ink, var(--sp-visual-ink)) 32%,
+        var(--sp-panel)
+      )
+    );
+  box-shadow: 0 0 18px
+    color-mix(
+      in srgb,
+      var(--sp-series-ink, var(--sp-visual-ink)) 30%,
+      transparent
+    );
+}
+.sp-dashboard-shell[data-look="hybrid"]
+  .sp-revenue-panel
+  .sp-chosen
+  .sp-bar-tip {
+  background: var(--sp-hybrid-highlight);
+  color: var(--sp-ink);
+  border: 1px solid var(--sp-hybrid-border);
+  box-shadow: var(--sp-hybrid-shadow);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-revenue-panel .sp-chart-area {
+  min-height: 142px;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-revenue-panel .sp-grid-lines {
+  opacity: 0.6;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-revenue-panel .sp-bar {
+  border-color: color-mix(
+    in srgb,
+    var(--sp-visual-ink) 42%,
+    var(--sp-hybrid-border)
+  );
+  box-shadow: inset 0 1px 0 #fff2;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-revenue-panel .sp-chosen .sp-bar {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--sp-visual-ink) 24%, transparent);
+}
+.sp-look-selection {
+  margin-bottom: 12px !important;
+}
+.sp-look-demo {
+  width: min(100%, 352px);
+  height: 60px;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  padding: 8px;
+  background: var(--sp-raised);
+  border: 1px solid var(--sp-edge);
+  border-radius: 10px;
+}
+.sp-look-demo .sp-style-bar {
+  flex: 1;
+  background: var(
+    --sp-bar-paint,
+    repeating-linear-gradient(135deg, #ffffff24 0 1px, transparent 1px 5px),
+    #526eaa
+  );
+  border-radius: 3px 3px 0 0;
+}
+.sp-choice-popup summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sp-choice-popup summary::-webkit-details-marker {
+  display: none;
+}
+.sp-choice-popup[open] summary svg {
+  transform: rotate(180deg);
+}
+.sp-choice-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sp-studio-gridline {
+  stroke: currentColor;
+  opacity: 0.22;
+}
+.sp-studio-primary {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sp-area-start {
+  stop-color: var(--sp-visual-ink);
+  stop-opacity: 0.24;
+}
+.sp-area-end {
+  stop-color: var(--sp-visual-ink);
+  stop-opacity: 0.045;
+}
+@scope ([data-chart="aurora"]) to ([data-chart]) {
+  .sp-studio-primary {
+    filter: drop-shadow(
+      0 1px 3px color-mix(in srgb, var(--sp-visual-ink) 36%, transparent)
+    );
+  }
+  .sp-area-start {
+    stop-opacity: 0.51;
+  }
+  .sp-area-end {
+    stop-opacity: 0.025;
+  }
+}
+@scope ([data-chart="precision"]) to ([data-chart]) {
+  .sp-studio-gridline {
+    stroke-dasharray: 4 4;
+  }
+  .sp-area-start {
+    stop-opacity: 0.16;
+  }
+}
+@scope ([data-chart="minimal"]) to ([data-chart]) {
+  .sp-studio-primary {
+    stroke-linecap: butt;
+  }
+  .sp-area-start,
+  .sp-area-end {
+    stop-opacity: 0.12;
+  }
+}
+.sp-studio-axis {
+  fill: var(--sp-caption);
+  font-size: 10px;
+}
+.sp-studio-dot {
+  fill: var(--sp-visual-ink);
+  r: var(--sp-dot-radius);
+}
+.sp-studio-dot.sp-dot-loss {
+  fill: var(--sp-visual-loss);
+}
+.sp-studio-range {
+  fill: var(--sp-visual-ink);
+  opacity: 0.19;
+  pointer-events: none;
+}
+.sp-chart-investigation {
+  border: 1px solid var(--sp-hybrid-border, var(--sp-edge));
+  border-radius: 10px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--sp-visual-ink) 17%, var(--sp-raised)),
+    var(--sp-panel) 68%
+  );
+  color: var(--sp-ink);
+  padding: 7px 9px;
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.sp-chart-investigation > svg {
+  flex: none;
+  color: var(--sp-visual-ink);
+}
+.sp-chart-investigation > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.sp-chart-investigation strong {
+  display: block;
+  font-weight: 600;
+  font-size: 0.85em;
+}
+.sp-chart-investigation small {
+  color: var(--sp-caption);
+  font-size: 0.79em;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.sp-investigation-badge {
+  font-size: 0.72em;
+  color: var(--sp-caption);
+  white-space: nowrap;
+}
+.sp-investigation-dialog {
+  color: var(--sp-ink);
+  background: var(--sp-hybrid-surface, var(--sp-panel));
+  border: 1px solid var(--sp-edge);
+  border-radius: var(--sp-panel-radius, 16px);
+  padding: 16px;
+  width: min(540px, calc(100% - 24px));
+}
+.sp-investigation-dialog::backdrop {
+  background: #0008;
+}
+.sp-investigation-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sp-investigation-dialog :is(h2, p) {
+  margin: 0 0 7px;
+}
+.sp-investigation-dialog p,
+.sp-investigation-dialog dt {
+  color: var(--sp-caption);
+}
+.sp-investigation-message {
+  padding: 8px;
+  border: 1px solid var(--sp-edge);
+  border-radius: 8px;
+}
+.sp-investigation-dialog dl {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.sp-investigation-dialog dl div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 7px;
+}
+.sp-investigation-dialog dd {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .sp-dashboard-shell[data-look="hybrid"]
+    .sp-embedded-app
+    .topbar:not(:has(.view-tabs)) {
+    display: none;
+  }
+  .sp-dashboard-shell[data-look="hybrid"] .sp-revenue-panel {
+    min-height: 340px;
+  }
+  .sp-dashboard-shell[data-look="hybrid"] .sp-cc-metric {
+    padding-inline: 6px;
+  }
+  .sp-studio-axis {
+    font-size: 14px;
+  }
+}
+.sp-preference-page .sp-preference-panel {
+  overflow: visible;
+}

@@ -42,11 +42,13 @@ export function TexturedHistory({
   points,
   format,
   controls,
+  onInspect,
 }: {
   title: string;
   points: Point[];
   format: (value: number | null) => string;
   controls?: React.ReactNode;
+  onInspect?: (date: string) => void;
 }) {
   const [selected, setSelected] = useState("");
   const hasLosses = points.some(({ value }) => value !== null && value < 0);
@@ -94,7 +96,10 @@ export function TexturedHistory({
                 key={date}
                 aria-pressed={active?.date === date}
                 aria-label={`${formatDate(date)}: ${format(value)}${comparison === undefined ? "" : ", expected " + format(comparison)}`}
-                onClick={() => setSelected(date)}
+                onClick={() => {
+                  setSelected(date);
+                  onInspect?.(date);
+                }}
               >
                 {comparison !== undefined && (
                   <span
