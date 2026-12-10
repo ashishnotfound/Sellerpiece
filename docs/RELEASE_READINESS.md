@@ -1,5 +1,9 @@
 # SellerPiece release readiness
 
+## Hybrid design system local increment
+
+The application source `70ce37fb17c54d9e552286cb1a41409e6f3abe3e` introduces an opt-in hybrid appearance and additional chart controls on `codex/hybrid-design-system`. The original Overview remains the default. All 618 unit and integration tests, all 100 Playwright tests, and the static and build gates passed locally. The [hybrid design report](HYBRID_DESIGN_SYSTEM_PROGRESS.md) records the regression runs, visual evidence and the remaining app-wide reconstruction and analytics work.
+
 **Decision** Local engineering integration only. Cloud rollout and production readiness remain gated.
 
 **Qualified implementation** `70eee4412996127c5261e1839604a1b7930965b1` on `codex/engineering-remediation`. The following documentation commit leaves the qualified runtime, lockfile and tests unchanged.

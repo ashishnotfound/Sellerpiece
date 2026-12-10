@@ -1,0 +1,35 @@
+# SellerPiece hybrid design system
+
+The local branch `codex/hybrid-design-system` starts at the preserved `06a47bd` implementation. The source SellerPiece prototype supplies the layout, sidebar, calendar and focus treatment. The supplied Zentra screenshot informs the directional stripes, fade toward the chart baseline, compact inspection surfaces and visual hierarchy. SellerPiece keeps its own navigation, data and application structure.
+
+## Implemented
+
+- Original remains the default Overview appearance. Choosing Hybrid in Appearance previews the new surfaces and Aurora charts without writing preferences. Applying persists the choice by actor and workspace with the existing browser storage key. Previously stored version-one preferences remain compatible.
+- Hybrid dark and light use shared semantic tokens for layered panels, softer borders, headings, financial numerals, chart treatments and controls. Expanded navigation retains inline groups. The shell remains the source for account and alerts access on the embedded hybrid pages.
+- The style control offers Obsidian, Aurora, Pulse, Precision and Minimal separately from theme and chart type. Appearance also configures chart colour, texture, gradient intensity, dot size and panel radius. Studio views may override the workspace style and persist their type and presentation together. The new dropdown pattern supports keyboard navigation, Escape and returning focus to the trigger.
+- Sales Intelligence adds stepped and dot-matrix views on the same financial series as bars, line and area. Trend charts support grid labels, line weights, numeric inspection, a pointer range gesture, keyboard controls and existing zoom, pan and export. At the densest date ranges the dot view uses one marker per nonzero period to keep drawing bounded. Missing values remain gaps.
+- The contextual inspection dialog uses current, authorized chart data. It shows the selected metric, date scope, currency, market, comparison and financial coverage, with a link to a related SellerPiece workspace. Conversational analysis shows a setup-required state and causes no provider requests. The expressive Overview card uses the latest completed recommendation job and its recorded counts.
+- The Command Center retains its scoped and configurable widgets. Hybrid reduces nested boxes, uses distinct refund and reimbursement colours, and applies the shared dropdown and chart treatments. Product thumbnails and stock-status deep links require authoritative media and filter contracts.
+- Advertising adds a recorded-day spend and attributed-sales comparison on a shared currency scale. Its existing campaign filters, detail table and downloads remain in use. Attribution stays separate from order revenue. The chart currently uses the Advertising workspace data already loaded by the legacy route.
+
+## Remaining work
+
+Shared hybrid framing reaches the existing modules. Purpose-built reconstructions for Repricing, PPC Manager and Automation, the remaining Advertising controls, broader page-specific control conversion, and additional advanced chart combinations such as stacked views, heatmaps and linked panels remain open. Conversational provider execution and cross-device preference synchronization require separate work and approval. No application route, financial calculation, permission check, marketplace action or cloud configuration is added by the visual changes.
+
+The following captures use the local synthetic preview. [Original Overview](../artifacts/hybrid/original-1440.png) · [Hybrid dark](../artifacts/hybrid/overview-obsidian-1440.png) · [Hybrid light](../artifacts/hybrid/overview-light-1440.png) · [Mobile Overview](../artifacts/hybrid/overview-obsidian-390.png) · [Pulse Studio](../artifacts/hybrid/studio-pulse.png) · [Precision Studio](../artifacts/hybrid/studio-precision.png) · [Investigation dialog](../artifacts/hybrid/investigation.png)
+
+## Visual and performance qualification
+
+Chromium was checked at 1920, 1440, 1280, 1024, 768 and 390 pixels with Hybrid Obsidian and Hybrid Light. Both passed all six sampled overflow and axe A/AA checks. The sampled Studio chart and investigation dialog also passed. The 1440 × 900 original chart-and-panel region matched the previous capture with zero RGB channel differences above five levels. The original and both hybrid variants opened with seven scoped reads and zero full-workspace reads. The integration fixture returned 20,296 JSON bytes for the initial scoped responses. Changing chart geometry, style or grid display issued zero additional finance requests. These are local synthetic measurements. [Capture measurements](../artifacts/hybrid/verification.json)
+
+Advertising showed 13 recorded days with zero page-level horizontal overflow and zero axe violations in the sampled attribution and metric regions at 1440 and 390 pixels. The broader secondary route pass was a layout smoke check with a synthetic workspace, including expected empty states on modules without matching fixture data. Page-by-page functional and visual sign-off remains open. [Advertising desktop](../artifacts/hybrid/advertising-1440.png) · [Advertising mobile](../artifacts/hybrid/advertising-390.png) · [Loading](../artifacts/hybrid/overview-loading.png) · [Empty](../artifacts/hybrid/overview-empty.png) · [Unavailable](../artifacts/hybrid/overview-unavailable.png)
+
+## Source and regression notes
+
+- `ee50195dc3b381e2edfee0158b23cdd7f94f373f` adds the hybrid appearance, shared chart controls and contextual investigations.
+- `70ce37fb17c54d9e552286cb1a41409e6f3abe3e` adds the Advertising attribution view.
+- The two complete serial Vitest attempts passed 617 of 618 and 616 of 618 respectively. The latest run reached the original five-second limits in `r325-history-workload` and the `recommendation-jobs` incomplete-migration rollback case. Both timeouts had reproduced on the earlier untouched baseline. The relevant test sources and their backend dependencies are unchanged by this branch. [Baseline timeout comparison](../artifacts/interaction/unit-baseline-comparison.log)
+- The first complete browser run recorded 98 of 100 passes. Its trace showed the bulk validation worker completing while the redundant manual run received HTTP 409. The Studio failure came from the runner holding the initial SVG assertion while the dot renderer changed. A fresh rerun passed both cases, including the stronger dot-per-period coverage and drag-zoom check. Neither existing bulk assertion nor any timeout was weakened.
+- The final complete Playwright run passed all 100 tests in 8.3 minutes. It exercised authorization, approval paths, workspace isolation and the updated rendering tests. TypeScript, ESLint, Vite and serverless builds passed. Vite retained the existing large-chunk advisory.
+- The two database tests that timed out in the concurrent full runs passed together in a focused rerun after browser activity ended, using their original five-second limits.
+- The complete standalone `npm test -- --maxWorkers=1` run passed **618 of 618 tests across 93 files** in 176.77 seconds, using the existing assertions and limits.

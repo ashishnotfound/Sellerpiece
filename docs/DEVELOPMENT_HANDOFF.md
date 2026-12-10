@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## 10 December 2026 Hybrid appearance
+
+The local `codex/hybrid-design-system` branch adds the opt-in Hybrid Overview, workspace chart presets, new Studio chart types, contextual investigation and the Advertising attribution trend. `codex/interaction-studio` at `06a47bdfe4433b602d783ee8c7e368f29fa74f7c` is the source rollback point. See the [hybrid design report](HYBRID_DESIGN_SYSTEM_PROGRESS.md) for screenshots, local verification and open work. The contextual investigation uses the existing scoped read data and requires separate configuration for conversational analysis.
+
 ## 10 December 2026 Business Command Center
 
 Use `codex/interaction-studio` for the local Command Center and inline expanded navigation. The earlier implementation remains available at `3cae8096c7e2ae36df0d18c97ad0a07614dbc13b`. The current Overview adds the Command Center only on reveal. Its data comes through scoped finance, product ranking, recorded inventory, sync and recommendation reads. The new aggregate reads preserve the 10,000-row limit, tenant scope and missing-cost semantics. Review the [implementation and visual evidence](INTERACTION_STUDIO_PROGRESS.md) and [frontend contract](FRONTEND_INTEGRATION_CONTRACT.md) before changing the panels.

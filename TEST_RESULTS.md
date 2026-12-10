@@ -1,5 +1,13 @@
 # Test results — integrated source, 20 November 2026
 
+## Hybrid design system — 10 December 2026
+
+Source `70ce37fb17c54d9e552286cb1a41409e6f3abe3e` on `codex/hybrid-design-system`.
+
+- Complete Playwright suite passed **100/100** in **8.3 minutes** on the final rerun. This includes the Hybrid preference and investigation checks, dot-matrix and drag-zoom checks, and existing authorization and approval workflows.
+- Complete standalone serial Vitest passed **618/618 in 93 files** in **176.77 seconds**. Two unchanged database tests hit their limits in earlier runs alongside browser activity and passed in isolation and in the final suite.
+- TypeScript, ESLint, Vite production and serverless builds passed. The local synthetic preview retained seven scoped startup requests and zero full-workspace startup reads. [Hybrid visual and performance verification](docs/HYBRID_DESIGN_SYSTEM_PROGRESS.md#visual-and-performance-qualification)
+
 ## Business Command Center — 10 December 2026
 
 - Complete serial Vitest run passed **617 tests in 93 files** in 203.79 seconds. The scoped HTTP tests cover authorized ranking, unknown stock classification, and a `413` at 10,001 records.
