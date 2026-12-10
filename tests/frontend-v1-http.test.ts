@@ -106,6 +106,7 @@ const safeMeta = { asOf: expect.any(String), source: "live" };
 let root: string;
 let server: Server;
 let zeroHasReview = false;
+let inventoryRows: "example" | "over-limit" | undefined;
 
 beforeAll(async () => {
   vi.stubEnv("APP_MODE", "live");
@@ -164,6 +165,35 @@ beforeAll(async () => {
           );
         }
         if (resource === "products") {
+          if (inventoryRows) {
+            expect(query.get("currency")).toBe("eq.INR");
+            expect(query.get("marketplace")).toBe("eq.IN");
+            if (inventoryRows === "over-limit") {
+              const offset = Number(query.get("offset"));
+              const count = Math.min(
+                Number(query.get("limit")),
+                10001 - offset,
+              );
+              return Response.json(
+                Array.from({ length: count }, (_, index) => ({
+                  data: { ...product, id: String(offset + index) },
+                })),
+              );
+            }
+            return Response.json([
+              { data: { ...product, id: "a", stock: 3 } },
+              {
+                data: {
+                  ...product,
+                  id: "b",
+                  stock: 0,
+                  amazonMissing: ["stock"],
+                },
+              },
+              { data: { ...product, id: "c", stock: 30 } },
+              { data: { ...product, id: "z", stock: 0 } },
+            ]);
+          }
           const rows =
             query.get("select") === "id,data"
               ? [product, { ...product, id: "product-synthetic-2" }]
@@ -232,6 +262,7 @@ beforeAll(async () => {
 beforeEach(() => {
   seen.length = 0;
   zeroHasReview = false;
+  inventoryRows = undefined;
 });
 
 afterAll(async () => {
@@ -245,6 +276,64 @@ function read(path: string, workspace: string | null = tenant) {
     headers: workspace ? { "x-test-verified-tenant": workspace } : undefined,
   });
 }
+
+it("ranks recorded inventory risks across the scoped catalog and preserves unknown quantity", async () => {
+  inventoryRows = "example";
+  const response = await read("/inventory/health?currency=INR&marketplace=IN");
+  expect(response.status).toBe(200);
+  expect((await response.json()).data).toMatchObject({
+    total: 4,
+    healthy: 1,
+    low: 1,
+    out: 1,
+    unknown: 1,
+    lowThreshold: 5,
+    risks: [
+      { id: "z", stock: 0 },
+      { id: "a", stock: 3 },
+    ],
+  });
+  expect((await read("/inventory/health?currency=INR", null)).status).toBe(401);
+  expect(
+    (await read("/inventory/health?currency=INR&tenantId=other")).status,
+  ).toBe(400);
+});
+
+it("rejects oversized aggregate inventory instead of returning partial totals", async () => {
+  inventoryRows = "over-limit";
+  const response = await read("/inventory/health?currency=INR&marketplace=IN");
+  expect(response.status).toBe(413);
+  expect(await response.json()).toMatchObject({
+    error: { code: "RANGE_TOO_LARGE" },
+  });
+  expect(seen).toHaveLength(11);
+});
+
+it("returns leaders from all products with recorded activity even when net profit is unknown", async () => {
+  const response = await read(
+    "/finance/product-leaders?start=2026-11-20&end=2026-11-21&currency=INR&marketplace=IN",
+  );
+  expect(response.status).toBe(200);
+  expect((await response.json()).data).toMatchObject({
+    activeProducts: 1,
+    leaders: [
+      {
+        product: { id: product.id },
+        netSales: 24_500,
+        units: 4,
+        netProfit: null,
+        completeness: "missing_cost",
+      },
+    ],
+  });
+  expect(
+    (
+      await read(
+        "/finance/product-leaders?start=2024-01-01&end=2026-11-21&currency=INR",
+      )
+    ).status,
+  ).toBe(400);
+});
 
 it("summarizes all scoped settlements across cursor boundaries and counts missing receipts separately", async () => {
   const response = await read(

@@ -16,6 +16,8 @@ import {
   type FrontendBootstrap,
   type FrontendError,
   type FrontendFinance,
+  type FrontendInventoryHealth,
+  type FrontendProductLeaders,
   type FrontendRecommendations,
   type FrontendResponse,
   type FrontendSyncStatus,
@@ -31,6 +33,7 @@ import type { FinancialEvent } from "../src/domain/types";
 import { encodeRecordCursor, recordCursorFilter } from "./records-pagination";
 import {
   loadFinancialWorkspace,
+  readRows,
   serviceClient,
   type Identity,
 } from "./supabase";
@@ -71,6 +74,10 @@ const financeQuery = z.strictObject(financeFields).refine(boundedWindow);
 const productFinanceQuery = z
   .strictObject({ ...financeFields, ...pageFields })
   .refine(boundedWindow);
+const inventoryHealthQuery = z.strictObject({
+  currency: currencyCode,
+  marketplace: marketCode.optional(),
+});
 
 const collections = {
   products: {
@@ -529,6 +536,79 @@ frontendReadRouter.get("/finance", async (req, res) => {
     expenseBreakdown: [...byCategory]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([category, amount]) => ({ category, amount })),
+  });
+});
+
+frontendReadRouter.get("/inventory/health", async (req, res) => {
+  const input = inventoryHealthQuery.parse(req.query);
+  const id = identity(res);
+  const rows = await readRows<{ data: unknown }>(
+    id.client,
+    "products",
+    id.tenantId,
+    undefined,
+    "data",
+    {
+      equals: {
+        currency: input.currency,
+        ...(input.marketplace && { marketplace: input.marketplace }),
+      },
+    },
+  );
+  const result: FrontendInventoryHealth = {
+    total: rows.length,
+    healthy: 0,
+    low: 0,
+    out: 0,
+    unknown: 0,
+    lowThreshold: 5,
+    risks: [],
+  };
+  for (const { data } of rows) {
+    const { id, name, sku, marketplace, stock, amazonMissing } = parseStored(
+      inventoryRecord,
+      data,
+    );
+    if (stock < 0 || amazonMissing?.includes("stock")) result.unknown++;
+    else if (stock > result.lowThreshold) result.healthy++;
+    else {
+      if (stock === 0) result.out++;
+      else result.low++;
+      result.risks.push({ id, name, sku, marketplace, stock });
+    }
+  }
+  result.risks.sort((a, b) => a.stock - b.stock || a.id.localeCompare(b.id));
+  return send(res, { ...result, risks: result.risks.slice(0, 4) });
+});
+
+frontendReadRouter.get("/finance/product-leaders", async (req, res) => {
+  const input = financeQuery.parse(req.query);
+  const workspace = await loadFinancialWorkspace(identity(res), input, input);
+  const ranked = productAnalytics(workspace, {
+    ...input,
+    marketplace: input.marketplace ?? "all",
+    search: "",
+  }).filter((row) => row.orders.length || row.events.length);
+  ranked.sort(
+    (a, b) =>
+      b.netSales - a.netSales || a.product.id.localeCompare(b.product.id),
+  );
+  return send<FrontendProductLeaders>(res, {
+    activeProducts: ranked.length,
+    leaders: ranked.slice(0, 5).map((row) => {
+      const { netSales, netProfit, completeness } = financialMetrics(
+        row,
+        true,
+        row.missingCostLines,
+      );
+      return {
+        product: parseStored(productRecord, row.product),
+        units: row.units,
+        netSales,
+        netProfit,
+        completeness,
+      };
+    }),
   });
 });
 

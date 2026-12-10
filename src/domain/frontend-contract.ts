@@ -208,6 +208,25 @@ export type ProductProfitRow = FinancialMetrics & {
   orderCount: number;
   units: number;
 };
+export type FrontendProductLeaders = {
+  activeProducts: number;
+  leaders: Pick<
+    ProductProfitRow,
+    "product" | "netSales" | "netProfit" | "units" | "completeness"
+  >[];
+};
+export type FrontendInventoryHealth = {
+  total: number;
+  healthy: number;
+  low: number;
+  out: number;
+  unknown: number;
+  lowThreshold: number;
+  risks: Pick<
+    FrontendRecordMap["inventory"],
+    "id" | "name" | "sku" | "marketplace" | "stock"
+  >[];
+};
 export type FrontendSyncStatus = {
   jobs: {
     id: string;
