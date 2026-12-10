@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useWorkspace } from "../context";
 import { money, percent, ratio } from "../domain/finance";
 import { formatRoas } from "../domain/ppc";
+import { formatDate } from "../ui/frontend";
+import "./advertising-insights.css";
 import {
   DataTable,
   Empty,
@@ -53,13 +55,30 @@ export function Advertising() {
     { spend: 0, sales: 0, clicks: 0, orders: 0 },
   );
   const campaign = rows.find((r) => r.id === selected);
+  const recordedDays = new Map<string, { spend: number; sales: number }>();
+  for (const row of rows)
+    for (const day of row.days) {
+      const recorded = recordedDays.get(day.date) ?? { spend: 0, sales: 0 };
+      recorded.spend += day.spend;
+      recorded.sales += day.sales;
+      recordedDays.set(day.date, recorded);
+    }
+  const trend = [...recordedDays].sort(([a], [b]) => a.localeCompare(b));
+  const { low, high } = trend.reduce(
+    (bounds, [, day]) => ({
+      low: Math.min(bounds.low, day.spend, day.sales),
+      high: Math.max(bounds.high, day.spend, day.sales),
+    }),
+    { low: 0, high: 0 },
+  );
+  const spread = high - low || 1;
   return (
     <>
       <p className="data-caption">
         Sponsored ad attribution can differ from order dates. Ad sales are used
         for ACOS and ROAS; they are not added to total sales.
       </p>
-      <div className="metric-cards">
+      <div className="metric-cards sp-advertising-metrics">
         {[
           ["Ad spend", money(total.spend, filter.currency)],
           ["Attributed sales", money(total.sales, filter.currency)],
@@ -72,6 +91,51 @@ export function Advertising() {
           </section>
         ))}
       </div>
+      {trend.length > 0 && (
+        <section
+          className="panel sp-advertising-trend"
+          aria-labelledby="advertising-trend-heading"
+        >
+          <div>
+            <h2 id="advertising-trend-heading">Attribution by recorded day</h2>
+            <p>
+              {trend.length.toLocaleString()} recorded days · {filter.currency}
+            </p>
+          </div>
+          <ul className="sp-advertising-legend">
+            <li>Ad spend</li>
+            <li>Attributed sales</li>
+          </ul>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Scrollable attributed advertising trend"
+            className="sp-advertising-plot"
+          >
+            {trend.map(([date, day]) => (
+              <div
+                key={date}
+                className="sp-advertising-date"
+                role="img"
+                aria-label={`${formatDate(date)}. Spend ${money(day.spend, filter.currency)}. Attributed sales ${money(day.sales, filter.currency)}.`}
+              >
+                <div className="sp-advertising-bars" aria-hidden="true">
+                  {[day.spend, day.sales].map((value, index) => (
+                    <i
+                      key={index}
+                      style={{
+                        height: `${(Math.abs(value) / spread) * 100}%`,
+                        bottom: `${((Math.min(value, 0) - low) / spread) * 100}%`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <span aria-hidden="true">{formatDate(date)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="panel">
         <div className="panel-heading">
           <h2>Campaigns</h2>
@@ -124,7 +188,14 @@ export function Advertising() {
               {
                 key: "status",
                 label: "Status",
-                render: (r) => <span className="badge good">{r.status}</span>,
+                value: (r) => r.status,
+                render: (r) => (
+                  <span
+                    className={`badge ${r.status === "Active" ? "good" : ""}`}
+                  >
+                    {r.status}
+                  </span>
+                ),
               },
               {
                 key: "spend",
@@ -173,7 +244,11 @@ export function Advertising() {
         ) : (
           <Empty
             title="No campaign data"
-            description="Select INR to inspect the fixture campaigns, or authorize Amazon Ads in live mode."
+            description={
+              workspace.mode === "fixture"
+                ? "Choose INR and the fixture period to view sample campaigns."
+                : "Choose a different filter or review your Amazon Ads connection in Settings."
+            }
           />
         )}
       </section>

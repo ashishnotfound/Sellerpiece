@@ -1,0 +1,103 @@
+.sp-advertising-trend {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-advertising-metrics > section {
+  min-width: 0;
+  background: var(--sp-hybrid-surface);
+  border: 1px solid var(--sp-hybrid-border);
+  border-radius: 11px;
+  box-shadow: var(--sp-hybrid-depth);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-advertising-metrics span {
+  color: var(--sp-caption);
+}
+.sp-dashboard-shell[data-look="hybrid"] .sp-advertising-metrics strong {
+  color: var(--sp-ink);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sp-advertising-trend :is(h2, p) {
+  margin: 0;
+}
+.sp-advertising-trend p {
+  margin-top: 4px;
+  color: var(--sp-caption, #4c586c);
+  font-size: 0.78rem;
+}
+.sp-advertising-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.sp-advertising-legend li {
+  color: var(--sp-caption, #43555e);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.sp-advertising-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sp-visual-ink, #4367a5);
+  margin-inline-end: 5px;
+}
+.sp-advertising-legend li + li::before {
+  background: #238269;
+}
+.sp-advertising-plot {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  overflow: auto;
+  gap: 4px;
+}
+.sp-advertising-date {
+  flex: 1 0 35px;
+  min-width: 0;
+  text-align: center;
+}
+.sp-advertising-date span {
+  display: block;
+  margin-block: 5px;
+  font-size: 0.67rem;
+  color: var(--sp-caption, #43555e);
+  white-space: nowrap;
+}
+.sp-advertising-bars {
+  position: relative;
+  height: 95px;
+  border-bottom: 1px solid var(--sp-edge, #d7deea);
+}
+.sp-advertising-bars i {
+  position: absolute;
+  right: calc(50% + 1px);
+  width: 42%;
+  max-width: 18px;
+  border-radius: 3px 3px 0 0;
+  background:
+    repeating-linear-gradient(135deg, #fff3 0 1px, transparent 1px 4px),
+    linear-gradient(var(--sp-visual-ink, #4367a5), transparent);
+}
+.sp-advertising-bars i + i {
+  right: auto;
+  left: calc(50% + 1px);
+  background:
+    repeating-linear-gradient(135deg, #fff3 0 1px, transparent 1px 4px),
+    linear-gradient(#238269, transparent);
+}
+@media (max-width: 480px) {
+  .sp-advertising-trend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
