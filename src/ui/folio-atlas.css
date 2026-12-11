@@ -181,3 +181,93 @@
 .sp-page-search[open] label {
   margin-block: 5px;
 }
+
+/* Financial statements read across a single ledger; editor drafts retain their own reading column. */
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-analysis-metrics {
+  gap: 0;
+  background: var(--sp-panel);
+  border-block: 1px solid var(--sp-rule);
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-analysis-metrics > div {
+  background: transparent;
+  border: 0;
+  border-inline-start: 1px solid var(--sp-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+.sp-dashboard-shell[data-design="folio-atlas"]
+  .sp-analysis-metrics
+  > div:first-child {
+  border-inline-start: 0;
+}
+.sp-dashboard-shell[data-design="folio-atlas"]
+  .sp-analysis-metrics
+  dd:first-of-type {
+  font:
+    450 clamp(18px, 2vw, 26px)/1.18 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-operation-intro {
+  background: color-mix(in srgb, var(--sp-panel) 92%, var(--sp-visual-ink));
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-listing-preview {
+  border-inline-start: 3px solid var(--sp-visual-ink);
+}
+.sp-dashboard-shell[data-design="folio-atlas"]
+  .sp-listing-preview
+  .sp-draft-title {
+  color: var(--sp-ink);
+  font-family: Georgia, serif;
+  font-weight: 450;
+}
+@media (min-width: 1000px) {
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-operation-summary {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-analysis-metrics > div {
+    min-height: 0;
+    padding: 10px 12px;
+    border-block-end: 1px solid var(--sp-rule);
+  }
+}
+/* Keep the configuration index next to the form and report setup next to its output. */
+@media (min-width: 960px) {
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-settings-sections {
+    position: sticky;
+    top: 12px;
+    border-block: 0;
+    border-inline-start: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-settings-content {
+    max-width: 76ch;
+  }
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-reports-workspace {
+    grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
+  }
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-research-context {
+    border-inline-start: 1px solid var(--sp-rule);
+    padding-inline-start: 18px;
+  }
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-report-builder {
+  border-block-start: 2px solid var(--sp-visual-ink);
+}
+@media (max-width: 650px) {
+  .sp-dashboard-shell[data-design="folio-atlas"]
+    .sp-settings-workspace
+    .sp-settings-sections {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    max-width: 100%;
+    scrollbar-width: thin;
+  }
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-settings-sections > * {
+    flex: none;
+  }
+}
