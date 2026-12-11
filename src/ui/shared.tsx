@@ -52,7 +52,7 @@ export function ReadState({
   );
 }
 
-export function completeness(data: FinancialMetrics) {
+export function completeness(data: Pick<FinancialMetrics, "completeness">) {
   if (data.completeness === "missing_cost")
     return "Incomplete · manufacturing costs missing";
   if (data.completeness === "estimated") return "Estimated";

@@ -143,7 +143,11 @@ export const formatDate = (
     new Date(date),
   );
 
-export function money(amount: number | null, currency: Currency) {
+export function money(
+  amount: number | null,
+  currency: Currency,
+  precision?: 2,
+) {
   if (amount === null) return "—";
   const cents = Math.abs(amount % 100);
   const formatter = new Intl.NumberFormat(
@@ -151,7 +155,7 @@ export function money(amount: number | null, currency: Currency) {
     {
       style: "currency",
       currency,
-      minimumFractionDigits: cents ? 2 : 0,
+      minimumFractionDigits: precision ?? (cents ? 2 : 0),
     },
   );
   const whole = Math.trunc(amount / 100);

@@ -1,21 +1,31 @@
+import { useState } from "react";
 import {
   ArrowRight,
   CircleCheck,
   Clock3,
   RefreshCw,
   Sparkles,
-  TriangleAlert,
 } from "lucide-react";
 import type {
   FrontendFinance,
   FrontendInventoryHealth,
   FrontendRecommendations,
   FrontendSyncStatus,
+  InventoryBand,
+  SettlementSummary,
 } from "../domain/frontend-contract";
 import { formatDate, money } from "./frontend";
 import { WidgetState } from "./CommandWidget";
 
+const stockBands = [
+  { key: "out", label: "Out of stock", tone: "negative" },
+  { key: "low", label: "Low stock", tone: "warning" },
+  { key: "healthy", label: "Above threshold", tone: "positive" },
+  { key: "unknown", label: "Unconfirmed", tone: "muted" },
+] as const;
+
 export function InventoryHealth({ data }: { data: FrontendInventoryHealth }) {
+  const [selected, setSelected] = useState<InventoryBand>("out");
   if (!data.total)
     return (
       <WidgetState
@@ -23,33 +33,62 @@ export function InventoryHealth({ data }: { data: FrontendInventoryHealth }) {
         detail="Catalog stock appears here once inventory records are available."
       />
     );
-  const segments = [
-    { label: "Out of stock", value: data.out, tone: "negative" },
-    { label: "Low stock", value: data.low, tone: "warning" },
-    { label: "Above threshold", value: data.healthy, tone: "positive" },
-    { label: "Unconfirmed", value: data.unknown, tone: "muted" },
-  ];
+  const active = stockBands.find(({ key }) => key === selected)!;
+  const sample =
+    data.samples?.[selected] ??
+    data.risks.filter((row) =>
+      selected === "out"
+        ? row.stock === 0
+        : selected === "low" && row.stock > 0,
+    );
   return (
     <>
-      <div className="sp-cc-stock-bar" aria-hidden="true">
-        {segments
-          .filter(({ value }) => value > 0)
-          .map(({ label, value, tone }) => (
-            <i key={label} data-tone={tone} style={{ flexGrow: value }} />
+      <div
+        className="sp-cc-stock-bar"
+        role="group"
+        aria-label="Stock distribution"
+      >
+        {stockBands
+          .filter(({ key }) => data[key] > 0)
+          .map(({ key, tone, label }) => (
+            <button
+              type="button"
+              key={key}
+              data-tone={tone}
+              aria-label={`Inspect ${label.toLowerCase()}: ${data[key]}`}
+              aria-pressed={selected === key}
+              onClick={() => setSelected(key)}
+              style={{ flexGrow: data[key] }}
+            />
           ))}
       </div>
-      <ul className="sp-cc-stock-legend">
-        {segments.map(({ label, value, tone }) => (
-          <li key={label}>
+      <div
+        className="sp-cc-stock-legend"
+        role="group"
+        aria-label="Recorded stock categories"
+      >
+        {stockBands.map(({ key, label, tone }) => (
+          <button
+            className="sp-cc-stock-choice"
+            key={key}
+            type="button"
+            data-tone={tone}
+            aria-pressed={key === selected}
+            onClick={() => setSelected(key)}
+          >
             <i data-tone={tone} aria-hidden="true" />
             <span>{label}</span>
-            <strong>{value.toLocaleString()}</strong>
-          </li>
+            <strong>{data[key].toLocaleString()}</strong>
+          </button>
         ))}
-      </ul>
-      {data.risks.length > 0 && (
-        <ul className="sp-cc-rows" aria-label="Lowest recorded stock">
-          {data.risks.map((item) => (
+      </div>
+      <p className="sp-cc-note" role="status">
+        {active.label} · {sample.length} of {data[selected].toLocaleString()}{" "}
+        records shown
+      </p>
+      {sample.length > 0 ? (
+        <ul className="sp-cc-rows" aria-label={active.label + " records"}>
+          {sample.map((item) => (
             <li key={item.id}>
               <div>
                 <strong>{item.name}</strong>
@@ -57,19 +96,24 @@ export function InventoryHealth({ data }: { data: FrontendInventoryHealth }) {
                   {item.sku} · {item.marketplace}
                 </small>
               </div>
-              <span
-                className="sp-cc-badge"
-                data-tone={item.stock === 0 ? "negative" : "warning"}
-              >
-                {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+              <span className="sp-cc-badge" data-tone={active.tone}>
+                {selected === "unknown"
+                  ? "Unconfirmed"
+                  : `${item.stock} recorded`}
               </span>
             </li>
           ))}
         </ul>
-      )}
+      ) : data[selected] > 0 ? (
+        <p className="sp-cc-note">Open Stock to inspect these records.</p>
+      ) : null}
       <p className="sp-cc-note">
-        {data.total.toLocaleString()} catalog records · Low stock is 1–
-        {data.lowThreshold} recorded units. Channel quantities can differ.
+        Low stock is 1–{data.lowThreshold} recorded units. Channel quantities
+        can differ.
+      </p>
+      <p className="sp-cc-note">
+        Days remaining, overstock and stockout forecasts require verified demand
+        and replenishment data.
       </p>
     </>
   );
@@ -92,76 +136,179 @@ type Sources = {
   inventory?: FrontendInventoryHealth;
   sync?: FrontendSyncStatus;
   recommendations?: FrontendRecommendations;
+  settlement?: SettlementSummary;
+  priorFinance?: FrontendFinance;
 };
 
-export function OperationalAlerts({ finance, inventory, sync }: Sources) {
+type ActionItem = {
+  title: string;
+  detail: string;
+  kind: "Recorded issue" | "Review" | "Recommendation" | "In progress";
+  action: string;
+  href: string;
+  time?: string;
+};
+
+export function OperationalAlerts({
+  finance,
+  inventory,
+  sync,
+  recommendations,
+  settlement,
+  priorFinance,
+  loading,
+}: Sources & { loading: boolean }) {
+  const items: ActionItem[] = [];
   const missing = finance?.totals.missingCostLines ?? 0;
   const newest = new Map<string, FrontendSyncStatus["jobs"][number]>();
   for (const job of sync?.jobs ?? [])
     if (!newest.has(job.provider)) newest.set(job.provider, job);
-  const failed = [...newest.values()].filter((job) => job.status === "failed");
-  const alerts = [
-    ...failed.map((job) => ({
+  for (const job of newest.values()) {
+    if (job.status !== "failed") continue;
+    items.push({
       title: `${providerName(job.provider)} sync failed`,
-      description: "Latest recorded attempt",
-      action: "Review",
-      href: "/connect-amazon",
-    })),
-    ...(inventory?.out
-      ? [
-          {
-            title: `${inventory.out.toLocaleString()} ${inventory.out === 1 ? "record" : "records"} out of stock`,
-            description: "Recorded quantity is zero",
-            action: "Review stock",
-            href: "#Stock",
-          },
+      detail: "Latest recorded attempt for this provider",
+      kind: "Recorded issue",
+      action: "Review connection",
+      href: job.provider === "sp" ? "/connect-amazon" : "#Settings",
+      time: job.finishedAt ?? job.startedAt ?? job.createdAt,
+    });
+  }
+  if (inventory && (inventory.out || inventory.low)) {
+    const affected = inventory.risks
+      .slice(0, 2)
+      .map(({ name }) => name)
+      .join(", ");
+    items.push({
+      title: inventory.out
+        ? `${inventory.out.toLocaleString()} ${inventory.out === 1 ? "record" : "records"} out of stock`
+        : `${inventory.low.toLocaleString()} low-stock records`,
+      detail:
+        [
+          inventory.out && inventory.low
+            ? `${inventory.low.toLocaleString()} additional low-stock records`
+            : "",
+          affected,
         ]
-      : []),
-    ...(missing
-      ? [
-          {
-            title: "Manufacturing costs missing",
-            description: `${missing.toLocaleString()} ${missing === 1 ? "order line needs" : "order lines need"} cost review`,
-            action: "Review costs",
-            href: "#Products",
-          },
-        ]
-      : []),
-  ];
+          .filter(Boolean)
+          .join(" · ") || "Recorded stock quantities",
+      kind: "Recorded issue",
+      action: "Review stock",
+      href: "#Stock",
+    });
+  }
+  if (missing)
+    items.push({
+      title: "Manufacturing costs need review",
+      detail: `${missing.toLocaleString()} ${missing === 1 ? "order line has" : "order lines have"} missing manufacturing costs. Net profit is unavailable.`,
+      kind: "Recorded issue",
+      action: "Review costs",
+      href: "#Products",
+    });
+  if (settlement?.discrepancies)
+    items.push({
+      title: `${settlement.discrepancies.toLocaleString()} settlement ${settlement.discrepancies === 1 ? "discrepancy" : "discrepancies"}`,
+      detail:
+        "Recorded receipts differ from expected payouts in the selected period.",
+      kind: "Recorded issue",
+      action: "Reconcile payouts",
+      href: "#Settlements",
+    });
+  if (
+    finance &&
+    priorFinance &&
+    finance.totals.amazonFees > priorFinance.totals.amazonFees &&
+    priorFinance.totals.amazonFees > 0
+  ) {
+    items.push({
+      title: "Recorded Amazon fees increased",
+      detail: `${money(finance.totals.amazonFees - priorFinance.totals.amazonFees, finance.currency)} above the previous equivalent period. Review fees alongside order volume.`,
+      kind: "Review",
+      action: "Inspect Amazon fees",
+      href: "#Amazon%20fees",
+    });
+  }
+  const activeJobs =
+    recommendations?.jobs.filter((job) =>
+      ["queued", "processing", "retry_wait"].includes(job.state),
+    ) ?? [];
+  if (activeJobs.length)
+    items.push({
+      title: `${activeJobs.length} active recommendation ${activeJobs.length === 1 ? "job" : "jobs"}`,
+      detail: "Latest visible job states for this workspace.",
+      kind: "In progress",
+      action: "Open Repricer jobs",
+      href: "#Repricer",
+      time: activeJobs[0].updatedAt,
+    });
+  const completed = recommendations?.jobs.find(
+    (job) => job.state === "completed",
+  );
+  if (completed?.recommended)
+    items.push({
+      title: "Latest repricing recommendations",
+      detail: `${completed.recommended.toLocaleString()} generated in the latest completed batch. Open Repricer to check the current review status.`,
+      kind: "Recommendation",
+      action: "Review in Repricer",
+      href: "#Repricer",
+      time: completed.updatedAt,
+    });
+  const complete = Boolean(
+    finance && inventory && sync && settlement && recommendations?.enabled,
+  );
   return (
     <>
-      {alerts.length ? (
-        <ul className="sp-cc-rows sp-cc-alerts">
-          {alerts.map((item) => (
-            <li key={item.title}>
-              <TriangleAlert size={16} aria-hidden="true" />
-              <div>
+      {items.length ? (
+        <ul className="sp-cc-action-items">
+          {items.map((item) => {
+            const tone =
+              item.kind === "Recorded issue"
+                ? "negative"
+                : item.kind === "Review"
+                  ? "warning"
+                  : "muted";
+            return (
+              <li key={item.title}>
+                <div className="sp-cc-action-evidence">
+                  <span className="sp-cc-badge" data-tone={tone}>
+                    {item.kind}
+                  </span>
+                  {item.time && (
+                    <time dateTime={item.time}>{activityDate(item.time)}</time>
+                  )}
+                </div>
                 <strong>{item.title}</strong>
-                <small>{item.description}</small>
-              </div>
-              <a
-                href={item.href}
-                className="sp-cc-action"
-                aria-label={`${item.action} · ${item.title}`}
-              >
-                {item.action}
-                <ArrowRight size={13} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
+                <p>{item.detail}</p>
+                <a
+                  href={item.href}
+                  className="sp-cc-action"
+                  aria-label={`${item.action} · ${item.title}`}
+                >
+                  {item.action}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <WidgetState
           title={
-            finance && inventory && sync
-              ? "No alerts in the available checks"
-              : "Alert coverage is limited"
+            loading
+              ? "Checking for actions"
+              : complete
+                ? "No issues in the available checks"
+                : "Action coverage is limited"
           }
-          detail="Checks cover recorded stock, missing manufacturing costs and the latest recorded sync attempts."
+          detail="Checks cover stock, cost completeness, sync, settlements and recommendation jobs."
         />
       )}
-      {!!alerts.length && !(finance && inventory && sync) && (
-        <p className="sp-cc-note">Some alert sources are unavailable.</p>
+      {items.length > 0 && !complete && (
+        <p className="sp-cc-note">
+          {loading
+            ? "More sources are loading."
+            : "Some action sources are unavailable."}
+        </p>
       )}
     </>
   );

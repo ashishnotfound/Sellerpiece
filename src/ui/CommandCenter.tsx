@@ -4,6 +4,8 @@ import {
   BellRing,
   ChartNoAxesColumnIncreasing,
   LayoutGrid,
+  Search,
+  Truck,
   Package,
   RefreshCw,
   RotateCcw,
@@ -16,6 +18,7 @@ import type {
   FrontendProductLeaders,
   FrontendRecommendations,
   FrontendSyncStatus,
+  SettlementSummary,
 } from "../domain/frontend-contract";
 import { preferenceKey } from "./appearance";
 import {
@@ -38,6 +41,7 @@ import {
   Adjustments,
   FinancialPulse,
   ProductPerformance,
+  ProductRankingChoice,
 } from "./CommandFinance";
 import {
   InventoryHealth,
@@ -72,6 +76,8 @@ const widgetDetails = {
   "Recent activity": [Wallet, "Sales history", "#Sales%20history"],
   "Optimization opportunities": [Sparkles, "Review in Repricer", "#Repricer"],
   "Sync & automation": [RefreshCw, "Amazon connection", "/connect-amazon"],
+  "Keyword intelligence": [Search, "Open Research", "#Research"],
+  "Reyo Pack operations": [Truck],
 } as const;
 
 function CenterFilter<T extends string>({
@@ -127,6 +133,7 @@ export default function CommandCenter({
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [days, setDays] = useState(30);
+  const rankBy = layout.rankBy ?? "netSales";
   const [currency, setCurrency] = useState<Currency>("INR");
   const [market, setMarket] = useState<Market>("all");
   const [end] = useState(() => dateKey(new Date()));
@@ -134,7 +141,7 @@ export default function CommandCenter({
   const window = { ...dimensions, start: shiftDate(end, 1 - days), end };
   const shown = layout.entries.filter((entry) => entry.shown);
   const uses = (...names: WidgetName[]) =>
-    shown.some(({ name }) => names.includes(name));
+    shown.some(({ name, collapsed }) => !collapsed && names.includes(name));
   const finance = useRead<FrontendFinance>(
     uses(
       "Financial pulse",
@@ -146,14 +153,28 @@ export default function CommandCenter({
       : null,
     scope,
   );
+  const comparison = useRead<FrontendFinance>(
+    uses("Financial pulse", "Recent adjustments")
+      ? endpoint("/finance", {
+          ...dimensions,
+          summary: "1",
+          start: shiftDate(window.start, -days),
+          end: shiftDate(window.start, -1),
+        })
+      : null,
+    scope,
+  );
   const products = useRead<FrontendProductLeaders>(
     uses("Product performance")
-      ? endpoint("/finance/product-leaders", window)
+      ? endpoint("/finance/product-leaders", {
+          ...window,
+          growth: rankBy === "growth" ? "1" : "",
+        })
       : null,
     scope,
   );
   const stock = useRead<FrontendInventoryHealth>(
-    uses("Inventory health", "Operational alerts")
+    uses("Inventory health", "Operational alerts", "Product performance")
       ? endpoint("/inventory/health", dimensions)
       : null,
     scope,
@@ -165,12 +186,27 @@ export default function CommandCenter({
     scope,
   );
   const recommendations = useRead<FrontendRecommendations>(
-    uses("Optimization opportunities", "Sync & automation", "Recent activity")
+    uses(
+      "Optimization opportunities",
+      "Sync & automation",
+      "Recent activity",
+      "Operational alerts",
+    )
       ? "/recommendations"
       : null,
     scope,
   );
+  const settlements = useRead<SettlementSummary>(
+    uses("Operational alerts", "Recent adjustments")
+      ? endpoint("/settlements/summary", { ...window, counts: "1" })
+      : null,
+    scope,
+  );
   const sources = {
+    settlement:
+      settlements.read.state === "ready" ? settlements.read.data : undefined,
+    priorFinance:
+      comparison.read.state === "ready" ? comparison.read.data : undefined,
     finance: finance.read.state === "ready" ? finance.read.data : undefined,
     inventory: stock.read.state === "ready" ? stock.read.data : undefined,
     sync: sync.read.state === "ready" ? sync.read.data : undefined,
@@ -180,15 +216,47 @@ export default function CommandCenter({
         : undefined,
   };
   const content = {
+    "Keyword intelligence": (
+      <WidgetState
+        title="Keyword tracking is not connected"
+        detail="Research supports keyword discovery and saved groups. Ranking history and competitor tracking are unavailable in this workspace."
+      />
+    ),
+    "Reyo Pack operations": (
+      <WidgetState
+        title="Reyo Pack is not connected"
+        detail="Packing, label processing and fulfilment exceptions require a connected operational feed."
+      />
+    ),
+
     "Financial pulse": (
       <WidgetRead result={finance} label="Financial trends">
-        {(data) => <FinancialPulse data={data} metrics={layout.metrics} />}
+        {(data) => (
+          <FinancialPulse
+            data={data}
+            metrics={layout.metrics}
+            comparison={comparison.read}
+          />
+        )}
       </WidgetRead>
     ),
     "Product performance": (
-      <WidgetRead result={products} label="Product rankings">
-        {(data) => <ProductPerformance data={data} currency={currency} />}
-      </WidgetRead>
+      <>
+        <ProductRankingChoice
+          rankBy={rankBy}
+          onRank={(rankBy) => save({ ...layout, rankBy })}
+        />
+        <WidgetRead result={products} label="Product rankings">
+          {(data) => (
+            <ProductPerformance
+              data={data}
+              currency={currency}
+              inventory={sources.inventory}
+              rankBy={rankBy}
+            />
+          )}
+        </WidgetRead>
+      </>
     ),
     "Inventory health": (
       <WidgetRead
@@ -201,15 +269,26 @@ export default function CommandCenter({
     ),
     "Recent adjustments": (
       <WidgetRead result={finance} label="Adjustment trends">
-        {(data) => <Adjustments data={data} />}
+        {(data) => (
+          <Adjustments
+            data={data}
+            comparison={comparison.read}
+            settlement={sources.settlement}
+          />
+        )}
       </WidgetRead>
     ),
-    "Operational alerts": [finance.read, stock.read, sync.read].some(
-      (read) => read.state === "loading",
-    ) ? (
-      <WidgetSkeleton label="operational alerts" />
-    ) : (
-      <OperationalAlerts {...sources} />
+    "Operational alerts": (
+      <OperationalAlerts
+        {...sources}
+        loading={[
+          finance.read,
+          stock.read,
+          sync.read,
+          settlements.read,
+          recommendations.read,
+        ].some((read) => read.state === "loading")}
+      />
     ),
     "Recent activity": [finance.read, sync.read, recommendations.read].some(
       (read) => read.state === "loading",
@@ -323,7 +402,22 @@ export default function CommandCenter({
               entry={entry}
               key={entry.name}
               icon={<Icon size={17} />}
-              action={{ label, href }}
+              title={
+                entry.name === "Operational alerts"
+                  ? "Business Intelligence and Action Centre"
+                  : entry.name
+              }
+              action={label && href ? { label, href } : undefined}
+              onToggle={() =>
+                save({
+                  ...layout,
+                  entries: layout.entries.map((item) =>
+                    item.name === entry.name
+                      ? { ...item, collapsed: !item.collapsed }
+                      : item,
+                  ),
+                })
+              }
             >
               {content[entry.name]}
             </Widget>

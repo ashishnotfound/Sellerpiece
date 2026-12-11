@@ -49,7 +49,9 @@ export function CommandLayoutEditor({
     next.splice(toIndex, 0, next.splice(fromIndex, 1)[0]);
     onChange({ ...layout, entries: next });
   }
-  function applyTemplate(mode: "finance" | "inventory") {
+  function applyTemplate(
+    mode: "finance" | "inventory" | "growth" | "advertising" | "compact",
+  ) {
     const finance = [
       "Financial pulse",
       "Product performance",
@@ -62,11 +64,32 @@ export function CommandLayoutEditor({
       "Recent activity",
       "Sync & automation",
     ];
+    const templates: Record<typeof mode, string[]> = {
+      finance,
+      inventory,
+      growth: [
+        "Financial pulse",
+        "Product performance",
+        "Keyword intelligence",
+        "Optimization opportunities",
+      ],
+      advertising: [
+        "Financial pulse",
+        "Product performance",
+        "Operational alerts",
+        "Sync & automation",
+      ],
+      compact: ["Financial pulse", "Operational alerts", "Inventory health"],
+    };
     onChange({
       ...defaultLayout,
+      metrics:
+        mode === "advertising"
+          ? ["sales", "netProfit", "advertising"]
+          : defaultLayout.metrics,
       entries: defaultLayout.entries.map((item) => ({
         ...item,
-        shown: (mode === "finance" ? finance : inventory).includes(item.name),
+        shown: templates[mode].includes(item.name),
         size:
           mode === "inventory" && item.name === "Inventory health"
             ? "Full"
@@ -195,6 +218,27 @@ export function CommandLayoutEditor({
             onClick={() => applyTemplate("inventory")}
           >
             Inventory template
+          </button>
+          <button
+            type="button"
+            className="sp-cc-control"
+            onClick={() => applyTemplate("growth")}
+          >
+            Growth and Research
+          </button>
+          <button
+            type="button"
+            className="sp-cc-control"
+            onClick={() => applyTemplate("advertising")}
+          >
+            Advertising Focus
+          </button>
+          <button
+            type="button"
+            className="sp-cc-control"
+            onClick={() => applyTemplate("compact")}
+          >
+            Compact Overview
           </button>
         </div>
         <form

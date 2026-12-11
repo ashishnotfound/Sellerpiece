@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { productRankingOptions } from "../domain/frontend-contract";
 
-export const widgetNames = [
+const existingWidgets = [
   "Financial pulse",
   "Product performance",
   "Inventory health",
@@ -9,6 +10,11 @@ export const widgetNames = [
   "Recent activity",
   "Optimization opportunities",
   "Sync & automation",
+] as const;
+export const widgetNames = [
+  ...existingWidgets,
+  "Keyword intelligence",
+  "Reyo Pack operations",
 ] as const;
 export type WidgetName = (typeof widgetNames)[number];
 export const sizes = ["Compact", "Standard", "Wide", "Full"] as const;
@@ -28,16 +34,22 @@ const entrySchema = z.object({
   name: z.enum(widgetNames),
   size: z.enum(sizes),
   shown: z.boolean(),
+  collapsed: z.boolean().optional(),
 });
 const layoutSchema = z.object({
   version: z.literal(2),
+  rankBy: z.enum(productRankingOptions).optional(),
   entries: z
     .array(entrySchema)
-    .length(widgetNames.length)
-    .refine(
-      (entries) =>
-        new Set(entries.map(({ name }) => name)).size === widgetNames.length,
-    ),
+    .min(existingWidgets.length)
+    .max(widgetNames.length)
+    .refine((entries) => {
+      const names = new Set(entries.map(({ name }) => name));
+      return (
+        names.size === entries.length &&
+        existingWidgets.every((name) => names.has(name))
+      );
+    }),
   metrics: z
     .array(metric)
     .min(1)
@@ -67,17 +79,38 @@ export type WidgetEntry = z.infer<typeof entrySchema>;
 
 export const defaultLayout: CommandLayout = {
   version: 2,
-  entries: widgetNames.map((name, index) => ({
-    name,
-    size: index === 0 ? "Full" : index < 5 ? "Standard" : "Compact",
-    shown: true,
-  })),
+  entries: (
+    [
+      ["Financial pulse", "Full"],
+      ["Operational alerts", "Full"],
+      ["Product performance", "Full"],
+      ["Inventory health", "Standard"],
+      ["Recent adjustments", "Standard"],
+      ["Keyword intelligence", "Standard"],
+      ["Reyo Pack operations", "Standard"],
+      ["Recent activity", "Compact"],
+      ["Optimization opportunities", "Compact"],
+      ["Sync & automation", "Compact"],
+    ] as const
+  ).map(([name, size]) => ({ name, size, shown: true })),
   metrics: ["sales", "netSales", "netProfit", "units"],
 };
 
 function decodeLayout(value: unknown): CommandLayout | null {
   const current = layoutSchema.safeParse(value);
-  if (current.success) return current.data;
+  if (current.success) {
+    const layout = current.data;
+    const newWidgets = defaultLayout.entries.filter(
+      ({ name }) => !layout.entries.some((entry) => entry.name === name),
+    );
+    return {
+      ...layout,
+      entries: [
+        ...layout.entries,
+        ...newWidgets.map((entry) => ({ ...entry, shown: false })),
+      ],
+    };
+  }
   const old = legacySchema.safeParse(value);
   if (!old.success) return null;
   const migrated: WidgetEntry[] = old.data.entries.map(
@@ -93,7 +126,18 @@ function decodeLayout(value: unknown): CommandLayout | null {
       !migrated.some(({ name }) => name === entry.name) &&
       entry.name !== "Financial pulse",
   );
-  return { ...defaultLayout, entries: [...before, ...migrated, ...after] };
+  return {
+    ...defaultLayout,
+    entries: [
+      ...before,
+      ...migrated,
+      ...after.map((entry) =>
+        existingWidgets.some((name) => entry.name === name)
+          ? entry
+          : { ...entry, shown: false },
+      ),
+    ],
+  };
 }
 
 function stored(key: string): unknown {

@@ -197,14 +197,29 @@ async function setup(
           },
         });
       }
-      return reply(finance(url, Boolean(options.missing), options.visual));
+      const data = finance(url, Boolean(options.missing), options.visual);
+      return reply(
+        url.searchParams.has("summary")
+          ? { ...data, daily: [], expenseBreakdown: [] }
+          : data,
+      );
     }
-    if (path === "/finance/product-leaders") return reply(centerProducts);
+    if (path === "/finance/product-leaders")
+      return reply({
+        ...centerProducts,
+        rankings: {
+          units: [...centerProducts.leaders]
+            .sort((a, b) => b.units - a.units)
+            .map((row) => row.product.id),
+        },
+      });
     if (path === "/inventory/health") return reply(centerInventory);
     if (path === "/status")
       return reply({
         asOfLastSuccess: "2026-01-09T16:10:00.000Z",
-        jobs: centerSync.jobs.filter((job) => job.provider === "sp"),
+        jobs: options.visual
+          ? centerSync.jobs
+          : centerSync.jobs.filter((job) => job.provider === "sp"),
       });
     if (path === "/recommendations") return reply(centerRecommendations);
     if (path === "/records/settlements")
@@ -867,6 +882,9 @@ test("command center renders independent loading, failure, empty and incomplete 
   await expect(
     center.getByText("Manufacturing costs missing", { exact: true }).first(),
   ).toBeVisible();
+  await expect(
+    center.getByLabel("Net profit by day", { exact: true }),
+  ).toHaveCount(0);
   release();
   await expect(
     center.getByText("Stock data is temporarily unavailable."),
@@ -878,6 +896,83 @@ test("command center renders independent loading, failure, empty and incomplete 
   await expect(
     center.getByText("48 products with activity", { exact: false }),
   ).toBeVisible();
+});
+
+test("command center compares equal periods, inspects products and stock, and remembers collapsed sections", async ({
+  page,
+}) => {
+  const capture = await setup(page, { visual: true });
+  await page.goto("/app");
+  const prior = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return (
+      url.pathname.endsWith("/v1/finance") &&
+      url.searchParams.get("start") === "2025-11-13" &&
+      url.searchParams.get("end") === "2025-12-12" &&
+      url.searchParams.get("summary") === "1"
+    );
+  });
+  const reveal = page.getByRole("button", {
+    name: "Load business command center",
+  });
+  await reveal.focus();
+  await reveal.press("Enter");
+  await prior;
+  const center = page.getByRole("region", { name: "Business command center" });
+  const chart = center.getByRole("slider", { name: "Ordered sales by day" });
+  await expect(chart).toHaveAttribute("aria-valuenow", "30");
+  await chart.press("Home");
+  await expect(chart).toHaveAttribute("aria-valuenow", "1");
+  await expect(chart).toHaveAttribute("aria-valuetext", /13 Dec/);
+  await expect(
+    center.getByRole("heading", {
+      name: "Business Intelligence and Action Centre",
+    }),
+  ).toBeVisible();
+  await expect(
+    center.getByRole("link", { name: /Review connection.*sync failed/ }),
+  ).toBeVisible();
+  const countBefore = capture.calls.filter(
+    ({ path }) => path === "/finance/product-leaders",
+  ).length;
+  await center.getByRole("button", { name: "Rank by: Net sales" }).click();
+  await center.getByRole("button", { name: "Units sold", exact: true }).click();
+  await expect(
+    center.getByRole("button", { name: "Rank by: Units sold" }),
+  ).toBeVisible();
+  await expect(center.locator(".sp-cc-rank button").first()).toHaveText(
+    "Bamboo drawer organizer",
+  );
+  expect(
+    capture.calls.filter(({ path }) => path === "/finance/product-leaders"),
+  ).toHaveLength(countBefore);
+
+  await center.getByRole("button", { name: "Rank by: Units sold" }).click();
+  await center.getByRole("button", { name: "Net sales", exact: true }).click();
+  await center.getByRole("button", { name: "Bamboo drawer organizer" }).click();
+  const product = page.getByRole("dialog", {
+    name: "Product performance details",
+  });
+  await expect(product.getByText("TEST123450", { exact: false })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await center.getByRole("button", { name: "Inspect low stock: 9" }).click();
+  await expect(
+    center.getByRole("list", { name: "Low stock records" }),
+  ).toContainText("Ceramic oil dispenser");
+  await center
+    .getByRole("button", { name: "Collapse Inventory health" })
+    .click();
+  await expect(
+    center.getByRole("group", { name: "Recorded stock categories" }),
+  ).toBeHidden();
+  await page.reload();
+  await reveal.focus();
+  await reveal.press("Enter");
+  await expect(
+    center.getByRole("button", { name: "Expand Inventory health" }),
+  ).toBeVisible();
+  expect(capture.workspaceCalls()).toBe(0);
 });
 
 test("expanded navigation uses inline disclosures and preserves active ancestors", async ({

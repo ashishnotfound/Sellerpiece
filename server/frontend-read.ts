@@ -717,7 +717,7 @@ frontendReadRouter.get("/finance/product-leaders", async (req, res) => {
                 ...row,
                 growth: {
                   previous,
-                  rate: (row.netSales - previous) / previous,
+                  rate: row.netSales / previous - 1,
                 },
               },
             ]
