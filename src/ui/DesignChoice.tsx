@@ -15,6 +15,7 @@ export function DesignChoice<T extends string>({
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const syncMenu = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     const button = trigger.current;
@@ -52,17 +53,20 @@ export function DesignChoice<T extends string>({
       button.setAttribute("aria-expanded", String(open));
       if (!open) return;
       position();
+      if (panel.contains(document.activeElement)) return;
       (
         panel.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
         panel.querySelector<HTMLButtonElement>("button")
       )?.focus();
     }
 
+    syncMenu.current = toggle;
     panel.addEventListener("beforetoggle", beforeToggle);
     panel.addEventListener("toggle", toggle);
     window.addEventListener("resize", position);
     window.addEventListener("scroll", position, true);
     return () => {
+      syncMenu.current = undefined;
       panel.removeEventListener("beforetoggle", beforeToggle);
       panel.removeEventListener("toggle", toggle);
       window.removeEventListener("resize", position);
@@ -111,6 +115,7 @@ export function DesignChoice<T extends string>({
           if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
           event.preventDefault();
           menu.current?.showPopover();
+          syncMenu.current?.();
         }}
       >
         {label}: {options.find((option) => option.value === value)?.label}
