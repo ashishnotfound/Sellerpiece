@@ -421,7 +421,7 @@
   box-shadow: inset 0 1px 0 #fff2;
 }
 .sp-dashboard-shell[data-look="hybrid"] .sp-revenue-panel .sp-chosen .sp-bar {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--sp-visual-ink) 24%, transparent);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--sp-visual-ink) 16%, transparent);
 }
 .sp-look-selection {
   margin-bottom: 12px !important;

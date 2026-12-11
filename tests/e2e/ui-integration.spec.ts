@@ -1533,3 +1533,47 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
     );
   });
 }
+test("large signed spend fits the ring and exposes the precise amount by keyboard", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/live/frontend/v1/finance?**", async (route) => {
+    const data = finance(new URL(route.request().url()), false);
+    Object.assign(data.totals, {
+      amazonFees: -1234567890123,
+      shipping: 0,
+      cogs: 0,
+      advertising: 0,
+      expenses: 0,
+    });
+    await route.fulfill({ json: { data, meta: { asOf, source: "live" } } });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app");
+  const value = page.getByRole("button", { name: /Inspect Recorded spend/ });
+  await expect(value).toHaveAttribute("data-compact", "true");
+  const exact = await value.getAttribute("title");
+  expect(exact).toContain("12,34,56,78,901.23");
+  const fits = await value.evaluate((el) => {
+    const visible = el.querySelectorAll("strong")[1].getBoundingClientRect();
+    const frame = el.getBoundingClientRect();
+    return visible.left >= frame.left - 1 && visible.right <= frame.right + 1;
+  });
+  expect(fits).toBe(true);
+  await value.focus();
+  await value.press("Enter");
+  await expect(page.locator(".sp-money-detail:popover-open b")).toHaveText(
+    exact!,
+  );
+  await page.keyboard.press("Escape");
+  const period = page.getByRole("button", {
+    name: "Period: Last 30 Days",
+    exact: true,
+  });
+  await period.press("ArrowDown");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Period: Last 7 Days", exact: true }),
+  ).toBeFocused();
+});

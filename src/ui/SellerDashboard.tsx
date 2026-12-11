@@ -31,6 +31,8 @@ import {
 
 import { IconButton, ReadState, completeness } from "./shared";
 import { ChartInvestigation } from "./ChartInvestigation";
+import { DesignChoice } from "./DesignChoice";
+import { FittedMoney } from "./FittedMoney";
 import { InsightSurface } from "./InsightSurface";
 
 type Filters = { currency: Currency; market: Market };
@@ -589,16 +591,14 @@ function SpendingPanel({
     >
       <div className="sp-panel-heading">
         <h2 id="sp-spending-heading">Spending</h2>
-        <select
-          className="sp-period-select"
-          aria-label="Spending period"
+        <DesignChoice
+          label="Period"
           value={period}
-          onChange={(event) => setPeriod(event.target.value)}
-        >
-          {["Last 7 Days", "Last 30 Days", "This Year"].map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
+          onChange={setPeriod}
+          options={["Last 7 Days", "Last 30 Days", "This Year"].map(
+            (value) => ({ value, label: value }),
+          )}
+        />
       </div>
       <ReadState read={read} retry={retry} label="spending" />
       {data && (
@@ -610,11 +610,15 @@ function SpendingPanel({
                 style={{
                   background: segments.length
                     ? `conic-gradient(from -88deg,${segments.join(",")})`
-                    : "#28282c",
+                    : "var(--sp-edge)",
                 }}
               >
                 <div className="sp-donut-center">
-                  <strong>{money(charges, filters.currency)}</strong>
+                  <FittedMoney
+                    label="Recorded spend"
+                    amount={charges}
+                    currency={filters.currency}
+                  />
                   <span>Recorded spend</span>
                 </div>
               </div>
@@ -812,14 +816,17 @@ function SettlementsPanel({
                 <span className="sp-invoice-name" title={item.reference}>
                   {item.reference}
                 </span>
-                <strong className="sp-invoice-amount">
-                  {money(
-                    item.status === "Received"
-                      ? (item.receivedAmount ?? null)
-                      : item.expectedAmount,
-                    item.currency,
-                  )}
-                </strong>
+                <div className="sp-invoice-amount">
+                  <FittedMoney
+                    label="Settlement amount"
+                    currency={item.currency}
+                    amount={
+                      item.status === "Received"
+                        ? (item.receivedAmount ?? null)
+                        : item.expectedAmount
+                    }
+                  />
+                </div>
               </div>
             ))
           ) : (

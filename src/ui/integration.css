@@ -1076,3 +1076,47 @@
     overflow: auto;
   }
 }
+
+/* Measure the exact amount against the ring opening before abbreviating it. */
+.sp-fitted-money {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  pointer-events: auto;
+  cursor: zoom-in;
+  border-radius: 4px;
+}
+.sp-donut-center .sp-fitted-money { width: 64%; }
+.sp-invoice-amount { min-width: 0; }
+.sp-fitted-money strong {
+  grid-area: 1 / 1;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sp-fitted-money strong:nth-child(2),
+.sp-fitted-money[data-compact="true"] strong:first-child {
+  visibility: hidden;
+}
+.sp-fitted-money[data-compact="true"] strong:nth-child(2) {
+  visibility: visible;
+  transform: scale(var(--amount-fit, 1));
+}
+.sp-money-detail {
+  margin: auto;
+  padding: 1em 1.4em;
+  border: 1px solid var(--sp-edge);
+  border-radius: 12px;
+  background: var(--sp-panel);
+  color: var(--sp-ink);
+  pointer-events: auto;
+}
+.sp-money-detail b { display: block; font-variant-numeric: tabular-nums; }
+.sp-dashboard-shell[data-look="hybrid"] .sp-donut { filter: none; }
