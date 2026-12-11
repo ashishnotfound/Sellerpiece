@@ -102,3 +102,10 @@ Collection search and header sorting apply to the downloaded cursor page. The AP
 ## Order collection date sorting
 
 `GET /records/orders?sort=date-desc` returns newest order dates first. Use `sort=date-asc` for oldest first. Both sort directions use ascending marketplace and ID to break ties. Requests without `sort` retain the earlier ordering. Cursors are tied to the direction and existing tenant, search and filter scope. Changing sort resets cursor navigation. Other collections reject this parameter. Column-header sorting still applies to the visible page. Sales History can export visible order records as CSV and labels amounts in currency minor units.
+
+## Command Center refinement
+
+- `/finance?summary=1` uses the same authorized scope, reconciliation, date window and per-relation bounds as `/finance`. It returns the same totals, order counts and units. The daily and expense breakdown arrays are empty for summary reads.
+- `/finance/product-leaders` retains `leaders` in net-sales order. `rankings` lists up to five product IDs per metric. Resolve them against `leaders` and `rankedProducts`, with the latter taking precedence when it supplies comparison detail. Margin uses reconciled net profit divided by positive net sales. Rankings omit unavailable values. The optional `growth=1` loads the immediately preceding equal-length period and excludes products without positive baseline net sales. `attention` lists the lowest known net-profit results below zero, up to five. Estimated figures carry their completeness classification.
+- `/inventory/health` includes up to four compact product samples per recorded stock category in `samples`. The existing `risks` array, threshold and aggregate behavior retain their contracts.
+- `/settlements/summary?counts=1` retains all recorded amounts, counts and discrepancy semantics and returns empty `timeline` and `upcoming` arrays. The same authorization, date and row bounds apply.

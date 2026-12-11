@@ -90,3 +90,7 @@ The captures are generated from isolated fixtures and mocked authorized catalog,
 ## Remaining release gates
 
 Application-wide visual acceptance remains open. Some forms, calendars and module-specific selects still use native controls. The progress checklist records the routes and states needing deeper redesign or richer data. Cross-device preferences, provider execution, marketplace writes, managed migrations and rollout require separate approval and qualification. The 10,000-row finance bound and release prerequisites remain in force. [Release readiness](RELEASE_READINESS.md)
+
+## Business Command Center refinement
+
+Financial Pulse, actionable alerts, product and stock inspection, adjustment comparisons and saved section layouts are available below Overview. The initial seven-request budget was preserved. [Implementation, screenshots and qualification](COMMAND_CENTER_REFINEMENT.md)

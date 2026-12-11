@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## 11 December 2026 Command Center refinement
+
+The existing Command Center on `codex/unified-hybrid-ui` now combines scoped financial comparisons, evidence-backed actions, product ranks and stock inspection. Its browser-local layouts retain existing compatibility. The [refinement report](COMMAND_CENTER_REFINEMENT.md) records the rendering and request evidence and the Keyword Intelligence and Reyo Pack integration boundaries.
+
 ## 11 December 2026 unified Hybrid UI
 
 Continue application-wide appearance work on `codex/unified-hybrid-ui`. The approved Hybrid Design System branch remains at `bb6412d` with qualified application source `70ce37f`. The unified branch defaults to Hybrid Light and retains the Original and saved theme paths. Shared controls and semantic surfaces reach the authenticated shell and embedded tools. The scoped changes add order collection date sorting, linked charts and fee and expense analysis. The [unified progress report](UNIFIED_HYBRID_UI_PROGRESS.md) contains the route checklist, visual evidence, performance measurements and open acceptance work. [Release readiness](RELEASE_READINESS.md)

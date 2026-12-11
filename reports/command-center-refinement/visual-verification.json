@@ -1,0 +1,68 @@
+[
+  {
+    "label": "light-1920",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "light-1440",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "light-1280",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "light-1024",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "light-768",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "light-390",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "obsidian-open-ranking",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "graphite-open-ranking",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "midnight-open-ranking",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "forest-open-ranking",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  },
+  {
+    "label": "system-open-ranking",
+    "viewportOverflow": 0,
+    "centerOverflow": 0,
+    "violations": []
+  }
+]

@@ -462,3 +462,7 @@ Qualified implementation `ab393844b260d02d56dbaf13dc0705b860a4e7f5` on `codex/ui
 | Performance | Seven scoped dashboard startup reads, zero workspace hydration calls, 984.2 ms production-bundle median with synthetic responses. One-million-order local cursor benchmark passed. |
 
 The [UI integration progress report](docs/UI_INTEGRATION_PROGRESS.md) contains screenshot pairs, implementation limits and full benchmarking context.
+
+## Business Command Center refinement, 11 December 2026
+
+Standalone Vitest passed 625/625 tests in 94 files (165.58 seconds). A concurrent run hit the five-second history-workload deadline. The final full Playwright run passed 101/102 in 8.3 minutes. The emergency-stop test missed its 1.5-second module-request deadline and passed in isolation with the original assertion. All 102 browser cases passed across those runs. TypeScript, ESLint, production and serverless builds passed. [Screenshots and performance measurements](docs/COMMAND_CENTER_REFINEMENT.md)
