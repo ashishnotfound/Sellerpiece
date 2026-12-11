@@ -1,0 +1,22 @@
+[
+  {
+    "width": 390,
+    "route": "Catalog",
+    "clearSearch": true
+  },
+  {
+    "width": 390,
+    "route": "Amazon fees",
+    "clearSearch": true
+  },
+  {
+    "width": 1440,
+    "route": "Catalog",
+    "clearSearch": true
+  },
+  {
+    "width": 1440,
+    "route": "Amazon fees",
+    "clearSearch": true
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "stage": "before",
+    "currency": "INR",
+    "text": "-₹12,34,56,78,901.23",
+    "lines": 3
+  },
+  {
+    "stage": "before",
+    "currency": "USD",
+    "text": "-$12,345,678,901.23",
+    "lines": 2
+  },
+  {
+    "stage": "after",
+    "currency": "INR",
+    "text": "-₹1.23KCr",
+    "lines": 1
+  },
+  {
+    "stage": "after",
+    "currency": "USD",
+    "text": "-$12.35B",
+    "lines": 1
+  }
+]

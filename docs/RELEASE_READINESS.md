@@ -1,5 +1,9 @@
 # SellerPiece release readiness
 
+## Premium UI polish local increment
+
+The separate local branch `codex/premium-ui-polish` includes fitted financial amounts, signed-in recovery states, keyboard calendar inspection and shared menu placement. The initial Overview remains within the seven-read budget. Populated editor and recovery workflows still require visual sign-off under custom preferences. [Bug register, evidence and continuation checklist](PREMIUM_UI_POLISH_PROGRESS.md)
+
 ## Command Center refinement
 
 Local source `4a4b876ceb75ebc982af13798f1d06231de66d6b` adds a sourced Action Centre, period comparisons, stock inspection and product rankings to the existing below-the-fold workspace. The startup budget stays at seven scoped requests and zero legacy reads. The [refinement report](COMMAND_CENTER_REFINEMENT.md) records the additional post-reveal reads, local tests, visual coverage and unavailable integrations.

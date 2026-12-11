@@ -1,0 +1,786 @@
+[
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Sales Intelligence",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Sales history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Catalog",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Stock",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Profit & loss",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Product profitability",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Amazon fees",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Expense history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Settlements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Returns & refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Reimbursements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Cashflow",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Repricer",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Advertising",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "PPC Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "PPC Automation",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Alerts",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Bulk Jobs",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Listing Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Create Listing",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Local Bulk Builder",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Research",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Reports",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Settings",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Appearance",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Sales Intelligence",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Sales history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Catalog",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Stock",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Profit & loss",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Product profitability",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Amazon fees",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Expense history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Settlements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Returns & refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Reimbursements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Cashflow",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Repricer",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Advertising",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "PPC Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "PPC Automation",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Alerts",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Bulk Jobs",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Listing Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Create Listing",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Local Bulk Builder",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Research",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Reports",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Settings",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Appearance",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Sales Intelligence",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Sales history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Catalog",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Stock",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Profit & loss",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Product profitability",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Amazon fees",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Expense history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Settlements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Returns & refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Reimbursements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Cashflow",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Repricer",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Advertising",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "PPC Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "PPC Automation",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Alerts",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Bulk Jobs",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Listing Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Create Listing",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Local Bulk Builder",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Research",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Reports",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Settings",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Appearance",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Sales Intelligence",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Sales history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Catalog",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Stock",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Profit & loss",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Product profitability",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Amazon fees",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Expense history",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Settlements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Returns & refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Refunds",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Reimbursements",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Cashflow",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Repricer",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Advertising",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "PPC Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "PPC Automation",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Alerts",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Bulk Jobs",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Listing Manager",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Create Listing",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Local Bulk Builder",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Research",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Reports",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Settings",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Appearance",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Midnight",
+    "width": 1280,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Graphite",
+    "width": 1280,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Forest",
+    "width": 1280,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "System",
+    "width": 1280,
+    "route": "Overview",
+    "overflow": 0,
+    "alerts": []
+  }
+]

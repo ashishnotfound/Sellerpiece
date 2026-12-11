@@ -1,0 +1,170 @@
+[
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Orders",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Products",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Inventory",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Returns",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Expenses",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 1440,
+    "route": "Dashboard",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Orders",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Products",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Inventory",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Returns",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Expenses",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Light",
+    "width": 390,
+    "route": "Dashboard",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Orders",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Products",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Inventory",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Returns",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Expenses",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 1440,
+    "route": "Dashboard",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Orders",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Products",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Inventory",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Returns",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Expenses",
+    "overflow": 0,
+    "alerts": []
+  },
+  {
+    "theme": "Obsidian",
+    "width": 390,
+    "route": "Dashboard",
+    "overflow": 0,
+    "alerts": []
+  }
+]
