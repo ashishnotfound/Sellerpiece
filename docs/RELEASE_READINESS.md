@@ -1,5 +1,13 @@
 # SellerPiece release readiness
 
+## Unified Hybrid UI local candidate
+
+Local application source `16d3b20c32b318460516a1ec8ca9e3becf98a129` on `codex/unified-hybrid-ui` makes Hybrid Light and Aurora the default for a workspace without saved appearance preferences. The branch preserves the earlier qualified source and carries the shared controls and surface tokens into the authenticated shell and existing workflows. Sales History adds a scoped page export and collection date sorting. Studio adds an activity heatmap and linked metric views without expanding its financial reads.
+
+The complete local suites passed 620 unit and integration tests and 101 Playwright tests. TypeScript, ESLint, Vite and serverless build checks passed. Overview retained seven scoped reads and zero legacy startup reads.
+
+The [unified Hybrid progress report](UNIFIED_HYBRID_UI_PROGRESS.md) records the route checklist, local synthetic visual matrix and remaining implementation. Application-wide visual acceptance and the existing managed deployment, owner-backed data reconciliation and approval gates remain open.
+
 ## Hybrid design system local increment
 
 The application source `70ce37fb17c54d9e552286cb1a41409e6f3abe3e` introduces an opt-in hybrid appearance and additional chart controls on `codex/hybrid-design-system`. The original Overview remains the default. All 618 unit and integration tests, all 100 Playwright tests, and the static and build gates passed locally. The [hybrid design report](HYBRID_DESIGN_SYSTEM_PROGRESS.md) records the regression runs, visual evidence and the remaining app-wide reconstruction and analytics work.

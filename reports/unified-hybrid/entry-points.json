@@ -1,0 +1,122 @@
+[
+  {
+    "file": "entry-1440-login.jpg",
+    "route": "/login",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-signup.jpg",
+    "route": "/signup",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-forgot-password.jpg",
+    "route": "/forgot-password",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-verify-email.jpg",
+    "route": "/verify-email",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-reset-password.jpg",
+    "route": "/reset-password",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-account.jpg",
+    "route": "/account",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-onboarding.jpg",
+    "route": "/onboarding",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-connect-amazon.jpg",
+    "route": "/connect-amazon",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-admin.jpg",
+    "route": "/admin",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-1440-demo.jpg",
+    "route": "/demo",
+    "width": 1440,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-login.jpg",
+    "route": "/login",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-signup.jpg",
+    "route": "/signup",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-forgot-password.jpg",
+    "route": "/forgot-password",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-verify-email.jpg",
+    "route": "/verify-email",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-reset-password.jpg",
+    "route": "/reset-password",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-account.jpg",
+    "route": "/account",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-onboarding.jpg",
+    "route": "/onboarding",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-connect-amazon.jpg",
+    "route": "/connect-amazon",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-admin.jpg",
+    "route": "/admin",
+    "width": 390,
+    "overflow": 0
+  },
+  {
+    "file": "entry-390-demo.jpg",
+    "route": "/demo",
+    "width": 390,
+    "overflow": 0
+  }
+]

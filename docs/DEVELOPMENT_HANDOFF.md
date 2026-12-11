@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## 11 December 2026 unified Hybrid UI
+
+Continue application-wide appearance work on `codex/unified-hybrid-ui`. The approved Hybrid Design System branch remains at `bb6412d` with qualified application source `70ce37f`. The unified branch defaults to Hybrid Light and retains the Original and saved theme paths. Shared controls and semantic surfaces reach the authenticated shell and embedded tools. The scoped changes add order collection date sorting, linked charts and fee and expense analysis. The [unified progress report](UNIFIED_HYBRID_UI_PROGRESS.md) contains the route checklist, visual evidence, performance measurements and open acceptance work. [Release readiness](RELEASE_READINESS.md)
+
 ## 10 December 2026 Hybrid appearance
 
 The local `codex/hybrid-design-system` branch adds the opt-in Hybrid Overview, workspace chart presets, new Studio chart types, contextual investigation and the Advertising attribution trend. `codex/interaction-studio` at `06a47bdfe4433b602d783ee8c7e368f29fa74f7c` is the source rollback point. See the [hybrid design report](HYBRID_DESIGN_SYSTEM_PROGRESS.md) for screenshots, local verification and open work. The contextual investigation uses the existing scoped read data and requires separate configuration for conversational analysis.

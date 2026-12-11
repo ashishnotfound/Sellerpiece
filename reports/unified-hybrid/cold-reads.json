@@ -1,0 +1,51 @@
+[
+  {
+    "route": "Overview",
+    "readyMs": 1037,
+    "reads": 7,
+    "bytes": 20004,
+    "legacyReads": 0
+  },
+  {
+    "route": "Sales Intelligence",
+    "readyMs": 1020,
+    "reads": 2,
+    "bytes": 9146,
+    "legacyReads": 0
+  },
+  {
+    "route": "Sales history",
+    "readyMs": 1227,
+    "reads": 3,
+    "bytes": 9422,
+    "legacyReads": 0
+  },
+  {
+    "route": "Repricer",
+    "readyMs": 1427,
+    "reads": 0,
+    "bytes": 0,
+    "legacyReads": 2
+  },
+  {
+    "route": "Advertising",
+    "readyMs": 1397,
+    "reads": 0,
+    "bytes": 0,
+    "legacyReads": 2
+  },
+  {
+    "route": "Reports",
+    "readyMs": 1193,
+    "reads": 0,
+    "bytes": 0,
+    "legacyReads": 2
+  },
+  {
+    "route": "Settings",
+    "readyMs": 1209,
+    "reads": 0,
+    "bytes": 0,
+    "legacyReads": 2
+  }
+]

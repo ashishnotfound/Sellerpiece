@@ -1,5 +1,14 @@
 # Test results — integrated source, 20 November 2026
 
+## Unified Hybrid UI, 11 December 2026
+
+Application source `16d3b20c32b318460516a1ec8ca9e3becf98a129` on `codex/unified-hybrid-ui`.
+
+- Complete Playwright passed **101/101** in **7.8 minutes**. This includes startup and appearance reset, saved workspace preferences, scoped date sorting and downloads, linked chart selection, fee and expense summaries, existing authorization, reports, editing, approvals and recovery workflows.
+- Complete standalone serial Vitest passed **620/620 in 93 files** in **172.74 seconds** on the final application commit.
+- TypeScript, ESLint, production Vite build and serverless bundle passed. Vite retains the existing large-chunk warning.
+- The synthetic Overview retained **seven scoped requests, 20,296 JSON response bytes and zero full-workspace reads** on the established fixture. The visual matrix recorded zero document overflow on 188 authenticated and 20 entry page samples. Four additional preset menu scans passed their scoped axe checks. [Visual and performance evidence](docs/UNIFIED_HYBRID_UI_PROGRESS.md#verification-and-performance)
+
 ## Hybrid design system — 10 December 2026
 
 Source `70ce37fb17c54d9e552286cb1a41409e6f3abe3e` on `codex/hybrid-design-system`.
