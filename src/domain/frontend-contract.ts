@@ -210,13 +210,36 @@ export type ProductProfitRow = FinancialMetrics & {
   orderCount: number;
   units: number;
 };
+export const productRankingOptions = [
+  "netSales",
+  "netProfit",
+  "margin",
+  "units",
+  "growth",
+] as const;
+export type ProductRankingMetric = (typeof productRankingOptions)[number];
+export type ProductLeader = Pick<
+  ProductProfitRow,
+  "product" | "netSales" | "netProfit" | "units" | "completeness"
+> & {
+  growth?: { previous: number; rate: number };
+};
 export type FrontendProductLeaders = {
   activeProducts: number;
-  leaders: Pick<
-    ProductProfitRow,
-    "product" | "netSales" | "netProfit" | "units" | "completeness"
-  >[];
+  leaders: ProductLeader[];
+  rankings?: Partial<
+    Record<Exclude<ProductRankingMetric, "netSales">, string[]>
+  >;
+  rankedProducts?: ProductLeader[];
+  attention?: ProductLeader[];
 };
+
+export const inventoryBands = ["out", "low", "healthy", "unknown"] as const;
+export type InventoryBand = (typeof inventoryBands)[number];
+export type InventorySample = Pick<
+  FrontendRecordMap["inventory"],
+  "id" | "name" | "sku" | "marketplace" | "stock"
+>;
 export type FrontendInventoryHealth = {
   total: number;
   healthy: number;
@@ -224,10 +247,8 @@ export type FrontendInventoryHealth = {
   out: number;
   unknown: number;
   lowThreshold: number;
-  risks: Pick<
-    FrontendRecordMap["inventory"],
-    "id" | "name" | "sku" | "marketplace" | "stock"
-  >[];
+  risks: InventorySample[];
+  samples?: Record<InventoryBand, InventorySample[]>;
 };
 export type FrontendSyncStatus = {
   jobs: {

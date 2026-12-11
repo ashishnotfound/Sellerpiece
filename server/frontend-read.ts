@@ -18,6 +18,8 @@ import {
   type FrontendError,
   type FrontendFinance,
   type FrontendInventoryHealth,
+  type InventoryBand,
+  type ProductLeader,
   type FrontendProductLeaders,
   type FrontendRecommendations,
   type FrontendResponse,
@@ -73,6 +75,18 @@ const financeFields = {
 const boundedWindow = ({ start, end }: { start: string; end: string }) =>
   start <= end && Date.parse(end) - Date.parse(start) <= 365 * 86_400_000;
 const financeQuery = z.strictObject(financeFields).refine(boundedWindow);
+const financeReadQuery = z
+  .strictObject({
+    ...financeFields,
+    summary: z.literal("1").optional(),
+  })
+  .refine(boundedWindow);
+const productLeadersQuery = z
+  .strictObject({
+    ...financeFields,
+    growth: z.literal("1").optional(),
+  })
+  .refine(boundedWindow);
 const productFinanceQuery = z
   .strictObject({ ...financeFields, ...pageFields })
   .refine(boundedWindow);
@@ -160,7 +174,6 @@ const collectionName = z.enum([
 ]);
 type Collection = (typeof collections)[keyof typeof collections];
 type RecordQuery = z.infer<typeof recordsQuery>;
-type FinanceQuery = z.infer<typeof financeQuery>;
 
 const identity = (res: Response) => res.locals.identity as Identity;
 function send<T>(res: Response, data: T, nextCursor?: string | null) {
@@ -353,8 +366,8 @@ function financialMetrics(
 
 export const frontendReadRouter = Router();
 frontendReadRouter.get("/settlements/summary", async (req, res) => {
-  const input = z
-    .strictObject(financeFields)
+  const { counts, ...input } = z
+    .strictObject({ ...financeFields, counts: z.literal("1").optional() })
     .refine(boundedWindow)
     .parse(req.query);
   const summary: import("../src/domain/frontend-contract").SettlementSummary = {
@@ -400,7 +413,10 @@ frontendReadRouter.get("/settlements/summary", async (req, res) => {
       if (row.status === "Pending") {
         summary.pending++;
         summary.outstanding += row.expectedAmount;
-        if (row.expectedDate >= new Date().toISOString().slice(0, 10))
+        if (
+          !counts &&
+          row.expectedDate >= new Date().toISOString().slice(0, 10)
+        )
           summary.upcoming.push({
             reference: row.reference,
             expectedDate: row.expectedDate,
@@ -428,10 +444,11 @@ frontendReadRouter.get("/settlements/summary", async (req, res) => {
         ].some((value) => !Number.isSafeInteger(value))
       )
         throw new Error("Settlement totals exceed the supported amount range");
-      days.set(day.date, day);
+      if (!counts) days.set(day.date, day);
     }
     cursor = nextCursor ?? undefined;
   } while (cursor);
+  if (counts) return send(res, summary);
   summary.upcoming.sort(
     (a, b) =>
       a.expectedDate.localeCompare(b.expectedDate) ||
@@ -486,7 +503,7 @@ frontendReadRouter.get("/records/:kind", async (req, res) => {
 });
 
 frontendReadRouter.get("/finance", async (req, res) => {
-  const input: FinanceQuery = financeQuery.parse(req.query);
+  const { summary, ...input } = financeReadQuery.parse(req.query);
   const workspace = await loadFinancialWorkspace(identity(res), input, input);
   const filter = {
     ...input,
@@ -494,6 +511,24 @@ frontendReadRouter.get("/finance", async (req, res) => {
     search: "",
   };
   const result = analytics(workspace, filter);
+  const period: Omit<FrontendFinance, "daily" | "expenseBreakdown"> = {
+    ...input,
+    marketplace: input.marketplace ?? "all",
+    orderCount: result.orderCount,
+    units: result.units,
+    sourceCoverage: "not_verified",
+    totals: financialMetrics(
+      result,
+      Boolean(result.events.length || result.orders.length),
+      result.missingCostLines,
+    ),
+  };
+  if (summary)
+    return send<FrontendFinance>(res, {
+      ...period,
+      daily: [],
+      expenseBreakdown: [],
+    });
   const byDate = new Map<string, FinancialEvent[]>();
   const byCategory = new Map<string, number>();
   const categories = new Map(
@@ -538,16 +573,7 @@ frontendReadRouter.get("/finance", async (req, res) => {
     });
   }
   return send<FrontendFinance>(res, {
-    ...input,
-    marketplace: input.marketplace ?? "all",
-    orderCount: result.orderCount,
-    units: result.units,
-    sourceCoverage: "not_verified" as const,
-    totals: financialMetrics(
-      result,
-      Boolean(result.events.length || result.orders.length),
-      result.missingCostLines,
-    ),
+    ...period,
     daily,
     expenseBreakdown: [...byCategory]
       .sort(([a], [b]) => a.localeCompare(b))
@@ -580,38 +606,65 @@ frontendReadRouter.get("/inventory/health", async (req, res) => {
     lowThreshold: 5,
     risks: [],
   };
+  const samples: NonNullable<FrontendInventoryHealth["samples"]> = {
+    out: [],
+    low: [],
+    healthy: [],
+    unknown: [],
+  };
   for (const { data } of rows) {
     const { id, name, sku, marketplace, stock, amazonMissing } = parseStored(
       inventoryRecord,
       data,
     );
-    if (stock < 0 || amazonMissing?.includes("stock")) result.unknown++;
-    else if (stock > result.lowThreshold) result.healthy++;
-    else {
-      if (stock === 0) result.out++;
-      else result.low++;
-      result.risks.push({ id, name, sku, marketplace, stock });
-    }
+    const band: InventoryBand =
+      stock < 0 || amazonMissing?.includes("stock")
+        ? "unknown"
+        : stock === 0
+          ? "out"
+          : stock <= result.lowThreshold
+            ? "low"
+            : "healthy";
+    result[band]++;
+    const sample = { id, name, sku, marketplace, stock };
+    if (samples[band].length < 4) samples[band].push(sample);
+    if (band === "out" || band === "low") result.risks.push(sample);
   }
   result.risks.sort((a, b) => a.stock - b.stock || a.id.localeCompare(b.id));
-  return send(res, { ...result, risks: result.risks.slice(0, 4) });
+  return send(res, { ...result, risks: result.risks.slice(0, 4), samples });
 });
 
+function rankProducts(
+  items: ProductLeader[],
+  value: (item: ProductLeader) => number | null,
+  ascending = false,
+) {
+  return items
+    .flatMap((item) => {
+      const score = value(item);
+      return score === null ? [] : [{ item, score }];
+    })
+    .sort(
+      (a, b) =>
+        (ascending ? a.score - b.score : b.score - a.score) ||
+        a.item.product.id.localeCompare(b.item.product.id),
+    )
+    .slice(0, 5)
+    .map(({ item }) => item);
+}
+
 frontendReadRouter.get("/finance/product-leaders", async (req, res) => {
-  const input = financeQuery.parse(req.query);
-  const workspace = await loadFinancialWorkspace(identity(res), input, input);
-  const ranked = productAnalytics(workspace, {
+  const { growth, ...input } = productLeadersQuery.parse(req.query);
+  const id = identity(res);
+  const filter = {
     ...input,
     marketplace: input.marketplace ?? "all",
     search: "",
-  }).filter((row) => row.orders.length || row.events.length);
-  ranked.sort(
-    (a, b) =>
-      b.netSales - a.netSales || a.product.id.localeCompare(b.product.id),
-  );
-  return send<FrontendProductLeaders>(res, {
-    activeProducts: ranked.length,
-    leaders: ranked.slice(0, 5).map((row) => {
+  };
+  const workspace = await loadFinancialWorkspace(id, input, input);
+  const current = productAnalytics(workspace, filter)
+    .filter((row) => row.orders.length || row.events.length)
+    .map((row): ProductLeader => {
       const { netSales, netProfit, completeness } = financialMetrics(
         row,
         true,
@@ -624,7 +677,79 @@ frontendReadRouter.get("/finance/product-leaders", async (req, res) => {
         netProfit,
         completeness,
       };
-    }),
+    });
+  const margin = (row: ProductLeader) =>
+    row.netProfit !== null && row.netSales > 0
+      ? row.netProfit / row.netSales
+      : null;
+  const rankings: Partial<
+    Record<"units" | "netProfit" | "margin" | "growth", ProductLeader[]>
+  > = {
+    units: rankProducts(current, (row) => row.units),
+    netProfit: rankProducts(current, (row) => row.netProfit),
+    margin: rankProducts(current, margin),
+  };
+  if (growth) {
+    const day = 86_400_000;
+    const start = Date.parse(input.start);
+    const previous = {
+      ...input,
+      start: new Date(2 * start - Date.parse(input.end) - day)
+        .toISOString()
+        .slice(0, 10),
+      end: new Date(start - day).toISOString().slice(0, 10),
+    };
+    financeQuery.parse(previous);
+    const earlier = await loadFinancialWorkspace(id, previous, previous);
+    const baseline = new Map(
+      productAnalytics(earlier, {
+        ...filter,
+        start: previous.start,
+        end: previous.end,
+      }).map(({ product, netSales }) => [product.id, netSales]),
+    );
+    rankings.growth = rankProducts(
+      current.flatMap((row) => {
+        const previous = baseline.get(row.product.id);
+        return previous && previous > 0
+          ? [
+              {
+                ...row,
+                growth: {
+                  previous,
+                  rate: (row.netSales - previous) / previous,
+                },
+              },
+            ]
+          : [];
+      }),
+      (row) => row.growth?.rate ?? null,
+    );
+  }
+  const leaders = rankProducts(current, (row) => row.netSales);
+  const included = new Set(leaders.map(({ product }) => product.id));
+  const rankedProducts = new Map<string, ProductLeader>();
+  const rankOrder: NonNullable<FrontendProductLeaders["rankings"]> = {};
+  for (const metric of ["units", "netProfit", "margin", "growth"] as const) {
+    const rows = rankings[metric];
+    if (!rows) continue;
+    rankOrder[metric] = rows.map((row) => {
+      if (!included.has(row.product.id) || row.growth)
+        rankedProducts.set(row.product.id, row);
+      return row.product.id;
+    });
+  }
+  return send<FrontendProductLeaders>(res, {
+    activeProducts: current.length,
+    leaders,
+    rankings: rankOrder,
+    rankedProducts: [...rankedProducts.values()],
+    attention: rankProducts(
+      current,
+      (row) =>
+        row.netProfit !== null && row.netProfit < 0 ? row.netProfit : null,
+      true,
+    ),
   });
 });
 

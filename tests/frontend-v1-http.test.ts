@@ -106,6 +106,7 @@ const safeMeta = { asOf: expect.any(String), source: "live" };
 let root: string;
 let server: Server;
 let zeroHasReview = false;
+let priorProductFixture = false;
 let inventoryRows: "example" | "over-limit" | undefined;
 
 beforeAll(async () => {
@@ -149,9 +150,13 @@ beforeAll(async () => {
           return Response.json(query.has("or") ? rows.slice(100) : rows);
         }
         if (resource === "orders") {
-          const rows = query.has("or")
-            ? syntheticOrders.slice(1)
+          const previous =
+            priorProductFixture &&
+            query.getAll("order_date").includes("gte.2026-11-18");
+          const matching = previous
+            ? syntheticOrders.map((row) => ({ ...row, date: "2026-11-18" }))
             : syntheticOrders;
+          const rows = query.has("or") ? matching.slice(1) : matching;
           return Response.json(
             rows.map((data) => ({
               id: data.id,
@@ -201,12 +206,18 @@ beforeAll(async () => {
           return Response.json(rows.map((data) => ({ id: data.id, data })));
         }
         if (resource === "rpc/financial_window") {
-          expect(JSON.parse(String(init?.body))).toEqual({
+          const args = JSON.parse(String(init?.body));
+          const previous = priorProductFixture && args.p_start === "2026-11-18";
+          expect(args).toEqual({
             p_tenant: tenant,
-            p_start: "2026-11-20",
-            p_end: "2026-11-21",
+            p_start: previous ? "2026-11-18" : "2026-11-20",
+            p_end: previous ? "2026-11-19" : "2026-11-21",
           });
-          return Response.json(financeEvents.map((data) => ({ data })));
+          return Response.json(
+            financeEvents.map((data) => ({
+              data: previous ? { ...data, date: "2026-11-18" } : data,
+            })),
+          );
         }
         if (resource === "expenses") return Response.json([{ data: expense }]);
         if (resource === "cost_history") {
@@ -262,6 +273,7 @@ beforeAll(async () => {
 beforeEach(() => {
   seen.length = 0;
   zeroHasReview = false;
+  priorProductFixture = false;
   inventoryRows = undefined;
 });
 
@@ -316,6 +328,12 @@ it("returns leaders from all products with recorded activity even when net profi
   expect(response.status).toBe(200);
   expect((await response.json()).data).toMatchObject({
     activeProducts: 1,
+    rankings: {
+      netProfit: [],
+      margin: [],
+      units: [product.id],
+    },
+    attention: [],
     leaders: [
       {
         product: { id: product.id },
@@ -630,4 +648,57 @@ it("sorts the whole order collection by date with stable, direction-bound cursor
   expect(seen.at(-1)?.query.get("order")).toBe(
     "order_date.asc,marketplace.asc,id.asc",
   );
+});
+
+it("serves finance comparison totals without daily or categorical payloads", async () => {
+  const query = "start=2026-11-20&end=2026-11-21&currency=INR&marketplace=IN";
+  const detailed = await read("/finance?" + query);
+  const summary = await read("/finance?" + query + "&summary=1");
+  const full = (await detailed.json()).data;
+  expect(summary.status).toBe(200);
+  expect((await summary.json()).data).toEqual({
+    ...full,
+    daily: [],
+    expenseBreakdown: [],
+  });
+  expect((await read("/finance?" + query + "&summary=2")).status).toBe(400);
+});
+
+it("only reads a previous product window when revenue growth is requested", async () => {
+  const path =
+    "/finance/product-leaders?start=2026-11-20&end=2026-11-21&currency=INR&marketplace=IN";
+  const base = await read(path);
+  expect((await base.json()).data.rankings).not.toHaveProperty("growth");
+  const before = seen.length;
+  priorProductFixture = true;
+  const response = await read(path + "&growth=1");
+  expect(response.status).toBe(200);
+  const growth = (await response.json()).data;
+  expect(growth.rankings.growth).toEqual([product.id]);
+  expect(growth.rankedProducts).toEqual([
+    expect.objectContaining({
+      product: expect.objectContaining({ id: product.id }),
+      growth: { previous: 24500, rate: 0 },
+    }),
+  ]);
+  const orderQueries = seen
+    .slice(before)
+    .filter(({ resource }) => resource === "orders");
+  expect(orderQueries).toHaveLength(2);
+  expect(orderQueries[1].query.getAll("order_date")).toEqual([
+    "gte.2026-11-18",
+    "lte.2026-11-19",
+  ]);
+});
+
+it("omits settlement chart detail for count-only consumers", async () => {
+  const query = "start=2026-11-01&end=2026-11-30&currency=INR&marketplace=IN";
+  const detailed = await read("/settlements/summary?" + query);
+  const counted = await read("/settlements/summary?" + query + "&counts=1");
+  expect(counted.status).toBe(200);
+  expect((await counted.json()).data).toEqual({
+    ...(await detailed.json()).data,
+    timeline: [],
+    upcoming: [],
+  });
 });
