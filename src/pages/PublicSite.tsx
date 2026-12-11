@@ -461,7 +461,7 @@ export function AuthPage({
     </>
   );
   return (
-    <SiteFrame>
+    <SiteFrame signedIn={Boolean(account)}>
       <section className="auth-layout">
         <aside>
           <p className="site-eyebrow">A CLEARER WORKING DAY</p>
@@ -610,9 +610,9 @@ export function AuthPage({
                 <a href="/forgot-password">Forgot password?</a>
                 <a href="/signup">Create an account</a>
               </>
-            ) : (
+            ) : !account ? (
               <a href="/login">Back to login</a>
-            )}
+            ) : null}
             {page === "/account" && <a href="/app">Back to workspace</a>}
           </div>
         </div>
