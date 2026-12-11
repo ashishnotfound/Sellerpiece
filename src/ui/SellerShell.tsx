@@ -46,6 +46,7 @@ import "./prototype.css";
 import "./integration.css";
 import "./interaction.css";
 import "./hybrid.css";
+import "./folio-atlas.css";
 import { resolvedChart } from "./chart-appearance";
 
 const SellerDashboard = lazy(() => import("./SellerDashboard"));
@@ -340,7 +341,7 @@ function WorkspaceShell({
   );
   const [appearanceNotice, setAppearanceNotice] = useState("");
   const style = appearancePreview ?? appearance;
-  const hybrid = style.look === "Hybrid";
+  const hybrid = style.look !== "Original";
   const commandDialog = useRef<HTMLDialogElement>(null);
   const [commandQuery, setCommandQuery] = useState("");
   const commands = [...supported].filter((name) =>
@@ -464,7 +465,8 @@ function WorkspaceShell({
     <div
       className={`sp-dashboard-shell ${expanded ? "sp-sidebar-expanded" : ""}`}
       data-theme={style.theme.toLowerCase()}
-      data-look={style.look.toLowerCase()}
+      data-look={hybrid ? "hybrid" : "original"}
+      data-design={style.look === "Folio × Atlas" ? "folio-atlas" : style.look.toLowerCase()}
       data-chart={resolvedChart(style.chart, hybrid).toLowerCase()}
       data-chart-intensity={style.intensity.toLowerCase()}
       data-dot-size={style.dots.toLowerCase()}

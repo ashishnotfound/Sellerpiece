@@ -6,9 +6,9 @@ import {
   preferenceKey,
 } from "../src/ui/appearance";
 
-it("starts with Hybrid Light and Aurora when there is no saved appearance", () => {
+it("starts with Folio × Atlas Light and Aurora when there is no saved appearance", () => {
   expect(parseAppearance(null)).toMatchObject({
-    look: "Hybrid",
+    look: "Folio × Atlas",
     theme: "Light",
     chart: "Aurora",
     accent: "Blue",

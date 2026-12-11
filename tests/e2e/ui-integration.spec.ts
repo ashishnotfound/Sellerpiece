@@ -612,6 +612,7 @@ test("Catalog keeps page search and sorting separate from server pagination", as
   await expect(table.getByRole("row").nth(1)).toContainText("Beta sample");
   await page.getByRole("button", { name: "Sort this page by Price" }).click();
   await expect(table.getByRole("row").nth(1)).toContainText("Alpha sample");
+  await page.getByText("Filter current page", { exact: true }).click();
   await page
     .getByRole("searchbox", { name: "Search this page" })
     .fill("missing");
@@ -732,6 +733,7 @@ test("Studio changes chart presentation and zoom without refetching the financia
       url.searchParams.get("end") === "2025-12-12"
     );
   });
+  await chart.getByText("Chart settings", { exact: true }).click();
   await chart
     .getByRole("checkbox", { name: "Compare previous period" })
     .check();
@@ -1063,6 +1065,7 @@ test("Hybrid Light is the default, Original is preserved, and investigation uses
   await page.unroute("**/api/account/session", holdAccount);
   const shell = page.locator(".sp-dashboard-shell");
   await expect(shell).toHaveAttribute("data-look", "hybrid");
+  await expect(shell).toHaveAttribute("data-design", "folio-atlas");
   await expect(shell).toHaveAttribute("data-theme", "light");
   await expect(shell).toHaveAttribute("data-chart", "aurora");
   await page.goto("/app#Appearance");
@@ -1070,6 +1073,7 @@ test("Hybrid Light is the default, Original is preserved, and investigation uses
   await expect(shell).toHaveAttribute("data-look", "original");
   await page.getByRole("button", { name: "Discard preview" }).click();
   await expect(shell).toHaveAttribute("data-look", "hybrid");
+  await expect(shell).toHaveAttribute("data-design", "folio-atlas");
   await page.getByRole("radio", { name: "Original", exact: true }).check();
   await page.getByRole("radio", { name: "Obsidian", exact: true }).check();
   await page.getByRole("button", { name: "Apply appearance" }).click();
@@ -1084,6 +1088,7 @@ test("Hybrid Light is the default, Original is preserved, and investigation uses
   await page.goto("/app#Appearance");
   await page.getByRole("button", { name: "Preview defaults" }).click();
   await expect(shell).toHaveAttribute("data-look", "hybrid");
+  await expect(shell).toHaveAttribute("data-design", "folio-atlas");
   await expect(shell).toHaveAttribute("data-theme", "light");
   await expect(shell).toHaveAttribute("data-chart", "aurora");
   await page.getByRole("button", { name: "Apply appearance" }).click();
@@ -1129,6 +1134,7 @@ test("Studio changes stepped, dot-matrix and heatmap renderers without refetchin
   expect(coordinates[0].split(",")[1]).toBe(coordinates[1].split(",")[1]);
   await page.getByText("Chart: Stepped", { exact: true }).click();
   await page.getByRole("button", { name: "Dot matrix", exact: true }).click();
+  await page.getByText("Chart settings", { exact: true }).click();
   await page
     .getByText("Chart appearance: Use workspace", { exact: true })
     .click();

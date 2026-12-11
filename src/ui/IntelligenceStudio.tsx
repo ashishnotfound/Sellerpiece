@@ -603,75 +603,78 @@ export default function IntelligenceStudio({
             }))}
             onChange={(chart) => setConfig({ ...config, chart })}
           />
-          <Choice
-            label="Chart appearance"
-            value={config.appearance}
-            options={(["Use workspace", ...chartPresets] as const).map(
-              (value) => ({ value, label: value }),
-            )}
-            onChange={(appearance) => setConfig({ ...config, appearance })}
-          />
-          <Choice
-            label="Linked metric"
-            value={config.linked}
-            options={[
-              { value: "off", label: "Off" },
-              ...metricChoices.filter(({ value }) => value !== config.metric),
-            ]}
-            onChange={(linked) => setConfig({ ...config, linked })}
-          />
-          {trendChart && (
-            <>
-              {config.chart !== "Dot matrix" && (
-                <Choice
-                  label="Line thickness"
-                  value={config.line}
-                  options={(["Fine", "Regular", "Bold"] as const).map(
-                    (value) => ({ value, label: value }),
-                  )}
-                  onChange={(line) => setConfig({ ...config, line })}
-                />
+          <details className="sp-chart-inspector">
+            <summary>Chart settings</summary>
+            <Choice
+              label="Chart appearance"
+              value={config.appearance}
+              options={(["Use workspace", ...chartPresets] as const).map(
+                (value) => ({ value, label: value }),
               )}
+              onChange={(appearance) => setConfig({ ...config, appearance })}
+            />
+            <Choice
+              label="Linked metric"
+              value={config.linked}
+              options={[
+                { value: "off", label: "Off" },
+                ...metricChoices.filter(({ value }) => value !== config.metric),
+              ]}
+              onChange={(linked) => setConfig({ ...config, linked })}
+            />
+            {trendChart && (
+              <>
+                {config.chart !== "Dot matrix" && (
+                  <Choice
+                    label="Line thickness"
+                    value={config.line}
+                    options={(["Fine", "Regular", "Bold"] as const).map(
+                      (value) => ({ value, label: value }),
+                    )}
+                    onChange={(line) => setConfig({ ...config, line })}
+                  />
+                )}
+                <label className="sp-motion-choice">
+                  <input
+                    type="checkbox"
+                    checked={config.grid}
+                    onChange={(event) =>
+                      setConfig({ ...config, grid: event.target.checked })
+                    }
+                  />{" "}
+                  Show chart grid
+                </label>
+              </>
+            )}
+            {config.period === "Daily" && trendChart && (
+              <Choice
+                label="Moving average"
+                value={String(config.average)}
+                options={[0, 7, 14, 30].map((v) => ({
+                  value: String(v),
+                  label: v ? v + " days" : "Off",
+                }))}
+                onChange={(average) =>
+                  setConfig({
+                    ...config,
+                    average: Number(average) as Configuration["average"],
+                  })
+                }
+              />
+            )}
+            {config.period === "Daily" && trendChart && (
               <label className="sp-motion-choice">
                 <input
                   type="checkbox"
-                  checked={config.grid}
+                  checked={config.compare}
                   onChange={(event) =>
-                    setConfig({ ...config, grid: event.target.checked })
+                    setConfig({ ...config, compare: event.target.checked })
                   }
                 />{" "}
-                Show chart grid
+                Compare previous period
               </label>
-            </>
-          )}
-          {config.period === "Daily" && trendChart && (
-            <Choice
-              label="Moving average"
-              value={String(config.average)}
-              options={[0, 7, 14, 30].map((v) => ({
-                value: String(v),
-                label: v ? v + " days" : "Off",
-              }))}
-              onChange={(average) =>
-                setConfig({
-                  ...config,
-                  average: Number(average) as Configuration["average"],
-                })
-              }
-            />
-          )}
-          {config.period === "Daily" && trendChart && (
-            <label className="sp-motion-choice">
-              <input
-                type="checkbox"
-                checked={config.compare}
-                onChange={(event) =>
-                  setConfig({ ...config, compare: event.target.checked })
-                }
-              />{" "}
-              Compare previous period
-            </label>
-          )}
+            )}
+          </details>
         </div>
         <ReadState {...result} label="financial series" />
         {showComparison && <ReadState {...prior} label="previous period" />}

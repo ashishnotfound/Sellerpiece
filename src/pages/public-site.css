@@ -514,3 +514,13 @@
 .sp-connect-page .amazon-wizard > p:last-child {
   font-size: 0.88em;
 }
+.sp-auth .auth-card h1,.sp-auth .sp-connect-page .amazon-wizard h2 {
+  font-family: Georgia,serif;
+  font-weight:400;
+  line-height:1.1;
+  letter-spacing:-.035em;
+}
+.sp-auth .auth-layout {gap:clamp(20px,5vw,76px)}
+.sp-auth .auth-layout aside {order:2;background:transparent;border-inline-start:1px solid #ced5d4;border-radius:0}
+.sp-auth .auth-card {border-radius:9px;box-shadow:0 3px 14px #25374b09}
+.sp-auth .sp-connect-page {max-width:840px;margin-inline:auto}

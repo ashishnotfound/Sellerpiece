@@ -1,6 +1,7 @@
+/* global document -- evaluated inside the isolated Playwright page */
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, URL } from "node:url";
 const dir=fileURLToPath(new URL(".",import.meta.url));
 const origin="http://127.0.0.1:5321";
 const screens={Overview:"/app#Overview","Sales Intelligence":"/app#Sales%20Intelligence",Catalog:"/app#Catalog","Amazon connection":"/connect-amazon",Onboarding:"/onboarding"};

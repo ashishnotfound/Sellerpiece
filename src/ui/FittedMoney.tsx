@@ -14,12 +14,17 @@ export function FittedMoney({
   const compact =
     amount === null
       ? exact
-      : new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-          style: "currency",
-          currency,
-          notation: "compact",
-          maximumFractionDigits: 2,
-        }).format(amount / 100);
+      : currency === "INR" && Math.abs(amount) >= 1e9
+        ? `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(amount / 1e9)} crore`.replace(
+            "₹-",
+            "-₹",
+          )
+        : new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
+            style: "currency",
+            currency,
+            notation: "compact",
+            maximumFractionDigits: 2,
+          }).format(amount / 100);
   const button = useRef<HTMLButtonElement>(null);
   const detail = useId();
   useLayoutEffect(() => {

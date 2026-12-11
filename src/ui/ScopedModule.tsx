@@ -296,6 +296,16 @@ function RecordTable<T>({
             );
       return order * (sort.descending ? -1 : 1);
     });
+  const pageSearch = (
+    <label>
+      Search this page
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+    </label>
+  );
   const toolbar = (
     <FilterForm
       filter={filter}
@@ -370,6 +380,7 @@ function RecordTable<T>({
         </>
       )}
       <section
+        data-catalog={config.path === "/records/products" || undefined}
         className={`sp-panel sp-module-panel ${config.analysis ? "sp-analysis-table" : ""}`}
         aria-label={title}
       >
@@ -417,16 +428,15 @@ function RecordTable<T>({
           <div className="sp-record-tools">
             {read.state === "ready" && read.data.length > 0 && (
               <>
-                {config.analysis !== "sales" && (
-                  <label>
-                    Search this page
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(event) => setQuery(event.target.value)}
-                    />
-                  </label>
-                )}
+                {config.analysis !== "sales" &&
+                  (config.path === "/records/products" ? (
+                    <details className="sp-page-search">
+                      <summary>Filter current page</summary>
+                      {pageSearch}
+                    </details>
+                  ) : (
+                    pageSearch
+                  ))}
                 <span aria-live="polite">
                   {rows.length} of {read.data.length} records on this page
                 </span>
@@ -569,7 +579,11 @@ function RecordTable<T>({
                   {rows.map((row) => (
                     <tr key={config.id(row)}>
                       {displayedColumns.map(({ label, render, financial }) => (
-                        <td key={label} data-financial={financial}>
+                        <td
+                          key={label}
+                          data-financial={financial}
+                          data-label={label}
+                        >
                           {render(row)}
                         </td>
                       ))}

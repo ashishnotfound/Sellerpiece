@@ -5,7 +5,7 @@ import { chartIntensity, chartPresets, dotSizes } from "./chart-appearance";
 import { DesignChoice } from "./DesignChoice";
 
 const designOptions = z.object({
-  look: z.enum(["Original", "Hybrid"]).default("Original"),
+  look: z.enum(["Original", "Hybrid", "Folio × Atlas"]).default("Original"),
   chart: z.enum(["Follow layout", ...chartPresets]).default("Follow layout"),
   chartColor: z.string().refine(accessibleAccent).optional(),
   intensity: z.enum(chartIntensity).default("Balanced"),
@@ -54,7 +54,7 @@ export type Appearance = z.infer<typeof designOptions> & {
 export const defaultAppearance: Appearance = {
   ...designOptions.parse({}),
   version: 1,
-  look: "Hybrid",
+  look: "Folio × Atlas",
   chart: "Aurora",
   theme: "Light",
   accent: "Blue",
@@ -151,9 +151,9 @@ export function AppearanceEditor({
       </p>
       <div className="sp-panel sp-preference-panel">
         <fieldset className="sp-look-selection">
-          <legend>Overview appearance</legend>
+          <legend>Workspace design</legend>
           <div className="sp-choice-list">
-            {(["Original", "Hybrid"] as const).map((look) => (
+            {(["Original", "Hybrid", "Folio × Atlas"] as const).map((look) => (
               <label key={look}>
                 <input
                   type="radio"
