@@ -1,3 +1,5 @@
+import { exportCsv } from "../components/Shared";
+import { DesignChoice } from "./DesignChoice";
 import { useRef, useState, type ReactNode } from "react";
 import {
   MetricStrip,
@@ -39,6 +41,7 @@ type TableConfig<T> = {
   analysis?: "sales" | "settlements";
   inspection?: string;
   columns: Column<T>[];
+  exportPage?: (rows: T[]) => void;
   id: (row: T) => string;
 };
 
@@ -158,31 +161,25 @@ function FilterForm({
         onApply(draft);
       }}
     >
-      <label>
-        Marketplace
-        <select
-          value={draft.market}
-          onChange={(event) =>
-            setDraft({ ...draft, market: event.target.value as Market })
-          }
-        >
-          <option value="all">All marketplaces</option>
-          <option value="IN">India</option>
-          <option value="US">United States</option>
-        </select>
-      </label>
-      <label>
-        Currency
-        <select
-          value={draft.currency}
-          onChange={(event) =>
-            setDraft({ ...draft, currency: event.target.value as Currency })
-          }
-        >
-          <option value="INR">INR</option>
-          <option value="USD">USD</option>
-        </select>
-      </label>
+      <DesignChoice<Market>
+        label="Marketplace"
+        value={draft.market}
+        options={[
+          { value: "all", label: "All marketplaces" },
+          { value: "IN", label: "India" },
+          { value: "US", label: "United States" },
+        ]}
+        onChange={(market) => setDraft({ ...draft, market })}
+      />
+      <DesignChoice<Currency>
+        label="Currency"
+        value={draft.currency}
+        options={[
+          { value: "INR", label: "INR" },
+          { value: "USD", label: "USD" },
+        ]}
+        onChange={(currency) => setDraft({ ...draft, currency })}
+      />
       {dated && (
         <>
           <label>
@@ -262,7 +259,7 @@ function RecordTable<T>({
     ({ label }) => !hidden.includes(label),
   );
   const textValue = (column: Column<T>, row: T) =>
-    String(column.render(row) ?? "");
+    String(column.sortValue?.(row) ?? column.render(row) ?? "");
   const column = config.columns.find(({ label }) => label === sort?.label);
   const rows =
     read.state === "ready"
@@ -419,6 +416,15 @@ function RecordTable<T>({
               >
                 Open {config.workflow.toLowerCase()} workspace ↗
               </a>
+            )}
+            {config.exportPage && rows.length > 0 && (
+              <button
+                type="button"
+                className="sp-period-select"
+                onClick={() => config.exportPage?.(rows)}
+              >
+                Export this page
+              </button>
             )}
             {config.analysis && (
               <details className="sp-column-picker">
@@ -787,6 +793,30 @@ export default function ScopedModule({
             dated: true,
             analysis: "sales",
             workflow: "Orders",
+            exportPage: (orders) =>
+              exportCsv(
+                "sellerpiece-orders-page",
+                [
+                  "Date",
+                  "Amazon order",
+                  "Product ID",
+                  "Marketplace",
+                  "Currency",
+                  "Units",
+                  "Ordered sales (minor units)",
+                  "Status",
+                ],
+                orders.map((order) => [
+                  order.date,
+                  order.amazonOrderId ?? null,
+                  order.productId,
+                  order.marketplace,
+                  order.currency,
+                  order.units,
+                  order.sales,
+                  order.status,
+                ]),
+              ),
             id: (row) => JSON.stringify([row.marketplace, row.id]),
             columns: [
               field("date", "Date"),
@@ -795,7 +825,18 @@ export default function ScopedModule({
               field("marketplace", "Marketplace"),
               field("units", "Units"),
               amount("sales", "Ordered sales"),
-              field("status", "Status"),
+              {
+                label: "Status",
+                sortValue: (row) => row.status,
+                render: ({ status }) => (
+                  <span
+                    className="sp-record-status"
+                    data-status={status.toLowerCase()}
+                  >
+                    {status}
+                  </span>
+                ),
+              },
             ],
           })}
         />

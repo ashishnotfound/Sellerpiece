@@ -54,7 +54,9 @@ export type Appearance = z.infer<typeof designOptions> & {
 export const defaultAppearance: Appearance = {
   ...designOptions.parse({}),
   version: 1,
-  theme: "Obsidian",
+  look: "Hybrid",
+  chart: "Aurora",
+  theme: "Light",
   accent: "Blue",
   density: "Comfortable",
   text: 100,

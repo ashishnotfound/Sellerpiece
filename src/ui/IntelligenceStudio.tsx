@@ -25,6 +25,7 @@ import {
 import { preferenceKey } from "./appearance";
 import { DesignChoice as Choice } from "./DesignChoice";
 import { ChartInvestigation } from "./ChartInvestigation";
+import { ActivityHeatmap } from "./ActivityHeatmap";
 import { chartPresets } from "./chart-appearance";
 
 const chartTypes = [
@@ -33,6 +34,7 @@ const chartTypes = [
   "Area",
   "Stepped",
   "Dot matrix",
+  "Heatmap",
 ] as const;
 const configSchema = z.object({
   metric: z.custom<StudioMetric>(
@@ -337,6 +339,8 @@ function Trend({
           min={0}
           max={points.length - 1}
           value={index}
+          aria-valuetext={`${formatDate(selected.date)}, ${format(selected.value)}`}
+          className="sp-analysis-range"
           onChange={(event) => inspect(Number(event.target.value))}
         />
       </label>
@@ -371,10 +375,10 @@ export default function IntelligenceStudio({
     financeEndpoint(dates, currency, market),
     scope,
   );
+  const trendChart =
+    config.chart !== "Textured bars" && config.chart !== "Heatmap";
   const showComparison =
-    config.compare &&
-    config.period === "Daily" &&
-    config.chart !== "Textured bars";
+    config.compare && config.period === "Daily" && trendChart;
   const priorDates = {
     start: shiftDate(dates.start, -spanDays(dates)),
     end: shiftDate(dates.start, -1),
@@ -584,7 +588,7 @@ export default function IntelligenceStudio({
             )}
             onChange={(appearance) => setConfig({ ...config, appearance })}
           />
-          {config.chart !== "Textured bars" && (
+          {trendChart && (
             <>
               {config.chart !== "Dot matrix" && (
                 <Choice
@@ -608,7 +612,7 @@ export default function IntelligenceStudio({
               </label>
             </>
           )}
-          {config.period === "Daily" && config.chart !== "Textured bars" && (
+          {config.period === "Daily" && trendChart && (
             <Choice
               label="Moving average"
               value={String(config.average)}
@@ -624,7 +628,7 @@ export default function IntelligenceStudio({
               }
             />
           )}
-          {config.period === "Daily" && config.chart !== "Textured bars" && (
+          {config.period === "Daily" && trendChart && (
             <label className="sp-motion-choice">
               <input
                 type="checkbox"
@@ -654,6 +658,14 @@ export default function IntelligenceStudio({
               <TexturedHistory
                 title="Metric by period"
                 points={points}
+                format={format}
+                onInspect={setInspection}
+              />
+            ) : config.chart === "Heatmap" ? (
+              <ActivityHeatmap
+                points={points}
+                daily={config.period === "Daily"}
+                selected={selected?.date}
                 format={format}
                 onInspect={setInspection}
               />
@@ -735,6 +747,7 @@ export default function IntelligenceStudio({
                     min={0}
                     max={series.length - length}
                     value={offset}
+                    className="sp-analysis-range"
                     onChange={(event) => setPan(Number(event.target.value))}
                   />
                 </label>

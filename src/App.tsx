@@ -226,7 +226,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
         </aside>
       )}
       <div className="app-main">
-        <header className="topbar">
+        <header className={embedded ? "topbar sp-workflow-tools" : "topbar"}>
           {!embedded && (
             <button
               className="icon-button mobile-menu"
@@ -262,28 +262,32 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
             >
               <HelpCircle size={17} />
             </button>
-            <button
-              className="icon-button"
-              aria-label="Alerts"
-              onClick={() => navigate("Alerts")}
-            >
-              <Bell size={16} />
-            </button>
-            <button
-              className="account-button"
-              aria-label="Open account settings"
-              onClick={() => navigate("Settings")}
-            >
-              <span className="user-avatar">
-                <UserRound size={15} />
-              </span>
-              <span>
-                {workspace.mode === "fixture"
-                  ? "Demo account"
-                  : workspace.preferences.businessName}
-              </span>
-              <ChevronDown size={12} />
-            </button>
+            {!embedded && (
+              <>
+                <button
+                  className="icon-button"
+                  aria-label="Alerts"
+                  onClick={() => navigate("Alerts")}
+                >
+                  <Bell size={16} />
+                </button>
+                <button
+                  className="account-button"
+                  aria-label="Open account settings"
+                  onClick={() => navigate("Settings")}
+                >
+                  <span className="user-avatar">
+                    <UserRound size={15} />
+                  </span>
+                  <span>
+                    {workspace.mode === "fixture"
+                      ? "Demo account"
+                      : workspace.preferences.businessName}
+                  </span>
+                  <ChevronDown size={12} />
+                </button>
+              </>
+            )}
           </div>
         </header>
         <section
@@ -310,7 +314,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
               saves remain available. Amazon writes and paid AI are disabled.
             </p>
           )}
-          {!listingPage && <Filters />}
+          {!listingPage && <Filters embedded={embedded} />}
           {listingPage ? (
             <Suspense
               fallback={<p role="status">Loading listing workspace…</p>}
@@ -318,7 +322,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
               {page === "Research" ? (
                 <Research />
               ) : page === "Local Bulk Builder" ? (
-                <LocalBulkBuilder />
+                <LocalBulkBuilder embedded={embedded} />
               ) : page === "Bulk Jobs" ? (
                 <BulkListings />
               ) : (
@@ -358,14 +362,14 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
           ) : page === "Inventory" ? (
             <Inventory />
           ) : page === "Advertising" ? (
-            <Advertising />
+            <Advertising embedded={embedded} />
           ) : page === "Repricer" ||
             page === "PPC Manager" ||
             page === "PPC Automation" ? (
             <Suspense
               fallback={<p role="status">Loading automation workspace…</p>}
             >
-              <AutomationPage key={page} page={page} />
+              <AutomationPage key={page} page={page} embedded={embedded} />
             </Suspense>
           ) : page === "Expenses" ? (
             <Expenses />

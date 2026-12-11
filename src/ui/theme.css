@@ -1,0 +1,12 @@
+:root {
+  --sp-light-canvas: #eeefed;
+  --sp-light-surface: #fcfdfb;
+  --sp-light-raised: #e8eceb;
+  --sp-light-border: #bfc8cb;
+  --sp-light-ink: #18262c;
+  --sp-light-caption: #43555e;
+  --sp-light-shadow: 0 10px 24px #314b5512, 0 1px 2px #26364012;
+  --sp-light-accent-ink: #255a96;
+  --sp-light-accent-fill: #dbeaff;
+  --sp-ui-font: Arial, Helvetica, sans-serif;
+}

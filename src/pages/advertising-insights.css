@@ -66,8 +66,23 @@
   flex: 1 0 35px;
   min-width: 0;
   text-align: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 1px;
+  background: transparent;
 }
-.sp-advertising-date span {
+.sp-advertising-date:is(:hover, [aria-pressed="true"]) {
+  background: var(--sp-raised, #e8edf5);
+  border-color: var(--sp-edge, #d7deea);
+}
+.sp-advertising-date:focus-visible {
+  outline-offset: -2px;
+}
+.sp-advertising-inspection {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.sp-advertising-date > span:not(.sp-advertising-bars) {
   display: block;
   margin-block: 5px;
   font-size: 0.67rem;
@@ -75,6 +90,7 @@
   white-space: nowrap;
 }
 .sp-advertising-bars {
+  display: block;
   position: relative;
   height: 95px;
   border-bottom: 1px solid var(--sp-edge, #d7deea);
@@ -90,6 +106,7 @@
     linear-gradient(var(--sp-visual-ink, #4367a5), transparent);
 }
 .sp-advertising-bars i + i {
+  --sp-series-ink: var(--sp-advertising-attribution, #238269);
   right: auto;
   left: calc(50% + 1px);
   background:

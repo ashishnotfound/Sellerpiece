@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { VisitorConsent } from "./components/VisitorConsent";
 import { request } from "./api";
 import "./styles.css";
+import "./ui/theme.css";
 import "./ui/account.css";
 import { VerifyEmail } from "./pages/VerifyEmail";
 import { OwnerAmazonConnection } from "./components/OwnerAmazonConnection";

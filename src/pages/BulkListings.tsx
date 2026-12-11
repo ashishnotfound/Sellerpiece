@@ -1,3 +1,4 @@
+import { FileDrop } from "../ui/FileDrop";
 import {
   useEffect,
   useState,
@@ -524,46 +525,21 @@ function BulkWorkspace({
                   </select>
                 </label>
                 {modern ? (
-                  <div
-                    className="sp-file-drop"
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      if (!viewer && !busy)
-                        setImportFile(event.dataTransfer.files[0]);
-                    }}
+                  <FileDrop
+                    input={input}
+                    label="Listing file"
+                    file={importFile}
+                    onFile={setImportFile}
+                    disabled={viewer || busy}
                   >
-                    <input
-                      ref={input}
-                      type="file"
-                      accept=".xlsx,.csv,.json"
-                      hidden
-                      disabled={viewer || busy}
-                      onChange={(event) => {
-                        setImportFile(event.currentTarget.files?.[0]);
-                        event.currentTarget.value = "";
-                      }}
-                    />
-                    <button
-                      type="button"
-                      disabled={viewer || busy}
-                      onClick={() => input.current?.click()}
-                    >
-                      ↑ &nbsp; Choose a file
-                    </button>
-                    <p>
-                      {importFile
-                        ? importFile.name
-                        : "or drop a spreadsheet here"}
-                    </p>
                     {importFile && (
                       <p role="status">
                         {validFile
-                          ? `${Math.ceil(importFile.size / 1024)} KiB · Ready to import`
+                          ? `${Math.ceil(importFile.size / 1024)} KiB ready to import`
                           : "Choose a non-empty XLSX, CSV or JSON file up to 8 MiB."}
                       </p>
                     )}
-                  </div>
+                  </FileDrop>
                 ) : (
                   <label>
                     Listing file

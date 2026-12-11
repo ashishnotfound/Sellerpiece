@@ -13,6 +13,11 @@ const investigations = {
     href: "#Profit%20%26%20loss",
     action: "Open Profit & loss",
   },
+  advertising: {
+    text: "How did campaign spend and attributed sales move in this period?",
+    href: "#PPC%20Manager",
+    action: "Open PPC Manager",
+  },
   fees: {
     text: "Which Amazon fees changed during this period?",
     href: "#Amazon%20fees",

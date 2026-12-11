@@ -14,6 +14,7 @@ import {
   type Market,
   type Scope,
 } from "./frontend";
+import { DesignChoice } from "./DesignChoice";
 import { ReadState, completeness } from "./shared";
 
 export type AnalysisFilter = Dates & { currency: Currency; market: Market };
@@ -189,17 +190,16 @@ export function SalesAnalysis({
         points={daily.map((day) => ({ date: day.date, value: day[metric] }))}
         format={format}
         controls={
-          <label className="sp-plot-control">
-            Metric
-            <select
-              value={metric}
-              onChange={(e) => setMetric(e.target.value as typeof metric)}
-            >
-              <option value="sales">Ordered sales</option>
-              <option value="units">Units sold</option>
-              <option value="netProfit">Net profit</option>
-            </select>
-          </label>
+          <DesignChoice
+            label="Metric"
+            value={metric}
+            options={[
+              { value: "sales", label: "Ordered sales" },
+              { value: "units", label: "Units sold" },
+              { value: "netProfit", label: "Net profit" },
+            ]}
+            onChange={setMetric}
+          />
         }
       />
     </>

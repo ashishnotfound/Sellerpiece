@@ -1,5 +1,12 @@
 import { lazy, Suspense, useState } from "react";
-import { Plus, Shield, Square, Play, Settings2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  Plus,
+  Shield,
+  Square,
+  Play,
+  Settings2,
+} from "lucide-react";
 import { useWorkspace } from "../context";
 import { defaultAutomation } from "../domain/automation";
 import { filteredProducts, analytics, money, percent } from "../domain/finance";
@@ -48,7 +55,13 @@ const PpcPerformanceChart = lazy(() =>
     default: m.PpcPerformanceChart,
   })),
 );
-export function AutomationWorkspace({ page }: { page: Page }) {
+export function AutomationWorkspace({
+  page,
+  embedded = false,
+}: {
+  page: Page;
+  embedded?: boolean;
+}) {
   const { workspace, filter, save, busy, stopping } = useWorkspace();
   const s = workspace.automation ?? defaultAutomation();
   const module = page === "Repricer" ? "repricer" : "ppc";
@@ -930,8 +943,53 @@ export function AutomationWorkspace({ page }: { page: Page }) {
       <span>{p.rejection ?? p.status}</span>
     );
   }
+  const reviewCount = proposals.filter(
+    (proposal) =>
+      proposal.status === "Recommended" && proposal.revision === s.revision,
+  ).length;
+  const operatingState = current.emergencyStop
+    ? "Emergency stop active"
+    : current.enabled
+      ? current.mode
+      : "Automation off";
   return (
     <>
+      {embedded && (
+        <section
+          className="panel sp-operation-overview"
+          aria-label={`${page} operating status`}
+        >
+          <div className="sp-operation-intro">
+            <p>
+              {page === "Repricer" ? "Pricing controls" : "Campaign controls"}
+            </p>
+            <h2>{operatingState}</h2>
+            <button type="button" className="text-button" onClick={controls}>
+              Review safety settings <ArrowUpRight size={13} />
+            </button>
+          </div>
+          <div className="sp-operation-summary">
+            <button type="button" onClick={() => setTab("Approvals")}>
+              <span>
+                Current recommendations <ArrowUpRight size={13} />
+              </span>
+              <strong>{reviewCount.toLocaleString()}</strong>
+              <small>
+                {workspace.automationV3
+                  ? "In loaded records and active filters"
+                  : "Matching active filters"}
+              </small>
+            </button>
+            <button type="button" onClick={() => setTab("History")}>
+              <span>
+                Loaded execution records <ArrowUpRight size={13} />
+              </span>
+              <strong>{logs.length.toLocaleString()}</strong>
+              <small>Open execution history</small>
+            </button>
+          </div>
+        </section>
+      )}
       <p className="data-caption">
         {workspace.mode === "fixture"
           ? "SIMULATION · no Amazon prices, campaigns or spend are changed"

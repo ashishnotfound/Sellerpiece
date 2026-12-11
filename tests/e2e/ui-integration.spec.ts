@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createFixture } from "../../src/domain/fixtures";
 import {
   centerInventory,
@@ -89,9 +89,16 @@ function finance(url: URL, missing: boolean): FrontendFinance {
   };
 }
 
+const visualWorkspace = createFixture();
+
 async function setup(
   page: Page,
-  options: { missing?: boolean; deny?: boolean; slow?: boolean } = {},
+  options: {
+    missing?: boolean;
+    deny?: boolean;
+    slow?: boolean;
+    visual?: boolean;
+  } = {},
 ) {
   await page.clock.setFixedTime(new Date(asOf));
   await page.route("**/api/account/session", (route) =>
@@ -212,6 +219,57 @@ async function setup(
         cursor ? null : "synthetic-opaque_-9",
       );
     }
+    if (options.visual) {
+      const products = visualWorkspace.products;
+      if (path === "/records/products" || path === "/records/inventory")
+        return reply(products, null);
+      if (path === "/finance/products")
+        return reply(
+          products.slice(0, 4).map((product, index) => ({
+            product,
+            ...totals(253499 - 37500 * index),
+            orderCount: 21 - index,
+            units: 25 - index,
+          })),
+          null,
+        );
+      if (path === "/settlements/summary")
+        return reply({
+          expected: 2783400,
+          received: 1182000,
+          outstanding: 1601400,
+          discrepancies: 0,
+          unverifiedReceipts: 0,
+          pending: 1,
+          settled: 1,
+          upcoming: [
+            {
+              reference: "SYN-PAYOUT-001",
+              expectedDate: "2026-01-14",
+              expectedAmount: 1601400,
+            },
+          ],
+          timeline: [
+            { date: "2026-01-08", expected: 1182000, received: 1182000 },
+            { date: "2026-01-14", expected: 1601400, received: 0 },
+          ],
+        });
+      if (path === "/records/expenses")
+        return reply(visualWorkspace.expenses, null);
+      if (path.startsWith("/records/")) {
+        const kind = {
+          fees: "fees",
+          refunds: "refund",
+          reimbursements: "reimbursement",
+        }[path.split("/").at(-1) ?? ""];
+        return reply(
+          visualWorkspace.events
+            .filter((entry) => entry.kind === kind)
+            .slice(0, 12),
+          null,
+        );
+      }
+    }
     await route.abort();
   });
   return { calls, workspaceCalls: () => workspaceCalls };
@@ -304,18 +362,33 @@ test("cursor navigation resets on filter changes and workspace switching uses au
   await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
   await page.getByRole("button", { name: "Previous page" }).click();
   await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Marketplace", exact: true })
-    .selectOption("US");
+  const marketplace = page.getByRole("button", { name: /Marketplace:/ });
+  await marketplace.press("ArrowDown");
+  const marketOptions = page.getByRole("group", {
+    name: "Marketplace",
+    exact: true,
+  });
+  await expect(marketOptions).toBeVisible();
+  await marketOptions
+    .getByRole("button", { name: "All marketplaces" })
+    .press("Escape");
+  await expect(marketplace).toBeFocused();
+  await marketplace.press("ArrowDown");
+  const usa = marketOptions.getByRole("button", { name: "United States" });
+  await marketOptions
+    .getByRole("button", { name: "All marketplaces" })
+    .press("End");
+  await expect(usa).toBeFocused();
+  await usa.press("Enter");
+  await expect(marketplace).toBeFocused();
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page.getByText("US-FIRST", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Previous page" }),
   ).toBeDisabled();
   await page.getByRole("button", { name: "Account and workspaces" }).click();
-  await page
-    .getByRole("combobox", { name: "Switch workspace" })
-    .selectOption("synthetic-us");
+  await page.getByRole("button", { name: /Switch workspace:/ }).click();
+  await page.getByRole("button", { name: "US test store � viewer" }).click();
   await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
   expect(capture.calls.at(-1)?.tenant).toBe("synthetic-us");
   expect(capture.workspaceCalls()).toBe(0);
@@ -524,7 +597,7 @@ test("command navigation and appearance preview stay scoped to the workspace", a
   await panel.getByRole("radio", { name: "Midnight" }).check();
   await expect(shell).toHaveAttribute("data-theme", "midnight");
   await panel.getByRole("button", { name: "Discard preview" }).click();
-  await expect(shell).toHaveAttribute("data-theme", "obsidian");
+  await expect(shell).toHaveAttribute("data-theme", "light");
   await panel.getByRole("radio", { name: "Graphite" }).check();
   await panel.getByRole("button", { name: "Apply appearance" }).click();
   await page.getByRole("button", { name: "Expand navigation" }).click();
@@ -534,10 +607,9 @@ test("command navigation and appearance preview stay scoped to the workspace", a
     page.getByRole("button", { name: "Collapse navigation" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Account and workspaces" }).click();
-  await page
-    .getByRole("combobox", { name: "Switch workspace" })
-    .selectOption("synthetic-us");
-  await expect(shell).toHaveAttribute("data-theme", "obsidian");
+  await page.getByRole("button", { name: /Switch workspace:/ }).click();
+  await page.getByRole("button", { name: "US test store � viewer" }).click();
+  await expect(shell).toHaveAttribute("data-theme", "light");
   await expect(
     page.getByRole("button", { name: "Expand navigation" }),
   ).toBeVisible();
@@ -795,24 +867,31 @@ test("Research opens from authenticated bootstrap and leaves provider actions ga
   expect(writes).toBe(0);
 });
 
-test("hybrid appearance stays opt-in and the chart investigation uses existing scoped finance", async ({
+test("Hybrid Light is the default, Original is preserved, and investigation uses scoped finance", async ({
   page,
 }) => {
   const capture = await setup(page, { missing: true });
   await page.goto("/app");
   await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
   const shell = page.locator(".sp-dashboard-shell");
-  await expect(shell).toHaveAttribute("data-look", "original");
-  await expect(
-    page.getByRole("button", { name: /Investigate this chart/ }),
-  ).toHaveCount(0);
-  await page.goto("/app#Appearance");
-  await page.getByRole("radio", { name: "Hybrid", exact: true }).check();
+  await expect(shell).toHaveAttribute("data-look", "hybrid");
+  await expect(shell).toHaveAttribute("data-theme", "light");
   await expect(shell).toHaveAttribute("data-chart", "aurora");
-  await page.getByRole("button", { name: "Discard preview" }).click();
+  await page.goto("/app#Appearance");
+  await page.getByRole("radio", { name: "Original", exact: true }).check();
   await expect(shell).toHaveAttribute("data-look", "original");
-  await page.getByRole("radio", { name: "Hybrid", exact: true }).check();
-  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  await page.getByRole("button", { name: "Discard preview" }).click();
+  await expect(shell).toHaveAttribute("data-look", "hybrid");
+  await page.getByRole("radio", { name: "Original", exact: true }).check();
+  await page.getByRole("radio", { name: "Obsidian", exact: true }).check();
+  await page.getByRole("button", { name: "Apply appearance" }).click();
+  await page.reload();
+  await expect(shell).toHaveAttribute("data-look", "original");
+  await expect(shell).toHaveAttribute("data-theme", "obsidian");
+  await page.getByRole("button", { name: "Preview defaults" }).click();
+  await expect(shell).toHaveAttribute("data-look", "hybrid");
+  await expect(shell).toHaveAttribute("data-theme", "light");
+  await expect(shell).toHaveAttribute("data-chart", "aurora");
   await page.getByRole("button", { name: "Apply appearance" }).click();
   const beforeOverview = capture.calls.length;
   await page.goto("/app#Overview");
@@ -836,7 +915,7 @@ test("hybrid appearance stays opt-in and the chart investigation uses existing s
   expect(capture.workspaceCalls()).toBe(0);
 });
 
-test("Studio renders stepped and dot-matrix charts independently of appearance without refetching", async ({
+test("Studio changes stepped, dot-matrix and heatmap renderers without refetching", async ({
   page,
 }) => {
   const capture = await setup(page);
@@ -876,7 +955,213 @@ test("Studio renders stepped and dot-matrix charts independently of appearance w
   await page.mouse.up();
   await expect(page.getByRole("button", { name: "Reset zoom" })).toBeEnabled();
   expect(await plot.locator("[data-dot-date]").count()).toBeLessThan(30);
+  await page.getByRole("button", { name: "Reset zoom" }).click();
+  await page.getByText("Chart: Dot matrix", { exact: true }).click();
+  await page.getByRole("button", { name: "Heatmap", exact: true }).click();
+  const heatmap = page.getByRole("region", { name: "Metric by period" });
+  await expect(heatmap.getByRole("button")).toHaveCount(30);
+  const firstDay = heatmap.getByRole("button").first();
+  await firstDay.click();
+  await expect(firstDay).toHaveAttribute("aria-pressed", "true");
+  await expect(heatmap.getByText(/13 Dec/).first()).toBeVisible();
   expect(capture.calls.filter((call) => call.path === "/finance")).toHaveLength(
     initial,
   );
 });
+
+if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
+  test("capture the authenticated Hybrid route matrix with synthetic data", async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    const output = "artifacts/unified-hybrid";
+    await mkdir(output, { recursive: true });
+    const capture = await setup(page, { visual: true });
+    let legacyReads = 0;
+    await page.route("**/api/config", (route) =>
+      route.fulfill({
+        json: { mode: "live", supabaseUrl: null, publishableKey: null },
+      }),
+    );
+    const legacyWorkspace = {
+      ...visualWorkspace,
+      mode: "live",
+      campaigns: visualWorkspace.campaigns.map((campaign) => ({
+        ...campaign,
+        daily: campaign.daily.slice(0, 11).map((day, index) => ({
+          ...day,
+          date: `2026-01-${String(index + 1).padStart(2, "0")}`,
+        })),
+      })),
+    };
+    await page.route("**/api/live/workspace*", (route) => {
+      legacyReads++;
+      return route.fulfill({ json: legacyWorkspace });
+    });
+    await page.route("**/api/research/config", (route) =>
+      route.fulfill({
+        json: {
+          canWrite: true,
+          aiEnabled: false,
+          providers: [],
+          reason: "Synthetic visual fixture",
+        },
+      }),
+    );
+
+    const major = [
+      "Overview",
+      "Sales Intelligence",
+      "Sales history",
+      "Catalog",
+      "Stock",
+      "Profit & loss",
+      "Product profitability",
+      "Amazon fees",
+      "Expense history",
+      "Settlements",
+      "Returns & refunds",
+      "Refunds",
+      "Reimbursements",
+      "Cashflow",
+      "Repricer",
+      "Advertising",
+      "PPC Manager",
+      "PPC Automation",
+      "Alerts",
+      "Bulk Jobs",
+      "Listing Manager",
+      "Create Listing",
+      "Local Bulk Builder",
+      "Research",
+      "Reports",
+      "Settings",
+      "Appearance",
+    ];
+    const workflows = [
+      "Orders",
+      "Products",
+      "Inventory",
+      "Returns",
+      "Expenses",
+      "Dashboard",
+    ];
+    const representative = [
+      "Overview",
+      "Sales Intelligence",
+      "Sales history",
+      "Advertising",
+      "Repricer",
+      "Create Listing",
+      "Settings",
+    ];
+    const results = [];
+    for (const theme of ["Light", "Obsidian"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/app#Appearance");
+      await page.getByRole("radio", { name: theme, exact: true }).check();
+      await page.getByRole("button", { name: "Apply appearance" }).click();
+      await expect(page.locator(".sp-dashboard-shell")).toHaveAttribute(
+        "data-theme",
+        theme.toLowerCase(),
+      );
+      for (const width of [1440, 390, 1920, 1280, 1024, 768]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 844 : 900,
+        });
+        const routes =
+          width === 1440 || width === 390
+            ? [...major, ...workflows]
+            : representative;
+        for (const route of routes) {
+          const file = `${theme.toLowerCase()}-${width}-${route.toLowerCase().replace(/[^a-z]+/g, "-")}.jpg`;
+          const first = capture.calls.length;
+          const legacy = legacyReads;
+          const start = performance.now();
+          await page.goto("/app#" + encodeURIComponent(route));
+          const main = page.locator("#sp-main");
+          await expect(main).toBeVisible();
+          await expect(main.locator(".sp-bootstrap").first()).toBeHidden();
+          await expect(main.getByText(/^Loading .+…$/).first()).toBeHidden();
+          const readyMs = Math.round(performance.now() - start);
+          const overflow = await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          );
+          const reads = capture.calls.slice(first);
+          results.push({
+            route,
+            theme,
+            width,
+            file,
+            overflow,
+            readyMs,
+            reads: reads.length,
+            bytes: reads.reduce((total, request) => total + request.bytes, 0),
+            legacyReads: legacyReads - legacy,
+            alerts: await main.getByRole("alert").allTextContents(),
+          });
+          await page.screenshot({
+            path: `${output}/${file}`,
+            quality: 82,
+            animations: "disabled",
+          });
+        }
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/app#Sales%20history");
+      const market = page.getByRole("button", { name: /Marketplace:/ });
+      await market.click();
+      await expect(
+        page.getByRole("group", { name: "Marketplace", exact: true }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: `${output}/${theme.toLowerCase()}-390-open-marketplace.jpg`,
+        quality: 82,
+        animations: "disabled",
+      });
+      await market.press("Escape");
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const presets = [];
+    for (const theme of ["Graphite", "Midnight", "Forest", "System"]) {
+      await page.goto("/app#Appearance");
+      await page.getByRole("radio", { name: theme, exact: true }).check();
+      await page.getByRole("button", { name: "Apply appearance" }).click();
+      await page.goto("/app#Sales%20Intelligence");
+      const chart = page.getByRole("button", { name: /Chart: Textured bars/ });
+      await chart.click();
+      await expect(
+        page.getByRole("group", { name: "Chart", exact: true }),
+      ).toBeVisible();
+      const scan = await new AxeBuilder({ page })
+        .include("#sp-main")
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      presets.push({
+        theme,
+        violations: scan.violations.map(({ id, nodes }) => ({
+          id,
+          targets: nodes.map(({ target }) => target),
+        })),
+      });
+      await page.screenshot({
+        path: `${output}/${theme.toLowerCase()}-1440-studio-menu.jpg`,
+        quality: 82,
+      });
+    }
+    await writeFile(
+      `${output}/presets.json`,
+      JSON.stringify(presets, null, 2) + "\n",
+    );
+    await writeFile(
+      `${output}/matrix.json`,
+      JSON.stringify(results, null, 2) + "\n",
+    );
+    console.log(
+      `Captured ${results.length} synthetic route and viewport combinations.`,
+    );
+  });
+}

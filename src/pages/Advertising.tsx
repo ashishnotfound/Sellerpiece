@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useWorkspace } from "../context";
 import { money, percent, ratio } from "../domain/finance";
 import { formatRoas } from "../domain/ppc";
+import { ChartInvestigation } from "../ui/ChartInvestigation";
 import { formatDate } from "../ui/frontend";
 import "./advertising-insights.css";
 import {
@@ -11,9 +12,10 @@ import {
   ExportButton,
   Modal,
 } from "../components/Shared";
-export function Advertising() {
+export function Advertising({ embedded = false }: { embedded?: boolean }) {
   const { workspace, filter } = useWorkspace();
   const [selected, setSelected] = useState<string | null>(null);
+  const [inspection, setInspection] = useState("");
   const rows = workspace.campaigns
     .filter(
       (c) =>
@@ -72,6 +74,8 @@ export function Advertising() {
     { low: 0, high: 0 },
   );
   const spread = high - low || 1;
+  const selectedDay =
+    trend.find(([date]) => date === inspection) ?? trend.at(-1);
   return (
     <>
       <p className="data-caption">
@@ -113,27 +117,59 @@ export function Advertising() {
             className="sp-advertising-plot"
           >
             {trend.map(([date, day]) => (
-              <div
+              <button
                 key={date}
+                type="button"
                 className="sp-advertising-date"
-                role="img"
+                aria-pressed={date === selectedDay?.[0]}
+                onClick={() => setInspection(date)}
                 aria-label={`${formatDate(date)}. Spend ${money(day.spend, filter.currency)}. Attributed sales ${money(day.sales, filter.currency)}.`}
               >
-                <div className="sp-advertising-bars" aria-hidden="true">
+                <span className="sp-advertising-bars" aria-hidden="true">
                   {[day.spend, day.sales].map((value, index) => (
                     <i
                       key={index}
+                      className="sp-chart-mark"
                       style={{
                         height: `${(Math.abs(value) / spread) * 100}%`,
                         bottom: `${((Math.min(value, 0) - low) / spread) * 100}%`,
                       }}
                     />
                   ))}
-                </div>
+                </span>
                 <span aria-hidden="true">{formatDate(date)}</span>
-              </div>
+              </button>
             ))}
           </div>
+          {selectedDay && (
+            <p className="sp-advertising-inspection" aria-live="polite">
+              {formatDate(selectedDay[0])} � Spend{" "}
+              <strong>{money(selectedDay[1].spend, filter.currency)}</strong>
+              {" � "}Attributed sales{" "}
+              <strong>{money(selectedDay[1].sales, filter.currency)}</strong>
+            </p>
+          )}
+          {embedded && selectedDay && (
+            <div className="sp-advertising-inspection">
+              <ChartInvestigation
+                metric="Ad spend and attributed sales"
+                kind="advertising"
+                scope={filter}
+                market={
+                  filter.marketplace === "IN" || filter.marketplace === "US"
+                    ? filter.marketplace
+                    : "all"
+                }
+                currency={filter.currency}
+                selection={{
+                  start: selectedDay[0],
+                  end: selectedDay[0],
+                  value: `Spend ${money(selectedDay[1].spend, filter.currency)} � attributed sales ${money(selectedDay[1].sales, filter.currency)}`,
+                }}
+                coverage="Recorded campaign attribution only"
+              />
+            </div>
+          )}
         </section>
       )}
       <section className="panel">

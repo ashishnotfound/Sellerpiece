@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 
 export function DesignChoice<T extends string>({
   label,
@@ -9,35 +9,122 @@ export function DesignChoice<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: string }[];
+  options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
 }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const button = trigger.current;
+    const panel = menu.current;
+    if (!button || !panel) return;
+
+    function position() {
+      if (!button || !panel || !panel.matches(":popover-open")) return;
+      const anchor = button.getBoundingClientRect();
+      const width = Math.min(
+        window.innerWidth - 16,
+        Math.max(anchor.width, panel.scrollWidth, 164),
+      );
+      const below = window.innerHeight - anchor.bottom - 12;
+      const above = anchor.top - 12;
+      const openAbove =
+        below < Math.min(panel.scrollHeight, 240) && above > below;
+      panel.style.width = `${width}px`;
+      panel.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8))}px`;
+      panel.style.maxHeight = `${Math.min(240, openAbove ? above : below)}px`;
+      panel.style.top = openAbove ? "auto" : `${anchor.bottom + 4}px`;
+      panel.style.bottom = openAbove
+        ? `${window.innerHeight - anchor.top + 4}px`
+        : "auto";
+    }
+
+    function toggle() {
+      if (!panel || !button) return;
+      const open = panel.matches(":popover-open");
+      button.setAttribute("aria-expanded", String(open));
+      if (!open) return;
+      position();
+      (
+        panel.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
+        panel.querySelector<HTMLButtonElement>("button")
+      )?.focus();
+    }
+
+    panel.addEventListener("toggle", toggle);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      panel.removeEventListener("toggle", toggle);
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+    };
+  }, []);
+
   function close() {
-    if (ref.current) ref.current.open = false;
-    summary.current?.focus();
+    menu.current?.hidePopover();
+    trigger.current?.focus();
   }
+
+  function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
+    const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button"));
+    if (!items.length) return;
+    event.preventDefault();
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? items.length - 1
+          : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) %
+            items.length;
+    items[next].focus();
+  }
+
   return (
-    <details
-      className="sp-choice-popup"
-      ref={ref}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
-          event.currentTarget.open = false;
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && ref.current?.open) {
-          event.stopPropagation();
-          close();
-        }
-      }}
-    >
-      <summary ref={summary}>
+    <div className="sp-choice-popup">
+      <button
+        ref={trigger}
+        type="button"
+        className="sp-choice-trigger"
+        aria-controls={id}
+        aria-expanded="false"
+        popoverTarget={id}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          menu.current?.showPopover();
+        }}
+      >
         {label}: {options.find((option) => option.value === value)?.label}
         <ChevronDown size={13} aria-hidden="true" />
-      </summary>
-      <div className="sp-choice-options" role="group" aria-label={label}>
+      </button>
+      <div
+        ref={menu}
+        id={id}
+        popover="auto"
+        className="sp-choice-options"
+        role="group"
+        aria-label={label}
+        onKeyDown={moveFocus}
+        onBlur={(event) => {
+          if (
+            !event.currentTarget.contains(event.relatedTarget) &&
+            event.relatedTarget !== trigger.current
+          )
+            event.currentTarget.hidePopover();
+        }}
+      >
         {options.map((option) => (
           <button
             type="button"
@@ -53,6 +140,6 @@ export function DesignChoice<T extends string>({
           </button>
         ))}
       </div>
-    </details>
+    </div>
   );
 }

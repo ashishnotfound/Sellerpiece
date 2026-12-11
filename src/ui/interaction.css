@@ -1,4 +1,4 @@
-/* Default Overview surfaces remain in prototype.css. Opt-in preferences share these tokens. */
+/* Shared semantic roles apply to the shell and its embedded workflows. */
 .sp-dashboard-shell {
   font-size: calc(14px * var(--sp-text, 1));
   --sp-ink: #f4f4f5;
@@ -7,6 +7,33 @@
   --sp-base: #090909;
   --sp-panel: #131315;
   --sp-raised: #1b1b1f;
+  --sp-rule: color-mix(in srgb, var(--sp-edge) 66%, transparent);
+  --sp-action-color: color-mix(in srgb, var(--sp-accent) 76%, var(--sp-ink));
+  --sp-action-fill: color-mix(in srgb, var(--sp-accent) 82%, white);
+  --sp-action-ink: #15243b;
+  --sp-positive: #9cdeb6;
+  --sp-negative: #ffb3b2;
+  --sp-positive-fill: color-mix(
+    in srgb,
+    var(--sp-positive) 10%,
+    var(--sp-panel)
+  );
+  --sp-positive-edge: color-mix(
+    in srgb,
+    var(--sp-positive) 35%,
+    var(--sp-edge)
+  );
+  --sp-negative-fill: color-mix(
+    in srgb,
+    var(--sp-negative) 10%,
+    var(--sp-panel)
+  );
+  --sp-negative-edge: color-mix(
+    in srgb,
+    var(--sp-negative) 35%,
+    var(--sp-edge)
+  );
+  accent-color: var(--sp-action-color);
 }
 .sp-dashboard-shell[data-theme="graphite"] {
   --sp-base: #191a1e;
@@ -27,6 +54,10 @@
   --sp-edge: #3a5148;
 }
 .sp-dashboard-shell[data-theme="light"] {
+  --sp-action-color: color-mix(in srgb, var(--sp-accent) 25%, #16477f);
+  --sp-action-fill: color-mix(in srgb, var(--sp-accent) 34%, white);
+  --sp-positive: #21664b;
+  --sp-negative: #9b3038;
   --sp-base: #eef1f5;
   --sp-panel: #fff;
   --sp-raised: #e8edf5;
@@ -37,6 +68,10 @@
 }
 @media (prefers-color-scheme: light) {
   .sp-dashboard-shell[data-theme="system"] {
+    --sp-action-color: color-mix(in srgb, var(--sp-accent) 25%, #16477f);
+    --sp-action-fill: color-mix(in srgb, var(--sp-accent) 34%, white);
+    --sp-positive: #21664b;
+    --sp-negative: #9b3038;
     --sp-base: #eef1f5;
     --sp-panel: #fff;
     --sp-raised: #e8edf5;
@@ -78,7 +113,7 @@
     .sp-score-bar,
     .sp-record-table,
     .sp-record-table th,
-    .sp-choice-popup summary,
+    .sp-choice-trigger,
     .sp-summary-stats > div,
     .sp-ask-form,
     .sp-embedded-app .panel,
@@ -432,25 +467,28 @@
   position: relative;
   color: var(--sp-ink);
 }
-.sp-choice-popup summary {
+.sp-choice-trigger {
   padding: 7px 9px;
   border: 1px solid var(--sp-edge);
   border-radius: 10px;
   background: var(--sp-raised);
+  color: var(--sp-ink);
   cursor: pointer;
 }
 .sp-choice-options {
-  position: absolute;
-  inset: calc(100% + 4px) auto auto 0;
-  z-index: 5;
-  display: grid;
-  min-width: 155px;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: var(--sp-ink);
   max-height: 240px;
   overflow: auto;
   padding: 4px;
   border: 1px solid var(--sp-edge);
   background: var(--sp-panel);
   border-radius: 10px;
+}
+.sp-choice-options:popover-open {
+  display: grid;
 }
 .sp-choice-options button {
   background: transparent;

@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { useWorkspace } from "../context";
 import { Modal } from "./Shared";
-export function Filters() {
+import { DesignChoice } from "../ui/DesignChoice";
+export function Filters({ embedded = false }: { embedded?: boolean }) {
   const { filter, setFilter, workspace } = useWorkspace();
   const [search, setSearch] = useState(filter.search);
   const [period, setPeriod] = useState(false);
@@ -87,42 +88,80 @@ export function Filters() {
           </span>
           <ChevronDown size={12} />
         </button>
-        <label className="filter-control">
-          <Globe2 size={15} />
-          <select
-            aria-label="Marketplace"
-            value={filter.marketplace}
-            onChange={(e) => {
-              const marketplace = e.target.value;
-              setFilter({
-                ...filter,
-                marketplace,
-                ...(marketplace !== "all"
-                  ? { currency: marketplace === "IN" ? "INR" : "USD" }
-                  : {}),
-              });
-            }}
-          >
-            <option value="all">All marketplaces</option>
-            <option value="IN">Amazon India</option>
-            <option value="US">Amazon US</option>
-          </select>
-        </label>
-        <select
-          aria-label="Currency"
-          className="currency"
-          value={filter.currency}
-          onChange={(e) =>
-            setFilter({
-              ...filter,
-              currency: e.target.value as "INR" | "USD",
-              marketplace: "all",
-            })
-          }
-        >
-          <option>INR</option>
-          <option>USD</option>
-        </select>
+        {embedded ? (
+          <>
+            <DesignChoice
+              label="Marketplace"
+              value={filter.marketplace}
+              options={[
+                { value: "all", label: "All marketplaces" },
+                { value: "IN", label: "Amazon India" },
+                { value: "US", label: "Amazon US" },
+              ]}
+              onChange={(marketplace) =>
+                setFilter({
+                  ...filter,
+                  marketplace,
+                  ...(marketplace === "all"
+                    ? {}
+                    : {
+                        currency: marketplace === "IN" ? "INR" : "USD",
+                      }),
+                })
+              }
+            />
+            <DesignChoice
+              label="Currency"
+              value={filter.currency}
+              options={[
+                { value: "INR", label: "INR" },
+                { value: "USD", label: "USD" },
+              ]}
+              onChange={(currency) =>
+                setFilter({ ...filter, currency, marketplace: "all" })
+              }
+            />
+          </>
+        ) : (
+          <>
+            <label className="filter-control">
+              <Globe2 size={15} />
+              <select
+                aria-label="Marketplace"
+                value={filter.marketplace}
+                onChange={(e) => {
+                  const marketplace = e.target.value;
+                  setFilter({
+                    ...filter,
+                    marketplace,
+                    ...(marketplace !== "all"
+                      ? { currency: marketplace === "IN" ? "INR" : "USD" }
+                      : {}),
+                  });
+                }}
+              >
+                <option value="all">All marketplaces</option>
+                <option value="IN">Amazon India</option>
+                <option value="US">Amazon US</option>
+              </select>
+            </label>
+            <select
+              aria-label="Currency"
+              className="currency"
+              value={filter.currency}
+              onChange={(e) =>
+                setFilter({
+                  ...filter,
+                  currency: e.target.value as "INR" | "USD",
+                  marketplace: "all",
+                })
+              }
+            >
+              <option>INR</option>
+              <option>USD</option>
+            </select>
+          </>
+        )}
         <button className="filter-submit" type="submit">
           <FilterIcon size={14} /> Filter
         </button>

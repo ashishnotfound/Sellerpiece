@@ -6,6 +6,15 @@ import {
   preferenceKey,
 } from "../src/ui/appearance";
 
+it("starts with Hybrid Light and Aurora when there is no saved appearance", () => {
+  expect(parseAppearance(null)).toMatchObject({
+    look: "Hybrid",
+    theme: "Light",
+    chart: "Aurora",
+    accent: "Blue",
+  });
+});
+
 it("falls back to the approved defaults for invalid stored versions and colors", () => {
   expect(parseAppearance({ ...defaultAppearance, version: 2 })).toEqual(
     defaultAppearance,
@@ -32,8 +41,12 @@ it("isolates preference namespaces by both workspace and actor", () => {
 });
 
 it("preserves original rendering for old preferences and validates independent hybrid chart options", () => {
-  const { look, chart, intensity, dots, corner, texture, ...older } =
-    defaultAppearance;
+  const { look, chart, intensity, dots, corner, texture, ...older } = {
+    ...defaultAppearance,
+    look: "Original",
+    chart: "Follow layout",
+    theme: "Obsidian",
+  };
   expect(parseAppearance(older)).toMatchObject({
     look,
     chart,

@@ -31,6 +31,7 @@ import type {
   FrontendSyncStatus,
 } from "../domain/frontend-contract";
 import type { Account } from "../pages/PublicSite";
+import { DesignChoice } from "./DesignChoice";
 import { IconButton, ReadState } from "./shared";
 import { type Scope, formatDate, useRead } from "./frontend";
 import type { ScopedPage } from "./ScopedModule";
@@ -698,30 +699,22 @@ function WorkspaceShell({
             {popover === "account" && (
               <div className="sp-notice-popover sp-controls">
                 <span>{account.email}</span>
-                <label>
-                  Workspace
-                  <select
-                    aria-label="Switch workspace"
-                    value={tenantId}
-                    onChange={(event) => {
-                      sessionStorage.setItem(
-                        "ledgerboard_workspace",
-                        event.target.value,
-                      );
-                      window.location.reload();
-                    }}
-                  >
-                    {account.workspaces.map((workspace) => (
-                      <option
-                        key={workspace.tenant_id}
-                        value={workspace.tenant_id}
-                      >
-                        {workspace.tenants?.name ?? workspace.tenant_id} ·{" "}
-                        {workspace.role}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <DesignChoice
+                  label="Switch workspace"
+                  value={tenantId}
+                  options={account.workspaces.map((workspace) => ({
+                    value: workspace.tenant_id,
+                    label: `${workspace.tenants?.name ?? workspace.tenant_id} � ${workspace.role}`,
+                  }))}
+                  onChange={(workspaceId) => {
+                    if (workspaceId === tenantId) return;
+                    sessionStorage.setItem(
+                      "ledgerboard_workspace",
+                      workspaceId,
+                    );
+                    window.location.reload();
+                  }}
+                />
                 <a className="sp-text-link" href="/account">
                   Account settings
                 </a>

@@ -1,3 +1,4 @@
+import { FileDrop } from "../ui/FileDrop";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { request } from "../api";
 import {
@@ -33,7 +34,8 @@ function exportFile(name: string, content: string, type: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function LocalBulkBuilder() {
+export function LocalBulkBuilder({ embedded = false }: { embedded?: boolean }) {
+  const [localFile, setLocalFile] = useState<File>();
   const [scope, setScope] = useState<LocalScope | null>(null),
     [drafts, setDrafts] = useState<LocalDraft[]>([]),
     [job, setJob] = useState<BulkJob | null>(null),
@@ -110,6 +112,7 @@ export function LocalBulkBuilder() {
       } catch {
         if (active && checking === generation) {
           scopeRef.current = "";
+          setLocalFile(undefined);
           setScope(null);
           setJob(null);
           setDefs([]);
@@ -122,6 +125,7 @@ export function LocalBulkBuilder() {
     void verify();
     const focus = () => void verify();
     const authChange = () => {
+      setLocalFile(undefined);
       setScope(null);
       setJob(null);
       setDefs([]);
@@ -263,7 +267,7 @@ export function LocalBulkBuilder() {
       : j.rows;
   }
   async function importFile() {
-    const file = input.current?.files?.[0];
+    const file = embedded ? localFile : input.current?.files?.[0];
     if (!file || !scope?.canWrite) return;
     setBusy(true);
     setError("");
@@ -489,17 +493,27 @@ export function LocalBulkBuilder() {
               <option value="US">US</option>
             </select>
           </label>
-          <label>
-            Local spreadsheet
-            <input
-              ref={input}
-              type="file"
-              accept=".csv,.xlsx,.json"
+          {embedded ? (
+            <FileDrop
+              input={input}
+              label="Local spreadsheet"
+              file={localFile}
+              onFile={setLocalFile}
               disabled={!scope.canWrite || busy}
             />
-          </label>
+          ) : (
+            <label>
+              Local spreadsheet
+              <input
+                ref={input}
+                type="file"
+                accept=".csv,.xlsx,.json"
+                disabled={!scope.canWrite || busy}
+              />
+            </label>
+          )}
           <button
-            disabled={!scope.canWrite || busy}
+            disabled={!scope.canWrite || busy || (embedded && !localFile)}
             onClick={() => act(importFile)}
           >
             Import locally

@@ -1,19 +1,21 @@
 .sp-auth .public-site,
 .sp-route-loading {
-  background: #090909;
-  color: #f4f4f5;
-  font-family: Arial, Helvetica, sans-serif;
-  color-scheme: dark;
+  background: var(--sp-light-canvas);
+  color: var(--sp-light-ink);
+  font-family: var(--sp-ui-font);
+  color-scheme: light;
 }
 .sp-route-loading {
   min-height: 100dvh;
   padding: 18px;
 }
-.sp-auth .public-site :is(.auth-card, .auth-layout aside, .site-copy) {
-  background: linear-gradient(145deg, #151517, #101012);
-  border-color: #29292c;
-  color: #f4f4f5;
+.sp-auth .public-site :is(.auth-card, .auth-layout aside, .site-copy),
+.sp-recovery {
+  background: var(--sp-light-surface);
+  border-color: var(--sp-light-border);
+  color: var(--sp-light-ink);
   border-radius: 16px;
+  box-shadow: var(--sp-light-shadow);
 }
 .sp-auth
   .public-site
@@ -25,46 +27,43 @@
     .site-footer,
     .site-footer small
   ) {
-  color: #b9b9c1;
+  color: var(--sp-light-caption);
 }
 .sp-auth .public-site :is(.site-header, .site-footer) {
-  border-color: #29292c;
+  border-color: var(--sp-light-border);
 }
 .sp-auth .public-site :is(input, select):not([type="checkbox"]) {
-  background: #18181a;
-  border: 1px solid #3c3c41;
+  background: var(--sp-light-surface);
+  border: 1px solid var(--sp-light-border);
   border-radius: 8px;
-  color: #f4f4f5;
+  color: var(--sp-light-ink);
 }
-.sp-auth .public-site .site-button {
-  background: #91bcfc;
+.sp-auth .public-site .site-button,
+.sp-recovery :is(a, button) {
+  background: var(--sp-light-accent-fill);
   border-radius: 10px;
-  color: #151e2d;
+  color: var(--sp-light-accent-ink);
 }
 .sp-auth .public-site :is(.auth-links, .site-copy a:not(.site-button)) {
-  color: #a6c9ff;
+  color: var(--sp-light-accent-ink);
 }
-
+.sp-auth :focus-visible,
+.sp-recovery :focus-visible {
+  outline-color: var(--sp-light-accent-ink);
+}
 .sp-recovery {
   max-width: 40rem;
   margin: 2rem auto;
   padding: clamp(16px, 4vw, 30px);
-  background: #161618;
-  color: #f4f4f5;
-  border: 1px solid #323237;
-  border-radius: 16px;
+  border: 1px solid var(--sp-light-border);
 }
 .sp-recovery p {
   margin: 12px 0;
   line-height: 1.55;
 }
-.sp-recovery a,
-.sp-recovery button {
+.sp-recovery :is(a, button) {
   display: inline-block;
   margin-right: 10px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid #44444b;
-  background: #25262b;
-  color: #eef1fa;
+  border: 1px solid var(--sp-light-border);
 }
