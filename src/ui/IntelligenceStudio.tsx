@@ -36,10 +36,16 @@ const chartTypes = [
   "Dot matrix",
   "Heatmap",
 ] as const;
+const metricSchema = z.custom<StudioMetric>(
+  (value) => typeof value === "string" && Object.hasOwn(studioMetrics, value),
+);
+const metricChoices = Object.entries(studioMetrics).map(([value, label]) => ({
+  value: value as StudioMetric,
+  label,
+}));
 const configSchema = z.object({
-  metric: z.custom<StudioMetric>(
-    (value) => typeof value === "string" && Object.hasOwn(studioMetrics, value),
-  ),
+  metric: metricSchema,
+  linked: z.union([z.literal("off"), metricSchema]).default("off"),
   period: z.enum(["Daily", "Weekly", "Monthly"]),
   chart: z.enum(chartTypes),
   appearance: z
@@ -64,6 +70,7 @@ const savedSchema = z.object({
 });
 const defaultConfig: Configuration = {
   metric: "sales",
+  linked: "off",
   period: "Daily",
   chart: "Textured bars",
   appearance: "Use workspace",
@@ -88,6 +95,7 @@ function Trend({
   grid,
   line,
   format,
+  selectedDate,
   onInspect,
   onWindow,
 }: {
@@ -98,14 +106,15 @@ function Trend({
   grid: boolean;
   line: Configuration["line"];
   format: (value: number | null) => string;
+  selectedDate?: string;
   onInspect: (date: string) => void;
   onWindow: (first: number, last: number) => void;
 }) {
   const pattern = useId();
   const drag = useRef<number | null>(null);
   const [dragStart, setDragStart] = useState<number | null>(null);
-  const [active, setActive] = useState<number | null>(null);
-  const index = Math.min(active ?? points.length - 1, points.length - 1);
+  const match = points.findIndex(({ date }) => date === selectedDate);
+  const index = match === -1 ? points.length - 1 : match;
   const selected = points[index];
   const values = [
     0,
@@ -151,7 +160,6 @@ function Trend({
     );
   }
   function inspect(index: number) {
-    setActive(index);
     if (points[index]) onInspect(points[index].date);
   }
   if (!selected)
@@ -399,6 +407,13 @@ export default function IntelligenceStudio({
         : [],
     [series, config.average, config.period],
   );
+  const linkedSeries = useMemo(
+    () =>
+      data && config.linked !== "off"
+        ? studioSeries(data.daily, config.linked, config.period)
+        : [],
+    [data, config.linked, config.period],
+  );
   const length = zoom ? Math.min(zoom, series.length) : series.length;
   const offset = Math.min(pan, Math.max(0, series.length - length));
   const points = series.slice(offset, offset + length);
@@ -412,14 +427,15 @@ export default function IntelligenceStudio({
       comparable ? studioSeries(comparable.daily, config.metric, "Daily") : [],
     [comparable, config.metric],
   );
-  const format = (value: number | null) =>
+  const formatMetric = (value: number | null, metric: StudioMetric) =>
     value === null
       ? "Unavailable"
-      : config.metric === "margin"
+      : metric === "margin"
         ? value.toFixed(2) + "%"
-        : config.metric === "units"
+        : metric === "units"
           ? value.toLocaleString("en-IN", { maximumFractionDigits: 2 })
           : money(Math.round(value), currency);
+  const format = (value: number | null) => formatMetric(value, config.metric);
   function saveView() {
     const title = name.trim();
     if (!title) return;
@@ -552,11 +568,14 @@ export default function IntelligenceStudio({
           <Choice
             label="Metric"
             value={config.metric}
-            options={Object.entries(studioMetrics).map(([value, label]) => ({
-              value: value as StudioMetric,
-              label,
-            }))}
-            onChange={(metric) => setConfig({ ...config, metric })}
+            options={metricChoices}
+            onChange={(metric) =>
+              setConfig({
+                ...config,
+                metric,
+                linked: metric === config.linked ? "off" : config.linked,
+              })
+            }
           />
           <Choice
             label="Interval"
@@ -587,6 +606,15 @@ export default function IntelligenceStudio({
               (value) => ({ value, label: value }),
             )}
             onChange={(appearance) => setConfig({ ...config, appearance })}
+          />
+          <Choice
+            label="Linked metric"
+            value={config.linked}
+            options={[
+              { value: "off", label: "Off" },
+              ...metricChoices.filter(({ value }) => value !== config.metric),
+            ]}
+            onChange={(linked) => setConfig({ ...config, linked })}
           />
           {trendChart && (
             <>
@@ -659,6 +687,7 @@ export default function IntelligenceStudio({
                 title="Metric by period"
                 points={points}
                 format={format}
+                selectedDate={selected?.date}
                 onInspect={setInspection}
               />
             ) : config.chart === "Heatmap" ? (
@@ -678,11 +707,26 @@ export default function IntelligenceStudio({
                 grid={config.grid}
                 line={config.line}
                 format={format}
+                selectedDate={selected?.date}
                 onInspect={setInspection}
                 onWindow={(first, last) => {
                   setPan(offset + first);
                   setZoom(last - first + 1);
                 }}
+              />
+            )}
+            {config.linked !== "off" && (
+              <TexturedHistory
+                title={studioMetrics[config.linked] + " by period"}
+                points={linkedSeries.slice(offset, offset + length)}
+                format={(value) =>
+                  formatMetric(
+                    value,
+                    config.linked === "off" ? config.metric : config.linked,
+                  )
+                }
+                selectedDate={selected?.date}
+                onInspect={setInspection}
               />
             )}
             {hybrid && (

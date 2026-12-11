@@ -6,6 +6,7 @@ import {
   inventoryRecord,
   ledgerRecord,
   marketCode,
+  orderDateSort,
   orderRecord,
   productRecord,
   recommendationJob,
@@ -51,6 +52,7 @@ const recordsQuery = z
   .strictObject({
     ...pageFields,
     ...dimensions,
+    sort: orderDateSort.optional(),
     start: z.iso.date().optional(),
     end: z.iso.date().optional(),
     q: z
@@ -224,6 +226,10 @@ async function collectionPage(
   input: RecordQuery,
   scopeKey: string,
 ) {
+  const columns = input.sort
+    ? (["order_date", ...collections.orders.keys] as const)
+    : collection.keys;
+  const descending = input.sort === "date-desc" ? "order_date" : undefined;
   const scope = JSON.stringify([
     id.tenantId,
     scopeKey,
@@ -232,10 +238,11 @@ async function collectionPage(
     input.start,
     input.end,
     ...(input.q ? [input.q] : []),
+    ...(input.sort ? [{ sort: input.sort }] : []),
   ]);
   let query = id.client
     .from(collection.table)
-    .select([...collection.keys, "data"].join(","))
+    .select([...columns, "data"].join(","))
     .eq("tenant_id", id.tenantId);
   const dimensionPrefix = collection.dimensions === "json" ? "data->>" : "";
   if (input.marketplace)
@@ -262,15 +269,19 @@ async function collectionPage(
         { status: 400 },
       );
   }
-  for (const key of collection.keys) query = query.order(key);
+  for (const key of columns)
+    query = query.order(key, { ascending: key !== descending });
   if (input.cursor)
-    query = query.or(recordCursorFilter(input.cursor, scope, collection.keys));
+    query = query.or(
+      recordCursorFilter(input.cursor, scope, columns, descending),
+    );
   const result = await query.limit(input.limit + 1);
   if (result.error) throw result.error;
   const rowSchema = z.object({
     id: z.string(),
     marketplace: z.string().optional(),
     source: z.string().optional(),
+    order_date: z.iso.date().optional(),
     data: z.unknown(),
   });
   const rows = parseStored(z.array(rowSchema), result.data);
@@ -280,10 +291,10 @@ async function collectionPage(
     rows.length > input.limit && last
       ? encodeRecordCursor(
           scope,
-          collection.keys,
+          columns,
           parseStored(
             z.record(z.string(), z.string()),
-            Object.fromEntries(collection.keys.map((key) => [key, last[key]])),
+            Object.fromEntries(columns.map((key) => [key, last[key]])),
           ),
         )
       : null;
@@ -451,6 +462,11 @@ frontendReadRouter.get("/records/:kind", async (req, res) => {
   const kind = collectionName.parse(req.params.kind);
   const input = recordsQuery.parse(req.query);
   const collection = collections[kind];
+  if (input.sort && kind !== "orders")
+    throw Object.assign(
+      new Error("This collection does not support date sorting"),
+      { status: 400 },
+    );
   if (!("date" in collection) && (input.start || input.end))
     throw Object.assign(new Error("This collection has no date filter"), {
       status: 400,

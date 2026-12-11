@@ -2,6 +2,7 @@ import { exportCsv } from "../components/Shared";
 import { DesignChoice } from "./DesignChoice";
 import { useRef, useState, type ReactNode } from "react";
 import {
+  FinanceActivityAnalysis,
   MetricStrip,
   ReturnsAnalysis,
   SalesAnalysis,
@@ -11,6 +12,7 @@ import {
 import type {
   FrontendFinance,
   FrontendRecordMap,
+  OrderDateSort,
   ProductProfitRow,
 } from "../domain/frontend-contract";
 import { completeness, ReadState } from "./shared";
@@ -39,6 +41,7 @@ type TableConfig<T> = {
   dated?: boolean;
   workflow?: string;
   analysis?: "sales" | "settlements";
+  financeActivity?: "amazonFees" | "expenses";
   inspection?: string;
   columns: Column<T>[];
   exportPage?: (rows: T[]) => void;
@@ -86,6 +89,7 @@ function ledger(
   return columnsFor(kind, {
     dated: true,
     workflow,
+    financeActivity: kind === "fees" ? "amazonFees" : undefined,
     id: (row) => JSON.stringify([row.marketplace, row.source, row.id]),
     columns: [
       field("date", "Date"),
@@ -231,6 +235,7 @@ function RecordTable<T>({
   const { filter, cursors } = params;
   const [collectionQuery, setCollectionQuery] = useState("");
   const [collectionDraft, setCollectionDraft] = useState("");
+  const [orderBy, setOrderBy] = useState<"" | OrderDateSort>("");
   const canSearchCollection =
     config.path === "/records/orders" || config.path === "/records/products";
   const path = endpoint(config.path, {
@@ -241,6 +246,7 @@ function RecordTable<T>({
     cursor: cursors.at(-1) ?? "",
     limit: "50",
     q: canSearchCollection ? collectionQuery : "",
+    sort: orderBy,
   });
   const { read, retry } = useRead<T[]>(path, scope);
   const [query, setQuery] = useState("");
@@ -250,6 +256,7 @@ function RecordTable<T>({
   const drawer = useRef<HTMLDialogElement>(null);
   const detailTitle =
     config.inspection ??
+    (config.financeActivity ? title + " record" : undefined) ??
     (config.analysis === "sales"
       ? "Order details"
       : config.analysis
@@ -314,6 +321,16 @@ function RecordTable<T>({
           <ReturnsAnalysis scope={scope} filter={filter} />
         </>
       )}
+      {config.financeActivity && (
+        <>
+          <div className="sp-panel sp-analysis-toolbar">{toolbar}</div>
+          <FinanceActivityAnalysis
+            scope={scope}
+            filter={filter}
+            metric={config.financeActivity}
+          />
+        </>
+      )}
       {config.inspection && (
         <div className="sp-analysis-heading">
           <p>
@@ -358,6 +375,8 @@ function RecordTable<T>({
           </h2>
         ) : returnsAnalytics ? (
           <h2>{title} ledger</h2>
+        ) : config.financeActivity ? (
+          <h2>{title} records</h2>
         ) : (
           toolbar
         )}
@@ -416,6 +435,22 @@ function RecordTable<T>({
               >
                 Open {config.workflow.toLowerCase()} workspace ↗
               </a>
+            )}
+            {config.analysis === "sales" && (
+              <DesignChoice
+                label="Order dates"
+                value={orderBy}
+                options={[
+                  { value: "", label: "Default order" },
+                  { value: "date-desc", label: "Newest first" },
+                  { value: "date-asc", label: "Oldest first" },
+                ]}
+                onChange={(order) => {
+                  setOrderBy(order);
+                  setSort(undefined);
+                  setParams({ filter, cursors: [] });
+                }}
+              />
             )}
             {config.exportPage && rows.length > 0 && (
               <button
@@ -582,13 +617,15 @@ function RecordTable<T>({
               ))}
             </dl>
           )}
-          <a className="sp-text-link" href={`#${config.workflow}`}>
-            {config.analysis === "sales"
-              ? "Open order workspace ↗"
-              : config.analysis
-                ? "Open reconciliation ↗"
-                : "Open management tools ↗"}
-          </a>
+          {config.workflow && (
+            <a className="sp-text-link" href={`#${config.workflow}`}>
+              {config.analysis === "sales"
+                ? "Open order workspace ↗"
+                : config.analysis
+                  ? "Open reconciliation ↗"
+                  : "Open management tools ↗"}
+            </a>
+          )}
         </dialog>
       )}
     </div>
@@ -934,6 +971,7 @@ export default function ScopedModule({
           config={columnsFor("expenses", {
             dated: true,
             workflow: "Expenses",
+            financeActivity: "expenses",
             columns: [
               field("date", "Date"),
               field("name", "Expense"),

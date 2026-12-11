@@ -391,6 +391,28 @@ test("cursor navigation resets on filter changes and workspace switching uses au
   await page.getByRole("button", { name: "US test store � viewer" }).click();
   await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
   expect(capture.calls.at(-1)?.tenant).toBe("synthetic-us");
+  const [, sortedRequest] = await Promise.all([
+    page
+      .getByRole("button", { name: /Order dates:/ })
+      .click()
+      .then(() => page.getByRole("button", { name: "Newest first" }).click()),
+    page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return (
+        url.pathname.endsWith("/records/orders") &&
+        url.searchParams.get("sort") === "date-desc"
+      );
+    }),
+  ]);
+  expect(new URL(sortedRequest.url()).searchParams.get("cursor") || "").toBe(
+    "",
+  );
+  await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export this page" }).click();
+  expect((await download).suggestedFilename()).toBe(
+    "sellerpiece-orders-page.csv",
+  );
   expect(capture.workspaceCalls()).toBe(0);
 });
 
@@ -871,8 +893,29 @@ test("Hybrid Light is the default, Original is preserved, and investigation uses
   page,
 }) => {
   const capture = await setup(page, { missing: true });
-  await page.goto("/app");
+  let releaseAccount: () => void = () => undefined;
+  const accountReady = new Promise<void>((resolve) => {
+    releaseAccount = resolve;
+  });
+  const holdAccount: Parameters<Page["route"]>[1] = async (route) => {
+    await accountReady;
+    return route.fulfill({ json: account });
+  };
+  await page.route("**/api/account/session", holdAccount);
+  try {
+    await page.goto("/app");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Loading your account" }),
+    ).toBeVisible();
+    await expect(page.locator(".sp-auth .public-site")).toHaveCSS(
+      "background-color",
+      "rgb(238, 239, 237)",
+    );
+  } finally {
+    releaseAccount();
+  }
   await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  await page.unroute("**/api/account/session", holdAccount);
   const shell = page.locator(".sp-dashboard-shell");
   await expect(shell).toHaveAttribute("data-look", "hybrid");
   await expect(shell).toHaveAttribute("data-theme", "light");
@@ -888,6 +931,12 @@ test("Hybrid Light is the default, Original is preserved, and investigation uses
   await page.reload();
   await expect(shell).toHaveAttribute("data-look", "original");
   await expect(shell).toHaveAttribute("data-theme", "obsidian");
+  await page.goto("/app#Overview");
+  await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Investigate this chart/ }),
+  ).toHaveCount(0);
+  await page.goto("/app#Appearance");
   await page.getByRole("button", { name: "Preview defaults" }).click();
   await expect(shell).toHaveAttribute("data-look", "hybrid");
   await expect(shell).toHaveAttribute("data-theme", "light");
@@ -964,9 +1013,61 @@ test("Studio changes stepped, dot-matrix and heatmap renderers without refetchin
   await firstDay.click();
   await expect(firstDay).toHaveAttribute("aria-pressed", "true");
   await expect(heatmap.getByText(/13 Dec/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Linked metric: Off" }).click();
+  await page.getByRole("button", { name: "Units sold", exact: true }).click();
+  const linked = page.getByRole("region", { name: "Units sold by period" });
+  await expect(linked.getByRole("button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await linked.getByRole("button").nth(1).click();
+  await expect(heatmap.getByRole("button").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   expect(capture.calls.filter((call) => call.path === "/finance")).toHaveLength(
     initial,
   );
+});
+
+test("fee and expense summaries come from reconciled finance with independent record reads", async ({
+  page,
+}) => {
+  const capture = await setup(page, { visual: true });
+  const financeRead = page.waitForRequest((request) =>
+    new URL(request.url()).pathname.endsWith("/v1/finance"),
+  );
+  await page.goto("/app#Amazon%20fees");
+  const query = new URL((await financeRead).url()).searchParams;
+  expect([...query.keys()].sort()).toEqual(["currency", "end", "start"]);
+  await expect(
+    page.getByRole("term").filter({ hasText: /^Reconciled Amazon fees$/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Fees by posting day" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Amazon fees", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Investigate this chart/ }).click();
+  const investigation = page.getByRole("dialog", {
+    name: "Chart investigation",
+  });
+  await expect(
+    investigation.getByText(/Amazon source coverage unverified/),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("/app#Expense%20history");
+  await expect(
+    page.getByRole("region", { name: "Operating expenses by day" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Allocated expense categories" }),
+  ).toContainText("Packaging");
+  expect(capture.calls.map(({ path }) => path)).toEqual(
+    expect.arrayContaining(["/finance", "/records/fees", "/records/expenses"]),
+  );
+  expect(capture.workspaceCalls()).toBe(0);
 });
 
 if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
@@ -980,7 +1081,11 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
     let legacyReads = 0;
     await page.route("**/api/config", (route) =>
       route.fulfill({
-        json: { mode: "live", supabaseUrl: null, publishableKey: null },
+        json: {
+          mode: new URL(page.url()).pathname === "/demo" ? "fixture" : "live",
+          supabaseUrl: null,
+          publishableKey: null,
+        },
       }),
     );
     const legacyWorkspace = {
@@ -1124,6 +1229,34 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
       });
       await market.press("Escape");
     }
+    for (const theme of ["Light", "Obsidian"]) {
+      await page.goto("/app#Appearance");
+      await page.getByRole("radio", { name: theme, exact: true }).check();
+      await page.getByRole("button", { name: "Apply appearance" }).click();
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 844 : 900,
+        });
+        await page.goto("/app#Overview");
+        const load = page.getByRole("button", {
+          name: "Load business command center",
+        });
+        await load.focus();
+        await page.keyboard.press("Enter");
+        const center = page.getByRole("region", {
+          name: "Business command center",
+        });
+        await expect(center).toBeVisible();
+        await expect(center.getByText(/^Loading .+…$/).first()).toBeHidden();
+        await center.scrollIntoViewIfNeeded();
+        await page.screenshot({
+          path: `${output}/${theme.toLowerCase()}-${width}-command-center.jpg`,
+          quality: 82,
+          animations: "disabled",
+        });
+      }
+    }
     await page.setViewportSize({ width: 1440, height: 900 });
     const presets = [];
     for (const theme of ["Graphite", "Midnight", "Forest", "System"]) {
@@ -1156,6 +1289,95 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
       `${output}/presets.json`,
       JSON.stringify(presets, null, 2) + "\n",
     );
+    const entryPoints = [
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/verify-email",
+      "/reset-password",
+      "/account",
+      "/onboarding",
+      "/connect-amazon",
+      "/admin",
+      "/demo",
+    ];
+    const entryReviews = [];
+    await page.route("**/api/account/session", (route) =>
+      route.fulfill({
+        json: {
+          ...account,
+          onboarding_completed: !page.url().endsWith("/onboarding"),
+        },
+      }),
+    );
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      for (const path of entryPoints) {
+        await page.goto(path);
+        await expect(page.locator("#root")).not.toBeEmpty();
+        await expect(
+          page
+            .getByText(/^Loading (SellerPiece|your account|administration)…$/)
+            .first(),
+        ).toBeHidden();
+        const file = `entry-${width}-${path.slice(1)}.jpg`;
+        await page.screenshot({
+          path: `${output}/${file}`,
+          quality: 82,
+          animations: "disabled",
+        });
+        entryReviews.push({
+          file,
+          route: path,
+          width,
+          overflow: await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          ),
+        });
+      }
+    }
+    await page.unroute("**/api/account/session");
+    await page.route("**/api/account/session", (route) =>
+      route.fulfill({ json: account }),
+    );
+    await page.goto("/app#Appearance");
+    await page.getByRole("radio", { name: "Light", exact: true }).check();
+    await page.getByRole("button", { name: "Apply appearance" }).click();
+    const cold = [];
+    for (const route of [
+      "Overview",
+      "Sales Intelligence",
+      "Sales history",
+      "Repricer",
+      "Advertising",
+      "Reports",
+      "Settings",
+    ]) {
+      await page.goto("about:blank");
+      const first = capture.calls.length;
+      const legacy = legacyReads;
+      const start = performance.now();
+      await page.goto("/app#" + encodeURIComponent(route));
+      const main = page.locator("#sp-main");
+      await expect(main).toBeVisible();
+      await expect(main.locator(".sp-bootstrap").first()).toBeHidden();
+      await expect(main.getByText(/^Loading .+…$/).first()).toBeHidden();
+      const reads = capture.calls.slice(first);
+      cold.push({
+        route,
+        readyMs: Math.round(performance.now() - start),
+        reads: reads.length,
+        bytes: reads.reduce((sum, request) => sum + request.bytes, 0),
+        legacyReads: legacyReads - legacy,
+      });
+    }
+    await writeFile(
+      `${output}/entry-points.json`,
+      JSON.stringify(entryReviews, null, 2),
+    );
+    await writeFile(`${output}/cold-reads.json`, JSON.stringify(cold, null, 2));
     await writeFile(
       `${output}/matrix.json`,
       JSON.stringify(results, null, 2) + "\n",

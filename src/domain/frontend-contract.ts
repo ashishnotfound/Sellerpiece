@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const currencyCode = z.enum(["INR", "USD"]);
 export const marketCode = z.enum(["IN", "US"]);
+export const orderDateSort = z.enum(["date-desc", "date-asc"]);
+export type OrderDateSort = z.infer<typeof orderDateSort>;
 const minor = z.number().int();
 const date = z.iso.date();
 const timestamp = z.iso.datetime({ offset: true });

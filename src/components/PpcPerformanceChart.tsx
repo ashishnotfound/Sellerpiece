@@ -1,3 +1,4 @@
+import { chartTooltipStyle } from "../ui/chart-appearance";
 import { useState } from "react";
 import {
   Bar,
@@ -68,26 +69,36 @@ export function PpcPerformanceChart({
             data={data}
             margin={{ top: 15, right: 20, bottom: 10, left: 10 }}
           >
-            <CartesianGrid stroke="#e7ebf1" vertical={false} />
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={35} />
-            <YAxis width={70} tick={{ fontSize: 11 }} />
+            <CartesianGrid stroke="var(--sp-rule, #e7ebf1)" vertical={false} />
+            <XAxis
+              dataKey="date"
+              tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
+              minTickGap={35}
+            />
+            <YAxis
+              width={70}
+              tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
+            />
             <Tooltip
+              contentStyle={chartTooltipStyle}
               formatter={(v) => money(Number(v) * 100, filter.currency)}
             />
             <Legend
-              formatter={(v) => <span style={{ color: "#3e4b60" }}>{v}</span>}
+              formatter={(v) => (
+                <span style={{ color: "var(--sp-caption, #3e4b60)" }}>{v}</span>
+              )}
             />
             <Bar
               name="Advertising spend"
               dataKey="spend"
-              fill="#c75b66"
+              fill="var(--sp-negative, #c75b66)"
               maxBarSize={28}
               isAnimationActive={false}
             />
             <Line
               name="Attributed sales"
               dataKey="sales"
-              stroke="#477bd4"
+              stroke="var(--sp-visual-ink, #477bd4)"
               dot={false}
               isAnimationActive={false}
             />

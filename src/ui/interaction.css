@@ -11,6 +11,7 @@
   --sp-action-color: color-mix(in srgb, var(--sp-accent) 76%, var(--sp-ink));
   --sp-action-fill: color-mix(in srgb, var(--sp-accent) 82%, white);
   --sp-action-ink: #15243b;
+  --sp-series-amber: #e6bb78;
   --sp-positive: #9cdeb6;
   --sp-negative: #ffb3b2;
   --sp-positive-fill: color-mix(
@@ -56,6 +57,7 @@
 .sp-dashboard-shell[data-theme="light"] {
   --sp-action-color: color-mix(in srgb, var(--sp-accent) 25%, #16477f);
   --sp-action-fill: color-mix(in srgb, var(--sp-accent) 34%, white);
+  --sp-series-amber: #845b22;
   --sp-positive: #21664b;
   --sp-negative: #9b3038;
   --sp-base: #eef1f5;
@@ -70,6 +72,7 @@
   .sp-dashboard-shell[data-theme="system"] {
     --sp-action-color: color-mix(in srgb, var(--sp-accent) 25%, #16477f);
     --sp-action-fill: color-mix(in srgb, var(--sp-accent) 34%, white);
+    --sp-series-amber: #845b22;
     --sp-positive: #21664b;
     --sp-negative: #9b3038;
     --sp-base: #eef1f5;

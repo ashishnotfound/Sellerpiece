@@ -8,12 +8,14 @@ import {
   financeEndpoint,
   formatDate,
   money,
+  spanDays,
   useRead,
   type Currency,
   type Dates,
   type Market,
   type Scope,
 } from "./frontend";
+import { ChartInvestigation } from "./ChartInvestigation";
 import { DesignChoice } from "./DesignChoice";
 import { ReadState, completeness } from "./shared";
 
@@ -43,12 +45,14 @@ export function TexturedHistory({
   points,
   format,
   controls,
+  selectedDate,
   onInspect,
 }: {
   title: string;
   points: Point[];
   format: (value: number | null) => string;
   controls?: React.ReactNode;
+  selectedDate?: string;
   onInspect?: (date: string) => void;
 }) {
   const [selected, setSelected] = useState("");
@@ -61,7 +65,9 @@ export function TexturedHistory({
       Math.abs(comparison ?? 0),
     ]),
   );
-  const active = points.find(({ date }) => date === selected) ?? points.at(-1);
+  const active =
+    points.find(({ date }) => date === (selectedDate ?? selected)) ??
+    points.at(-1);
   const tick = Math.max(1, Math.ceil(points.length / 7));
   return (
     <section className="sp-panel sp-analysis-plot" aria-label={title}>
@@ -203,6 +209,101 @@ export function SalesAnalysis({
         }
       />
     </>
+  );
+}
+
+export function FinanceActivityAnalysis({
+  scope,
+  filter,
+  metric,
+}: {
+  scope: Scope;
+  filter: AnalysisFilter;
+  metric: "amazonFees" | "expenses";
+}) {
+  const [selected, setSelected] = useState("");
+  const bounded = spanDays(filter) <= 366;
+  const result = useRead<FrontendFinance>(
+    bounded ? financeEndpoint(filter, filter.currency, filter.market) : null,
+    scope,
+  );
+  const fees = metric === "amazonFees";
+  const title = fees
+    ? "Reconciled Amazon fees"
+    : "Allocated operating expenses";
+  if (!bounded)
+    return (
+      <p className="sp-read-state">
+        The summary is available for a range of 366 days or less. The record
+        list below still uses your selected dates.
+      </p>
+    );
+  if (result.read.state !== "ready")
+    return <ReadState {...result} label={title.toLowerCase()} />;
+  const { totals, daily, expenseBreakdown } = result.read.data;
+  const format = (value: number | null) => money(value, filter.currency);
+  const current = daily.find(({ date }) => date === selected) ?? daily.at(-1);
+  return (
+    <div className="sp-finance-activity">
+      <div className="sp-finance-activity-summary">
+        <MetricStrip
+          metrics={[
+            {
+              label: title,
+              value: format(totals[metric]),
+              note: "Selected period · " + completeness(totals),
+            },
+          ]}
+        />
+        <p className="sp-finance-caption">
+          {fees
+            ? "The total reconciles actual fees and remaining estimates. The ledger below lists individual recorded entries."
+            : "Recurring expenses are allocated to the dates they cover. The history below lists original expense records."}{" "}
+          Amazon source coverage is unverified.
+        </p>
+        {!fees && expenseBreakdown.length > 0 && (
+          <ul
+            className="sp-finance-activity-categories"
+            aria-label="Allocated expense categories"
+          >
+            {expenseBreakdown.map(({ category, amount }) => (
+              <li key={category}>
+                <span>{category}</span>
+                <strong>{format(amount)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <TexturedHistory
+          title={fees ? "Fees by posting day" : "Operating expenses by day"}
+          points={daily.map(({ date, ...day }) => ({
+            date,
+            value: day[metric],
+          }))}
+          format={format}
+          onInspect={setSelected}
+        />
+        <ChartInvestigation
+          metric={title}
+          kind={fees ? "fees" : "expenses"}
+          scope={filter}
+          market={filter.market}
+          currency={filter.currency}
+          selection={
+            current && {
+              start: current.date,
+              end: current.date,
+              value: format(current[metric]),
+            }
+          }
+          coverage={
+            completeness(totals) + " · Amazon source coverage unverified"
+          }
+        />
+      </div>
+    </div>
   );
 }
 

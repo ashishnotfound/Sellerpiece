@@ -168,12 +168,13 @@ export function money(amount: number | null, currency: Currency) {
 }
 
 export function financeEndpoint(
-  dates: Dates,
+  { start, end }: Dates,
   currency: Currency,
   market: Market,
 ) {
   return endpoint("/finance", {
-    ...dates,
+    start,
+    end,
     currency,
     marketplace: market === "all" ? "" : market,
   });

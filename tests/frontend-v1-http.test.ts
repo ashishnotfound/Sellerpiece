@@ -597,3 +597,37 @@ it("hydrates product profitability only for the requested catalog page", async (
     expect(query.get(relation)).toBe("in.(" + product.id + ")");
   }
 });
+
+it("sorts the whole order collection by date with stable, direction-bound cursors", async () => {
+  const filter = "currency=INR&marketplace=IN&limit=1";
+  const first = await read("/records/orders?" + filter + "&sort=date-desc");
+  expect(first.status).toBe(200);
+  const { meta } = await first.json();
+  expect(meta.nextCursor).toEqual(expect.any(String));
+  expect(seen.at(-1)?.query.get("order")).toBe(
+    "order_date.desc,marketplace.asc,id.asc",
+  );
+  const cursor = "&cursor=" + encodeURIComponent(meta.nextCursor);
+  const second = await read(
+    "/records/orders?" + filter + "&sort=date-desc" + cursor,
+  );
+  expect(second.status).toBe(200);
+  expect(
+    (await second.json()).data.map(({ id }: { id: string }) => id),
+  ).toEqual(["order-b"]);
+  expect(seen.at(-1)?.query.get("or")).toContain('order_date.lt."2026-11-20"');
+  expect(seen.at(-1)?.query.get("or")).toContain(
+    'order_date.eq."2026-11-20",marketplace.eq."IN",id.gt."order-a"',
+  );
+  expect(
+    (await read("/records/orders?" + filter + "&sort=date-asc" + cursor))
+      .status,
+  ).toBe(400);
+  expect((await read("/records/products?sort=date-desc")).status).toBe(400);
+  expect(
+    (await read("/records/orders?" + filter + "&sort=date-asc")).status,
+  ).toBe(200);
+  expect(seen.at(-1)?.query.get("order")).toBe(
+    "order_date.asc,marketplace.asc,id.asc",
+  );
+});

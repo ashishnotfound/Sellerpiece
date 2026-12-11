@@ -88,6 +88,7 @@ export function LocalBulkBuilder({ embedded = false }: { embedded?: boolean }) {
         const s = await request<LocalScope>("/api/bulk-listings/local-context");
         if (!active || checking !== generation) return;
         if (scopeRef.current && scopeRef.current !== scopeKey(s)) {
+          setLocalFile(undefined);
           setJob(null);
           setDrafts([]);
           setDefs([]);

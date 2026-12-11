@@ -188,7 +188,12 @@
   width: min(10rem, 100%);
   height: 7px;
   border-radius: 8px;
-  background: linear-gradient(100deg, #2e2e32, #474750, #2e2e32);
+  background: linear-gradient(
+    100deg,
+    var(--sp-rule),
+    var(--sp-edge),
+    var(--sp-rule)
+  );
   background-size: 200% 100%;
   animation: sp-load 1.3s linear infinite;
 }
@@ -273,7 +278,7 @@
   white-space: nowrap;
 }
 .sp-record-table tbody tr:hover {
-  background: #1b1b20;
+  background: color-mix(in srgb, var(--sp-action-color) 10%, var(--sp-raised));
 }
 .sp-page-controls {
   display: flex;

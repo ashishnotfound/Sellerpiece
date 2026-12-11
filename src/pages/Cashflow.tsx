@@ -1,3 +1,4 @@
+import { chartTooltipStyle } from "../ui/chart-appearance";
 import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import {
@@ -105,10 +106,20 @@ export function Cashflow() {
               data={chart}
               margin={{ top: 15, right: 25, bottom: 10, left: 10 }}
             >
-              <CartesianGrid stroke="#eef0f3" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} width={70} />
+              <CartesianGrid
+                stroke="var(--sp-rule, #eef0f3)"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="date"
+                tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
+              />
+              <YAxis
+                tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
+                width={70}
+              />
               <Tooltip
+                contentStyle={chartTooltipStyle}
                 formatter={(value) =>
                   money(Number(value) * 100, filter.currency)
                 }
@@ -117,28 +128,28 @@ export function Cashflow() {
               <Bar
                 name="Money in"
                 dataKey="inflows"
-                fill="#27815f"
+                fill="var(--sp-positive, #27815f)"
                 maxBarSize={32}
                 isAnimationActive={false}
               />
               <Bar
                 name="Money out"
                 dataKey="outflows"
-                fill="#ba424c"
+                fill="var(--sp-negative, #ba424c)"
                 maxBarSize={32}
                 isAnimationActive={false}
               />
               <Line
                 name="Net cashflow"
                 dataKey="net"
-                stroke="#666666"
+                stroke="var(--sp-caption, #666666)"
                 dot={false}
                 isAnimationActive={false}
               />
               <Line
                 name="Cash on hand"
                 dataKey="balance"
-                stroke="#477cd6"
+                stroke="var(--sp-visual-ink, #477cd6)"
                 dot={false}
                 isAnimationActive={false}
               />

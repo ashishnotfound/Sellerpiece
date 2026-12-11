@@ -23,6 +23,11 @@ const investigations = {
     href: "#Amazon%20fees",
     action: "Open Amazon fees",
   },
+  expenses: {
+    text: "Which operating expenses were allocated to this period?",
+    href: "#Profit%20%26%20loss",
+    action: "Open Profit & loss",
+  },
   returns: {
     text: "Which adjustments were recorded in this period?",
     href: "#Returns%20%26%20refunds",

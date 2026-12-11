@@ -38,12 +38,12 @@ export function ReadState({
 }) {
   if (read.state === "ready") return null;
   return read.state === "loading" ? (
-    <div className="sp-read-state" role="status">
-      <i className="sp-skeleton" />
+    <div className="sp-read-state" data-state="loading" role="status">
+      <i className="sp-skeleton" aria-hidden="true" />
       Loading {label}…
     </div>
   ) : (
-    <div className="sp-read-state" role="alert">
+    <div className="sp-read-state" data-state="failed" role="alert">
       {read.message}{" "}
       <button className="sp-text-link" onClick={retry}>
         Retry

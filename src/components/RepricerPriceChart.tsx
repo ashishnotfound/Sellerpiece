@@ -1,3 +1,4 @@
+import { chartTooltipStyle } from "../ui/chart-appearance";
 import {
   Area,
   CartesianGrid,
@@ -79,7 +80,7 @@ export default function RepricerPriceChart({
             data={data}
             margin={{ left: 5, right: 10, bottom: 20 }}
           >
-            <CartesianGrid vertical={false} stroke="#e7ebf1" />
+            <CartesianGrid vertical={false} stroke="var(--sp-rule, #e7ebf1)" />
             <XAxis
               dataKey="timestamp"
               tickFormatter={(v) =>
@@ -90,11 +91,15 @@ export default function RepricerPriceChart({
                 })
               }
               minTickGap={35}
-              tick={{ fontSize: 10 }}
+              tick={{ fontSize: 10, fill: "var(--sp-caption, #626d7b)" }}
             />
-            <YAxis tick={{ fontSize: 10 }} width={55} />
+            <YAxis
+              tick={{ fontSize: 10, fill: "var(--sp-caption, #626d7b)" }}
+              width={55}
+            />
             <YAxis yAxisId="ownership" domain={[0, 1]} hide />
             <Tooltip
+              contentStyle={chartTooltipStyle}
               labelFormatter={(v) =>
                 new Date(String(v)).toLocaleString("en-IN", {
                   timeZone: workspace.preferences.timezone,
@@ -103,7 +108,9 @@ export default function RepricerPriceChart({
             />
             <Legend
               formatter={(value) => (
-                <span style={{ color: "#3e4b60" }}>{value}</span>
+                <span style={{ color: "var(--sp-caption, #3e4b60)" }}>
+                  {value}
+                </span>
               )}
             />
             <Area
@@ -111,7 +118,7 @@ export default function RepricerPriceChart({
               yAxisId="ownership"
               type="stepAfter"
               dataKey="ownership"
-              fill="#e1f1ea"
+              fill="var(--sp-positive-fill, #e1f1ea)"
               stroke="none"
               connectNulls={false}
               isAnimationActive={false}
@@ -120,7 +127,7 @@ export default function RepricerPriceChart({
               name="Our price"
               type="stepAfter"
               dataKey="ours"
-              stroke="#477bd4"
+              stroke="var(--sp-visual-ink, #477bd4)"
               dot={{ r: 3 }}
               isAnimationActive={false}
             />
@@ -128,7 +135,7 @@ export default function RepricerPriceChart({
               name="Lowest Buy Box (landed)"
               type="stepAfter"
               dataKey="featured"
-              stroke="#d89438"
+              stroke="var(--sp-series-amber, #d89438)"
               dot={{ r: 3 }}
               connectNulls={false}
               isAnimationActive={false}
