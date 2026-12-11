@@ -1,5 +1,9 @@
 # SellerPiece release readiness
 
+## Folio × Atlas local increment
+
+Local application source `e4102de` introduces the approved default appearance and preserves saved designs. [Implementation, visual gallery, qualification and remaining acceptance](FOLIO_ATLAS_DESIGN_PROGRESS.md)
+
 ## Premium UI polish local increment
 
 The separate local branch `codex/premium-ui-polish` includes fitted financial amounts, signed-in recovery states, keyboard calendar inspection and shared menu placement. The initial Overview remains within the seven-read budget. Populated editor and recovery workflows still require visual sign-off under custom preferences. [Bug register, evidence and continuation checklist](PREMIUM_UI_POLISH_PROGRESS.md)

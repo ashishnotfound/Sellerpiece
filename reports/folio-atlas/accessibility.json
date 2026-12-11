@@ -1,0 +1,50 @@
+[
+  {
+    "theme": "Light",
+    "route": "Overview",
+    "scope": ".sp-spending-panel",
+    "violations": []
+  },
+  {
+    "theme": "Light",
+    "route": "Overview",
+    "scope": ".sp-calendar-panel",
+    "violations": []
+  },
+  {
+    "theme": "Light",
+    "route": "Sales Intelligence",
+    "scope": ".sp-chart-toolbar",
+    "violations": []
+  },
+  {
+    "theme": "Light",
+    "route": "Amazon fees",
+    "scope": ".sp-record-table",
+    "violations": []
+  },
+  {
+    "theme": "Obsidian",
+    "route": "Overview",
+    "scope": ".sp-spending-panel",
+    "violations": []
+  },
+  {
+    "theme": "Obsidian",
+    "route": "Overview",
+    "scope": ".sp-calendar-panel",
+    "violations": []
+  },
+  {
+    "theme": "Obsidian",
+    "route": "Sales Intelligence",
+    "scope": ".sp-chart-toolbar",
+    "violations": []
+  },
+  {
+    "theme": "Obsidian",
+    "route": "Amazon fees",
+    "scope": ".sp-record-table",
+    "violations": []
+  }
+]

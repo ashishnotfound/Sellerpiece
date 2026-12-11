@@ -1,0 +1,46 @@
+[
+  {
+    "saved": "Hybrid",
+    "design": "hybrid"
+  },
+  {
+    "saved": "Original",
+    "design": "original"
+  },
+  {
+    "saved": "Folio × Atlas",
+    "design": "folio-atlas"
+  },
+  {
+    "theme": "Forest",
+    "active": {
+      "color": "rgb(23, 36, 59)",
+      "background": "rgb(247, 247, 248)"
+    }
+  },
+  {
+    "theme": "Midnight",
+    "active": {
+      "color": "rgb(68, 78, 96)",
+      "background": "rgba(247, 247, 248, 0.894)"
+    }
+  },
+  {
+    "theme": "Graphite",
+    "active": {
+      "color": "rgb(72, 82, 100)",
+      "background": "rgba(247, 247, 248, 0.875)"
+    }
+  },
+  {
+    "theme": "System",
+    "active": {
+      "color": "rgb(92, 101, 117)",
+      "background": "rgba(247, 247, 248, 0.753)"
+    }
+  },
+  {
+    "reset": "folio-atlas",
+    "theme": "light"
+  }
+]

@@ -1,0 +1,224 @@
+[
+  {
+    "overviewMs": 1029,
+    "financialPulseMs": 528,
+    "startup": {
+      "requests": 7,
+      "bytes": 20757,
+      "legacyReads": 0,
+      "endpoints": [
+        [
+          "/api/live/frontend/v1/bootstrap",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/status",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/recommendations",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/records/settlements",
+          200
+        ]
+      ]
+    },
+    "center": {
+      "requests": 7,
+      "bytes": 15648,
+      "legacyReads": 0,
+      "endpoints": [
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance/product-leaders",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/inventory/health",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/status",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/recommendations",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/settlements/summary",
+          200
+        ]
+      ]
+    }
+  },
+  {
+    "overviewMs": 1055,
+    "financialPulseMs": 896,
+    "startup": {
+      "requests": 7,
+      "bytes": 20757,
+      "legacyReads": 0,
+      "endpoints": [
+        [
+          "/api/live/frontend/v1/bootstrap",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/status",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/recommendations",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/records/settlements",
+          200
+        ]
+      ]
+    },
+    "center": {
+      "requests": 7,
+      "bytes": 15648,
+      "legacyReads": 0,
+      "endpoints": [
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance/product-leaders",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/recommendations",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/status",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/inventory/health",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/settlements/summary",
+          200
+        ]
+      ]
+    }
+  },
+  {
+    "overviewMs": 1104,
+    "financialPulseMs": 444,
+    "startup": {
+      "requests": 7,
+      "bytes": 20757,
+      "legacyReads": 0,
+      "endpoints": [
+        [
+          "/api/live/frontend/v1/bootstrap",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/records/settlements",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/status",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/recommendations",
+          200
+        ]
+      ]
+    },
+    "center": {
+      "requests": 7,
+      "bytes": 15648,
+      "legacyReads": 0,
+      "endpoints": [
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/finance/product-leaders",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/inventory/health",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/status",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/recommendations",
+          200
+        ],
+        [
+          "/api/live/frontend/v1/settlements/summary",
+          200
+        ]
+      ]
+    }
+  }
+]

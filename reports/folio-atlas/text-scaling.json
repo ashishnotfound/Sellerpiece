@@ -1,0 +1,37 @@
+[
+  {
+    "amount": 0,
+    "scale": "120%",
+    "visible": "₹0",
+    "exact": "₹0",
+    "overflow": 0
+  },
+  {
+    "amount": 1,
+    "scale": "120%",
+    "visible": "₹0.01",
+    "exact": "₹0.01",
+    "overflow": 0
+  },
+  {
+    "amount": -1,
+    "scale": "120%",
+    "visible": "-₹0.01",
+    "exact": "-₹0.01",
+    "overflow": 0
+  },
+  {
+    "amount": 1234567890123,
+    "scale": "120%",
+    "visible": "₹1,234.57 crore",
+    "exact": "₹12,34,56,78,901.23",
+    "overflow": 0
+  },
+  {
+    "amount": -1234567890123,
+    "scale": "120%",
+    "visible": "-₹1,234.57 crore",
+    "exact": "-₹12,34,56,78,901.23",
+    "overflow": 0
+  }
+]
