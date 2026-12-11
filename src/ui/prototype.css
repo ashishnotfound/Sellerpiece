@@ -610,17 +610,6 @@
   color: white;
   box-shadow: 0 2px 7px #447ccd55;
 }
-.sp-calendar-grid button:nth-child(8),
-.sp-calendar-grid button:nth-child(9),
-.sp-calendar-grid button:nth-child(10),
-.sp-calendar-grid button:nth-child(11),
-.sp-calendar-grid button:nth-child(12) {
-  background: repeating-linear-gradient(135deg, #303033 0 2px, #242426 2px 4px);
-  color: #dedee0;
-}
-.sp-calendar-grid button.sp-day-active {
-  background: linear-gradient(135deg, #6c9ee9, #4d80d5);
-}
 .sp-daily-total {
   height: 58px;
   flex: none;

@@ -95,10 +95,12 @@ export function OwnerAmazonConnection({
   useEffect(() => {
     checkConnection();
   }, [checkConnection]);
+  const trackingRun = activeRun(run);
   useEffect(() => {
+    if (!trackingRun) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [trackingRun]);
   const runRef = useRef(run);
   useEffect(() => {
     runRef.current = run;
@@ -178,7 +180,7 @@ export function OwnerAmazonConnection({
         application is approved.
       </p>
       {!status ? (
-        <p role="status">Checking connection…</p>
+        !error && <p role="status">Checking connection…</p>
       ) : !status.eligible ? (
         <p role="status">
           Private connection setup is pending or restricted to its configured

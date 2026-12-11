@@ -1577,3 +1577,49 @@ test("large signed spend fits the ring and exposes the precise amount by keyboar
     page.getByRole("button", { name: "Period: Last 7 Days", exact: true }),
   ).toBeFocused();
 });
+test("calendar keyboard inspection fetches a day only after selection", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app");
+  const calendar = page.getByRole("region", {
+    name: "Business performance calendar",
+  });
+  await calendar.locator(".sp-daily-total").waitFor();
+  const selected = calendar.locator('[aria-pressed="true"]');
+  const original = await selected.getAttribute("aria-label");
+  const calls = capture.calls.filter((call) => call.path === "/finance").length;
+  await selected.focus();
+  await selected.press("ArrowLeft");
+  expect(await selected.getAttribute("aria-label")).toBe(original);
+  expect(capture.calls.filter((call) => call.path === "/finance")).toHaveLength(
+    calls,
+  );
+  await page.keyboard.press("Enter");
+  await expect(selected).not.toHaveAttribute("aria-label", original!);
+  await expect(selected).toBeFocused();
+});
+test("a failed connection check leaves a signed-in recovery action", async ({
+  page,
+}) => {
+  await setup(page);
+  let reads = 0;
+  await page.route("**/api/live/amazon/private/status", (route) => {
+    reads++;
+    return route.fulfill({ status: 503, json: { error: "Unavailable" } });
+  });
+  await page.goto("/connect-amazon");
+  const retry = page.getByRole("button", {
+    name: "Check connection status again",
+  });
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("Checking connection…")).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Website" })
+      .getByRole("link", { name: "Your account" }),
+  ).toBeVisible();
+  await retry.click();
+  await expect(retry).toBeVisible();
+  expect(reads).toBe(2);
+});

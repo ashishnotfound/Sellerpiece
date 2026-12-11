@@ -17,7 +17,13 @@ export type Account = {
   onboarding_completed: boolean;
   workspaces: { tenant_id: string; role: string; tenants: { name: string } }[];
 };
-export function SiteFrame({ children }: { children: ReactNode }) {
+export function SiteFrame({
+  children,
+  signedIn = false,
+}: {
+  children: ReactNode;
+  signedIn?: boolean;
+}) {
   return (
     <div className="public-site">
       <a className="skip-link" href="#site-main">
@@ -32,10 +38,18 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           <a href="/features">Features</a>
           <a href="/about">About</a>
           <a href="/support">Support</a>
-          <a href="/login">Log in</a>
-          <a className="site-button" href="/signup">
-            Create account <ArrowRight size={15} />
-          </a>
+          {signedIn ? (
+            <a className="site-button" href="/account">
+              Your account
+            </a>
+          ) : (
+            <>
+              <a href="/login">Log in</a>
+              <a className="site-button" href="/signup">
+                Create account <ArrowRight size={15} />
+              </a>
+            </>
+          )}
         </nav>
       </header>
       <main id="site-main">{children}</main>

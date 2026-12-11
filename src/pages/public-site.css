@@ -494,3 +494,23 @@
 .inbox-card .site-eyebrow {
   margin-bottom: 14px;
 }
+
+.sp-connect-page .amazon-wizard {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 30px);
+  line-height: 1.5;
+  border-radius: var(--sp-panel-radius, 16px);
+}
+.sp-connect-page .amazon-wizard > :is(h2, p),
+.sp-connect-page .amazon-wizard [role="alert"] p { margin: 0; }
+.sp-connect-page .amazon-wizard [role="alert"] {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-block: 12px;
+  border-block: 1px solid currentColor;
+}
+.sp-connect-page .amazon-wizard > p:last-child {
+  font-size: 0.88em;
+}

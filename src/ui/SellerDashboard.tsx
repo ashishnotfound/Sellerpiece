@@ -501,6 +501,34 @@ function CalendarPanel({
                 year: "numeric",
               })}
               aria-pressed={selected === date}
+              aria-current={today === date ? "date" : undefined}
+              data-recorded={
+                (daily?.date === date &&
+                  daily.completeness !== "no_activity") ||
+                undefined
+              }
+              tabIndex={selected === date ? 0 : -1}
+              onKeyDown={(event) => {
+                const offsets: Record<string, number> = {
+                  ArrowLeft: -1,
+                  ArrowRight: 1,
+                  ArrowUp: -7,
+                  ArrowDown: 7,
+                };
+                const delta = offsets[event.key];
+                if (!delta && event.key !== "Home" && event.key !== "End")
+                  return;
+                event.preventDefault();
+                const target =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? days - 1
+                      : Math.max(0, Math.min(days - 1, index + delta));
+                const buttons =
+                  event.currentTarget.parentElement?.querySelectorAll("button");
+                buttons?.item(target)?.focus();
+              }}
               key={date}
               className={selected === date ? "sp-day-active" : ""}
               onClick={() => setSelected(date)}

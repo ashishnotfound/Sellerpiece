@@ -31,6 +31,7 @@ import {
 } from "./frontend";
 
 type Column<T> = {
+  financial?: boolean;
   label: string;
   render: (row: T) => ReactNode;
   sortValue?: (row: T) => unknown;
@@ -60,6 +61,7 @@ function amount<T extends { currency: Currency }>(
   label: string,
 ): Column<T> {
   return {
+    financial: true,
     label,
     sortValue: (row) => row[key],
     render: (row) => {
@@ -114,11 +116,13 @@ const profitability: TableConfig<ProductProfitRow> = {
     field("units", "Units"),
     {
       label: "Net sales",
+      financial: true,
       sortValue: (row) => row.netSales,
       render: ({ netSales, product }) => money(netSales, product.currency),
     },
     {
       label: "Net profit",
+      financial: true,
       sortValue: (row) => row.netProfit,
       render: ({ netProfit, product }) => money(netProfit, product.currency),
     },
@@ -489,11 +493,31 @@ function RecordTable<T>({
         )}
         {read.state === "ready" &&
           (!rows.length ? (
-            <p className="sp-empty">
-              {query
-                ? "No matches on this page. Clear the search or browse another page."
-                : "No records match these filters."}
-            </p>
+            <div className="sp-empty sp-results-empty">
+              <p role="status">
+                {query
+                  ? "No matches on this page. Clear the search or browse another page."
+                  : collectionQuery
+                    ? `No records match “${collectionQuery}” in this collection.`
+                    : "No records match these filters."}
+              </p>
+              {(query || collectionQuery) && (
+                <button
+                  type="button"
+                  className="sp-period-select"
+                  onClick={() => {
+                    if (query) setQuery("");
+                    else {
+                      setCollectionQuery("");
+                      setCollectionDraft("");
+                      setParams({ filter, cursors: [] });
+                    }
+                  }}
+                >
+                  {query ? "Clear page search" : "Clear collection search"}
+                </button>
+              )}
+            </div>
           ) : (
             <div
               className="sp-table-scroll"
@@ -504,8 +528,9 @@ function RecordTable<T>({
               <table className="sp-record-table">
                 <thead>
                   <tr>
-                    {displayedColumns.map(({ label }) => (
+                    {displayedColumns.map(({ label, financial }) => (
                       <th
+                        data-financial={financial}
                         key={label}
                         scope="col"
                         aria-sort={
@@ -543,8 +568,10 @@ function RecordTable<T>({
                 <tbody>
                   {rows.map((row) => (
                     <tr key={config.id(row)}>
-                      {displayedColumns.map(({ label, render }) => (
-                        <td key={label}>{render(row)}</td>
+                      {displayedColumns.map(({ label, render, financial }) => (
+                        <td key={label} data-financial={financial}>
+                          {render(row)}
+                        </td>
                       ))}
                       {detailTitle && (
                         <td>

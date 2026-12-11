@@ -1120,3 +1120,12 @@
 }
 .sp-money-detail b { display: block; font-variant-numeric: tabular-nums; }
 .sp-dashboard-shell[data-look="hybrid"] .sp-donut { filter: none; }
+@supports (position-area: block-end) {
+  .sp-money-detail {
+    inset: auto;
+    margin: 5px;
+    position-area: block-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    max-inline-size: calc(100vw - 16px);
+  }
+}

@@ -118,8 +118,8 @@ function Root() {
     if (path === "/connect-amazon")
       return (
         <div className="sp-auth">
-          <SiteFrame>
-            <section className="site-copy">
+          <SiteFrame signedIn>
+            <section className="site-copy sp-connect-page">
               <OwnerAmazonConnection />
               <a className="site-button" href="/app">
                 Skip for now — open dashboard

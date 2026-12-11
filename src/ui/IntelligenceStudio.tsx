@@ -182,7 +182,7 @@ function Trend({
         role="img"
         aria-label="Selected metric trend"
         onPointerMove={(event) => {
-          if (event.pointerType === "mouse") inspect(pointIndex(event));
+          if (event.pointerType !== "touch") inspect(pointIndex(event));
         }}
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -197,7 +197,7 @@ function Trend({
           setDragStart(null);
           if (first !== null && Math.abs(first - last) > 1)
             onWindow(Math.min(first, last), Math.max(first, last));
-          else if (event.pointerType === "touch") inspect(last);
+          else inspect(last);
         }}
         onLostPointerCapture={() => {
           drag.current = null;
@@ -564,7 +564,11 @@ export default function IntelligenceStudio({
             {fullscreen ? "Exit full screen" : "Full screen"}
           </button>
         </header>
-        <div className="sp-studio-options">
+        <div
+          className="sp-studio-options sp-chart-toolbar"
+          role="group"
+          aria-label="Chart tools"
+        >
           <Choice
             label="Metric"
             value={config.metric}
