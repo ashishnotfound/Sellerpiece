@@ -1623,3 +1623,48 @@ test("a failed connection check leaves a signed-in recovery action", async ({
   await expect(retry).toBeVisible();
   expect(reads).toBe(2);
 });
+test("the first visible chart menu frame is anchored to its trigger", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/app#Sales%20Intelligence");
+  const trigger = page.getByRole("button", {
+    name: "Chart: Textured bars",
+    exact: true,
+  });
+  await trigger.scrollIntoViewIfNeeded();
+  const observed = trigger.evaluate(
+    (button) =>
+      new Promise<boolean>((resolve) => {
+        const menu = document.getElementById(
+          button.getAttribute("aria-controls")!,
+        )!;
+        function sample() {
+          if (
+            !menu.matches(":popover-open") ||
+            getComputedStyle(menu).visibility === "hidden"
+          ) {
+            requestAnimationFrame(sample);
+            return;
+          }
+          const panel = menu.getBoundingClientRect();
+          const anchor = button.getBoundingClientRect();
+          resolve(
+            Math.min(
+              Math.abs(panel.top - anchor.bottom),
+              Math.abs(panel.bottom - anchor.top),
+            ) <= 5 &&
+              panel.left >= 8 &&
+              panel.right <= innerWidth - 8,
+          );
+        }
+        requestAnimationFrame(sample);
+      }),
+  );
+  await trigger.click();
+  expect(await observed).toBe(true);
+  await expect(
+    page.getByRole("button", { name: "Textured bars", exact: true }),
+  ).toBeFocused();
+});

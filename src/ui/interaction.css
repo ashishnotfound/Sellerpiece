@@ -493,6 +493,9 @@
 .sp-choice-options:popover-open {
   display: grid;
 }
+.sp-choice-options:popover-open:not([data-positioned]) {
+  visibility: hidden;
+}
 .sp-choice-options button {
   background: transparent;
   border: 0;

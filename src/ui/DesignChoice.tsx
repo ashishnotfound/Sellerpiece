@@ -39,6 +39,11 @@ export function DesignChoice<T extends string>({
       panel.style.bottom = openAbove
         ? `${window.innerHeight - anchor.top + 4}px`
         : "auto";
+      panel.dataset.positioned = "true";
+    }
+
+    function beforeToggle() {
+      if (panel) delete panel.dataset.positioned;
     }
 
     function toggle() {
@@ -53,10 +58,12 @@ export function DesignChoice<T extends string>({
       )?.focus();
     }
 
+    panel.addEventListener("beforetoggle", beforeToggle);
     panel.addEventListener("toggle", toggle);
     window.addEventListener("resize", position);
     window.addEventListener("scroll", position, true);
     return () => {
+      panel.removeEventListener("beforetoggle", beforeToggle);
       panel.removeEventListener("toggle", toggle);
       window.removeEventListener("resize", position);
       window.removeEventListener("scroll", position, true);
