@@ -143,9 +143,9 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
           </div>
           {selectedDay && (
             <p className="sp-advertising-inspection" aria-live="polite">
-              {formatDate(selectedDay[0])} � Spend{" "}
+              {formatDate(selectedDay[0])} · Spend{" "}
               <strong>{money(selectedDay[1].spend, filter.currency)}</strong>
-              {" � "}Attributed sales{" "}
+              {" · "}Attributed sales{" "}
               <strong>{money(selectedDay[1].sales, filter.currency)}</strong>
             </p>
           )}
@@ -164,7 +164,7 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
                 selection={{
                   start: selectedDay[0],
                   end: selectedDay[0],
-                  value: `Spend ${money(selectedDay[1].spend, filter.currency)} � attributed sales ${money(selectedDay[1].sales, filter.currency)}`,
+                  value: `Spend ${money(selectedDay[1].spend, filter.currency)} · attributed sales ${money(selectedDay[1].sales, filter.currency)}`,
                 }}
                 coverage="Recorded campaign attribution only"
               />

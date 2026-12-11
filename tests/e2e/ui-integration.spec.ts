@@ -53,7 +53,7 @@ function totals(sales: number, missing = false): FinancialMetrics {
     missingCostLines: missing ? 1 : 0,
   };
 }
-function finance(url: URL, missing: boolean): FrontendFinance {
+function finance(url: URL, missing: boolean, visual = false): FrontendFinance {
   const start = url.searchParams.get("start")!;
   const end = url.searchParams.get("end")!;
   const currency = url.searchParams.get("currency") === "USD" ? "USD" : "INR";
@@ -66,11 +66,52 @@ function finance(url: URL, missing: boolean): FrontendFinance {
   ) {
     index += 1;
     const sales = (index % 3 === 0 ? 20400 : 47100) + ((index * 1523) % 28000);
+    const values = totals(sales, missing);
+    if (visual) {
+      values.amazonFees = Math.round(sales * (0.13 + (index % 5) * 0.008));
+      values.expenses = index % 5 ? 0 : 14500;
+      values.payout =
+        values.netSales - values.amazonFees + values.reimbursement;
+      if (values.netProfit !== null)
+        values.netProfit =
+          values.payout -
+          values.expenses -
+          values.advertising -
+          values.shipping -
+          values.taxes -
+          values.cogs;
+    }
     daily.push({
       date: new Date(date).toISOString().slice(0, 10),
       units: (index % 7) + 1,
-      ...totals(sales, missing),
+      ...values,
     });
+  }
+  const combined = totals(
+    daily.reduce((sum, row) => sum + row.sales, 0),
+    missing,
+  );
+  if (visual) {
+    for (const key of [
+      "netSales",
+      "discounts",
+      "refunds",
+      "amazonFees",
+      "reimbursement",
+      "expenses",
+      "advertising",
+      "shipping",
+      "taxes",
+      "cogs",
+      "payout",
+      "missingCostLines",
+    ] as const)
+      combined[key] = daily.reduce((sum, day) => sum + day[key], 0);
+    if (!missing)
+      combined.netProfit = daily.reduce(
+        (sum, day) => sum + (day.netProfit ?? 0),
+        0,
+      );
   }
   return {
     start,
@@ -80,12 +121,9 @@ function finance(url: URL, missing: boolean): FrontendFinance {
     orderCount: daily.length,
     units: daily.reduce((sum, row) => sum + row.units, 0),
     sourceCoverage: "not_verified",
-    totals: totals(
-      daily.reduce((sum, row) => sum + row.sales, 0),
-      missing,
-    ),
+    totals: combined,
     daily,
-    expenseBreakdown: [{ category: "Packaging", amount: 14500 }],
+    expenseBreakdown: [{ category: "Packaging", amount: combined.expenses }],
   };
 }
 
@@ -159,7 +197,7 @@ async function setup(
           },
         });
       }
-      return reply(finance(url, Boolean(options.missing)));
+      return reply(finance(url, Boolean(options.missing), options.visual));
     }
     if (path === "/finance/product-leaders") return reply(centerProducts);
     if (path === "/inventory/health") return reply(centerInventory);
@@ -220,7 +258,13 @@ async function setup(
       );
     }
     if (options.visual) {
-      const products = visualWorkspace.products;
+      const matchingScope = (row: { currency: string; marketplace: string }) =>
+        (!url.searchParams.has("currency") ||
+          row.currency === url.searchParams.get("currency")) &&
+        (!url.searchParams.has("marketplace") ||
+          row.marketplace === url.searchParams.get("marketplace"));
+      const date = url.searchParams.get("start") ?? asOf.slice(0, 10);
+      const products = visualWorkspace.products.filter(matchingScope);
       if (path === "/records/products" || path === "/records/inventory")
         return reply(products, null);
       if (path === "/finance/products")
@@ -255,7 +299,12 @@ async function setup(
           ],
         });
       if (path === "/records/expenses")
-        return reply(visualWorkspace.expenses, null);
+        return reply(
+          visualWorkspace.expenses
+            .filter(matchingScope)
+            .map((entry) => ({ ...entry, date })),
+          null,
+        );
       if (path.startsWith("/records/")) {
         const kind = {
           fees: "fees",
@@ -264,8 +313,9 @@ async function setup(
         }[path.split("/").at(-1) ?? ""];
         return reply(
           visualWorkspace.events
-            .filter((entry) => entry.kind === kind)
-            .slice(0, 12),
+            .filter((entry) => entry.kind === kind && matchingScope(entry))
+            .slice(0, 12)
+            .map((entry) => ({ ...entry, date })),
           null,
         );
       }
@@ -388,7 +438,7 @@ test("cursor navigation resets on filter changes and workspace switching uses au
   ).toBeDisabled();
   await page.getByRole("button", { name: "Account and workspaces" }).click();
   await page.getByRole("button", { name: /Switch workspace:/ }).click();
-  await page.getByRole("button", { name: "US test store � viewer" }).click();
+  await page.getByRole("button", { name: "US test store · viewer" }).click();
   await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
   expect(capture.calls.at(-1)?.tenant).toBe("synthetic-us");
   const [, sortedRequest] = await Promise.all([
@@ -630,7 +680,7 @@ test("command navigation and appearance preview stay scoped to the workspace", a
   ).toBeVisible();
   await page.getByRole("button", { name: "Account and workspaces" }).click();
   await page.getByRole("button", { name: /Switch workspace:/ }).click();
-  await page.getByRole("button", { name: "US test store � viewer" }).click();
+  await page.getByRole("button", { name: "US test store · viewer" }).click();
   await expect(shell).toHaveAttribute("data-theme", "light");
   await expect(
     page.getByRole("button", { name: "Expand navigation" }),
@@ -1239,10 +1289,11 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
           height: width === 390 ? 844 : 900,
         });
         await page.goto("/app#Overview");
+        await page.reload();
         const load = page.getByRole("button", {
           name: "Load business command center",
         });
-        await load.focus();
+        await load.focus({ timeout: 5000 });
         await page.keyboard.press("Enter");
         const center = page.getByRole("region", {
           name: "Business command center",

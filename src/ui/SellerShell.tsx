@@ -704,7 +704,7 @@ function WorkspaceShell({
                   value={tenantId}
                   options={account.workspaces.map((workspace) => ({
                     value: workspace.tenant_id,
-                    label: `${workspace.tenants?.name ?? workspace.tenant_id} � ${workspace.role}`,
+                    label: `${workspace.tenants?.name ?? workspace.tenant_id} · ${workspace.role}`,
                   }))}
                   onChange={(workspaceId) => {
                     if (workspaceId === tenantId) return;

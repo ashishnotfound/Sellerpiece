@@ -73,7 +73,8 @@ export function ActivityHeatmap({
         </div>
       )}
       <p className="sp-heatmap-key">
-        Darker cells show larger values. Patterned cells mark unavailable data.
+        Stronger color shows a larger magnitude. Patterned cells mark
+        unavailable data.
       </p>
     </section>
   );

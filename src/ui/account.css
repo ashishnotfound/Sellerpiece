@@ -67,3 +67,14 @@
   padding: 8px 12px;
   border: 1px solid var(--sp-light-border);
 }
+
+.sp-auth .public-site .auth-card {
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--sp-light-border);
+}
+.sp-auth .auth-card form > label {
+  margin: 0;
+}
+.sp-auth .auth-card .auth-links {
+  margin-top: 14px;
+}
