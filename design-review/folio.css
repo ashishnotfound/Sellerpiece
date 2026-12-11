@@ -1,0 +1,14 @@
+.sp-dashboard-shell {background:#fffdf8!important;--sp-base:#fffdf8;--sp-raised:#f5f1e8}
+.review-mast,.sp-revenue-total>span:first-child,.sp-studio-panel h2,.auth-card h1,.amazon-wizard h2{font-family:Georgia,serif!important;font-weight:400!important}
+.sp-panel {background:#fffdf9!important;border-radius:3px!important;border:0!important;border-top:2px solid #313e49!important}
+.sp-revenue-panel{background:#eff4fa!important}
+.sp-bar{background:repeating-linear-gradient(90deg,#315982 0 2px,#77a4ca 2px 4px)!important;border-radius:1px!important}
+.sp-top-grid,.sp-bottom-grid{gap:20px!important}
+.sp-review-catalog{display:grid;gap:0;background:#fffdf8}
+.sp-review-catalog article{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid #c7c4b9;padding:8px 4px}
+.sp-review-catalog h3{font:20px Georgia,serif}
+.sp-chart-toolbar{border-top:1px solid #343d48!important;border-radius:0!important}
+.auth-layout,.sp-connect-page {background:#faf7ef!important}
+.auth-card,.amazon-wizard{border-radius:2px!important;box-shadow:none!important}
+@media(min-width:900px){.sp-dashboard-content{display:grid!important;grid-template-columns:2fr 1fr;gap:18px}.sp-top-grid,.sp-bottom-grid{display:contents!important}.sp-revenue-panel{grid-column:1;grid-row:1}.sp-spending-panel{grid-column:2;grid-row:1}.sp-calendar-panel{grid-column:2;grid-row:2 / span 2}.sp-summary-panel{grid-column:1}.sp-studio-panel{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px 20px}.sp-studio-panel>*{grid-column:2}.sp-studio-panel>header{grid-column:1/-1}.sp-studio-panel>.sp-chart-toolbar{grid-column:1;grid-row:2 / span 6;align-self:start;display:flex;flex-direction:column;align-items:stretch}.sp-connect-page{max-width:740px!important;border-left:6px solid #254f78}.auth-layout aside{order:2}}
+@media(max-width:700px){.sp-review-catalog article{display:block}.sp-top-grid,.sp-bottom-grid{display:contents!important}.sp-spending-panel{order:2}.sp-calendar-panel{order:3}.sp-summary-panel{order:4}.sp-invoices-panel{order:5}}

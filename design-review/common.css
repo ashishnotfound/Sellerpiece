@@ -1,0 +1,20 @@
+/* Scoped to an isolated browser page by the review renderer. */
+.sp-dashboard-shell { background:#f8fafc!important;--sp-panel:#fff;--sp-raised:#f1f5fa;--sp-base:#f8fafc;--sp-ink:#192331 }
+.sp-dashboard-content,.sp-top-grid,.sp-bottom-grid { height:auto!important; min-height:0!important }
+.sp-panel {background:white!important; box-shadow:none!important; border:1px solid #dee4ea!important}
+.sp-main-content {padding-bottom:28px}
+.sp-panel-heading h2,.sp-analysis-heading h2 {font-size:18px!important;letter-spacing:-.035em}
+.sp-revenue-total {height:auto!important}
+.sp-revenue-total>span:first-child {font-size:clamp(30px,3.5vw,58px)!important;font-weight:480!important}
+.sp-chart-area {min-height:190px!important}
+.sp-bar {background:repeating-linear-gradient(135deg,transparent 0 5px,#fff7 5px 6px),linear-gradient(0deg,#d7eaff,#4585f4 65%,#1852bc)!important;box-shadow:none!important}
+.sp-embedded-app,.sp-module-panel {line-height:1.45}
+.auth-layout,.sp-connect-page {max-width:1100px!important;margin:auto!important}
+.auth-card,.sp-connect-page .amazon-wizard {padding:clamp(22px,4vw,54px)!important}
+.sp-record-table td {padding-block:15px!important}
+.review-mast {font-size:clamp(31px,3vw,48px);font-weight:480;letter-spacing:-.055em;margin:0;padding:20px 24px 16px;color:#162539}
+.sp-review-catalog {padding:12px 20px}
+.sp-review-catalog article {min-width:0}
+.sp-review-catalog h3 {margin:6px 0 10px;line-height:1.2;font-weight:540;font-size:16px}
+.sp-review-catalog small {color:#526679}
+@media(max-width:700px){.sp-dashboard-content{display:flex!important;flex-direction:column}.sp-chart-area{min-height:140px!important}.review-mast{padding:12px 15px;font-size:31px}.sp-panel{max-width:100%}.auth-layout aside{display:none!important}}

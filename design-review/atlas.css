@@ -1,0 +1,11 @@
+.sp-dashboard-shell {background:#f3f7fb!important}
+.sp-panel{border-radius:19px!important}
+.sp-sidebar {background:#102845!important;color:#fff!important}
+.sp-sidebar :is(button,a){color:#d6e6fb!important}
+.sp-sidebar .sp-nav-active{background:#325684!important}
+.sp-studio-panel {padding:24px!important}
+.sp-chart-toolbar {background:#edf4fc;padding:10px;border:0!important;border-radius:12px}
+.sp-review-catalog {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+.sp-review-catalog article {background:#fff;border:1px solid #dce4ef;border-radius:14px;padding:18px}
+.sp-review-catalog article:before {content:'';display:block;width:27px;height:28px;background:repeating-linear-gradient(90deg,#214673 0 2px,transparent 2px 4px);margin-bottom:19px}
+@media(min-width:701px){.sp-top-grid{grid-template-columns:2fr 1fr!important}.sp-bottom-grid{grid-template-columns:1fr 1.3fr 1.2fr!important}.sp-connect-page{display:grid;grid-template-columns:1fr 2fr;align-items:start;gap:20px}.sp-connect-page:before{content:"Amazon connection";padding:32px 24px;font-size:48px;line-height:1.05;color:#183759;letter-spacing:-.06em}.sp-connect-page>a{grid-column:2}.auth-layout aside{background:#17375b!important;color:white!important;padding:40px;border-radius:18px}}
