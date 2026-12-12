@@ -48,6 +48,7 @@
     "@axe-core/playwright": "4.13.0",
     "@electric-sql/pglite": "0.5.9",
     "@eslint/js": "10.0.1",
+    "@playwright/cli": "0.1.26",
     "@playwright/test": "1.64.0",
     "@types/express": "5.0.6",
     "@types/node": "26.6.5",

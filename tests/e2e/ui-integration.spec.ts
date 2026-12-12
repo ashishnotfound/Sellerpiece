@@ -1222,11 +1222,17 @@ test("fee and expense summaries come from reconciled finance with independent re
 });
 
 if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
-  test("capture the authenticated Hybrid route matrix with synthetic data", async ({
+  test.use({
+    locale: "en-IN",
+    timezoneId: "Asia/Kolkata",
+    deviceScaleFactor: 1,
+    reducedMotion: "reduce",
+  });
+  test("capture the authenticated SellerPiece route matrix with synthetic data", async ({
     page,
   }) => {
     test.setTimeout(600_000);
-    const output = "artifacts/unified-hybrid";
+    const output = test.info().outputPath("visual-matrix");
     await mkdir(output, { recursive: true });
     const capture = await setup(page, { visual: true });
     let legacyReads = 0;
@@ -1311,6 +1317,14 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
       "Create Listing",
       "Settings",
     ];
+    const screenshot = async (file: string) => {
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await page.screenshot({
+        path: `${output}/${file}`,
+        quality: 82,
+        animations: "disabled",
+      });
+    };
     const results = [];
     for (const theme of ["Light", "Obsidian"]) {
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -1359,11 +1373,7 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
             legacyReads: legacyReads - legacy,
             alerts: await main.getByRole("alert").allTextContents(),
           });
-          await page.screenshot({
-            path: `${output}/${file}`,
-            quality: 82,
-            animations: "disabled",
-          });
+          await screenshot(`${file}`);
         }
       }
       await page.setViewportSize({ width: 390, height: 844 });
@@ -1373,11 +1383,7 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
       await expect(
         page.getByRole("group", { name: "Marketplace", exact: true }),
       ).toBeVisible();
-      await page.screenshot({
-        path: `${output}/${theme.toLowerCase()}-390-open-marketplace.jpg`,
-        quality: 82,
-        animations: "disabled",
-      });
+      await screenshot(`${theme.toLowerCase()}-390-open-marketplace.jpg`);
       await market.press("Escape");
     }
     for (const theme of ["Light", "Obsidian"]) {
@@ -1402,16 +1408,20 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
         await expect(center).toBeVisible();
         await expect(center.getByText(/^Loading .+…$/).first()).toBeHidden();
         await center.scrollIntoViewIfNeeded();
-        await page.screenshot({
-          path: `${output}/${theme.toLowerCase()}-${width}-command-center.jpg`,
-          quality: 82,
-          animations: "disabled",
-        });
+        await screenshot(`${theme.toLowerCase()}-${width}-command-center.jpg`);
       }
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     const presets = [];
-    for (const theme of ["Graphite", "Midnight", "Forest", "System"]) {
+    const presetCases = [
+      { theme: "Graphite", scheme: "dark" },
+      { theme: "Midnight", scheme: "dark" },
+      { theme: "Forest", scheme: "dark" },
+      { theme: "System", scheme: "light" },
+      { theme: "System", scheme: "dark" },
+    ] as const;
+    for (const { theme, scheme } of presetCases) {
+      await page.emulateMedia({ colorScheme: scheme });
       await page.goto("/app#Appearance");
       await page.getByRole("radio", { name: theme, exact: true }).check();
       await page.getByRole("button", { name: "Apply appearance" }).click();
@@ -1427,20 +1437,38 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
         .analyze();
       presets.push({
         theme,
+        scheme,
         violations: scan.violations.map(({ id, nodes }) => ({
           id,
           targets: nodes.map(({ target }) => target),
         })),
       });
-      await page.screenshot({
-        path: `${output}/${theme.toLowerCase()}-1440-studio-menu.jpg`,
-        quality: 82,
-      });
+      await screenshot(`${theme.toLowerCase()}-${scheme}-1440-studio-menu.jpg`);
     }
     await writeFile(
       `${output}/presets.json`,
       JSON.stringify(presets, null, 2) + "\n",
     );
+    await page.emulateMedia({ colorScheme: "light" });
+    for (const look of ["Original", "Hybrid", "Folio × Atlas"]) {
+      await page.goto("/app#Appearance");
+      await page.getByRole("radio", { name: look, exact: true }).check();
+      await page.getByRole("radio", { name: "Light", exact: true }).check();
+      await page.getByRole("button", { name: "Apply appearance" }).click();
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 844 : 900,
+        });
+        await page.goto("/app#Overview");
+        await expect(
+          page.getByText("Recorded spend", { exact: true }),
+        ).toBeVisible();
+        await screenshot(
+          `look-${look === "Folio × Atlas" ? "folio-atlas" : look.toLowerCase()}-${width}.jpg`,
+        );
+      }
+    }
     const entryPoints = [
       "/login",
       "/signup",
@@ -1473,11 +1501,7 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
             .first(),
         ).toBeHidden();
         const file = `entry-${width}-${path.slice(1)}.jpg`;
-        await page.screenshot({
-          path: `${output}/${file}`,
-          quality: 82,
-          animations: "disabled",
-        });
+        await screenshot(`${file}`);
         entryReviews.push({
           file,
           route: path,

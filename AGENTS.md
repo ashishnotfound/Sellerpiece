@@ -63,3 +63,17 @@ Report reproducible measurements, separating calculation, embedded DB, cloud SQL
 ## Durable context
 
 Keep [the handoff](docs/DEVELOPMENT_HANDOFF.md), [test results](TEST_RESULTS.md) and relevant phase reports current after implementation. Evidence lives in `reports/`; synthetic qualification/benchmark sources in `tests/`, `scripts/`, `benchmarks/`; migrations/rollback in `supabase/`. Ignored scratch/backups are not portable evidence. Do not rewrite prior evidence/manifests just to make old results look current. Commit verified work with accurate implemented-versus-unfinished status.
+
+## Project workflow and instruction precedence
+
+Use the following precedence for SellerPiece work:
+1. System, host and security requirements.
+2. Explicit owner authorization and task scope.
+3. SellerPiece business, financial and security invariants.
+4. This engineering guide and applicable nested engineering rules.
+5. [DESIGN.md](DESIGN.md) for visual and interaction requirements.
+6. Approved task-specific specifications.
+7. Relevant reviewed third-party skills.
+8. General external design inspiration.
+
+Document a material conflict and follow the higher-authority requirement. Installed tooling grants no additional authorization. Select skills using [routing and definition of done](docs/AGENT_SKILL_ROUTING.md). Use the [visual verification standard](docs/VISUAL_VERIFICATION_STANDARD.md) for UI work and [setup](docs/AGENT_SKILLS_SETUP.md) for tool changes. Verify reported outcomes and distinguish historical evidence from current acceptance.

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "hash": "SHA-256 of bytes with CRLF replaced by LF",
+  "skills": {
+    "playwright-cli": {
+      "source": "https://github.com/microsoft/playwright-cli",
+      "reviewedCommit": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0",
+      "version": "0.1.26",
+      "license": "Apache-2.0",
+      "installation": "local npm CLI install --skills=agents, with upstream LICENSE",
+      "path": ".agents/skills/playwright-cli",
+      "files": {
+        "LICENSE": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b",
+        "references/element-attributes.md": "bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2",
+        "references/playwright-tests.md": "c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c",
+        "references/pr-attachments.md": "24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a",
+        "references/request-mocking.md": "659d700e0bdf3aab40ae6cdfc2fc79448e442d60314594b68ebc2e80deb3a16c",
+        "references/running-code.md": "eac97e0b77e723f8b1d7b64f276f92efa72f74453f45a805352d27ea1853a495",
+        "references/session-management.md": "227cb426f0f8aa4421917140dcb7631a621b15181584a38cf5b11ababf895b9e",
+        "references/storage-state.md": "71e90f774b5a7d61367f2336940f30be7c5693d43197b63d1154634b99ae5045",
+        "references/test-generation.md": "b9c5dda349a469b9abf9f10f3787135e6521f433f5743de399a164e14e76f7ce",
+        "references/tracing.md": "4e397e16e6bd92d8696cb815c4ee6dc4ce0be1da9e760e261a9c30b44c7857c7",
+        "references/video-recording.md": "3d20658567df37fdb35139a8a855e3d5595247aa5888daadd8635a1f56fcf5cd",
+        "SKILL.md": "5496dc89594cae778ee7b06d96a7ad494419e1d6a7cbead885737da4840f683b"
+      }
+    },
+    "sellerpiece-design-taste": {
+      "source": "https://github.com/Leonxlnx/taste-skill",
+      "reviewedCommit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "version": "1.0.0 (upstream 2.5.1)",
+      "license": "MIT",
+      "installation": "instruction-only adaptation",
+      "path": ".agents/skills/sellerpiece-design-taste",
+      "files": {
+        "LICENSE": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",
+        "SKILL.md": "2d1cc36ab7e518f4a18f2d0c12f1e79505046860a50d2c5876ca62c72d7f696b"
+      }
+    },
+    "sellerpiece-development": {
+      "source": null,
+      "reviewedCommit": null,
+      "version": "1.0.0",
+      "license": "Project",
+      "installation": "project-authored",
+      "path": ".agents/skills/sellerpiece-development",
+      "files": {
+        "SKILL.md": "c7c58346d609c2146ba0d830837b58aa247a274cbf933221b09a68119f49ca1d"
+      }
+    },
+    "sellerpiece-ponytail": {
+      "source": "https://github.com/dietrichgebert/ponytail",
+      "reviewedCommit": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
+      "version": "1.0.0",
+      "license": "MIT",
+      "installation": "instruction-only adaptation",
+      "path": ".agents/skills/sellerpiece-ponytail",
+      "files": {
+        "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
+        "SKILL.md": "de277611f368276a20f2ca162bc3150cdc799d4651a35515b8de188efe58fdfc"
+      }
+    },
+    "unslop-audit": {
+      "source": "https://github.com/heydamir/unslop",
+      "reviewedCommit": "896748a3220f50b16070b065941d9abba9e9b4f3",
+      "version": "1.0.0",
+      "license": "CC-BY-4.0",
+      "installation": "instruction-only adaptation",
+      "path": ".agents/skills/unslop-audit",
+      "files": {
+        "LICENSE": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+        "SKILL.md": "c56f89896b39f0eec0a1a40a106d9b083ab6a198e2c950b2d28cef5ebf82db56"
+      }
+    },
+    "web-design-guidelines": {
+      "source": "https://github.com/vercel-labs/agent-skills",
+      "reviewedCommit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "version": "1.1.0",
+      "license": "MIT",
+      "installation": "pinned skill and reference with notice",
+      "path": ".agents/skills/web-design-guidelines",
+      "files": {
+        "LICENSE": "6cd1609c9c12233507cdd2ce0d32e9a721e3c27494951be06b90090deeeb7af2",
+        "references/command.md": "d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234",
+        "SKILL.md": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070"
+      },
+      "referenceCommit": "434b7f91364665f2f733b310ec54809bf8f37937"
+    }
+  }
+}

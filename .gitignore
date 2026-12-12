@@ -16,3 +16,5 @@ artifacts/
 backups/
 .vercel/
 .envrc
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
