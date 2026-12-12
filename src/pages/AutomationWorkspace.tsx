@@ -1100,51 +1100,53 @@ export function AutomationWorkspace({
       </div>
       {page !== "Repricer" &&
         (embedded ? (
-          <section
-            className="sp-ppc-performance"
-            aria-label="PPC performance summary"
-          >
-            <div className="sp-paid-headline">
-              <div>
-                <h2>Recorded campaign performance</h2>
-                <p>
-                  {recordedPerformance
-                    ? "Attributed campaign activity in the selected period."
-                    : "No reporting days for these campaigns in the selected period."}
-                </p>
+          tab === "Overview" && (
+            <section
+              className="sp-ppc-performance"
+              aria-label="PPC performance summary"
+            >
+              <div className="sp-paid-headline">
+                <div>
+                  <h2>Recorded campaign performance</h2>
+                  <p>
+                    {recordedPerformance
+                      ? "Attributed campaign activity in the selected period."
+                      : "No reporting days for these campaigns in the selected period."}
+                  </p>
+                </div>
+                <a className="button" href="#Advertising">
+                  Investigate attribution
+                </a>
               </div>
-              <a className="button" href="#Advertising">
-                Investigate attribution
-              </a>
-            </div>
-            <div className="metric-cards sp-paid-metrics">
-              {[
-                [
-                  "Ad spend",
-                  recordedPerformance ? money(spend, filter.currency) : "—",
-                ],
-                [
-                  "Attributed sales",
-                  recordedPerformance ? money(sales, filter.currency) : "—",
-                ],
-                ["ROAS", formatRoas(spend ? sales / spend : null)],
-                ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
-                [
-                  "TACOS",
-                  percent(
-                    recordedPerformance && totalSales
-                      ? (spend / totalSales) * 100
-                      : null,
-                  ),
-                ],
-              ].map(([label, value]) => (
-                <section key={label}>
-                  <span>{label}</span>
-                  <strong>{value}</strong>
-                </section>
-              ))}
-            </div>
-          </section>
+              <div className="metric-cards sp-paid-metrics">
+                {[
+                  [
+                    "Ad spend",
+                    recordedPerformance ? money(spend, filter.currency) : "—",
+                  ],
+                  [
+                    "Attributed sales",
+                    recordedPerformance ? money(sales, filter.currency) : "—",
+                  ],
+                  ["ROAS", formatRoas(spend ? sales / spend : null)],
+                  ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
+                  [
+                    "TACOS",
+                    percent(
+                      recordedPerformance && totalSales
+                        ? (spend / totalSales) * 100
+                        : null,
+                    ),
+                  ],
+                ].map(([label, value]) => (
+                  <section key={label}>
+                    <span>{label}</span>
+                    <strong>{value}</strong>
+                  </section>
+                ))}
+              </div>
+            </section>
+          )
         ) : (
           <div className="metric-cards">
             {[

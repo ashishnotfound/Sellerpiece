@@ -438,3 +438,33 @@
   color: var(--sp-ink, #263347);
   background: var(--sp-raised, #edf2f9);
 }
+
+.sp-image-intake {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 7px 13px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+.sp-image-intake > span {
+  color: var(--sp-action-ink, #264f8e);
+  font-weight: 650;
+}
+.sp-image-intake:focus-within,
+.sp-image-intake:hover {
+  border-color: var(--sp-action-color, #447bc8);
+}
+.sp-image-intake:has(input:disabled) {
+  cursor: default;
+}
+.sp-image-intake input[type="file"] {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  padding: 0;
+  margin: 0;
+}

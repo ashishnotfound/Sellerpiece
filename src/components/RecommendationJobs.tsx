@@ -326,31 +326,9 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
       className="sp-job-workspace"
       aria-label="Background recommendation jobs"
     >
-      <div className="sp-job-queue-controls">
-        <h3>Background recommendations</h3>
-        <p>
-          Select products in Products, then queue their recommendations here.
-          Each batch commits independently; cancellation preserves completed
-          batches. Recommendations still require manual approval. Amazon price
-          updates remain disabled.
-        </p>
-        <p>{selected.length} selected listings</p>
-        <label>
-          <input
-            type="checkbox"
-            checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-          />{" "}
-          I understand completed batches remain saved if this job stops.
-        </label>
+      <div className="sp-job-toolbar">
+        <h3>Job activity</h3>
         <div className="actions">
-          <button
-            className="button primary"
-            disabled={pending || !confirmed || selected.length === 0}
-            onClick={() => void submit()}
-          >
-            Queue recommendations
-          </button>
           <button
             className="button"
             disabled={pending}
@@ -358,12 +336,12 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
           >
             Refresh jobs
           </button>
+          <button className="button" onClick={() => void inspectOperations()}>
+            Inspect queue operations
+          </button>
         </div>
       </div>
       {error && <p role="alert">{error}</p>}
-      <button className="button" onClick={() => void inspectOperations()}>
-        Inspect queue operations
-      </button>
       {operations && (
         <section aria-label="Queue operations">
           <p>
@@ -394,94 +372,126 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
           </button>
         </section>
       )}
-      {!jobsLoaded && !error && (
-        <p role="status">Loading recommendation jobs…</p>
-      )}
-      {jobsLoaded && jobs.length === 0 && !error && (
-        <p>
-          No recent jobs. Processing requires an explicitly enabled development
-          worker.
-        </p>
-      )}
-      {(["Active jobs", "Job history"] as const).map((group) => {
-        const members = jobs.filter(
-          (job) =>
-            activeStates.includes(job.state) === (group === "Active jobs"),
-        );
-        if (!members.length) return null;
-        return (
-          <section key={group} className="sp-job-lane" aria-label={group}>
-            <h4>{group}</h4>
-            <ul>
-              {members.map((j) => (
-                <li key={j.id} className="sp-job-record">
-                  <div className="sp-job-state">
-                    <strong data-job-state={j.state}>
-                      {j.state.replaceAll("_", " ")}
-                    </strong>
-                    <span>
-                      {j.processed}/{j.total} listings processed
-                    </span>
-                  </div>
-                  {j.total > 0 && (
-                    <progress
-                      aria-label="Listings processed"
-                      value={j.processed}
-                      max={j.total}
-                    />
-                  )}
-                  <p>
-                    {j.recommended} recommended · {j.held} held
-                  </p>
-                  {j.failure && (
-                    <p>
-                      {jobFailure[j.failure] ?? j.failure.replaceAll("_", " ")}
-                    </p>
-                  )}
-                  <div className="actions">
-                    {j.checkpointCount > 0 && (
-                      <button
-                        className="button"
-                        onClick={() => void inspect(j.id)}
-                      >
-                        View saved results
-                      </button>
-                    )}
-                    {activeStates.includes(j.state) && (
-                      <button
-                        className="button"
-                        disabled={pending}
-                        onClick={() => void cancel(j.id)}
-                      >
-                        Cancel job
-                      </button>
-                    )}
-                    {j.state === "failed" && (
-                      <button
-                        className="button"
-                        disabled={pending || !confirmed}
-                        onClick={() => void retry(j.id)}
-                      >
-                        Revalidate unfinished work
-                      </button>
-                    )}
-                  </div>
-                  {j.state === "completed" && (
-                    <p>
-                      Processing complete. Reload the workspace to inspect
-                      current recommendations and approval checks. Held listings
-                      require corrected inputs.
-                    </p>
-                  )}
-                  {(j.state === "cancelled" || j.state === "failed") && (
-                    <p>{j.processed} committed listings remain saved.</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <div className="sp-job-grid">
+        <div className="sp-job-activity">
+          {!jobsLoaded && !error && (
+            <p role="status">Loading recommendation jobs…</p>
+          )}
+          {jobsLoaded && jobs.length === 0 && !error && (
+            <p>
+              No recent jobs. Processing requires an explicitly enabled
+              development worker.
+            </p>
+          )}
+          {(["Active jobs", "Job history"] as const).map((group) => {
+            const members = jobs.filter(
+              (job) =>
+                activeStates.includes(job.state) === (group === "Active jobs"),
+            );
+            if (!members.length) return null;
+            return (
+              <section key={group} className="sp-job-lane" aria-label={group}>
+                <h4>{group}</h4>
+                <ul>
+                  {members.map((j) => (
+                    <li key={j.id} className="sp-job-record">
+                      <div className="sp-job-state">
+                        <strong data-job-state={j.state}>
+                          {j.state.replaceAll("_", " ")}
+                        </strong>
+                        <span>
+                          {j.processed}/{j.total} listings processed
+                        </span>
+                      </div>
+                      {j.total > 0 && (
+                        <progress
+                          aria-label="Listings processed"
+                          value={j.processed}
+                          max={j.total}
+                        />
+                      )}
+                      <p>
+                        {j.recommended} recommended · {j.held} held
+                      </p>
+                      {j.failure && (
+                        <p>
+                          {jobFailure[j.failure] ??
+                            j.failure.replaceAll("_", " ")}
+                        </p>
+                      )}
+                      <div className="actions">
+                        {j.checkpointCount > 0 && (
+                          <button
+                            className="button"
+                            onClick={() => void inspect(j.id)}
+                          >
+                            View saved results
+                          </button>
+                        )}
+                        {activeStates.includes(j.state) && (
+                          <button
+                            className="button"
+                            disabled={pending}
+                            onClick={() => void cancel(j.id)}
+                          >
+                            Cancel job
+                          </button>
+                        )}
+                        {j.state === "failed" && (
+                          <button
+                            className="button"
+                            disabled={pending || !confirmed}
+                            onClick={() => void retry(j.id)}
+                          >
+                            Revalidate unfinished work
+                          </button>
+                        )}
+                      </div>
+                      {j.state === "completed" && (
+                        <p>
+                          Processing complete. Reload the workspace to inspect
+                          current recommendations and approval checks. Held
+                          listings require corrected inputs.
+                        </p>
+                      )}
+                      {(j.state === "cancelled" || j.state === "failed") && (
+                        <p>{j.processed} committed listings remain saved.</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+        <div className="sp-job-queue-controls">
+          <h4>Queue a new job</h4>
+          <p>
+            Select products in Products, then queue their recommendations here.
+            Each batch commits independently; cancellation preserves completed
+            batches. Recommendations still require manual approval. Amazon price
+            updates remain disabled.
+          </p>
+          <p>{selected.length} selected listings</p>
+          <label>
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            />{" "}
+            I understand completed batches remain saved if this job stops.
+          </label>
+          <div className="actions">
+            <button
+              className="button primary"
+              disabled={pending || !confirmed || selected.length === 0}
+              onClick={() => void submit()}
+            >
+              Queue recommendations
+            </button>
+          </div>
+        </div>
+      </div>
       {results && (
         <section className="sp-job-results" aria-label="Saved job results">
           <h4>

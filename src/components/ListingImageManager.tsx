@@ -93,9 +93,13 @@ export function ListingImageManager({
         need review.
       </p>
       <label className="sp-image-intake">
-        Upload product images
+        <span aria-hidden="true">Choose photos</span>
+        <small aria-hidden="true">
+          {ids.length ? `${ids.length} in this draft` : "PNG or JPEG"}
+        </small>
         <input
           ref={input}
+          aria-label="Upload product images"
           type="file"
           accept="image/png,image/jpeg"
           multiple

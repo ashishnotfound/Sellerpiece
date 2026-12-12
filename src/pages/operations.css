@@ -93,3 +93,39 @@
 .sp-operation-detail .sp-review-state {
   white-space: normal;
 }
+
+.sp-job-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 7px 14px;
+}
+.sp-job-grid {
+  min-inline-size: 0;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+.sp-job-activity > section + section {
+  margin-block-start: 14px;
+}
+.sp-job-grid .sp-job-queue-controls {
+  border-block-end: 0;
+  border-inline-start: 1px solid var(--sp-rule, #d7dfe9);
+  padding: 0 0 0 14px;
+}
+.sp-job-workspace .sp-job-queue-controls > label {
+  flex-direction: row;
+}
+@media (max-width: 760px) {
+  .sp-job-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-job-grid .sp-job-queue-controls {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--sp-rule, #d7dfe9);
+    padding: 12px 0 0;
+  }
+}
