@@ -1,0 +1,86 @@
+[
+  {
+    "theme": "Light",
+    "scheme": "light",
+    "style": {
+      "foreground": "rgb(27, 41, 50)",
+      "background": "rgb(240, 241, 238)",
+      "contrast": 13.14,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  },
+  {
+    "theme": "Obsidian",
+    "scheme": "dark",
+    "style": {
+      "foreground": "rgb(244, 244, 245)",
+      "background": "rgb(27, 27, 31)",
+      "contrast": 15.62,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  },
+  {
+    "theme": "Graphite",
+    "scheme": "dark",
+    "style": {
+      "foreground": "rgb(244, 244, 245)",
+      "background": "rgb(48, 50, 58)",
+      "contrast": 11.63,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  },
+  {
+    "theme": "Midnight",
+    "scheme": "dark",
+    "style": {
+      "foreground": "rgb(244, 244, 245)",
+      "background": "rgb(28, 43, 70)",
+      "contrast": 12.88,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  },
+  {
+    "theme": "Forest",
+    "scheme": "dark",
+    "style": {
+      "foreground": "rgb(244, 244, 245)",
+      "background": "rgb(32, 55, 43)",
+      "contrast": 11.63,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  },
+  {
+    "theme": "System",
+    "scheme": "light",
+    "style": {
+      "foreground": "rgb(24, 38, 44)",
+      "background": "rgb(232, 236, 235)",
+      "contrast": 13.03,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  },
+  {
+    "theme": "System",
+    "scheme": "dark",
+    "style": {
+      "foreground": "rgb(244, 244, 245)",
+      "background": "rgb(27, 27, 31)",
+      "contrast": 15.62,
+      "inBounds": true,
+      "focused": true
+    },
+    "restored": true
+  }
+]

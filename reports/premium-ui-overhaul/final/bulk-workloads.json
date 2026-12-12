@@ -1,0 +1,85 @@
+{
+  "commit": "6adb45794440aace15806f20add99f5a793457d9",
+  "scope": "Local synthetic fixture HTTP, browser storage and fixture-file persistence.",
+  "validatedSpreadsheet": {
+    "rows": 1000,
+    "renderedRows": 50,
+    "uploadMs": 456,
+    "validationMs": 930,
+    "pageMs": 429,
+    "editingRequests": 5,
+    "editingPayloadBytes": 972
+  },
+  "delayedPhotoWorkload": [
+    {
+      "count": 10,
+      "uniqueImages": 10,
+      "imageBytes": 5995006,
+      "importMs": 470,
+      "editMs": 135,
+      "submissionMs": 3551,
+      "recoveryMs": null,
+      "imageRequestLatencyMs": 120
+    },
+    {
+      "count": 50,
+      "uniqueImages": 50,
+      "imageBytes": 34866938,
+      "importMs": 1684,
+      "editMs": 109,
+      "submissionMs": 23026,
+      "recoveryMs": 22048,
+      "imageRequestLatencyMs": 120
+    },
+    {
+      "count": 100,
+      "uniqueImages": 50,
+      "imageBytes": 34866938,
+      "importMs": 2454,
+      "editMs": 297,
+      "submissionMs": 22065,
+      "recoveryMs": null,
+      "imageRequestLatencyMs": 120
+    },
+    {
+      "count": 500,
+      "uniqueImages": 50,
+      "imageBytes": 34866938,
+      "importMs": 2165,
+      "editMs": 154,
+      "submissionMs": 25423,
+      "recoveryMs": null,
+      "imageRequestLatencyMs": 120
+    }
+  ],
+  "massDraftIntake": [
+    {
+      "count": 10,
+      "elapsedMs": 3649,
+      "uniqueImages": 5,
+      "accepted": 10,
+      "replayedWithoutDuplicates": true
+    },
+    {
+      "count": 50,
+      "elapsedMs": 7776,
+      "uniqueImages": 5,
+      "accepted": 50,
+      "replayedWithoutDuplicates": true
+    },
+    {
+      "count": 100,
+      "elapsedMs": 3943,
+      "uniqueImages": 5,
+      "accepted": 100,
+      "replayedWithoutDuplicates": true
+    },
+    {
+      "count": 500,
+      "elapsedMs": 22905,
+      "uniqueImages": 5,
+      "accepted": 500,
+      "replayedWithoutDuplicates": true
+    }
+  ]
+}

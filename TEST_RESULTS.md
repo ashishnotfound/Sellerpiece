@@ -1,5 +1,13 @@
 # Test results — integrated source, 20 November 2026
 
+## Final premium UI increment, 12 December 2026
+
+Application source `6adb45794440aace15806f20add99f5a793457d9` on `codex/premium-ui-overhaul`.
+
+- Complete Vitest passed 625 of 625 across 94 files in 187.37 seconds. Complete Playwright passed 111 of 111 in 9.1m on the final source.
+- TypeScript, ESLint, Vite and the serverless bundle passed. The visual matrix captured 188 core route views, 70 extra operational preset views and 20 account or public entry views with zero document overflow.
+- The 1,000-row workbook and 10- through 500-listing image workloads passed locally. Paired baseline measurements preserve seven scoped Overview startup requests and zero full-workspace reads. [Acceptance, screenshots and timings](docs/PREMIUM_UI_OVERHAUL_PROGRESS.md#final-premium-ui-increment)
+
 ## Premium UI overhaul continuation, 12 December 2026
 
 Final application source `fb08d055ade4c880f81728996ca1f8a91472d6c8` on `codex/premium-ui-overhaul`.

@@ -1,5 +1,11 @@
 # SellerPiece release readiness
 
+## Final premium UI local qualification
+
+Application source `6adb457` refines Advertising/PPC, approval and job recovery, listing and bulk editors, authentication, onboarding and Amazon connection. All 625 unit and integration tests, all 111 browser cases, the expanded visual matrix, lint, type checks and builds passed. The Overview startup budget remains seven scoped requests and zero full-workspace reads.
+
+Commercial rollout still requires owner visual acceptance, live account email and seller authorization verification, and the existing managed release gates. [Final workspace acceptance and evidence](PREMIUM_UI_OVERHAUL_PROGRESS.md#final-premium-ui-increment)
+
 ## Premium UI overhaul continuation
 
 Local application source `fb08d05` continues Folio × Atlas across Studio, product and financial ledgers, Reports, Research, Settings and Alerts. All 625 unit and integration tests, all 110 browser cases, the visual matrix, lint, type checks and production builds passed locally. The seven-read startup budget and zero full-workspace startup reads held in the paired comparison.

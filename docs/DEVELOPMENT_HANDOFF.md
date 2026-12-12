@@ -1,5 +1,9 @@
 # SellerPiece development handoff
 
+## 12 December 2026 final premium UI qualification
+
+The local branch `codex/premium-ui-overhaul` qualifies application source `6adb457` with the final synthetic browser and unit suites. Campaign attribution, approval and recovery, draft editing, bulk workflow and account journey evidence are in the [overhaul acceptance matrix](PREMIUM_UI_OVERHAUL_PROGRESS.md#final-premium-ui-increment). The Folio × Atlas default and scoped Overview budget are preserved. Owner and external-provider acceptance remain release gates.
+
 ## 11 December 2026 Command Center refinement
 
 The existing Command Center on `codex/unified-hybrid-ui` now combines scoped financial comparisons, evidence-backed actions, product ranks and stock inspection. Its browser-local layouts retain existing compatibility. The [refinement report](COMMAND_CENTER_REFINEMENT.md) records the rendering and request evidence and the Keyword Intelligence and Reyo Pack integration boundaries.

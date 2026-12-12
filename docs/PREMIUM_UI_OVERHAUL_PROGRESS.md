@@ -65,7 +65,7 @@ The continuation used the same six installed skills and reused the scoped reques
 
 Returns, reimbursements and fee/expense history inherit the chart inspection and readable ledger dates. Their investigation flows are covered by the scoped UI tests. Catalog’s current scoped contract returns product identity, SKU, ASIN, marketplace, currency and price. It has no authoritative image field.
 
-### Outstanding workspace acceptance
+### Acceptance remaining after the preceding increment
 
 Advertising/PPC campaign investigation, automation approval/recovery views, listing/photo and bulk mapping editors, authentication, onboarding and the Amazon connection journey retain their established workflows and prior visual work. This continuation runs regression coverage on those paths but does not individually reconstruct or give final visual approval to them. Populated external-provider and production flows still require separately authorized qualification. The loopback preview has no provider credentials and intentionally leaves its visitor configuration and research groups endpoints unavailable.
 
@@ -95,3 +95,67 @@ The measured ranges overlap. These fixture results show no meaningful local timi
 - `ced1def` recovered baseline qualification and captured the preceding increment separately from application source.
 - `6b601bc` refined Studio, product and financial ledgers, Reports, Research and Settings.
 - `fb08d05` prioritized the P&L statement, recorded cash activity and alert triage.
+
+## Final premium UI increment
+
+Final application source `6adb457` on `codex/premium-ui-overhaul`. The comparison baseline is `fb08d05`, recorded in evidence commit `0546874`. Folio × Atlas Light with Aurora remains the default. Original, Hybrid, the six appearances and stored preferences were exercised through the existing appearance controls.
+
+### Skill application and observed changes
+
+- **SellerPiece development** kept the qualified baseline, local synthetic fixtures, separate source and evidence commits, and existing financial and permission gates. The repository verifier confirmed all six installed skill bundles.
+- **Unslop and Taste** used the actual desktop and mobile captures to identify scope errors, approval controls pushed below performance, job counts buried in prose, broad listing forms, and generic public account copy. The resulting layouts put campaign scope beside figures, current approvals and running jobs ahead of secondary workflows, and identity and recovery alongside their actions.
+- **Ponytail and Web Design Guidelines** reused existing scope, permission checks, file validation, table pagination, persisted drafts, operational receipts and keyboard choice controls. The mobile ledger is opt-in. Named native dialogs return focus to the initiating control. Bulk preserves independently reported valid, submitted, accepted and failed counts.
+- **Playwright CLI** rendered equivalent seeded responses against production builds from both commits on loopback. Reviewed 1440 and 390 px views include campaign inspection and approvals, active and failed jobs, image preparation, 1,000-row mapping and local editing, empty and retry states, onboarding and connection recovery. The connection form capture contains empty credential inputs. Expiry and permission failures came from isolated fixture responses. No provider credentials or provider calls were used for captures.
+
+### Workspace acceptance
+
+| Workspace or capability | Acceptance state | Evidence and boundaries |
+| --- | --- | --- |
+| Advertising | Visually refined and verified locally | Campaign name and status scope the ledger, displayed totals, exports and chart. A scoped inspection shows spend, attributed sales, ROAS and ACOS. [Desktop before](../reports/premium-ui-overhaul/final/before-advertising-1440.jpg) · [Desktop after](../reports/premium-ui-overhaul/final/after-advertising-1440.jpg) · [Mobile inspection](../reports/premium-ui-overhaul/final/after-campaign-390.jpg) |
+| PPC Manager and PPC Automation | Visually refined and verified locally | Overview separates attribution from the order-revenue-based TACOS figure. Approval states appear beside proposed amounts and disabled or simulation-specific controls. [Approval before](../reports/premium-ui-overhaul/final/before-state-ppc-approval-1440.jpg) · [Approval after](../reports/premium-ui-overhaul/final/after-state-ppc-approval-1440.jpg) · [Mobile approval](../reports/premium-ui-overhaul/final/after-state-ppc-approval-390.jpg) · [Safety settings](../reports/premium-ui-overhaul/final/after-state-ppc-safety-390.jpg) |
+| Background jobs, approvals and history | Visually refined and verified locally | Active and terminal jobs have distinct regions. Progress reflects the worker's actual processed counts. Guarded recovery, cancellation, individual review, and emergency stop use the existing handlers. [Jobs before](../reports/premium-ui-overhaul/final/before-state-job-recovery-1440.jpg) · [Jobs after](../reports/premium-ui-overhaul/final/after-state-job-recovery-1440.jpg) |
+| Listing Manager and Create Listing | Visually refined and verified locally | Identity, catalog relationships and source facts have distinct sections. Local images and HTTPS references share the Images view. Draft title, preview, revision, feedback and live-action restrictions remain visible. [Draft before](../reports/premium-ui-overhaul/final/before-create-listing-1440.jpg) · [Draft after](../reports/premium-ui-overhaul/final/after-create-listing-1440.jpg) · [Image preparation](../reports/premium-ui-overhaul/final/after-state-listing-image-1440.jpg) · [Review](../reports/premium-ui-overhaul/final/after-state-listing-review-390.jpg) · [Loading failure](../reports/premium-ui-overhaul/final/after-state-listing-load-failure-390.jpg) |
+| Bulk Operations | Visually refined and verified locally | Job identity and progress stay attached to mapping, row review, export and recovery. Processing reports are distinguished from a listing's availability. [Mapping before](../reports/premium-ui-overhaul/final/before-state-bulk-mapping-controls-390.jpg) · [Mapping after](../reports/premium-ui-overhaul/final/after-state-bulk-mapping-controls-390.jpg) · [Row validation](../reports/premium-ui-overhaul/final/after-state-bulk-validation-1440.jpg) · [Recovery](../reports/premium-ui-overhaul/final/after-state-bulk-recovery-390.jpg) |
+| Local Bulk Builder and Mass Submit | Visually refined and verified locally | Import and the draft library have separate areas. Virtualized selection and edits still work on the 1,000-row fixture. Local recovery and server draft results retain their own states. [Local library before](../reports/premium-ui-overhaul/final/before-local-bulk-390.jpg) · [Local library after](../reports/premium-ui-overhaul/final/after-local-bulk-390.jpg) · [Local editing](../reports/premium-ui-overhaul/final/after-state-local-editor-1440.jpg) |
+| Authentication and onboarding | Visually refined and verified locally | Sign-in, registration, inbox confirmation, recovery and workspace setup share the account layout. Primary forms precede optional context in the reading order. [Sign-in before](../reports/premium-ui-overhaul/final/before-login-390.jpg) · [Sign-in after](../reports/premium-ui-overhaul/final/after-login-390.jpg) · [Registration](../reports/premium-ui-overhaul/final/after-signup-390.jpg) · [Email verification](../reports/premium-ui-overhaul/final/after-verify-email-390.jpg) · [Password recovery](../reports/premium-ui-overhaul/final/after-forgot-password-390.jpg) · [Onboarding](../reports/premium-ui-overhaul/final/after-state-onboarding-390.jpg) |
+| Amazon connection and recovery UI | Visually refined and verified locally | Setup steps, last successful verification, and import progress distinguish stored connection from a current authorization error. [Connection form](../reports/premium-ui-overhaul/final/after-state-amazon-connect-390.jpg) · [Expired authorization and recovery](../reports/premium-ui-overhaul/final/after-state-amazon-recovery-390.jpg) |
+| Full legacy and admin visual edge cases | Functionally verified. Additional visual review is pending. | Existing Original/PPC screenshots and administration regressions are retained. This increment sampled Original, Hybrid and operational paths. Visual sign-off on each large legacy grid and every preference combination remains open. |
+| Production account email, Amazon permissions and provider outcomes | Blocked by missing external access for this increment | Local tests cover login, expiry, denial, and failed or resumed imports using isolated fixtures. Live deliverability, seller-specific authorization and actual operational execution require separate approval and evidence. |
+| Public Amazon onboarding and unsupported ad sources | Require additional backend capabilities and external approval | Public Amazon connection, live search-term import, and Sponsored Brands/Display operations remain subject to their existing provider and capability gates. |
+| Commercial visual release | Requires owner acceptance | Review representative desktop and mobile workflows with owner-authorized data. No deployment, paid providers, live spending, cloud database changes, or Amazon mutations occurred. |
+
+### Verification notes
+
+The job progress and Advertising checks were reproduced before implementation. The Advertising fixture also needed a live-mode configuration response to exercise the embedded shell correctly. The first wider browser run exposed a Mass Submit status-label compatibility issue after the synthetic drafts completed. The established completion label was restored alongside the more detailed result counts, and the 10-listing delayed-upload workload passed again in 7.9 seconds with its original assertion. A later run passed 108 cases and identified three listing tests that hit a redundant live status region. The revision badge keeps its visible label. The established save confirmation again provides the single live announcement.
+
+Implementation commits are `5d55e8d` for the first pass, `f19d8a9` for active job and image-action hierarchy, `a0cb0ad` for the Mass Submit label repair, and `6adb457` for the save-announcement fix.
+
+
+### Render and appearance evidence
+
+Playwright Test 1.64.0 ran its locked Chromium on Windows. The CLI used Chromium 158.0.8127.109. Live-looking business data in the screenshots is synthetic. The matrix has 188 core captures across 33 authenticated destinations, 70 additional operational captures across the extra appearance schemes, and 20 public or account entry captures. All 278 samples had zero document overflow. The extra preset menu scans reported no axe violations within their tested regions. [Core route matrix](../reports/premium-ui-overhaul/final/matrix.json) · [Operational presets](../reports/premium-ui-overhaul/final/operational-presets.json) · [Entry routes](../reports/premium-ui-overhaul/final/entry-points.json) · [Scoped axe scans](../reports/premium-ui-overhaul/final/presets.json)
+
+The status menu opened within the 390 px viewport in all six named appearances and both System schemes. Arrow-key entry, hover, and Escape focus restoration passed in all seven combinations. The lowest measured text contrast of the inspected hovered option was 11.63:1. All five chart appearances were applied with zero additional finance reads. [Campaign menu interactions](../reports/premium-ui-overhaul/final/appearance-interactions.json) · [Forest menu](../reports/premium-ui-overhaul/final/after-campaign-status-forest-390.jpg) · [Chart presets](../reports/premium-ui-overhaul/final/chart-presets.json)
+
+The dark captures were reviewed at desktop and phone widths, including Unavailable PPC figures, Create Listing and Bulk Operations. The listing loading and retry capture resolves to the actual empty state. [Dark PPC](../reports/premium-ui-overhaul/final/matrix-obsidian-1440-ppc-manager.jpg) · [Dark mobile editor](../reports/premium-ui-overhaul/final/matrix-obsidian-390-create-listing.jpg) · [Graphite Bulk Operations](../reports/premium-ui-overhaul/final/matrix-graphite-dark-390-bulk-jobs.jpg) · [Loading](../reports/premium-ui-overhaul/final/after-listing-loading-390.jpg) · [Recovered empty state](../reports/premium-ui-overhaul/final/after-listing-recovered-empty-390.jpg)
+
+### Local performance comparison
+
+Five alternating Chromium runs per commit used matching 1440 px viewports, fresh browser contexts and identical synthetic response data. All ten runs used seven scoped Overview startup requests, 20,757 JSON response bytes and zero full-workspace reads. Revealing the Command Center added seven requests and 15,648 bytes in every run.
+
+| Readiness metric | `fb08d05` median | `6adb457` median |
+| --- | ---: | ---: |
+| Overview content and fonts | 982 ms | 965 ms |
+| Financial Pulse after reveal | 876 ms | 874 ms |
+
+The timing ranges overlap. The benchmark supports unchanged request and payload budgets and comparable local readiness. [Paired samples](../reports/premium-ui-overhaul/final/performance.json)
+
+The cold-route matrix separately found identical scoped response counts and bytes for Overview, Sales Intelligence and Sales History. Repricer, Advertising, Reports and Settings each still make two legacy workspace reads on the cold route fixture. PPC and the embedded editors continue to rely on the existing workspace and editing contracts. Those dependencies are outside the startup path. [Cold route sample](../reports/premium-ui-overhaul/final/cold-reads.json)
+
+
+### Final regression results
+
+- Vitest passed all 625 unit and integration tests across 94 files in 187.37 seconds.
+- The final clean Playwright run passed all 111 cases in 9.1m on `6adb457`. The focused save and private-image retest passed all three cases before the final suite. The committed dashboard, PPC and repricer screenshots passed with the existing tolerances.
+- TypeScript, ESLint, Vite production build and the serverless bundle passed. Vite retained its large-chunk advisory.
+- The 1,000-row workbook completed mapping, row correction, family review and validation with 50 edited rows rendered per page. The 10-, 50-, 100- and 500-listing synthetic intake workloads preserved images and accepted drafts without duplication. [Bulk and image workload measurements](../reports/premium-ui-overhaul/final/bulk-workloads.json) · [Completed draft intake](../reports/premium-ui-overhaul/final/after-mass-submit-completed-1440.png)
