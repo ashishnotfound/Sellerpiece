@@ -149,3 +149,43 @@
     padding: 14px;
   }
 }
+
+.sp-report-shelf {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.sp-report-shelf .sp-report-shortcuts {
+  grid-column: auto;
+  gap: 8px 12px;
+}
+.sp-report-shortcuts > h2 {
+  grid-column: 1 / -1;
+}
+.sp-report-builder .sp-report-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 10px;
+  border-block: 1px solid var(--sp-edge, var(--border));
+}
+.sp-report-preview strong {
+  color: var(--sp-ink, inherit);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.sp-dashboard-shell[data-design="folio-atlas"]
+  .sp-reports-workspace
+  :is(.sp-report-builder, .sp-report-library, .sp-report-export) {
+  background: var(--sp-panel);
+}
+.sp-dashboard-shell[data-design="folio-atlas"]
+  .sp-report-library
+  .sp-report-empty {
+  border: 0;
+  border-block-start: 1px solid var(--sp-rule);
+  border-radius: 0;
+  padding: 10px 0 0;
+  text-align: start;
+}

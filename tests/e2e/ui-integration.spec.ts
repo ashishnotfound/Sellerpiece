@@ -1757,7 +1757,7 @@ test("mobile Stock keeps long observation timestamps in their cells", async ({
             currency: "INR",
             stock: 21,
             inbound: 7,
-            amazonFba: { quantity: 21, observedAt: "2026-01-11T12:35:00.000Z" },
+            amazonFba: { quantity: 0, observedAt: "2026-01-11T12:35:00.000Z" },
             amazonObservedAt: "2026-01-11T12:35:00.000Z",
           },
         ],
@@ -1767,9 +1767,12 @@ test("mobile Stock keeps long observation timestamps in their cells", async ({
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/app#Stock");
-  const cell = page
-    .getByRole("cell")
-    .filter({ hasText: "21 · 2026-01-11T12:35:00.000Z" });
+  const cell = page.locator('td[data-label="FBA fulfillable"]');
+  await expect(cell).toContainText("0");
+  await expect(cell.locator("time")).toHaveText("11 Jan 2026, 12:35 UTC");
+  await expect(page.locator('td[data-label="FBM available"]')).toHaveText(
+    "Unavailable",
+  );
   await expect(cell).toBeVisible();
   await expect
     .poll(() =>
@@ -1783,4 +1786,30 @@ test("mobile Stock keeps long observation timestamps in their cells", async ({
       }),
     )
     .toBe(true);
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Inventory details" });
+  await expect(
+    drawer.getByText("2026-01-11T12:35:00.000Z", { exact: true }).first(),
+  ).toBeVisible();
+});
+
+test("Studio inspects adjacent bars with a single keyboard tab entry", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app#Sales%20Intelligence");
+  const plot = page.getByRole("region", { name: "Metric by period" });
+  const bars = plot.getByRole("button");
+  await expect(bars.last()).toHaveAttribute("aria-pressed", "true");
+  const previous = bars.nth((await bars.count()) - 2);
+  const reads = capture.calls.filter(({ path }) => path === "/finance").length;
+  await bars.last().press("ArrowLeft");
+  await expect(previous).toBeFocused();
+  await expect(previous).toHaveAttribute("aria-pressed", "true");
+  await expect(plot.locator("button[tabindex='0']")).toHaveCount(1);
+  await previous.press("Home");
+  await expect(bars.first()).toBeFocused();
+  expect(capture.calls.filter(({ path }) => path === "/finance")).toHaveLength(
+    reads,
+  );
 });

@@ -138,6 +138,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
     };
   }, [page]);
   const AutomationPage = automationModule?.default ?? AutomationWorkspace;
+  const embeddedSettings = embedded && page === "Settings";
   const listingPage =
     page === "Listing Manager" ||
     page === "Create Listing" ||
@@ -314,8 +315,10 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
               saves remain available. Amazon writes and paid AI are disabled.
             </p>
           )}
-          {!listingPage && <Filters embedded={embedded} />}
-          {listingPage ? (
+          {!listingPage && !embeddedSettings && <Filters embedded={embedded} />}
+          {embeddedSettings ? (
+            <Settings embedded />
+          ) : listingPage ? (
             <Suspense
               fallback={<p role="status">Loading listing workspace…</p>}
             >

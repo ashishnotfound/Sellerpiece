@@ -69,16 +69,27 @@ export function TexturedHistory({
     points.find(({ date }) => date === (selectedDate ?? selected)) ??
     points.at(-1);
   const tick = Math.max(1, Math.ceil(points.length / 7));
+  function inspect(date: string) {
+    setSelected(date);
+    onInspect?.(date);
+  }
   return (
     <section className="sp-panel sp-analysis-plot" aria-label={title}>
       <header>
         <div>
           <h2>{title}</h2>
           {active && (
-            <p aria-live="polite">
-              {formatDate(active.date)} · {format(active.value)}
-              {active.comparison !== undefined &&
-                " received · " + format(active.comparison) + " expected"}
+            <p className="sp-plot-readout" aria-live="polite">
+              <time dateTime={active.date}>{formatDate(active.date)}</time>
+              <strong>
+                {format(active.value)}
+                {active.comparison !== undefined && (
+                  <span className="sp-plot-series-label"> received</span>
+                )}
+              </strong>
+              {active.comparison !== undefined && (
+                <span>{format(active.comparison)} expected</span>
+              )}
             </p>
           )}
         </div>
@@ -87,8 +98,9 @@ export function TexturedHistory({
       {points.length ? (
         <div
           className="sp-analysis-chart"
-          tabIndex={0}
+          role="group"
           aria-label="Chart dates"
+          aria-description="Use Left and Right to inspect adjacent dates, or Home and End for the first and last dates."
         >
           <div
             className="sp-analysis-bars"
@@ -102,10 +114,27 @@ export function TexturedHistory({
                 className={`sp-bar-column ${active?.date === date ? "sp-chosen" : ""}`}
                 key={date}
                 aria-pressed={active?.date === date}
+                tabIndex={active?.date === date ? 0 : -1}
                 aria-label={`${formatDate(date)}: ${format(value)}${comparison === undefined ? "" : ", expected " + format(comparison)}`}
-                onClick={() => {
-                  setSelected(date);
-                  onInspect?.(date);
+                onClick={() => inspect(date)}
+                onKeyDown={(event) => {
+                  const last = points.length - 1;
+                  const next =
+                    event.key === "ArrowLeft"
+                      ? Math.max(0, i - 1)
+                      : event.key === "ArrowRight"
+                        ? Math.min(last, i + 1)
+                        : event.key === "Home"
+                          ? 0
+                          : event.key === "End"
+                            ? last
+                            : null;
+                  if (next === null) return;
+                  event.preventDefault();
+                  const button =
+                    event.currentTarget.parentElement?.children.item(next);
+                  if (button instanceof HTMLButtonElement) button.focus();
+                  inspect(points[next].date);
                 }}
               >
                 {comparison !== undefined && (

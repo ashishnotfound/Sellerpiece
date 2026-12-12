@@ -438,6 +438,13 @@ export default function IntelligenceStudio({
           ? value.toLocaleString("en-IN", { maximumFractionDigits: 2 })
           : money(Math.round(value), currency);
   const format = (value: number | null) => formatMetric(value, config.metric);
+  const firstVisible = points[0];
+  const lastVisible = points.at(-1);
+  const visibleWindow =
+    firstVisible && lastVisible
+      ? `${formatDate(firstVisible.date)}–${formatDate(lastVisible.through)}`
+      : undefined;
+
   function saveView() {
     const title = name.trim();
     if (!title) return;
@@ -629,75 +636,79 @@ export default function IntelligenceStudio({
           />
           <details className="sp-chart-inspector">
             <summary>Chart settings</summary>
-            <Choice
-              label="Chart appearance"
-              value={config.appearance}
-              options={(["Use workspace", ...chartPresets] as const).map(
-                (value) => ({ value, label: value }),
-              )}
-              onChange={(appearance) => setConfig({ ...config, appearance })}
-            />
-            <Choice
-              label="Linked metric"
-              value={config.linked}
-              options={[
-                { value: "off", label: "Off" },
-                ...metricChoices.filter(({ value }) => value !== config.metric),
-              ]}
-              onChange={(linked) => setConfig({ ...config, linked })}
-            />
-            {trendChart && (
-              <>
-                {config.chart !== "Dot matrix" && (
-                  <Choice
-                    label="Line thickness"
-                    value={config.line}
-                    options={(["Fine", "Regular", "Bold"] as const).map(
-                      (value) => ({ value, label: value }),
-                    )}
-                    onChange={(line) => setConfig({ ...config, line })}
-                  />
+            <div className="sp-chart-settings-fields">
+              <Choice
+                label="Chart appearance"
+                value={config.appearance}
+                options={(["Use workspace", ...chartPresets] as const).map(
+                  (value) => ({ value, label: value }),
                 )}
+                onChange={(appearance) => setConfig({ ...config, appearance })}
+              />
+              <Choice
+                label="Linked metric"
+                value={config.linked}
+                options={[
+                  { value: "off", label: "Off" },
+                  ...metricChoices.filter(
+                    ({ value }) => value !== config.metric,
+                  ),
+                ]}
+                onChange={(linked) => setConfig({ ...config, linked })}
+              />
+              {trendChart && (
+                <>
+                  {config.chart !== "Dot matrix" && (
+                    <Choice
+                      label="Line thickness"
+                      value={config.line}
+                      options={(["Fine", "Regular", "Bold"] as const).map(
+                        (value) => ({ value, label: value }),
+                      )}
+                      onChange={(line) => setConfig({ ...config, line })}
+                    />
+                  )}
+                  <label className="sp-motion-choice">
+                    <input
+                      type="checkbox"
+                      checked={config.grid}
+                      onChange={(event) =>
+                        setConfig({ ...config, grid: event.target.checked })
+                      }
+                    />{" "}
+                    Show chart grid
+                  </label>
+                </>
+              )}
+              {config.period === "Daily" && trendChart && (
+                <Choice
+                  label="Moving average"
+                  value={String(config.average)}
+                  options={[0, 7, 14, 30].map((v) => ({
+                    value: String(v),
+                    label: v ? v + " days" : "Off",
+                  }))}
+                  onChange={(average) =>
+                    setConfig({
+                      ...config,
+                      average: Number(average) as Configuration["average"],
+                    })
+                  }
+                />
+              )}
+              {config.period === "Daily" && trendChart && (
                 <label className="sp-motion-choice">
                   <input
                     type="checkbox"
-                    checked={config.grid}
+                    checked={config.compare}
                     onChange={(event) =>
-                      setConfig({ ...config, grid: event.target.checked })
+                      setConfig({ ...config, compare: event.target.checked })
                     }
                   />{" "}
-                  Show chart grid
+                  Compare previous period
                 </label>
-              </>
-            )}
-            {config.period === "Daily" && trendChart && (
-              <Choice
-                label="Moving average"
-                value={String(config.average)}
-                options={[0, 7, 14, 30].map((v) => ({
-                  value: String(v),
-                  label: v ? v + " days" : "Off",
-                }))}
-                onChange={(average) =>
-                  setConfig({
-                    ...config,
-                    average: Number(average) as Configuration["average"],
-                  })
-                }
-              />
-            )}
-            {config.period === "Daily" && trendChart && (
-              <label className="sp-motion-choice">
-                <input
-                  type="checkbox"
-                  checked={config.compare}
-                  onChange={(event) =>
-                    setConfig({ ...config, compare: event.target.checked })
-                  }
-                />{" "}
-                Compare previous period
-              </label>
-            )}
+              )}
+            </div>
           </details>
         </div>
         <ReadState {...result} label="financial series" />
@@ -760,34 +771,6 @@ export default function IntelligenceStudio({
                 onInspect={setInspection}
               />
             )}
-            {hybrid && (
-              <ChartInvestigation
-                metric={studioMetrics[config.metric]}
-                kind={
-                  config.metric === "amazonFees"
-                    ? "fees"
-                    : config.metric === "refunds" ||
-                        config.metric === "reimbursement"
-                      ? "returns"
-                      : config.metric === "margin" ||
-                          config.metric === "netProfit"
-                        ? "profit"
-                        : "sales"
-                }
-                scope={dates}
-                market={market}
-                currency={currency}
-                selection={
-                  selected && {
-                    start: selected.date,
-                    end: selected.through,
-                    value: format(selected.value),
-                  }
-                }
-                comparison={comparable ? priorDates : undefined}
-                coverage={completeness(data.totals)}
-              />
-            )}
             <div
               className="sp-studio-options sp-studio-viewport"
               role="group"
@@ -819,19 +802,51 @@ export default function IntelligenceStudio({
                 Reset zoom
               </button>
               {series.length > length && (
-                <label>
+                <label className="sp-studio-pan">
                   Pan date window
                   <input
                     type="range"
                     min={0}
                     max={series.length - length}
                     value={offset}
+                    aria-valuetext={visibleWindow}
                     className="sp-analysis-range"
                     onChange={(event) => setPan(Number(event.target.value))}
                   />
                 </label>
               )}
+              {zoom > 0 && visibleWindow && (
+                <span className="sp-visible-window">{visibleWindow}</span>
+              )}
             </div>
+            {hybrid && (
+              <ChartInvestigation
+                metric={studioMetrics[config.metric]}
+                kind={
+                  config.metric === "amazonFees"
+                    ? "fees"
+                    : config.metric === "refunds" ||
+                        config.metric === "reimbursement"
+                      ? "returns"
+                      : config.metric === "margin" ||
+                          config.metric === "netProfit"
+                        ? "profit"
+                        : "sales"
+                }
+                scope={dates}
+                market={market}
+                currency={currency}
+                selection={
+                  selected && {
+                    start: selected.date,
+                    end: selected.through,
+                    value: format(selected.value),
+                  }
+                }
+                comparison={comparable ? priorDates : undefined}
+                coverage={completeness(data.totals)}
+              />
+            )}
           </>
         )}
       </section>

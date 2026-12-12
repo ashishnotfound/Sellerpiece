@@ -90,66 +90,53 @@
     & .sp-invoices-panel {
       grid-area: 3/1;
     }
-    & .sp-studio-panel {
-      display: grid;
-      grid-template-columns: minmax(168px, 195px) minmax(0, 1fr);
-      column-gap: 20px;
-      align-content: start;
-    }
-    & .sp-studio-panel > * {
-      grid-column: 2;
-    }
-    & .sp-studio-panel > header {
-      grid-column: 1/-1;
-    }
-    & .sp-studio-panel > .sp-chart-toolbar {
-      grid-area: 2/1 / span 6;
-      align-self: start;
-      display: grid;
-      gap: 6px;
-    }
-    & .sp-chart-toolbar .sp-choice-trigger {
-      width: 100%;
-      text-align: start;
-    }
   }
   @media (max-width: 650px) {
-    & [data-record-inspection] .sp-record-table {
+    & :is([data-record-inspection], [data-record-ledger]) .sp-record-table {
       min-width: 0;
       width: 100%;
     }
-    & [data-record-inspection] .sp-record-table thead,
-    & [data-record-inspection] .sp-record-table tbody {
+    &
+      :is([data-record-inspection], [data-record-ledger])
+      .sp-record-table
+      thead,
+    &
+      :is([data-record-inspection], [data-record-ledger])
+      .sp-record-table
+      tbody {
       display: block;
     }
-    & [data-record-inspection] thead tr {
+    & :is([data-record-inspection], [data-record-ledger]) thead tr {
       display: flex;
       flex-wrap: wrap;
       gap: 2px;
     }
-    & [data-record-inspection] thead th {
+    & :is([data-record-inspection], [data-record-ledger]) thead th {
       position: static;
       padding: 4px;
     }
-    & [data-record-inspection] tbody tr {
+    & :is([data-record-inspection], [data-record-ledger]) tbody tr {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       padding: 10px;
       border-bottom: 1px solid var(--sp-rule);
     }
-    & [data-record-inspection] tbody td {
+    & :is([data-record-inspection], [data-record-ledger]) tbody td {
       border: 0;
       padding: 4px;
       text-align: start;
       white-space: normal;
       overflow-wrap: anywhere;
     }
-    & [data-record-inspection] tbody td:first-child {
+    & :is([data-record-inspection], [data-record-ledger]) tbody td:first-child {
       grid-column: 1/-1;
       font-size: 1.12em;
       font-weight: 600;
     }
-    & [data-record-inspection] tbody td[data-label]:not(:first-child)::before {
+    &
+      :is([data-record-inspection], [data-record-ledger])
+      tbody
+      td[data-label]:not(:first-child)::before {
       display: block;
       content: attr(data-label);
       font-size: 0.82em;
@@ -234,6 +221,52 @@
     border-block-end: 1px solid var(--sp-rule);
   }
 }
+.sp-dashboard-shell[data-design="folio-atlas"] {
+  & .sp-embedded-app .research-shell .panel.sp-research-product {
+    background-color: var(--sp-panel);
+  }
+  & .sp-research-product .sp-research-fieldset {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 12px 0 0;
+  }
+  & .sp-research-fieldset .sp-research-context {
+    background: transparent;
+    border: 0;
+    border-block-start: 1px solid var(--sp-rule);
+    border-radius: 0;
+    padding: 12px 0 0;
+  }
+  & .sp-studio-chart-actions button,
+  & .sp-studio-viewport button {
+    border-radius: 8px;
+  }
+
+  @media (max-width: 900px) {
+    & .sp-embedded-app .sp-settings-sections {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      gap: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
+      margin-block-end: 0;
+    }
+    & .sp-settings-sections .sp-settings-links {
+      display: contents;
+    }
+    & .sp-settings-sections :is(button, a) {
+      min-height: 42px;
+      min-width: 0;
+      line-height: 1.2;
+      background: var(--sp-panel);
+    }
+    & .sp-settings-sections :is(button, a):hover,
+    & .sp-settings-sections [aria-pressed="true"] {
+      background: var(--sp-raised);
+    }
+  }
+}
 /* Keep the configuration index next to the form and report setup next to its output. */
 @media (min-width: 960px) {
   .sp-dashboard-shell[data-design="folio-atlas"] .sp-settings-sections {
@@ -250,7 +283,8 @@
   .sp-dashboard-shell[data-design="folio-atlas"] .sp-reports-workspace {
     grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
   }
-  .sp-dashboard-shell[data-design="folio-atlas"] .sp-research-context {
+  .sp-dashboard-shell[data-design="folio-atlas"] .sp-research-fieldset .sp-research-context {
+    border-block-start: 0;
     border-inline-start: 1px solid var(--sp-rule);
     padding-inline-start: 18px;
   }
@@ -258,21 +292,6 @@
 .sp-dashboard-shell[data-design="folio-atlas"] .sp-report-builder {
   border-block-start: 2px solid var(--sp-visual-ink);
 }
-@media (max-width: 650px) {
-  .sp-dashboard-shell[data-design="folio-atlas"]
-    .sp-settings-workspace
-    .sp-settings-sections {
-    display: flex;
-    overflow-x: auto;
-    gap: 5px;
-    max-width: 100%;
-    scrollbar-width: thin;
-  }
-  .sp-dashboard-shell[data-design="folio-atlas"] .sp-settings-sections > * {
-    flex: none;
-  }
-}
-
 /* Analytical scope, display settings and view navigation occupy distinct bands. */
 .sp-studio-scope {
   display: flex;
@@ -338,4 +357,116 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+.sp-dashboard-shell[data-design="folio-atlas"] {
+  & .sp-chart-toolbar .sp-choice-trigger {
+    border-radius: 8px;
+  }
+  & .sp-studio-panel > .sp-chart-toolbar {
+    margin-block: 0;
+    border-block-start: 0;
+  }
+  & .sp-studio-panel .sp-analysis-plot {
+    background: transparent;
+    border: 0;
+    padding-inline: 0;
+  }
+  & .sp-studio-panel .sp-analysis-bars {
+    height: clamp(210px, 30vh, 320px);
+  }
+  & .sp-analysis-plot .sp-plot-readout {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px 12px;
+    font-size: 0.9em;
+  }
+  & .sp-plot-readout strong {
+    font:
+      400 clamp(22px, 2vw, 32px)/1.15 Georgia,
+      serif;
+    color: var(--sp-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  & .sp-plot-readout .sp-plot-series-label {
+    font:
+      0.55em/1.2 Arial,
+      sans-serif;
+    color: var(--sp-caption);
+  }
+  & .sp-axis-date {
+    font-size: 11px;
+    color: var(--sp-caption);
+  }
+  & .sp-record-identity {
+    font-weight: 700;
+    text-wrap: pretty;
+  }
+  & :is([data-record-inspection], [data-record-ledger]) .sp-table-scroll {
+    border-color: var(--sp-edge);
+    border-radius: 8px;
+  }
+  & :is([data-record-inspection], [data-record-ledger]) .sp-record-table {
+    background: var(--sp-panel);
+  }
+  & :is([data-record-inspection], [data-record-ledger]) .sp-record-table thead th {
+    background: var(--sp-raised);
+    border-color: var(--sp-edge);
+  }
+  & :is([data-record-inspection], [data-record-ledger]) .sp-record-table tbody td {
+    background: transparent;
+    border-color: var(--sp-rule);
+  }
+  & :is([data-record-inspection], [data-record-ledger]) .sp-record-table tbody button {
+    border-radius: 7px;
+  }
+}
+.sp-chart-settings-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0;
+}
+.sp-chart-inspector[open] {
+  flex-basis: 100%;
+}
+.sp-stock-observation {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+.sp-record-drawer .sp-stock-observation {
+  justify-items: end;
+}
+.sp-stock-time,
+.sp-record-unavailable {
+  color: var(--sp-caption);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.sp-stock-quantity {
+  font-variant-numeric: tabular-nums;
+}
+td[data-label="Recorded stock"] .sp-stock-quantity[data-zero="true"] {
+  color: var(--sp-negative);
+}
+@media (max-width: 650px) {
+  .sp-dashboard-shell[data-design="folio-atlas"]
+    .sp-studio-panel
+    .sp-analysis-bars {
+    height: 180px;
+  }
+  .sp-chart-settings-fields > .sp-choice-popup {
+    flex: 1 1 130px;
+  }
+  .sp-studio-pan {
+    flex-basis: 100%;
+  }
+}
+.sp-visible-window {
+  color: var(--sp-caption);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
 }

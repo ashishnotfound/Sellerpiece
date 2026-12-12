@@ -87,6 +87,8 @@ test("Settings sign out clears the selected workspace and removes dashboard acce
   });
   await page.goto("/app#Settings");
   const sections = page.getByRole("navigation", { name: "Settings sections" });
+  await expect(sections.getByRole("button", { name: "General" })).toBeVisible();
+  await expect(page.getByPlaceholder("Search by product, SKU, ASIN or tag")).toHaveCount(0);
   await sections.getByRole("button", { name: "Data & accuracy" }).click();
   await expect(page.getByRole("heading", { name: "Data & accuracy" })).toBeVisible();
   await expect(sections.getByRole("link", { name: "Appearance" })).toHaveAttribute("href", "#Appearance");

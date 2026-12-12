@@ -5,6 +5,7 @@ import { buildReport, reportKinds, reportMetrics } from "../domain/reports";
 import type { ReportKind, SavedReport } from "../domain/types";
 import { exportCsv, Modal, DataTable } from "../components/Shared";
 import { request } from "../api";
+import { formatDate } from "../ui/frontend";
 import "./reports.css";
 
 export function Reports() {
@@ -136,12 +137,18 @@ export function Reports() {
             ))}
           </fieldset>
         )}
-        <p className="sp-report-preview">
-          {report.scope} {report.rows.length.toLocaleString()} rows.{" "}
-          {workspace.mode === "fixture"
-            ? "Explicit test fixtures."
-            : "Imported and entered records; ledger may include estimates."}
-        </p>
+        <div className="sp-report-preview" aria-live="polite">
+          <strong>
+            {report.rows.length.toLocaleString()}{" "}
+            {report.rows.length === 1 ? "row" : "rows"}
+          </strong>
+          <span>
+            {report.scope}{" "}
+            {workspace.mode === "fixture"
+              ? "Explicit test fixtures."
+              : "Imported and entered records; ledger may include estimates."}
+          </span>
+        </div>
         <div className="actions">
           <button
             className="button primary"
@@ -165,113 +172,138 @@ export function Reports() {
           PDF include the filters and data sources.
         </p>
       </section>
-      <section
-        className="panel sp-report-library"
-        aria-labelledby="saved-reports-heading"
-      >
-        <header className="sp-report-heading">
-          <div>
-            <h2 id="saved-reports-heading">Saved reports</h2>
-            <p>
-              Reopen saved filters and columns with the latest workspace data.
-            </p>
-          </div>
-          {!!savedReports.length && (
-            <label>
-              Search saved reports
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
-          )}
-        </header>
-        {matchingReports.length ? (
-          <DataTable
-            key={search.trim().toLocaleLowerCase()}
-            rows={matchingReports}
-            rowKey={(r) => r.id}
-            ariaLabel="Saved reports table"
-            columns={[
-              {
-                key: "name",
-                label: "Report",
-                value: (r) => r.name,
-                render: (r) => (
-                  <button className="row-link" onClick={() => load(r)}>
-                    {r.name}
-                  </button>
-                ),
-              },
-              {
-                key: "type",
-                label: "Type",
-                value: (r) =>
-                  reportKinds.find((k) => k.key === r.kind)?.label ?? r.kind,
-                render: (r) => reportKinds.find((k) => k.key === r.kind)?.label,
-              },
-              {
-                key: "period",
-                label: "Saved period",
-                value: (r) => r.filter.start,
-                render: (r) => `${r.filter.start} – ${r.filter.end}`,
-              },
-              {
-                key: "currency",
-                label: "Currency",
-                value: (r) => r.filter.currency,
-                render: (r) => r.filter.currency,
-              },
-              {
-                key: "actions",
-                label: "Actions",
-                render: (r) => (
-                  <button
-                    className="icon-button"
-                    aria-label={`Remove report ${r.name}`}
-                    disabled={busy}
-                    onClick={() =>
-                      save(`saved-reports/${r.id}`, undefined, "DELETE")
-                    }
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                ),
-              },
-            ]}
-          />
-        ) : (
-          <p className="sp-report-empty" role="status">
-            {search.trim()
-              ? "No saved reports match your search."
-              : "Save a report to reuse its configuration here."}
-          </p>
-        )}
-      </section>
-      <section className="sp-report-shortcuts" aria-label="Quick exports">
-        {(["daily", "ledger"] as const).map((type) => (
-          <div key={type} className="panel sp-report-export">
-            <FileSpreadsheet size={21} aria-hidden="true" />
+      <div className="sp-report-shelf">
+        <section
+          className="panel sp-report-library"
+          aria-labelledby="saved-reports-heading"
+        >
+          <header className="sp-report-heading">
             <div>
-              <h3>{reportKinds.find((r) => r.key === type)?.label}</h3>
+              <h2 id="saved-reports-heading">Saved reports</h2>
               <p>
-                {type === "daily"
-                  ? "Daily sales, profit, ad spend and units."
-                  : "Event-level records for reconciliation and review."}
+                Reopen saved filters and columns with the latest workspace data.
               </p>
             </div>
-            <button
-              className="button"
-              disabled={exporting}
-              onClick={() => download(type)}
-            >
-              <Download size={14} />
-              Download {format}
-            </button>
-          </div>
-        ))}
-      </section>
+            {!!savedReports.length && (
+              <label>
+                Search saved reports
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
+            )}
+          </header>
+          {matchingReports.length ? (
+            <DataTable
+              key={search.trim().toLocaleLowerCase()}
+              rows={matchingReports}
+              rowKey={(r) => r.id}
+              ariaLabel="Saved reports table"
+              columns={[
+                {
+                  key: "name",
+                  label: "Report",
+                  value: (r) => r.name,
+                  render: (r) => (
+                    <button className="row-link" onClick={() => load(r)}>
+                      {r.name}
+                    </button>
+                  ),
+                },
+                {
+                  key: "type",
+                  label: "Type",
+                  value: (r) =>
+                    reportKinds.find((k) => k.key === r.kind)?.label ?? r.kind,
+                  render: (r) =>
+                    reportKinds.find((k) => k.key === r.kind)?.label,
+                },
+                {
+                  key: "period",
+                  label: "Saved period",
+                  value: (r) => r.filter.start,
+                  render: (r) => (
+                    <>
+                      <time dateTime={r.filter.start} title={r.filter.start}>
+                        {formatDate(r.filter.start, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </time>
+                      {" – "}
+                      <time dateTime={r.filter.end} title={r.filter.end}>
+                        {formatDate(r.filter.end, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </time>
+                    </>
+                  ),
+                },
+                {
+                  key: "currency",
+                  label: "Currency",
+                  value: (r) => r.filter.currency,
+                  render: (r) => r.filter.currency,
+                },
+                {
+                  key: "actions",
+                  label: "Actions",
+                  render: (r) => (
+                    <button
+                      className="icon-button"
+                      aria-label={`Remove report ${r.name}`}
+                      disabled={busy}
+                      onClick={() =>
+                        save(`saved-reports/${r.id}`, undefined, "DELETE")
+                      }
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            <p className="sp-report-empty" role="status">
+              {search.trim()
+                ? "No saved reports match your search."
+                : "Save a report to reuse its configuration here."}
+            </p>
+          )}
+        </section>
+        <section
+          className="sp-report-shortcuts"
+          aria-labelledby="report-shortcuts-heading"
+        >
+          <h2 id="report-shortcuts-heading">Quick exports</h2>
+          {(["daily", "ledger"] as const).map((type) => (
+            <div key={type} className="panel sp-report-export">
+              <FileSpreadsheet size={21} aria-hidden="true" />
+              <div>
+                <h3>{reportKinds.find((r) => r.key === type)?.label}</h3>
+                <p>
+                  {type === "daily"
+                    ? "Daily sales, profit, ad spend and units."
+                    : "Event-level records for reconciliation and review."}
+                </p>
+              </div>
+              <button
+                className="button"
+                disabled={exporting}
+                onClick={() => download(type)}
+              >
+                <Download size={14} />
+                Download {format}
+              </button>
+            </div>
+          ))}
+        </section>
+      </div>
       {saving && (
         <Modal
           title="Save report configuration"

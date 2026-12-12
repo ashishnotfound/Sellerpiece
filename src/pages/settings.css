@@ -80,3 +80,33 @@
     grid-column: 1 / -1;
   }
 }
+
+.sp-settings-defaults {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--sp-rule, var(--border));
+}
+.sp-settings-defaults legend {
+  color: var(--sp-caption, #4c586c);
+  padding: 0 8px 0 0;
+}
+.sp-settings-form-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+.sp-settings-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 24px 20px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--sp-rule, var(--border));
+}
+.sp-settings-session h3 {
+  font-size: 1em;
+  margin: 0;
+}

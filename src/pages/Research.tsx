@@ -394,17 +394,8 @@ function ResearchWorkspace({
       {busy && <p role="status">Working…</p>}
       {pane === "analyze" ? (
         <>
-          <section className="panel bulk-section">
+          <section className="panel bulk-section sp-research-product">
             <h2>Product facts</h2>
-            <p>{configuration?.reason}</p>
-            <p>
-              {configuration?.providers
-                .map(
-                  (p) =>
-                    `${p.id}: ${p.model} · ${p.enabled ? "enabled" : "disabled"} · ${p.pricingConfigured ? "priced" : "pricing required"}`,
-                )
-                .join(" | ")}
-            </p>
             <fieldset
               disabled={!canWrite || busy}
               className={`listing-fieldset research-fields ${modern ? "sp-research-fieldset" : ""}`}
@@ -420,32 +411,7 @@ function ResearchWorkspace({
                     maxLength={500}
                   />
                 </label>
-                <label>
-                  Product description
-                  <textarea
-                    aria-label="Product description"
-                    value={facts.description}
-                    onChange={(e) =>
-                      setFacts({ ...facts, description: e.target.value })
-                    }
-                    rows={4}
-                  />
-                </label>
-                <label>
-                  Bullet points — one per line
-                  <textarea
-                    aria-label="Bullet points — one per line"
-                    value={facts.bullets.join("\n")}
-                    onChange={(e) =>
-                      setFacts({
-                        ...facts,
-                        bullets: e.target.value.split("\n"),
-                      })
-                    }
-                    rows={3}
-                  />
-                </label>
-                <div className="bulk-controls">
+                <div className="bulk-controls sp-research-identity">
                   <label>
                     Product category
                     <input
@@ -478,6 +444,31 @@ function ResearchWorkspace({
                     />
                   </label>
                 </div>
+                <label>
+                  Product description
+                  <textarea
+                    aria-label="Product description"
+                    value={facts.description}
+                    onChange={(e) =>
+                      setFacts({ ...facts, description: e.target.value })
+                    }
+                    rows={4}
+                  />
+                </label>
+                <label>
+                  Bullet points — one per line
+                  <textarea
+                    aria-label="Bullet points — one per line"
+                    value={facts.bullets.join("\n")}
+                    onChange={(e) =>
+                      setFacts({
+                        ...facts,
+                        bullets: e.target.value.split("\n"),
+                      })
+                    }
+                    rows={3}
+                  />
+                </label>
                 <details
                   className={modern ? "sp-research-advanced" : undefined}
                   open={modern ? undefined : true}
@@ -536,6 +527,31 @@ function ResearchWorkspace({
               </div>
               <aside className="sp-research-context">
                 {modern && <h3>Images and provider consent</h3>}
+                {configuration?.reason && (
+                  <p className="sp-research-availability">
+                    {configuration.reason}
+                  </p>
+                )}
+                {!!configuration?.providers.length && (
+                  <details className="sp-research-provider-details">
+                    <summary>Provider availability</summary>
+                    <dl>
+                      {configuration.providers.map((provider) => (
+                        <div key={provider.id}>
+                          <dt>
+                            {provider.id} · {provider.model}
+                          </dt>
+                          <dd>
+                            {provider.enabled ? "Enabled" : "Disabled"} ·{" "}
+                            {provider.pricingConfigured
+                              ? "Pricing configured"
+                              : "Pricing required"}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                )}
                 <label>
                   Product images for visible attributes
                   <input

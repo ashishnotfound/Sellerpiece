@@ -70,6 +70,7 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
                 <h2>General settings</h2>
               </div>
               <form
+                aria-label="Workspace defaults"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
@@ -93,45 +94,54 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
                     defaultValue={workspace.preferences.businessName}
                   />
                 </label>
-                <div className="form-grid">
-                  <label>
-                    Time zone
-                    <select
-                      name="timezone"
-                      defaultValue={workspace.preferences.timezone}
-                    >
-                      <option>Asia/Calcutta</option>
-                      <option>UTC</option>
-                      <option>America/New_York</option>
-                    </select>
-                  </label>
-                  <label>
-                    Inventory alert threshold (days)
-                    <input
-                      name="lowStockDays"
-                      type="number"
-                      min="1"
-                      max="365"
-                      required
-                      defaultValue={workspace.preferences.lowStockDays}
-                    />
-                  </label>
+                <fieldset className="sp-settings-defaults">
+                  <legend>Regional and inventory defaults</legend>
+                  <div className="form-grid">
+                    <label>
+                      Time zone
+                      <select
+                        name="timezone"
+                        defaultValue={workspace.preferences.timezone}
+                      >
+                        <option>Asia/Calcutta</option>
+                        <option>UTC</option>
+                        <option>America/New_York</option>
+                      </select>
+                    </label>
+                    <label>
+                      Inventory alert threshold (days)
+                      <input
+                        name="lowStockDays"
+                        type="number"
+                        min="1"
+                        max="365"
+                        required
+                        defaultValue={workspace.preferences.lowStockDays}
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+                <div className="sp-settings-form-actions">
+                  <button className="button primary" disabled={busy}>
+                    Save settings
+                  </button>
                 </div>
-                <button className="button primary" disabled={busy}>
-                  Save settings
-                </button>
               </form>
               {workspace.mode === "live" && (
-                <button
-                  className="button"
-                  onClick={async () => {
-                    await request("/api/auth/logout", {}, "POST");
-                    sessionStorage.clear();
-                    window.location.assign("/login");
-                  }}
-                >
-                  Sign out
-                </button>
+                <div className="sp-settings-session">
+                  <h3>Current session</h3>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={async () => {
+                      await request("/api/auth/logout", {}, "POST");
+                      sessionStorage.clear();
+                      window.location.assign("/login");
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
               )}
             </>
           ) : section === "Connections" ? (

@@ -20,6 +20,7 @@ import {
   dateKey,
   endpoint,
   financeEndpoint,
+  formatDate,
   money,
   shiftDate,
   spanDays,
@@ -35,6 +36,7 @@ type Column<T> = {
   label: string;
   render: (row: T) => ReactNode;
   sortValue?: (row: T) => unknown;
+  renderDetail?: (row: T) => ReactNode;
 };
 type Kind = keyof FrontendRecordMap;
 type TableConfig<T> = {
@@ -54,6 +56,26 @@ function field<T, K extends keyof T>(key: K, label: string): Column<T> {
     label,
     sortValue: (row) => row[key],
     render: (row) => String(row[key] ?? "—"),
+  };
+}
+function recordDate<T>(key: keyof T, label: string): Column<T> {
+  return {
+    label,
+    sortValue: (row) => row[key],
+    render: (row) => {
+      const value = row[key];
+      return typeof value === "string" ? (
+        <time dateTime={value} title={value}>
+          {formatDate(value, {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
+        </time>
+      ) : (
+        "—"
+      );
+    },
   };
 }
 function amount<T extends { currency: Currency }>(
@@ -79,11 +101,69 @@ function columnsFor<K extends Kind>(
 }
 type Product = FrontendRecordMap["products"];
 const productColumns: Column<Product>[] = [
-  field("name", "Product"),
+  {
+    ...field<Product, "name">("name", "Product"),
+    render: ({ name }) => (
+      <strong className="sp-record-identity">{name}</strong>
+    ),
+  },
   field("sku", "SKU"),
   field("asin", "ASIN"),
   field("marketplace", "Marketplace"),
 ];
+type Inventory = FrontendRecordMap["inventory"];
+const observationDate = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "UTC",
+});
+
+function stockQuantity(value: number | undefined) {
+  if (value === undefined)
+    return <span className="sp-record-unavailable">Unavailable</span>;
+  return (
+    <strong className="sp-stock-quantity" data-zero={value === 0}>
+      {value}
+    </strong>
+  );
+}
+
+function observedAt(timestamp: string, exact = false) {
+  return (
+    <time className="sp-stock-time" dateTime={timestamp} title={timestamp}>
+      {exact ? timestamp : `${observationDate.format(new Date(timestamp))} UTC`}
+    </time>
+  );
+}
+
+function inventoryObservation(
+  key: "amazonFbm" | "amazonFba" | "amazonFbaInbound",
+  label: string,
+): Column<Inventory> {
+  function render(row: Inventory, exact: boolean) {
+    const observation = row[key];
+    return (
+      <span className="sp-stock-observation">
+        {stockQuantity(observation?.quantity)}
+        {observation && observedAt(observation.observedAt, exact)}
+      </span>
+    );
+  }
+  return {
+    label,
+    sortValue: (row) =>
+      row[key]
+        ? `${row[key].quantity} · ${row[key].observedAt}`
+        : "Unavailable",
+    render: (row) => render(row, false),
+    renderDetail: (row) => render(row, true),
+  };
+}
+
 function ledger(
   kind: "fees" | "refunds" | "reimbursements",
   workflow?: string,
@@ -94,7 +174,7 @@ function ledger(
     financeActivity: kind === "fees" ? "amazonFees" : undefined,
     id: (row) => JSON.stringify([row.marketplace, row.source, row.id]),
     columns: [
-      field("date", "Date"),
+      recordDate("date", "Date"),
       field("marketplace", "Marketplace"),
       amount("amount", "Amount"),
       field("status", "Status"),
@@ -378,6 +458,7 @@ function RecordTable<T>({
       )}
       <section
         data-record-inspection={Boolean(config.inspection) || undefined}
+        data-record-ledger={config.analysis}
         className={`sp-panel sp-module-panel ${config.analysis ? "sp-analysis-table" : ""}`}
         aria-label={title}
       >
@@ -647,10 +728,10 @@ function RecordTable<T>({
           </header>
           {selected !== undefined && (
             <dl>
-              {config.columns.map(({ label, render }) => (
+              {config.columns.map(({ label, render, renderDetail }) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd>{render(selected)}</dd>
+                  <dd>{(renderDetail ?? render)(selected)}</dd>
                 </div>
               ))}
             </dl>
@@ -894,7 +975,7 @@ export default function ScopedModule({
               ),
             id: (row) => JSON.stringify([row.marketplace, row.id]),
             columns: [
-              field("date", "Date"),
+              recordDate("date", "Date"),
               field("amazonOrderId", "Amazon order"),
               field("productId", "Product ID"),
               field("marketplace", "Marketplace"),
@@ -942,42 +1023,44 @@ export default function ScopedModule({
               ...productColumns,
               {
                 label: "Recorded stock",
-                render: (row) =>
+                sortValue: (row) =>
                   row.amazonMissing?.includes("stock")
                     ? "Unavailable"
                     : row.stock,
+                render: (row) =>
+                  stockQuantity(
+                    row.amazonMissing?.includes("stock")
+                      ? undefined
+                      : row.stock,
+                  ),
               },
               {
                 label: "Recorded inbound",
-                render: (row) =>
+                sortValue: (row) =>
                   row.amazonMissing?.includes("inbound")
                     ? "Unavailable"
                     : row.inbound,
-              },
-              {
-                label: "FBM available",
                 render: (row) =>
-                  row.amazonFbm
-                    ? `${row.amazonFbm.quantity} · ${row.amazonFbm.observedAt}`
-                    : "Unavailable",
+                  stockQuantity(
+                    row.amazonMissing?.includes("inbound")
+                      ? undefined
+                      : row.inbound,
+                  ),
               },
-              {
-                label: "FBA fulfillable",
-                render: (row) =>
-                  row.amazonFba
-                    ? `${row.amazonFba.quantity} · ${row.amazonFba.observedAt}`
-                    : "Unavailable",
-              },
-              {
-                label: "FBA inbound",
-                render: (row) =>
-                  row.amazonFbaInbound
-                    ? `${row.amazonFbaInbound.quantity} · ${row.amazonFbaInbound.observedAt}`
-                    : "Unavailable",
-              },
+              inventoryObservation("amazonFbm", "FBM available"),
+              inventoryObservation("amazonFba", "FBA fulfillable"),
+              inventoryObservation("amazonFbaInbound", "FBA inbound"),
               {
                 label: "Last Amazon observation",
-                render: (row) => row.amazonObservedAt ?? "Unavailable",
+                sortValue: (row) => row.amazonObservedAt ?? "Unavailable",
+                render: (row) =>
+                  row.amazonObservedAt
+                    ? observedAt(row.amazonObservedAt)
+                    : stockQuantity(undefined),
+                renderDetail: (row) =>
+                  row.amazonObservedAt
+                    ? observedAt(row.amazonObservedAt, true)
+                    : stockQuantity(undefined),
               },
             ],
           })}
@@ -1011,7 +1094,7 @@ export default function ScopedModule({
             workflow: "Expenses",
             financeActivity: "expenses",
             columns: [
-              field("date", "Date"),
+              recordDate("date", "Date"),
               field("name", "Expense"),
               field("category", "Category"),
               field("recurrence", "Recurrence"),
@@ -1044,10 +1127,10 @@ export default function ScopedModule({
                   ),
               },
               field("status", "Status"),
-              field("expectedDate", "Expected date"),
-              field("receivedDate", "Received date"),
-              field("periodStart", "Period start"),
-              field("periodEnd", "Period end"),
+              recordDate("expectedDate", "Expected date"),
+              recordDate("receivedDate", "Received date"),
+              recordDate("periodStart", "Period start"),
+              recordDate("periodEnd", "Period end"),
             ],
           })}
         />
