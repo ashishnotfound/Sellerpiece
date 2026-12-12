@@ -965,11 +965,8 @@ export function MassListingEditor({
         )}
         {result && (
           <>
+            <p>Server status: {result.status}</p>
             <dl className="sp-mass-summary" aria-label="Server draft results">
-              <div>
-                <dt>Intake state</dt>
-                <dd>{result.status.replaceAll("_", " ")}</dd>
-              </div>
               <div>
                 <dt>Saved drafts</dt>
                 <dd>{Object.keys(result.mass!.accepted).length}</dd>
