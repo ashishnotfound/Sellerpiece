@@ -1,3 +1,8 @@
+import {
+  auditBulkDetail,
+  auditBulkJob,
+} from "../fixtures/independent-audit-bulk";
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -248,6 +253,34 @@ async function setup(
       );
     if (path === "/records/orders") {
       const cursor = url.searchParams.get("cursor");
+      if (url.searchParams.get("q") === "SYN-DEC") {
+        const us = url.searchParams.get("marketplace") === "US";
+        const start = us ? "2026-12-02" : "2026-12-05";
+        const end = us ? "2026-12-03" : "2026-12-06";
+        if (
+          url.searchParams.get("start") !== start ||
+          url.searchParams.get("end") !== end ||
+          url.searchParams.get("currency") !== (us ? "USD" : "INR")
+        )
+          return reply([], null);
+        const id = cursor ? "SYN-DEC-B" : "SYN-DEC-A";
+        return reply(
+          [
+            {
+              id,
+              amazonOrderId: id,
+              productId: "TEST-PRODUCT",
+              date: cursor ? end : start,
+              marketplace: us ? "US" : "IN",
+              currency: us ? "USD" : "INR",
+              units: 1,
+              sales: 253499,
+              status: "Shipped",
+            },
+          ],
+          cursor ? null : "test-dec-next",
+        );
+      }
       const sku =
         url.searchParams.get("marketplace") === "US"
           ? "US-FIRST"
@@ -347,9 +380,12 @@ test("dashboard uses scoped finance, calendar, status and settlement data withou
   await page.goto("/app");
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByText("SYN-PAYOUT-001")).toBeVisible();
-  await expect(page.getByText("Loading revenue…")).toBeVisible();
+  await expect(page.getByText("Loading ordered sales revenue…")).toBeVisible();
   await page.getByRole("button", { name: "Weekly", exact: true }).click();
-  const revenue = page.getByRole("region", { name: "Revenue", exact: true });
+  const revenue = page.getByRole("region", {
+    name: "Ordered sales revenue",
+    exact: true,
+  });
   await expect(
     revenue.getByRole("button", { name: /ordered sales/i }),
   ).toHaveCount(7);
@@ -359,7 +395,9 @@ test("dashboard uses scoped finance, calendar, status and settlement data withou
     .selectOption("units");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(
-    revenue.getByRole("button", { name: /units sold/i }),
+    page
+      .getByRole("region", { name: "Units sold", exact: true })
+      .getByRole("button", { name: /units sold/i }),
   ).toHaveCount(7);
   await page
     .getByRole("button", { name: "5 January 2026", exact: true })
@@ -394,10 +432,10 @@ test("financial rendering preserves missing manufacturing costs, unknown profit 
   await expect(
     page.getByText(/Net profit · Incomplete · manufacturing costs missing/),
   ).toBeVisible();
-  const revenue = page.getByRole("region", { name: "Revenue", exact: true });
+  const revenue = page.getByRole("region", { name: "Net profit", exact: true });
   await expect(
     revenue.getByRole("button", { name: /Net profit: Unavailable/ }),
-  ).toHaveCount(12);
+  ).toHaveCount(10);
   await page.getByRole("button", { name: "Range", exact: true }).click();
   await page.getByLabel("Start", { exact: true }).fill("2025-02-01");
   await page.getByLabel("End", { exact: true }).fill("2025-02-28");
@@ -511,7 +549,7 @@ test("dashboard fits six widths and has no WCAG A/AA axe violations on desktop a
   await expect(page.getByText("Recorded spend", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", { name: /ordered sales/i }),
-  ).toHaveCount(12);
+  ).toHaveCount(10);
   const accessibility = (width: number) => width === 390 || width === 1440;
   await mkdir("artifacts/ui-comparison", { recursive: true });
   for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
@@ -568,6 +606,11 @@ test("scoped history and existing tool deep links work inside the same shell", a
   await expect(page.getByText("PAGE-ONE", { exact: true })).toBeVisible();
   expect(legacyCalls).toBe(0);
   await page.getByRole("link", { name: /Open orders workspace/ }).click();
+  await expect(
+    page.getByRole("region", { name: "Orders export" }),
+  ).toBeVisible();
+  expect(legacyCalls).toBe(0);
+  await page.goto("/app#Orders");
   await expect(
     page.getByRole("heading", { name: "Orders", exact: true }),
   ).toBeVisible();
@@ -1953,4 +1996,222 @@ test("Studio inspects adjacent bars with a single keyboard tab entry", async ({
   expect(capture.calls.filter(({ path }) => path === "/finance")).toHaveLength(
     reads,
   );
+});
+
+for (const scope of [
+  {
+    start: "2026-12-05",
+    end: "2026-12-06",
+    currency: "INR",
+    market: "India",
+    code: "IN",
+  },
+  {
+    start: "2026-12-02",
+    end: "2026-12-03",
+    currency: "USD",
+    market: "United States",
+    code: "US",
+  },
+]) {
+  test(`Sales history carries ${scope.start}–${scope.end} into Orders CSV and Back`, async ({
+    page,
+  }) => {
+    const capture = await setup(page);
+    await page.goto("/app#Sales history");
+    await page.getByLabel("From", { exact: true }).fill(scope.start);
+    await page.getByLabel("Through", { exact: true }).fill(scope.end);
+    await page.getByRole("button", { name: /^Marketplace:/ }).click();
+    await page.getByRole("button", { name: scope.market, exact: true }).click();
+    await page.getByRole("button", { name: /^Currency:/ }).click();
+    await page
+      .getByRole("button", { name: scope.currency, exact: true })
+      .click();
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    const search = page.getByRole("searchbox", {
+      name: "Search all matching Amazon orders",
+    });
+    await search.fill("SYN-DEC");
+    await page.getByRole("button", { name: "Search collection" }).click();
+    await page.getByRole("link", { name: /Open orders workspace/ }).click();
+    await expect(
+      page.getByText(
+        new RegExp(
+          `Export scope.*${scope.start}.*${scope.end}.*${scope.currency}.*SYN-DEC`,
+        ),
+      ),
+    ).toBeVisible();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    const csv = await readFile((await (await download).path())!, "utf8");
+    expect(csv.trim().split(/\r?\n/).slice(1)).toEqual([
+      `${scope.start},SYN-DEC-A,TEST-PRODUCT,${scope.code},${scope.currency},1,253499,Shipped`,
+      `${scope.end},SYN-DEC-B,TEST-PRODUCT,${scope.code},${scope.currency},1,253499,Shipped`,
+    ]);
+    expect(capture.workspaceCalls()).toBe(0);
+    await page.goBack();
+    await expect(page.getByLabel("From", { exact: true })).toHaveValue(
+      scope.start,
+    );
+    await expect(page.getByLabel("Through", { exact: true })).toHaveValue(
+      scope.end,
+    );
+    await expect(search).toHaveValue("SYN-DEC");
+  });
+}
+
+test("overview applies range inputs as a draft and plots equally sized complete intervals", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/live/frontend/v1/finance?*", (route) => {
+    const url = new URL(route.request().url());
+    const data = finance(url, false);
+    data.daily = data.daily.map((day) => ({ ...day, sales: 100_00 }));
+    data.totals.sales = data.daily.length * 100_00;
+    return route.fulfill({ json: { data, meta: { source: "live" } } });
+  });
+  await page.goto("/app");
+  const range = page.getByRole("button", { name: "Range", exact: true });
+  await range.click();
+  let form = page.getByRole("dialog", { name: "Chart filters" });
+  await form.getByLabel("Metric").selectOption("units");
+  await page.keyboard.press("Escape");
+  await expect(range).toBeFocused();
+  await expect(
+    page.getByRole("heading", { name: "Ordered sales revenue" }),
+  ).toBeVisible();
+  await range.click();
+  form = page.getByRole("dialog", { name: "Chart filters" });
+  await expect(form.getByLabel("Metric")).toHaveValue("sales");
+  await form.getByLabel("Start", { exact: true }).fill("2026-01-01");
+  await form.getByLabel("End", { exact: true }).fill("2026-01-14");
+  await form.getByRole("button", { name: "Apply" }).click();
+  await expect(range).toHaveAttribute("aria-pressed", "true");
+  const chart = page.locator(".sp-bar-chart");
+  await expect(
+    chart.getByRole("button", { name: /Ordered sales: ₹200/ }),
+  ).toHaveCount(7);
+  await expect(page.locator(".sp-revenue-total")).toContainText("₹1,400");
+  await range.click();
+  await form.getByLabel("End", { exact: true }).fill("2026-01-13");
+  await form.getByRole("button", { name: "Apply" }).click();
+  await expect(
+    chart.getByRole("button", { name: /₹100, partial interval/ }),
+  ).toHaveCount(1);
+});
+
+test("Bulk Operations command resolves the workspace name and keeps its legacy link", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/app");
+  await expect(
+    page.getByRole("heading", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page
+    .getByRole("searchbox", { name: "Find a workspace page" })
+    .fill("Bulk Operations");
+  const link = page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Bulk Operations" });
+  await expect(link).toHaveAttribute("href", "#Bulk Jobs");
+  await link.click();
+  await expect(
+    page.getByRole("heading", { name: "Bulk Operations", exact: true }).first(),
+  ).toBeVisible();
+});
+
+test("research library distinguishes failed and empty responses and retries the same filters", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/research/config", (route) =>
+    route.fulfill({
+      json: { canWrite: false, aiEnabled: false, providers: [] },
+    }),
+  );
+  const observed: string[] = [];
+  await page.route("**/api/research/library/groups?*", (route) => {
+    const search = new URL(route.request().url()).searchParams;
+    if (search.get("q") !== "studio")
+      return route.fulfill({ json: { items: [], total: 0, pageSize: 50 } });
+    observed.push(search.toString());
+    if (observed.length === 1)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Temporary failure" },
+      });
+    return route.fulfill({ json: { items: [], total: 0, pageSize: 50 } });
+  });
+  await page.goto("/app#Research");
+  await page
+    .getByRole("button", { name: "Keyword Groups", exact: true })
+    .click();
+  await page.getByLabel("Search research").fill("studio");
+  await expect(page.getByRole("alert")).toContainText(
+    "could not load this research library",
+  );
+  await expect(
+    page.getByText("No research records match these filters."),
+  ).toHaveCount(0);
+  await expect(page.getByText(/0 records · page/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry library" }).click();
+  await expect(
+    page.getByText("No research records match these filters."),
+  ).toBeVisible();
+  expect(observed).toEqual([observed[0], observed[0]]);
+});
+
+test("bulk job detail separates a missing job from a recoverable read failure", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/bulk-listings?*", (route) =>
+    route.fulfill({ json: { items: [auditBulkJob], total: 1 } }),
+  );
+  await page.route("**/api/bulk-listings/definitions", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("**/api/bulk-listings/templates", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("**/api/listings/config", (route) =>
+    route.fulfill({ json: { publishingEnabled: false } }),
+  );
+  let reads = 0;
+  await page.route(`**/api/bulk-listings/${auditBulkJob.id}?*`, (route) => {
+    expect(route.request().method()).toBe("GET");
+    if (++reads === 1)
+      return route.fulfill({ status: 404, json: { error: "Missing job" } });
+    if (reads === 2)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Temporarily unavailable" },
+      });
+    return route.fulfill({ json: auditBulkDetail });
+  });
+  await page.goto("/app#Bulk Jobs");
+  const open = page.getByRole("button", { name: "Open job" });
+  await open.click();
+  await expect(page.getByRole("alert")).toContainText("no longer available");
+  await expect(
+    page.getByRole("button", { name: "Retry loading this job" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to job history" }).click();
+  await open.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "could not load this bulk job",
+  );
+  await page.getByRole("button", { name: "Retry loading this job" }).click();
+  await page.getByRole("button", { name: "Row 2 details" }).click();
+  await expect(
+    page.getByText("Marketplace rejected the submitted colour.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "All jobs", exact: true }).click();
+  await expect(open).toBeVisible();
+  expect(reads).toBe(3);
 });

@@ -1,3 +1,8 @@
+import type {
+  FrontendRecordMap,
+  FrontendResponse,
+  ProductProfitRow,
+} from "../src/domain/frontend-contract";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Request } from "express";
 import type { Server } from "node:http";
@@ -86,6 +91,20 @@ const financeEvents = (
   componentKey: "component-" + kind,
   source: "synthetic-amazon",
 }));
+const additionalReimbursements = [
+  { ...financeEvents[3], id: "replaced", amount: 190, status: "estimated" },
+  {
+    ...financeEvents[3],
+    id: "adjustment",
+    componentKey: "reimbursement-adjustment",
+    amount: -25,
+  },
+];
+let mixedReimbursements = false;
+const sourceFinanceEvents = () =>
+  mixedReimbursements
+    ? [...financeEvents, ...additionalReimbursements]
+    : financeEvents;
 const expense = {
   id: "expense-synthetic-1",
   name: "Synthetic storage expense",
@@ -205,6 +224,25 @@ beforeAll(async () => {
               : [product];
           return Response.json(rows.map((data) => ({ id: data.id, data })));
         }
+        if (resource === "financial_events") {
+          expect(query.get("kind")).toBe("eq.reimbursement");
+          expect(query.get("currency")).toBe("eq.INR");
+          expect(query.get("marketplace")).toBe("eq.IN");
+          expect(query.getAll("event_date")).toEqual([
+            "gte.2026-11-20",
+            "lte.2026-11-21",
+          ]);
+          return Response.json(
+            sourceFinanceEvents()
+              .filter(({ kind }) => kind === "reimbursement")
+              .map((data) => ({
+                id: data.id,
+                marketplace: data.marketplace,
+                source: data.source,
+                data,
+              })),
+          );
+        }
         if (resource === "rpc/financial_window") {
           const args = JSON.parse(String(init?.body));
           const previous = priorProductFixture && args.p_start === "2026-11-18";
@@ -214,7 +252,7 @@ beforeAll(async () => {
             p_end: previous ? "2026-11-19" : "2026-11-21",
           });
           return Response.json(
-            financeEvents.map((data) => ({
+            sourceFinanceEvents().map((data) => ({
               data: previous ? { ...data, date: "2026-11-18" } : data,
             })),
           );
@@ -275,6 +313,7 @@ beforeEach(() => {
   zeroHasReview = false;
   priorProductFixture = false;
   inventoryRows = undefined;
+  mixedReimbursements = false;
 });
 
 afterAll(async () => {
@@ -502,6 +541,52 @@ it("reports safe recovery status without returning private checkpoints or worker
 const financialFilters =
   "start=2026-11-20&end=2026-11-21&currency=INR&marketplace=IN";
 
+it("ties the reimbursement summary and product detail to the same scoped source record", async () => {
+  const summary = await (await read("/finance?" + financialFilters)).json();
+  const ledger: FrontendResponse<FrontendRecordMap["reimbursements"][]> =
+    await (await read("/records/reimbursements?" + financialFilters)).json();
+  const products: FrontendResponse<ProductProfitRow[]> = await (
+    await read("/finance/products?" + financialFilters)
+  ).json();
+  expect(ledger.data).toMatchObject([
+    {
+      status: "actual",
+      amount: 100,
+      productId: product.id,
+      currency: "INR",
+      marketplace: "IN",
+    },
+  ]);
+  expect(summary.data.totals.reimbursement).toBe(
+    ledger.data.reduce((total, row) => total + row.amount, 0),
+  );
+  expect(
+    products.data.find((row) => row.product.id === product.id),
+  ).toMatchObject({ reimbursement: 100, netProfit: null, missingCostLines: 2 });
+});
+
+it("uses the actual reimbursement and retains signed adjustments when the raw ledger also contains the estimate", async () => {
+  mixedReimbursements = true;
+  const summary = await (await read("/finance?" + financialFilters)).json();
+  const ledger: FrontendResponse<FrontendRecordMap["reimbursements"][]> =
+    await (await read("/records/reimbursements?" + financialFilters)).json();
+  expect(ledger.data.map(({ amount }) => amount)).toEqual([100, 190, -25]);
+  expect(summary.data.totals.reimbursement).toBe(75);
+});
+it("searches the stock collection within marketplace and currency without turning page sorting into global sorting", async () => {
+  const response = await read(
+    "/records/inventory?currency=INR&marketplace=IN&q=sku-synthetic-1&limit=1",
+  );
+  expect(response.status).toBe(200);
+  const { data, meta } = await response.json();
+  expect(data).toHaveLength(1);
+  expect(meta.nextCursor).toEqual(expect.any(String));
+  const query = seen.find(({ resource }) => resource === "products")!.query;
+  expect(query.get("or")).toContain("data->>sku.ilike.*sku-synthetic-1*");
+  expect(query.get("tenant_id")).toBe("eq." + tenant);
+  expect(query.get("order")).toBe("id.asc");
+  expect((await read("/records/inventory?sort=date-asc")).status).toBe(400);
+});
 it("uses bounded tenant financial sources, masks unknown costs, and distinguishes zero reviewed COGS", async () => {
   const response = await read("/finance?" + financialFilters);
   expect(response.status).toBe(200);

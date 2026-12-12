@@ -154,6 +154,7 @@ export function DataTable<T>({
               {columns.map((c) => (
                 <th
                   key={c.key}
+                  data-column={stacked ? c.key : undefined}
                   scope="col"
                   role={stacked ? "columnheader" : undefined}
                   className={c.numeric ? "numeric" : ""}
@@ -198,6 +199,7 @@ export function DataTable<T>({
                 {columns.map((c, i) => (
                   <td
                     key={c.key}
+                    data-column={stacked ? c.key : undefined}
                     className={c.numeric ? "numeric" : ""}
                     role={stacked ? "cell" : undefined}
                   >

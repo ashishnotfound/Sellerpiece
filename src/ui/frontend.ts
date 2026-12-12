@@ -39,7 +39,7 @@ type PendingRead = {
 const pendingReads = new Map<string, PendingRead>();
 const unavailable = "SellerPiece could not load this information.";
 
-async function fetchRead(
+export async function fetchRead(
   path: string,
   { tenantId, actorId }: Scope,
   signal: AbortSignal,
@@ -135,6 +135,29 @@ export const shiftDate = (date: string, amount: number) =>
   dateKey(new Date(Date.parse(date) + amount * day));
 export const spanDays = ({ start, end }: Dates) =>
   Math.round((Date.parse(end) - Date.parse(start)) / day) + 1;
+export function readFinancialScope(
+  params: URLSearchParams,
+): (Dates & { currency: Currency; market: Market }) | null {
+  const start = params.get("start") ?? "";
+  const end = params.get("end") ?? "";
+  const currency = params.get("currency");
+  const market = params.get("market");
+  const isDate = (value: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    dateKey(new Date(value)) === value;
+  if (
+    isDate(start) &&
+    isDate(end) &&
+    spanDays({ start, end }) >= 1 &&
+    spanDays({ start, end }) <= 366 &&
+    (currency === "INR" || currency === "USD") &&
+    (market === "all" || market === "IN" || market === "US")
+  )
+    return { start, end, currency, market };
+  return null;
+}
+
 export const formatDate = (
   date: string,
   options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },

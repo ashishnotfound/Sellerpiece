@@ -92,16 +92,14 @@ function ResearchWorkspace({
     [images, setImages] = useState<string[]>([]),
     [consent, setConsent] = useState(false),
     [busy, setBusy] = useState(false),
-    [libraryLoading, setLibraryLoading] = useState(false),
+    [libraryResult, setLibraryResult] = useState<
+      { key: string; data: Library } | { key: string; failed: true }
+    >(),
+    [libraryRetry, setLibraryRetry] = useState(0),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [session, setSession] = useState<ResearchSession | null>(null),
     [reviewedVision, setReviewedVision] = useState<number[]>([]),
-    [library, setLibrary] = useState<Library>({
-      items: [],
-      total: 0,
-      pageSize: 50,
-    }),
     [page, setPage] = useState(1),
     [query, setQuery] = useState(""),
     [decision, setDecision] = useState(""),
@@ -139,32 +137,33 @@ function ResearchWorkspace({
     group: groupFilter,
     session: sessionFilter,
   }).toString();
+  const libraryKey = JSON.stringify([pane, params, refresh, libraryRetry]);
+  const currentLibrary =
+    libraryResult?.key === libraryKey ? libraryResult : undefined;
+  const library =
+    currentLibrary && "data" in currentLibrary
+      ? currentLibrary.data
+      : { items: [], total: 0, pageSize: 50 };
+  const libraryLoading = !currentLibrary;
+  const libraryFailed = currentLibrary && "failed" in currentLibrary;
   useEffect(() => {
-    if (pane === "analyze" || demo) {
-      setLibraryLoading(false);
-      return;
-    }
+    if (pane === "analyze" || demo) return;
     let active = true;
-    setLibraryLoading(true);
-    setError("");
     void request<Library>(`/api/research/library/${pane}?${params}`)
-      .then((r) => {
+      .then((data) => {
         if (active) {
-          setLibrary(r);
+          setLibraryResult({ key: libraryKey, data });
           setSelected([]);
           setKeywordEdits({});
         }
       })
-      .catch((e) => {
-        if (active) setError((e as Error).message);
-      })
-      .finally(() => {
-        if (active) setLibraryLoading(false);
+      .catch(() => {
+        if (active) setLibraryResult({ key: libraryKey, failed: true });
       });
     return () => {
       active = false;
     };
-  }, [pane, params, refresh, demo]);
+  }, [pane, params, libraryKey, demo]);
   useEffect(() => {
     if (!demo)
       void request<Library>("/api/research/library/groups?page=1")
@@ -181,7 +180,6 @@ function ResearchWorkspace({
     try {
       await fn();
       setNotice(message);
-      setLibraryLoading(true);
       setRefresh((v) => v + 1);
     } catch (e) {
       setError((e as Error).message);
@@ -751,7 +749,7 @@ function ResearchWorkspace({
               </>
             )}
             <button
-              disabled={busy}
+              disabled={busy || libraryLoading || libraryFailed}
               onClick={() =>
                 void act(exportPage, "Current library page exported")
               }
@@ -845,291 +843,315 @@ function ResearchWorkspace({
               </button>
             </div>
           )}
-          <fieldset
-            className="listing-fieldset"
-            disabled={busy || libraryLoading}
-            aria-busy={libraryLoading}
-          >
-            <div className="bulk-table-wrap">
-              <table>
-                <caption>
-                  {library.total} records · page {page}
-                </caption>
-                <thead>
-                  <tr>
-                    {(pane === "keywords"
-                      ? [
-                          "Select",
-                          "Keyword",
-                          "Decision",
-                          "Intent / relevance",
-                          "Tags / group",
-                          "Review",
-                        ]
-                      : pane === "products"
-                        ? ["Product", "Marketplace", "Tags", "Actions"]
-                        : pane === "sessions"
-                          ? ["Task", "Model", "Updated", "Actions"]
-                          : pane === "groups"
-                            ? ["Group", "Tags", "Updated"]
-                            : ["Action", "Target", "Time"]
-                    ).map((h) => (
-                      <th key={h}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {library.items.map((row) => {
-                    const id = text(row.id),
-                      k = keywordEdits[id] ?? {
-                        phrase: text(row.phrase),
-                        decision: text(row.decision),
-                        tags:
-                          (row.tags as string[] | undefined)?.join(", ") ?? "",
-                        groupId: text(row.group_id),
-                      };
-                    const update = (v: Partial<typeof k>) =>
-                      setKeywordEdits({
-                        ...keywordEdits,
-                        [id]: { ...k, ...v },
-                      });
-                    return (
-                      <tr key={id}>
-                        {pane === "keywords" ? (
-                          <>
-                            <td>
-                              <input
-                                type="checkbox"
-                                aria-label={
-                                  "Select keyword " + text(row.phrase)
-                                }
-                                checked={selected.includes(id)}
-                                onChange={(e) =>
-                                  setSelected(
-                                    e.target.checked
-                                      ? [...selected, id]
-                                      : selected.filter((i) => i !== id),
-                                  )
-                                }
-                              />
-                            </td>
-                            <td>
-                              <input
-                                aria-label={"Keyword phrase " + id}
-                                value={k.phrase}
-                                onChange={(e) =>
-                                  update({ phrase: e.target.value })
-                                }
-                              />
-                              <small>
-                                {text(row.origin ?? "ai_suggestion")}
-                              </small>
-                            </td>
-                            <td>
-                              <select
-                                aria-label={"Review decision " + id}
-                                value={k.decision}
-                                onChange={(e) =>
-                                  update({ decision: e.target.value })
-                                }
-                              >
-                                <option>suggested</option>
-                                <option>approved</option>
-                                <option>rejected</option>
-                              </select>
-                            </td>
-                            <td>
-                              {text(row.intent)}
-                              <br />
-                              {text(row.explanation)}
-                              <small>Evidence: {text(row.evidence)}</small>
-                            </td>
-                            <td>
-                              <input
-                                aria-label={"Keyword tags " + id}
-                                value={k.tags}
-                                onChange={(e) =>
-                                  update({ tags: e.target.value })
-                                }
-                              />
-                              <select
-                                aria-label={"Keyword group " + id}
-                                value={k.groupId}
-                                onChange={(e) =>
-                                  update({ groupId: e.target.value })
-                                }
-                              >
-                                <option value="">No group</option>
-                                {groups.map((g) => (
-                                  <option key={text(g.id)} value={text(g.id)}>
-                                    {text(g.name)}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-                            <td>
-                              <button
-                                disabled={!canWrite || busy}
-                                onClick={() =>
-                                  void act(async () => {
-                                    await request(
-                                      "/api/research/keywords/" + id,
-                                      {
-                                        phrase: k.phrase,
-                                        decision: k.decision,
-                                        tags: tagList(k.tags),
-                                        groupId: k.groupId || null,
-                                      },
-                                      "PATCH",
-                                    );
-                                  }, "Keyword review saved")
-                                }
-                              >
-                                Save keyword review
-                              </button>
-                            </td>
-                          </>
-                        ) : pane === "products" ? (
-                          <>
-                            <td>{text(row.name)}</td>
-                            <td>{text(row.marketplace)}</td>
-                            <td>{text(row.tags)}</td>
-                            <td>
-                              <button
-                                onClick={() =>
-                                  void act(
-                                    () => loadProduct(id),
-                                    "Product loaded",
-                                  )
-                                }
-                              >
-                                Open research product
-                              </button>
-                              <button
-                                disabled={!canWrite || busy}
-                                onClick={() =>
-                                  void act(async () => {
-                                    await request(
-                                      "/api/research/archive/products/" + id,
-                                      { confirm: true },
-                                      "POST",
-                                    );
-                                  }, "Product archived")
-                                }
-                              >
-                                Archive product
-                              </button>
-                            </td>
-                          </>
-                        ) : pane === "sessions" ? (
-                          <>
-                            <td>{text(row.task)}</td>
-                            <td>{text(row.model)}</td>
-                            <td>{text(row.updated_at)}</td>
-                            <td>
-                              <button
-                                onClick={() =>
-                                  void act(async () => {
-                                    const r = await request<ResearchSession>(
-                                      "/api/research/records/sessions/" + id,
-                                    );
-                                    setSession(r);
-                                    setReviewedVision([]);
-                                    if (r.task === "vision") {
-                                      setFacts(r.input_data);
-                                      setAttributes(
-                                        JSON.stringify(r.input_data.attributes),
-                                      );
-                                      setProduct(null);
-                                      setPane("analyze");
-                                    } else {
-                                      setSessionFilter(id);
-                                      setPane("keywords");
-                                    }
-                                    setPage(1);
-                                  }, "Research session restored without another AI request")
-                                }
-                              >
-                                Open research session
-                              </button>
-                              <button
-                                disabled={!canWrite || busy}
-                                onClick={() =>
-                                  void act(async () => {
-                                    await request(
-                                      "/api/research/archive/sessions/" + id,
-                                      { confirm: true },
-                                      "POST",
-                                    );
-                                  }, "Session archived")
-                                }
-                              >
-                                Archive session
-                              </button>
-                            </td>
-                          </>
-                        ) : pane === "groups" ? (
-                          <>
-                            <td>{text(row.name)}</td>
-                            <td>{text(row.tags)}</td>
-                            <td>{text(row.updated_at)}</td>
-                          </>
-                        ) : (
-                          <>
-                            <td>{text(row.action)}</td>
-                            <td>{text(row.target_id)}</td>
-                            <td>{text(row.created_at)}</td>
-                          </>
-                        )}
+          {libraryLoading ? (
+            <p role={busy || notice ? undefined : "status"}>
+              Loading research records…
+            </p>
+          ) : libraryFailed ? (
+            <div className="sp-editor-feedback" role="alert">
+              <p>SellerPiece could not load this research library.</p>
+              <button
+                type="button"
+                onClick={() => setLibraryRetry((attempt) => attempt + 1)}
+              >
+                Retry library
+              </button>
+            </div>
+          ) : (
+            <>
+              <fieldset className="listing-fieldset" disabled={busy}>
+                <div className="bulk-table-wrap">
+                  <table>
+                    <caption>
+                      {library.total} records · page {page}
+                    </caption>
+                    <thead>
+                      <tr>
+                        {(pane === "keywords"
+                          ? [
+                              "Select",
+                              "Keyword",
+                              "Decision",
+                              "Intent / relevance",
+                              "Tags / group",
+                              "Review",
+                            ]
+                          : pane === "products"
+                            ? ["Product", "Marketplace", "Tags", "Actions"]
+                            : pane === "sessions"
+                              ? ["Task", "Model", "Updated", "Actions"]
+                              : pane === "groups"
+                                ? ["Group", "Tags", "Updated"]
+                                : ["Action", "Target", "Time"]
+                        ).map((h) => (
+                          <th key={h}>{h}</th>
+                        ))}
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </fieldset>
-          {!library.items.length && (
-            <p>No research records match these filters.</p>
+                    </thead>
+                    <tbody>
+                      {library.items.map((row) => {
+                        const id = text(row.id),
+                          k = keywordEdits[id] ?? {
+                            phrase: text(row.phrase),
+                            decision: text(row.decision),
+                            tags:
+                              (row.tags as string[] | undefined)?.join(", ") ??
+                              "",
+                            groupId: text(row.group_id),
+                          };
+                        const update = (v: Partial<typeof k>) =>
+                          setKeywordEdits({
+                            ...keywordEdits,
+                            [id]: { ...k, ...v },
+                          });
+                        return (
+                          <tr key={id}>
+                            {pane === "keywords" ? (
+                              <>
+                                <td>
+                                  <input
+                                    type="checkbox"
+                                    aria-label={
+                                      "Select keyword " + text(row.phrase)
+                                    }
+                                    checked={selected.includes(id)}
+                                    onChange={(e) =>
+                                      setSelected(
+                                        e.target.checked
+                                          ? [...selected, id]
+                                          : selected.filter((i) => i !== id),
+                                      )
+                                    }
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    aria-label={"Keyword phrase " + id}
+                                    value={k.phrase}
+                                    onChange={(e) =>
+                                      update({ phrase: e.target.value })
+                                    }
+                                  />
+                                  <small>
+                                    {text(row.origin ?? "ai_suggestion")}
+                                  </small>
+                                </td>
+                                <td>
+                                  <select
+                                    aria-label={"Review decision " + id}
+                                    value={k.decision}
+                                    onChange={(e) =>
+                                      update({ decision: e.target.value })
+                                    }
+                                  >
+                                    <option>suggested</option>
+                                    <option>approved</option>
+                                    <option>rejected</option>
+                                  </select>
+                                </td>
+                                <td>
+                                  {text(row.intent)}
+                                  <br />
+                                  {text(row.explanation)}
+                                  <small>Evidence: {text(row.evidence)}</small>
+                                </td>
+                                <td>
+                                  <input
+                                    aria-label={"Keyword tags " + id}
+                                    value={k.tags}
+                                    onChange={(e) =>
+                                      update({ tags: e.target.value })
+                                    }
+                                  />
+                                  <select
+                                    aria-label={"Keyword group " + id}
+                                    value={k.groupId}
+                                    onChange={(e) =>
+                                      update({ groupId: e.target.value })
+                                    }
+                                  >
+                                    <option value="">No group</option>
+                                    {groups.map((g) => (
+                                      <option
+                                        key={text(g.id)}
+                                        value={text(g.id)}
+                                      >
+                                        {text(g.name)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </td>
+                                <td>
+                                  <button
+                                    disabled={!canWrite || busy}
+                                    onClick={() =>
+                                      void act(async () => {
+                                        await request(
+                                          "/api/research/keywords/" + id,
+                                          {
+                                            phrase: k.phrase,
+                                            decision: k.decision,
+                                            tags: tagList(k.tags),
+                                            groupId: k.groupId || null,
+                                          },
+                                          "PATCH",
+                                        );
+                                      }, "Keyword review saved")
+                                    }
+                                  >
+                                    Save keyword review
+                                  </button>
+                                </td>
+                              </>
+                            ) : pane === "products" ? (
+                              <>
+                                <td>{text(row.name)}</td>
+                                <td>{text(row.marketplace)}</td>
+                                <td>{text(row.tags)}</td>
+                                <td>
+                                  <button
+                                    onClick={() =>
+                                      void act(
+                                        () => loadProduct(id),
+                                        "Product loaded",
+                                      )
+                                    }
+                                  >
+                                    Open research product
+                                  </button>
+                                  <button
+                                    disabled={!canWrite || busy}
+                                    onClick={() =>
+                                      void act(async () => {
+                                        await request(
+                                          "/api/research/archive/products/" +
+                                            id,
+                                          { confirm: true },
+                                          "POST",
+                                        );
+                                      }, "Product archived")
+                                    }
+                                  >
+                                    Archive product
+                                  </button>
+                                </td>
+                              </>
+                            ) : pane === "sessions" ? (
+                              <>
+                                <td>{text(row.task)}</td>
+                                <td>{text(row.model)}</td>
+                                <td>{text(row.updated_at)}</td>
+                                <td>
+                                  <button
+                                    onClick={() =>
+                                      void act(async () => {
+                                        const r =
+                                          await request<ResearchSession>(
+                                            "/api/research/records/sessions/" +
+                                              id,
+                                          );
+                                        setSession(r);
+                                        setReviewedVision([]);
+                                        if (r.task === "vision") {
+                                          setFacts(r.input_data);
+                                          setAttributes(
+                                            JSON.stringify(
+                                              r.input_data.attributes,
+                                            ),
+                                          );
+                                          setProduct(null);
+                                          setPane("analyze");
+                                        } else {
+                                          setSessionFilter(id);
+                                          setPane("keywords");
+                                        }
+                                        setPage(1);
+                                      }, "Research session restored without another AI request")
+                                    }
+                                  >
+                                    Open research session
+                                  </button>
+                                  <button
+                                    disabled={!canWrite || busy}
+                                    onClick={() =>
+                                      void act(async () => {
+                                        await request(
+                                          "/api/research/archive/sessions/" +
+                                            id,
+                                          { confirm: true },
+                                          "POST",
+                                        );
+                                      }, "Session archived")
+                                    }
+                                  >
+                                    Archive session
+                                  </button>
+                                </td>
+                              </>
+                            ) : pane === "groups" ? (
+                              <>
+                                <td>{text(row.name)}</td>
+                                <td>{text(row.tags)}</td>
+                                <td>{text(row.updated_at)}</td>
+                              </>
+                            ) : (
+                              <>
+                                <td>{text(row.action)}</td>
+                                <td>{text(row.target_id)}</td>
+                                <td>{text(row.created_at)}</td>
+                              </>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </fieldset>
+              {!library.items.length && (
+                <p>No research records match these filters.</p>
+              )}
+              {pane === "keywords" && (
+                <div className="research-approved">
+                  <h3>Backend search-term draft</h3>
+                  <p>
+                    {backendTerms(
+                      library.items
+                        .filter(
+                          (k) =>
+                            selected.includes(text(k.id)) &&
+                            k.decision === "approved",
+                        )
+                        .map((k) => text(k.phrase)),
+                    ) ||
+                      "Select approved phrases to prepare a deduplicated, bounded draft."}
+                  </p>
+                  <p>
+                    Open a Listing Builder and choose approved research keywords
+                    to apply them. Backend attributes still require
+                    marketplace-specific review and validation.
+                  </p>
+                  <a href="#Create Listing">Open single Listing Builder</a> ·{" "}
+                  <a href="#Local Bulk Builder">Open Local Bulk Builder</a> ·{" "}
+                  <a href="#Bulk Jobs">Open cloud Bulk Jobs</a>
+                </div>
+              )}
+              <div className="bulk-controls">
+                <button
+                  disabled={page <= 1 || busy}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Previous research page
+                </button>
+                <button
+                  disabled={page * 50 >= library.total || busy}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Next research page
+                </button>
+              </div>
+            </>
           )}
-          {pane === "keywords" && (
-            <div className="research-approved">
-              <h3>Backend search-term draft</h3>
-              <p>
-                {backendTerms(
-                  library.items
-                    .filter(
-                      (k) =>
-                        selected.includes(text(k.id)) &&
-                        k.decision === "approved",
-                    )
-                    .map((k) => text(k.phrase)),
-                ) ||
-                  "Select approved phrases to prepare a deduplicated, bounded draft."}
-              </p>
-              <p>
-                Open a Listing Builder and choose approved research keywords to
-                apply them. Backend attributes still require
-                marketplace-specific review and validation.
-              </p>
-              <a href="#Create Listing">Open single Listing Builder</a> ·{" "}
-              <a href="#Local Bulk Builder">Open Local Bulk Builder</a> ·{" "}
-              <a href="#Bulk Jobs">Open cloud Bulk Jobs</a>
-            </div>
-          )}
-          <div className="bulk-controls">
-            <button
-              disabled={page <= 1 || busy}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous research page
-            </button>
-            <button
-              disabled={page * 50 >= library.total || busy}
-              onClick={() => setPage(page + 1)}
-            >
-              Next research page
-            </button>
-          </div>
         </section>
       )}
     </div>

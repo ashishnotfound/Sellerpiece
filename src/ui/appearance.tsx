@@ -165,10 +165,7 @@ export function AppearanceEditor({
               </label>
             ))}
           </div>
-          <div
-            className="sp-look-demo"
-            aria-label="Chart style preview with sample values"
-          >
+          <div className="sp-look-demo" aria-hidden="true">
             {[29, 53, 43, 66, 52, 81, 69, 88, 74, 93, 76, 85].map(
               (height, index) => (
                 <i
@@ -212,21 +209,6 @@ export function AppearanceEditor({
                 )}
                 onChange={(value) => edit("chart", value)}
               />
-              <DesignChoice
-                label="Intensity"
-                value={draft.intensity}
-                options={chartIntensity.map((value) => ({
-                  value,
-                  label: value,
-                }))}
-                onChange={(value) => edit("intensity", value)}
-              />
-              <DesignChoice
-                label="Dot size"
-                value={draft.dots}
-                options={dotSizes.map((value) => ({ value, label: value }))}
-                onChange={(value) => edit("dots", value)}
-              />
             </div>
             <label>
               Custom chart colour
@@ -248,14 +230,34 @@ export function AppearanceEditor({
                 dark surfaces.
               </p>
             )}
-            <label className="sp-motion-choice">
-              <input
-                type="checkbox"
-                checked={draft.texture}
-                onChange={(event) => edit("texture", event.target.checked)}
-              />{" "}
-              Show chart texture
-            </label>
+            <details className="sp-appearance-detail">
+              <summary>Chart styling</summary>
+              <div className="sp-choice-list">
+                <DesignChoice
+                  label="Intensity"
+                  value={draft.intensity}
+                  options={chartIntensity.map((value) => ({
+                    value,
+                    label: value,
+                  }))}
+                  onChange={(value) => edit("intensity", value)}
+                />
+                <DesignChoice
+                  label="Dot size"
+                  value={draft.dots}
+                  options={dotSizes.map((value) => ({ value, label: value }))}
+                  onChange={(value) => edit("dots", value)}
+                />
+              </div>
+              <label className="sp-motion-choice">
+                <input
+                  type="checkbox"
+                  checked={draft.texture}
+                  onChange={(event) => edit("texture", event.target.checked)}
+                />{" "}
+                Show chart texture
+              </label>
+            </details>
           </fieldset>
           <fieldset>
             <legend>Accent and charts</legend>
@@ -362,35 +364,38 @@ export function AppearanceEditor({
               ))}
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Panel borders</legend>
-            <div className="sp-choice-list">
-              {(["Soft", "Defined"] as const).map((option) => (
-                <label key={option}>
-                  <input
-                    type="radio"
-                    name="panels"
-                    checked={draft.panel === option}
-                    onChange={() => edit("panel", option)}
-                  />
-                  {option}
-                </label>
-              ))}
-            </div>
-            <div className="sp-choice-list">
-              <DesignChoice
-                label="Corner radius"
-                value={String(draft.corner)}
-                options={[12, 16, 20].map((value) => ({
-                  value: String(value),
-                  label: `${value} px`,
-                }))}
-                onChange={(value) =>
-                  edit("corner", Number(value) as Appearance["corner"])
-                }
-              />
-            </div>
-          </fieldset>
+          <details className="sp-appearance-detail">
+            <summary>Panel styling</summary>
+            <fieldset>
+              <legend>Panel borders</legend>
+              <div className="sp-choice-list">
+                {(["Soft", "Defined"] as const).map((option) => (
+                  <label key={option}>
+                    <input
+                      type="radio"
+                      name="panels"
+                      checked={draft.panel === option}
+                      onChange={() => edit("panel", option)}
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+              <div className="sp-choice-list">
+                <DesignChoice
+                  label="Corner radius"
+                  value={String(draft.corner)}
+                  options={[12, 16, 20].map((value) => ({
+                    value: String(value),
+                    label: `${value} px`,
+                  }))}
+                  onChange={(value) =>
+                    edit("corner", Number(value) as Appearance["corner"])
+                  }
+                />
+              </div>
+            </fieldset>
+          </details>
           <label className="sp-motion-choice">
             <input
               type="checkbox"

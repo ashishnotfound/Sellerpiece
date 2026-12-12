@@ -1,6 +1,6 @@
 import { exportCsv } from "../components/Shared";
 import { DesignChoice } from "./DesignChoice";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   FinanceActivityAnalysis,
   MetricStrip,
@@ -20,8 +20,10 @@ import {
   dateKey,
   endpoint,
   financeEndpoint,
+  fetchRead,
   formatDate,
   money,
+  readFinancialScope,
   shiftDate,
   spanDays,
   useRead,
@@ -34,7 +36,7 @@ import {
 type Column<T> = {
   financial?: boolean;
   label: string;
-  render: (row: T) => ReactNode;
+  render: (row: T, filter: Filter) => ReactNode;
   sortValue?: (row: T) => unknown;
   renderDetail?: (row: T) => ReactNode;
 };
@@ -207,6 +209,17 @@ const profitability: TableConfig<ProductProfitRow> = {
       render: ({ netProfit, product }) => money(netProfit, product.currency),
     },
     { label: "Completeness", render: completeness },
+    {
+      label: "Cost setup",
+      render: ({ product, missingCostLines }, filter) =>
+        missingCostLines > 0 ? (
+          <a href={"#" + endpoint("Products", { ...filter, sku: product.sku })}>
+            Manage cost for {product.sku} ↗
+          </a>
+        ) : (
+          "—"
+        ),
+    },
   ],
 };
 
@@ -215,6 +228,40 @@ const initialFilter = (): Filter => {
   const end = dateKey(new Date());
   return { start: shiftDate(end, -29), end, currency: "INR", market: "all" };
 };
+
+const orderSorts = ["date-asc", "date-desc"] as const;
+function initialOrdersScope(): {
+  filter: Filter;
+  query: string;
+  sort: "" | OrderDateSort;
+  valid: boolean;
+} {
+  const params = new URLSearchParams(location.hash.split("?")[1]);
+  const filter = readFinancialScope(params);
+  const query = params.get("q") ?? "";
+  const sort = params.get("sort");
+  const valid = Boolean(
+    filter && (!query || /^[\p{L}\p{N} -]{1,80}$/u.test(query)),
+  );
+  return {
+    filter: valid && filter ? filter : initialFilter(),
+    query: valid ? query : "",
+    sort: valid ? (orderSorts.find((value) => value === sort) ?? "") : "",
+    valid,
+  };
+}
+
+function ordersHref(page: string, filter: Filter, query: string, sort: string) {
+  return (
+    "#" +
+    endpoint(page, {
+      ...(page === "Orders" ? { source: "sales-history" } : {}),
+      ...filter,
+      q: query,
+      sort,
+    })
+  );
+}
 
 function FilterForm({
   filter,
@@ -307,31 +354,129 @@ function RecordTable<T>({
   config,
   title,
   returnsAnalytics = false,
+  initialAppliedFilter,
+  onAppliedFilterChange,
+  ordersExport = false,
 }: {
   scope: Scope;
   config: TableConfig<T>;
   title: string;
   returnsAnalytics?: boolean;
+  initialAppliedFilter?: Filter;
+  onAppliedFilterChange?: (filter: Filter) => void;
+  ordersExport?: boolean;
 }) {
+  const salesHistory = config.analysis === "sales";
+  const missingCosts =
+    config.path === "/finance/products" &&
+    new URLSearchParams(location.hash.split("?")[1]).get("missing") === "1";
+  const [orderScope] = useState(() =>
+    salesHistory || ordersExport || config.path === "/finance/products"
+      ? initialOrdersScope()
+      : undefined,
+  );
   const [params, setParams] = useState<{ filter: Filter; cursors: string[] }>(
-    () => ({ filter: initialFilter(), cursors: [] }),
+    () => ({
+      filter: initialAppliedFilter ?? orderScope?.filter ?? initialFilter(),
+      cursors: [],
+    }),
   );
   const { filter, cursors } = params;
-  const [collectionQuery, setCollectionQuery] = useState("");
-  const [collectionDraft, setCollectionDraft] = useState("");
-  const [orderBy, setOrderBy] = useState<"" | OrderDateSort>("");
+  const [collectionQuery, setCollectionQuery] = useState(
+    orderScope?.query ?? "",
+  );
+  const [collectionDraft, setCollectionDraft] = useState(collectionQuery);
+  const [orderBy, setOrderBy] = useState<"" | OrderDateSort>(
+    orderScope?.sort ?? "",
+  );
+  const [exportApproved, setExportApproved] = useState(
+    orderScope?.valid ?? false,
+  );
+  const [exportStatus, setExportStatus] = useState<{
+    pending: boolean;
+    message: string;
+  }>();
+  const exportRequest = useRef<AbortController>(null);
+  function updateOrderScope(next: Filter, search: string, sort: string) {
+    if (salesHistory || ordersExport)
+      history.replaceState(
+        history.state,
+        "",
+        ordersHref(
+          ordersExport ? "Orders" : "Sales history",
+          next,
+          search,
+          sort,
+        ),
+      );
+    if (ordersExport) setExportApproved(true);
+  }
   const canSearchCollection =
-    config.path === "/records/orders" || config.path === "/records/products";
-  const path = endpoint(config.path, {
+    config.path === "/records/orders" ||
+    config.path === "/records/products" ||
+    config.path === "/records/inventory";
+  const recordParams = {
     start: config.dated ? filter.start : "",
     end: config.dated ? filter.end : "",
     currency: filter.currency,
     marketplace: filter.market === "all" ? "" : filter.market,
-    cursor: cursors.at(-1) ?? "",
     limit: "50",
     q: canSearchCollection ? collectionQuery : "",
     sort: orderBy,
+  };
+  const exportPath = endpoint(config.path, recordParams);
+  const path = endpoint(config.path, {
+    ...recordParams,
+    cursor: cursors.at(-1) ?? "",
   });
+  useEffect(() => () => exportRequest.current?.abort(), [exportPath]);
+
+  async function exportOrders() {
+    if (!config.exportPage || exportRequest.current) return;
+    const controller = new AbortController();
+    exportRequest.current = controller;
+    setExportStatus({ pending: true, message: "" });
+    const records: T[] = [];
+    const visited = new Set<string>();
+    let cursor = "";
+    try {
+      do {
+        const response = await fetchRead(
+          endpoint(config.path, { ...recordParams, cursor }),
+          scope,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        records.push(...(response.data as T[]));
+        cursor = response.meta.nextCursor ?? "";
+        if (
+          records.length > 10_000 ||
+          visited.size >= 200 ||
+          (cursor && visited.has(cursor))
+        )
+          throw new Error(
+            "This export exceeds the supported scope. Narrow the filters and try again.",
+          );
+        visited.add(cursor);
+      } while (cursor);
+      config.exportPage(records);
+      setExportStatus(undefined);
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setExportStatus({
+          pending: false,
+          message:
+            error instanceof Error
+              ? error.message
+              : "Export failed. Try again.",
+        });
+    } finally {
+      if (exportRequest.current === controller) {
+        exportRequest.current = null;
+        if (controller.signal.aborted) setExportStatus(undefined);
+      }
+    }
+  }
   const { read, retry } = useRead<T[]>(path, scope);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ label: string; descending: boolean }>();
@@ -350,16 +495,18 @@ function RecordTable<T>({
     ({ label }) => !hidden.includes(label),
   );
   const textValue = (column: Column<T>, row: T) =>
-    String(column.sortValue?.(row) ?? column.render(row) ?? "");
+    String(column.sortValue?.(row) ?? column.render(row, filter) ?? "");
   const column = config.columns.find(({ label }) => label === sort?.label);
   const rows =
     read.state === "ready"
-      ? read.data.filter((row) =>
-          config.columns.some((field) =>
-            textValue(field, row)
-              .toLocaleLowerCase()
-              .includes(query.trim().toLocaleLowerCase()),
-          ),
+      ? read.data.filter(
+          (row) =>
+            (!missingCosts || (row as ProductProfitRow).missingCostLines > 0) &&
+            config.columns.some((field) =>
+              textValue(field, row)
+                .toLocaleLowerCase()
+                .includes(query.trim().toLocaleLowerCase()),
+            ),
         )
       : [];
   if (column && sort)
@@ -395,7 +542,11 @@ function RecordTable<T>({
         Boolean(config.analysis) ||
         config.path.startsWith("/finance")
       }
-      onApply={(next) => setParams({ filter: next, cursors: [] })}
+      onApply={(next) => {
+        setParams({ filter: next, cursors: [] });
+        updateOrderScope(next, collectionQuery, orderBy);
+        onAppliedFilterChange?.(next);
+      }}
     />
   );
   return (
@@ -404,6 +555,43 @@ function RecordTable<T>({
         detailTitle || returnsAnalytics ? "sp-analysis-workspace" : undefined
       }
     >
+      {missingCosts && (
+        <div className="sp-analysis-heading">
+          <p>
+            Showing products with missing manufacturing costs on each loaded
+            page. Continue through pages to review the selected period.
+          </p>
+          <a href={"#" + endpoint("Product profitability", filter)}>
+            Show all products
+          </a>
+        </div>
+      )}
+      {ordersExport && (
+        <section
+          className="sp-panel sp-analysis-toolbar"
+          aria-label="Orders export"
+        >
+          <p>
+            Export scope · {filter.start}–{filter.end} · {filter.currency} ·{" "}
+            {filter.market === "all" ? "All marketplaces" : filter.market}
+            {collectionQuery && ` · Search: ${collectionQuery}`}
+          </p>
+          {!exportApproved && (
+            <p role="alert">Apply a valid scope before exporting.</p>
+          )}
+          <button
+            type="button"
+            className="sp-period-select"
+            disabled={
+              !exportApproved || read.state !== "ready" || exportStatus?.pending
+            }
+            onClick={() => void exportOrders()}
+          >
+            {exportStatus?.pending ? "Preparing export…" : "Export"}
+          </button>
+          {exportStatus?.message && <p role="alert">{exportStatus.message}</p>}
+        </section>
+      )}
       {returnsAnalytics && (
         <>
           <div className="sp-analysis-heading">
@@ -413,6 +601,13 @@ function RecordTable<T>({
           </div>
           <div className="sp-panel sp-analysis-toolbar">{toolbar}</div>
           <ReturnsAnalysis scope={scope} filter={filter} />
+          {config.path === "/records/reimbursements" && (
+            <p className="sp-finance-caption">
+              The ledger shows source records with their original status and
+              sign. The summary reconciles actual and estimated entries for the
+              same financial component.
+            </p>
+          )}
         </>
       )}
       {config.financeActivity && (
@@ -442,7 +637,14 @@ function RecordTable<T>({
                 ? "Track order activity and recorded financial performance."
                 : "Track Amazon payout expectations, receipts, and reconciliation differences."}
             </p>
-            <a className="sp-period-select" href={`#${config.workflow}`}>
+            <a
+              className="sp-period-select"
+              href={
+                salesHistory
+                  ? ordersHref("Orders", filter, collectionQuery, orderBy)
+                  : `#${config.workflow}`
+              }
+            >
               {config.analysis === "sales"
                 ? "Open orders workspace & export ↗"
                 : "Reconcile & export ↗"}
@@ -479,13 +681,16 @@ function RecordTable<T>({
             onSubmit={(event) => {
               event.preventDefault();
               setCollectionQuery(collectionDraft.trim());
+              updateOrderScope(filter, collectionDraft.trim(), orderBy);
               setParams({ filter, cursors: [] });
             }}
           >
             <label>
               {config.path === "/records/orders"
                 ? "Search all matching Amazon orders"
-                : "Search the catalog"}
+                : config.path === "/records/inventory"
+                  ? "Search stock by product, SKU or ASIN"
+                  : "Search the catalog"}
               <input
                 type="search"
                 maxLength={80}
@@ -506,7 +711,8 @@ function RecordTable<T>({
           <div className="sp-record-tools">
             {read.state === "ready" && read.data.length > 0 && (
               <>
-                {config.analysis !== "sales" &&
+                {!salesHistory &&
+                  !ordersExport &&
                   (config.path === "/records/products" ? (
                     <details className="sp-page-search">
                       <summary>Filter current page</summary>
@@ -539,6 +745,7 @@ function RecordTable<T>({
                 ]}
                 onChange={(order) => {
                   setOrderBy(order);
+                  updateOrderScope(filter, collectionQuery, order);
                   setSort(undefined);
                   setParams({ filter, cursors: [] });
                 }}
@@ -583,11 +790,13 @@ function RecordTable<T>({
           (!rows.length ? (
             <div className="sp-empty sp-results-empty">
               <p role="status">
-                {query
-                  ? "No matches on this page. Clear the search or browse another page."
-                  : collectionQuery
-                    ? `No records match “${collectionQuery}” in this collection.`
-                    : "No records match these filters."}
+                {missingCosts && !query
+                  ? "No missing manufacturing costs on this page. Check the next page if available."
+                  : query
+                    ? "No matches on this page. Clear the search or browse another page."
+                    : collectionQuery
+                      ? `No records match “${collectionQuery}” in this collection.`
+                      : "No records match these filters."}
               </p>
               {(query || collectionQuery) && (
                 <button
@@ -599,6 +808,7 @@ function RecordTable<T>({
                       setCollectionQuery("");
                       setCollectionDraft("");
                       setParams({ filter, cursors: [] });
+                      updateOrderScope(filter, "", orderBy);
                     }
                   }}
                 >
@@ -662,7 +872,7 @@ function RecordTable<T>({
                           data-financial={financial}
                           data-label={label}
                         >
-                          {render(row)}
+                          {render(row, filter)}
                         </td>
                       ))}
                       {detailTitle && (
@@ -731,7 +941,7 @@ function RecordTable<T>({
               {config.columns.map(({ label, render, renderDetail }) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd>{(renderDetail ?? render)(selected)}</dd>
+                  <dd>{(renderDetail ?? render)(selected, filter)}</dd>
                 </div>
               ))}
             </dl>
@@ -784,7 +994,10 @@ function ProfitLoss({ scope }: { scope: Scope }) {
         <p>
           Review recorded earnings, costs, and coverage for the selected period.
         </p>
-        <a className="sp-period-select" href="#Dashboard">
+        <a
+          className="sp-period-select"
+          href={"#" + endpoint("Dashboard", filter)}
+        >
           Open dashboard views and exports ↗
         </a>
       </div>
@@ -817,8 +1030,24 @@ function ProfitLoss({ scope }: { scope: Scope }) {
           />
           <div className="sp-profit-coverage">
             <span>Amazon source coverage unverified</span>
-            <a href="#Settings">Open settings ↗</a>
+            <a href="#Settings?section=accuracy">Review source coverage ↗</a>
           </div>
+          {read.data.totals.missingCostLines > 0 && (
+            <div className="sp-profit-coverage">
+              <span>
+                {read.data.totals.missingCostLines} order cost lines need
+                manufacturing costs
+              </span>
+              <a
+                href={
+                  "#" +
+                  endpoint("Product profitability", { ...filter, missing: "1" })
+                }
+              >
+                Review missing-cost products ↗
+              </a>
+            </div>
+          )}
           <div className="sp-analysis-split">
             <section
               className="sp-panel sp-analysis-support"
@@ -897,6 +1126,7 @@ function ProfitLoss({ scope }: { scope: Scope }) {
 
 function ReturnsActivity({ scope }: { scope: Scope }) {
   const [view, setView] = useState<"refunds" | "reimbursements">("refunds");
+  const [filter, setFilter] = useState(initialFilter);
   return (
     <>
       <div
@@ -921,6 +1151,8 @@ function ReturnsActivity({ scope }: { scope: Scope }) {
       </div>
       <RecordTable
         key={view}
+        initialAppliedFilter={filter}
+        onAppliedFilterChange={setFilter}
         returnsAnalytics
         scope={scope}
         title={view === "refunds" ? "Refunds" : "Reimbursements"}
@@ -933,6 +1165,7 @@ function ReturnsActivity({ scope }: { scope: Scope }) {
 export const scopedPages = [
   "Profit & loss",
   "Sales history",
+  "Scoped orders",
   "Catalog",
   "Product profitability",
   "Stock",
@@ -958,17 +1191,21 @@ export default function ScopedModule({
     case "Profit & loss":
       return <ProfitLoss scope={scope} />;
     case "Sales history":
+    case "Scoped orders":
       return (
         <RecordTable
-          title={page}
+          title={page === "Scoped orders" ? "Orders" : page}
           scope={scope}
+          ordersExport={page === "Scoped orders"}
           config={columnsFor("orders", {
             dated: true,
-            analysis: "sales",
-            workflow: "Orders",
+            analysis: page === "Sales history" ? "sales" : undefined,
+            workflow: page === "Sales history" ? "Orders" : undefined,
             exportPage: (orders) =>
               exportCsv(
-                "sellerpiece-orders-page",
+                page === "Scoped orders"
+                  ? "sellerpiece-orders"
+                  : "sellerpiece-orders-page",
                 [
                   "Date",
                   "Amazon order",

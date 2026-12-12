@@ -270,7 +270,10 @@ async function collectionPage(
   if (input.q) {
     if (collection === collections.orders)
       query = query.ilike("data->>amazonOrderId", `%${input.q}%`);
-    else if (collection === collections.products)
+    else if (
+      collection === collections.products ||
+      collection === collections.inventory
+    )
       query = query.or(
         ["name", "sku", "asin"]
           .map((key) => `data->>${key}.ilike.*${input.q}*`)

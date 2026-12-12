@@ -1927,7 +1927,7 @@ th,
 }
 .repricer-filter-row span {
   font-size: 11px;
-  color: #526078;
+  color: var(--sp-caption, var(--text));
   padding-bottom: 10px;
 }
 .repricer-metrics {

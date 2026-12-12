@@ -148,6 +148,7 @@ function BulkWorkspace({
   const [readResult, setReadResult] = useState<{
     key: string;
     failed: boolean;
+    missing?: boolean;
   }>();
   const readKey = JSON.stringify([
     id,
@@ -160,6 +161,7 @@ function BulkWorkspace({
   ]);
   const readPending = readResult?.key !== readKey;
   const readFailed = !readPending && readResult?.failed;
+  const jobMissing = Boolean(id && readResult?.missing);
   const load = useCallback(async () => {
     if (readOnly) return;
     const sequence = ++loadSequence.current;
@@ -186,8 +188,17 @@ function BulkWorkspace({
         .then(() => {
           if (active) setReadResult({ key: readKey, failed: false });
         })
-        .catch(() => {
-          if (active) setReadResult({ key: readKey, failed: true });
+        .catch((error: unknown) => {
+          if (active)
+            setReadResult({
+              key: readKey,
+              failed: true,
+              missing: Boolean(
+                error instanceof Error &&
+                "status" in error &&
+                error.status === 404,
+              ),
+            });
         });
     return () => {
       active = false;
@@ -464,16 +475,33 @@ function BulkWorkspace({
           role="alert"
         >
           <p>
-            {id
-              ? "SellerPiece could not load this bulk job."
-              : "SellerPiece could not load your bulk jobs."}
+            {jobMissing
+              ? "This job is no longer available in the selected workspace."
+              : id
+                ? "SellerPiece could not load this bulk job."
+                : "SellerPiece could not load your bulk jobs."}
           </p>
-          <button
-            type="button"
-            onClick={() => setReadAttempt((attempt) => attempt + 1)}
-          >
-            Retry loading bulk jobs
-          </button>
+          {!jobMissing && (
+            <button
+              type="button"
+              onClick={() => setReadAttempt((attempt) => attempt + 1)}
+            >
+              {id ? "Retry loading this job" : "Retry loading bulk jobs"}
+            </button>
+          )}
+          {id && (
+            <button
+              type="button"
+              onClick={() => {
+                setId("");
+                setDetail(null);
+                setQ("");
+                setFilter("all");
+              }}
+            >
+              Back to job history
+            </button>
+          )}
         </div>
       )}
       {!id ? (

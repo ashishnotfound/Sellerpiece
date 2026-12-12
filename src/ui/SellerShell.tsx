@@ -114,6 +114,7 @@ const groups = [
 ] as const;
 const workflowParents: Record<string, string> = {
   Orders: "Sales history",
+  "Scoped orders": "Sales history",
   Products: "Catalog",
   Inventory: "Stock",
   Returns: "Returns & refunds",
@@ -127,12 +128,26 @@ const supported = new Set<string>([
   "Overview",
   "Settings",
   "Appearance",
-  ...Object.keys(workflowParents),
+  ...Object.keys(workflowParents).filter((page) => page !== "Scoped orders"),
   ...groups.flatMap(({ pages }) => [...pages]),
 ]);
+const routeNames: Record<string, string> = {
+  "Bulk Jobs": "Bulk Operations",
+  "Scoped orders": "Orders",
+};
+const routeName = (route: string) => routeNames[route] ?? route;
+const searchRoutes = (value: string) => {
+  const query = value.trim().toLowerCase();
+  return [...supported].filter((route) =>
+    [routeName(route), route].some((label) =>
+      label.toLowerCase().includes(query),
+    ),
+  );
+};
 const scoped = new Set<string>([
   "Profit & loss",
   "Sales history",
+  "Scoped orders",
   "Catalog",
   "Product profitability",
   "Stock",
@@ -152,7 +167,13 @@ function showCommands(dialog: HTMLDialogElement | null) {
 
 function currentPage() {
   try {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
+    const [route, query] = window.location.hash.slice(1).split("?");
+    const hash = decodeURIComponent(route);
+    if (
+      hash === "Orders" &&
+      new URLSearchParams(query).get("source") === "sales-history"
+    )
+      return "Scoped orders";
     return supported.has(hash) ? hash : "Overview";
   } catch {
     return "Overview";
@@ -248,10 +269,12 @@ function OverviewSections({
 
 function ScopedContent({
   page,
+  routeHash,
   scope,
   hybrid,
 }: {
   page: string;
+  routeHash: string;
   scope: Scope;
   hybrid: boolean;
 }) {
@@ -287,7 +310,7 @@ function ScopedContent({
       ) : page === "Listing Manager" || page === "Create Listing" ? (
         <ListingTools page={page} scope={scope} />
       ) : (
-        <ScopedModule key={page} page={page as ScopedPage} scope={scope} />
+        <ScopedModule key={routeHash} page={page as ScopedPage} scope={scope} />
       )}
     </Suspense>
   );
@@ -327,6 +350,7 @@ function WorkspaceShell({
   scope: Scope;
 }) {
   const [page, setPage] = useState(currentPage);
+  const [routeHash, setRouteHash] = useState(() => location.hash);
   const [popover, setPopover] = useState("");
   const [expandedGroup, setExpandedGroup] = useState<string>();
   const [search, setSearch] = useState("");
@@ -344,9 +368,10 @@ function WorkspaceShell({
   const hybrid = style.look !== "Original";
   const commandDialog = useRef<HTMLDialogElement>(null);
   const [commandQuery, setCommandQuery] = useState("");
-  const commands = [...supported].filter((name) =>
-    name.toLowerCase().includes(commandQuery.trim().toLowerCase()),
-  );
+  const commands = searchRoutes(commandQuery);
+  const shortcut = /Mac|iPhone|iPad/i.test(navigator.platform)
+    ? "⌘K"
+    : "Ctrl K";
   const expanded = style.navigation === "Expanded";
   function saveAppearance(value: Appearance) {
     setAppearance(value);
@@ -375,16 +400,12 @@ function WorkspaceShell({
   );
   const visibleGroup = expandedGroup ?? activeGroup?.label;
   const query = search.trim().toLowerCase();
-  const matches = [
-    "Overview",
-    "Settings",
-    "Appearance",
-    ...groups.flatMap(({ pages }) => [...pages]),
-  ].filter((name) => name.toLowerCase().includes(query));
+  const matches = searchRoutes(query);
 
   useEffect(() => {
     const onHashChange = () => {
       setPage(currentPage());
+      setRouteHash(location.hash);
       setPopover("");
       setExpandedGroup(undefined);
       setSearch("");
@@ -456,7 +477,7 @@ function WorkspaceShell({
         }}
       >
         {inline && <span className="sp-inline-nav-marker" aria-hidden="true" />}
-        {name}
+        {routeName(name)}
       </a>
     );
   }
@@ -466,7 +487,11 @@ function WorkspaceShell({
       className={`sp-dashboard-shell ${expanded ? "sp-sidebar-expanded" : ""}`}
       data-theme={style.theme.toLowerCase()}
       data-look={hybrid ? "hybrid" : "original"}
-      data-design={style.look === "Folio × Atlas" ? "folio-atlas" : style.look.toLowerCase()}
+      data-design={
+        style.look === "Folio × Atlas"
+          ? "folio-atlas"
+          : style.look.toLowerCase()
+      }
       data-chart={resolvedChart(style.chart, hybrid).toLowerCase()}
       data-chart-intensity={style.intensity.toLowerCase()}
       data-dot-size={style.dots.toLowerCase()}
@@ -629,13 +654,7 @@ function WorkspaceShell({
       </aside>
       <div className="sp-main-area">
         <header className="sp-topbar">
-          <h1>
-            {page === "Returns"
-              ? "Returns & refunds"
-              : page === "Bulk Jobs"
-                ? "Bulk Operations"
-                : page}
-          </h1>
+          <h1>{page === "Returns" ? "Returns & refunds" : routeName(page)}</h1>
           <div className="sp-top-actions">
             <div className="sp-search-box">
               <Search size={14} />
@@ -670,7 +689,7 @@ function WorkspaceShell({
                   aria-label="Open command palette"
                   onClick={() => showCommands(commandDialog.current)}
                 >
-                  ⌘K
+                  {shortcut}
                 </button>
               )}
             </div>
@@ -714,6 +733,14 @@ function WorkspaceShell({
                       "ledgerboard_workspace",
                       workspaceId,
                     );
+                    // A filter carried between routes belongs to the workspace it was applied in.
+                    const [route, query] = location.hash.split("?");
+                    if (query)
+                      history.replaceState(
+                        history.state,
+                        "",
+                        page === "Scoped orders" ? "#Sales history" : route,
+                      );
                     window.location.reload();
                   }}
                 />
@@ -776,6 +803,7 @@ function WorkspaceShell({
               <ScopedContent
                 key={JSON.stringify(scope)}
                 page={page}
+                routeHash={routeHash}
                 scope={scope}
                 hybrid={hybrid}
               />
@@ -836,7 +864,7 @@ function WorkspaceShell({
               href={`#${name}`}
               onClick={() => commandDialog.current?.close()}
             >
-              {name}
+              {routeName(name)}
               <ArrowUpRight size={14} />
             </a>
           ))}

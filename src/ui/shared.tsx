@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import type { FinancialMetrics } from "../domain/frontend-contract";
 import type { Read } from "./frontend";
 export function IconButton({
@@ -6,11 +6,13 @@ export function IconButton({
   children,
   onClick,
   expanded,
+  disabled,
   className = "",
 }: {
   label: string;
   children: ReactNode;
-  onClick: () => void;
+  onClick: MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
   expanded?: boolean;
   className?: string;
 }) {
@@ -19,6 +21,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       aria-expanded={expanded}
+      disabled={disabled}
       onClick={onClick}
       className={`sp-icon-button ${className}`}
     >

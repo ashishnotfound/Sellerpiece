@@ -114,9 +114,11 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
       filter.end <= workspace.loadedPeriod.end);
   const [page, setPage] = useState(() =>
     nav.some(
-      (n) => n.name === decodeURIComponent(window.location.hash.slice(1)),
+      (n) =>
+        n.name ===
+        decodeURIComponent(window.location.hash.slice(1).split("?")[0]),
     )
-      ? decodeURIComponent(window.location.hash.slice(1))
+      ? decodeURIComponent(window.location.hash.slice(1).split("?")[0])
       : "Dashboard",
   );
   const [view, setView] = useState<DashboardView>("Tiles");
@@ -149,7 +151,9 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
   const [help, setHelp] = useState(false);
   useEffect(() => {
     const change = () => {
-      const name = decodeURIComponent(window.location.hash.slice(1));
+      const name = decodeURIComponent(
+        window.location.hash.slice(1).split("?")[0],
+      );
       if (nav.some((n) => n.name === name)) setPage(name);
     };
     window.addEventListener("hashchange", change);

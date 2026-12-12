@@ -23,8 +23,18 @@ const sections = [
 
 export function Settings({ embedded = false }: { embedded?: boolean }) {
   const { workspace, save, busy } = useWorkspace();
-  const [section, setSection] =
-    useState<(typeof sections)[number]["name"]>("General");
+  const [section, setSection] = useState<(typeof sections)[number]["name"]>(
+    () => {
+      const initial = new URLSearchParams(location.hash.split("?")[1]).get(
+        "section",
+      );
+      return initial === "accuracy"
+        ? "Data & accuracy"
+        : initial === "connections"
+          ? "Connections"
+          : "General";
+    },
+  );
   return (
     <div className="sp-settings-workspace">
       <nav

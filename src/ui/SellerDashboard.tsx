@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Activity,
   ChartNoAxesColumn,
@@ -33,7 +33,6 @@ import { IconButton, ReadState, completeness } from "./shared";
 import { ChartInvestigation } from "./ChartInvestigation";
 import { DesignChoice } from "./DesignChoice";
 import { FittedMoney } from "./FittedMoney";
-import { InsightSurface } from "./InsightSurface";
 
 type Filters = { currency: Currency; market: Market };
 type Range = "Weekly" | "Monthly" | "Yearly" | "Range";
@@ -53,33 +52,44 @@ function bounds(range: Exclude<Range, "Range">, today: string): Dates {
   return { start: today.slice(0, 4) + "-01-01", end: today };
 }
 
-function points(data: FrontendFinance, metric: Metric, monthly: boolean) {
-  const count = Math.min(12, data.daily.length);
-  const groups = new Map<string, FrontendFinance["daily"]>();
-  for (const [index, row] of data.daily.entries()) {
-    const key = monthly
-      ? row.date.slice(0, 7)
-      : String(Math.floor((index * count) / data.daily.length));
-    const group = groups.get(key);
-    if (group) group.push(row);
-    else groups.set(key, [row]);
+function points(data: FrontendFinance, metric: Metric, dates: Dates) {
+  const interval = Math.ceil(spanDays(dates) / 12);
+  const byDate = new Map(data.daily.map((row) => [row.date, row]));
+  const groups = [];
+  for (
+    let start = dates.start;
+    start <= dates.end;
+    start = shiftDate(start, interval)
+  ) {
+    const last = shiftDate(start, interval - 1);
+    const end = last > dates.end ? dates.end : last;
+    const rows = [];
+    for (let date = start; date <= end; date = shiftDate(date, 1)) {
+      const row = byDate.get(date);
+      if (row) rows.push(row);
+    }
+    groups.push({ start, end, rows, partial: end !== last });
   }
-  return [...groups.values()].map((group) => {
-    const start = group[0].date;
-    const end = group[group.length - 1].date;
+  return groups.map(({ start, end, rows: group, partial }) => {
     const active = group.filter((row) => row.completeness !== "no_activity");
     const source = metric === "netProfit" ? active : group;
     const amount =
-      source.length && source.every((row) => row[metric] !== null)
+      group.length === spanDays({ start, end }) &&
+      source.length &&
+      source.every((row) => row[metric] !== null)
         ? source.reduce((total, row) => total + (row[metric] ?? 0), 0)
         : null;
     return {
       start,
       end,
       amount,
-      label: monthly
-        ? formatDate(start, { month: "short" })
-        : formatDate(start, { day: "numeric" }),
+      label: formatDate(
+        start,
+        interval >= 10
+          ? { month: "short", day: "numeric" }
+          : { day: "numeric" },
+      ),
+      partial,
       estimated:
         metric === "netProfit" &&
         active.some((row) => row.completeness === "estimated"),
@@ -102,13 +112,29 @@ function RevenuePanel({
 }) {
   const [range, setRange] = useState<Range>("Monthly");
   const [custom, setCustom] = useState(() => bounds("Monthly", today));
-  const [draft, setDraft] = useState(custom);
   const [metric, setMetric] = useState<Metric>("sales");
   const [selected, setSelected] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const [compare, setCompare] = useState(true);
   const [rangeError, setRangeError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement>(null);
+  const [draft, setDraft] = useState({
+    ...custom,
+    ...filters,
+    metric,
+    compare,
+    range,
+  });
   const dates = range === "Range" ? custom : bounds(range, today);
+  function openFilters(nextRange: Range, trigger: HTMLElement) {
+    opener.current = trigger;
+    const nextDates = nextRange === "Range" ? dates : bounds(nextRange, today);
+    setDraft({ ...nextDates, ...filters, metric, range: nextRange, compare });
+    setRangeError("");
+    dialog.current?.showModal();
+    setFilterOpen(true);
+  }
   const previousEnd = shiftDate(dates.start, -1);
   const { read, retry } = useRead<FrontendFinance>(
     financeEndpoint(dates, filters.currency, filters.market),
@@ -145,7 +171,9 @@ function RevenuePanel({
     value !== null && prev !== null && prev > 0 && comparableProfit
       ? ((value - prev) * 100) / prev
       : null;
-  const chart = data ? points(data, metric, range === "Yearly") : [];
+  const metricName = metrics[metric];
+  const title = metric === "sales" ? "Ordered sales revenue" : metricName;
+  const chart = data ? points(data, metric, dates) : [];
   const min = Math.min(0, ...chart.map(({ amount }) => amount ?? 0));
   const max = Math.max(0, ...chart.map(({ amount }) => amount ?? 0));
   const spread = max - min || 1;
@@ -170,9 +198,11 @@ function RevenuePanel({
     >
       <div className="sp-panel-heading sp-revenue-heading">
         <div>
-          <h2 id="sp-revenue-heading">Revenue</h2>
+          <h2 id="sp-revenue-heading">{title}</h2>
           <div className="sp-revenue-total">
-            <span>{amountText(value)}</span>
+            <span>
+              {data && value === null ? "Unavailable" : amountText(value)}
+            </span>
             {change !== null && (
               <span
                 className={`sp-growth ${change < 0 ? "sp-negative" : change === 0 ? "sp-neutral" : ""}`}
@@ -189,16 +219,23 @@ function RevenuePanel({
           </div>
         </div>
         <div className="sp-chart-tools">
-          <div className="sp-segmented" aria-label="Revenue period">
+          <div
+            className="sp-segmented"
+            role="group"
+            aria-label={`${metricName} period`}
+          >
             {ranges.map((item) => (
               <button
                 key={item}
                 aria-pressed={range === item}
                 className={range === item ? "sp-active" : ""}
-                onClick={() => {
+                onClick={(event) => {
+                  if (item === "Range") {
+                    openFilters(item, event.currentTarget);
+                    return;
+                  }
                   setRange(item);
                   setSelected("");
-                  if (item === "Range") setFilterOpen(true);
                 }}
               >
                 {item}
@@ -207,7 +244,7 @@ function RevenuePanel({
           </div>
           <IconButton
             label="Chart filters"
-            onClick={() => setFilterOpen(!filterOpen)}
+            onClick={(event) => openFilters(range, event.currentTarget)}
             expanded={filterOpen}
             className={filterOpen ? "sp-selected-icon" : ""}
           >
@@ -215,7 +252,7 @@ function RevenuePanel({
           </IconButton>
         </div>
       </div>
-      <ReadState read={read} retry={retry} label="revenue" />
+      <ReadState read={read} retry={retry} label={title.toLowerCase()} />
       {data && (
         <div className="sp-chart-area">
           <div className="sp-y-labels" aria-hidden="true">
@@ -245,9 +282,10 @@ function RevenuePanel({
                 <button
                   className={`sp-bar-column ${active === item.start ? "sp-chosen" : ""}`}
                   key={item.start}
+                  data-partial={item.partial || undefined}
                   onClick={() => setSelected(item.start)}
                   aria-pressed={active === item.start}
-                  aria-label={`${label}, ${metrics[metric]}: ${item.amount === null ? "Unavailable" : amountText(item.amount)}${item.estimated ? ", estimated" : ""}`}
+                  aria-label={`${label}, ${metrics[metric]}: ${item.amount === null ? "Unavailable" : amountText(item.amount)}${item.estimated ? ", estimated" : ""}${item.partial ? ", partial interval" : ""}`}
                 >
                   <span className="sp-bar-track">
                     {item.amount !== null && (
@@ -271,7 +309,10 @@ function RevenuePanel({
                       {amountText(item.amount)}
                     </span>
                   )}
-                  <span className="sp-month-label">{item.label}</span>
+                  <span className="sp-month-label">
+                    {item.label}
+                    {item.partial ? "*" : ""}
+                  </span>
                 </button>
               );
             })}
@@ -285,9 +326,38 @@ function RevenuePanel({
           </div>
         </div>
       )}
+      {chart.length > 1 && (
+        <div
+          className="sp-overview-chart-stepper"
+          role="group"
+          aria-label={`Inspect ${metricName.toLowerCase()} chart`}
+        >
+          {([-1, 1] as const).map((delta) => {
+            const index = chart.findIndex((point) => point.start === active);
+            const next = chart[index + delta];
+            return (
+              <IconButton
+                key={delta}
+                label={
+                  delta < 0 ? "Previous chart interval" : "Next chart interval"
+                }
+                disabled={!next}
+                onClick={() => next && setSelected(next.start)}
+              >
+                {delta < 0 ? (
+                  <ChevronLeft size={16} />
+                ) : (
+                  <ChevronRight size={16} />
+                )}
+              </IconButton>
+            );
+          })}
+        </div>
+      )}
       <p className="sp-finance-caption" aria-live="polite">
         {metrics[metric]}
         {data ? ` · ${completeness(data.totals)}` : ""}
+        {chart.some((point) => point.partial) && " · * Partial final interval"}
         {activePoint && (
           <>
             {" "}
@@ -298,10 +368,18 @@ function RevenuePanel({
             <span className="sp-chart-highlight">
               {amountText(activePoint.amount)}
               {activePoint.estimated ? " estimated" : ""}
+              {activePoint.partial ? " · Partial interval" : ""}
             </span>
           </>
         )}
       </p>
+      {metric === "netProfit" && data && data.totals.netProfit === null && (
+        <p className="sp-finance-caption">
+          <a className="sp-text-link" href="#Profit & loss">
+            Review financial completeness
+          </a>
+        </p>
+      )}
       {hybrid && data && (
         <ChartInvestigation
           metric={metrics[metric]}
@@ -324,9 +402,17 @@ function RevenuePanel({
           coverage={completeness(data.totals)}
         />
       )}
-      {filterOpen && (
+      <dialog
+        ref={dialog}
+        className="sp-overview-filter-dialog"
+        aria-labelledby="sp-overview-filter-heading"
+        onClose={() => {
+          setFilterOpen(false);
+          opener.current?.focus();
+        }}
+      >
         <form
-          className="sp-filter-popover sp-controls"
+          className="sp-controls"
           onSubmit={(event) => {
             event.preventDefault();
             const days = spanDays(draft);
@@ -335,15 +421,24 @@ function RevenuePanel({
               return;
             }
             setRangeError("");
-            if (range === "Range") setCustom(draft);
-            setFilterOpen(false);
+            if (draft.range === "Range")
+              setCustom({ start: draft.start, end: draft.end });
+            setRange(draft.range);
+            setMetric(draft.metric);
+            setFilters({ currency: draft.currency, market: draft.market });
+            setCompare(draft.compare);
+            setSelected("");
+            dialog.current?.close();
           }}
         >
+          <h3 id="sp-overview-filter-heading">Chart filters</h3>
           <label>
             Metric{" "}
             <select
-              value={metric}
-              onChange={(event) => setMetric(event.target.value as Metric)}
+              value={draft.metric}
+              onChange={(event) =>
+                setDraft({ ...draft, metric: event.target.value as Metric })
+              }
             >
               {Object.entries(metrics).map(([key, label]) => (
                 <option key={key} value={key}>
@@ -355,10 +450,10 @@ function RevenuePanel({
           <label>
             Currency{" "}
             <select
-              value={filters.currency}
+              value={draft.currency}
               onChange={(event) =>
-                setFilters({
-                  ...filters,
+                setDraft({
+                  ...draft,
                   currency: event.target.value as Currency,
                 })
               }
@@ -370,9 +465,9 @@ function RevenuePanel({
           <label>
             Marketplace{" "}
             <select
-              value={filters.market}
+              value={draft.market}
               onChange={(event) =>
-                setFilters({ ...filters, market: event.target.value as Market })
+                setDraft({ ...draft, market: event.target.value as Market })
               }
             >
               <option value="all">All marketplaces</option>
@@ -383,12 +478,14 @@ function RevenuePanel({
           <label>
             <input
               type="checkbox"
-              checked={compare}
-              onChange={(event) => setCompare(event.target.checked)}
+              checked={draft.compare}
+              onChange={(event) =>
+                setDraft({ ...draft, compare: event.target.checked })
+              }
             />{" "}
             Compare to previous period
           </label>
-          {range === "Range" && (
+          {draft.range === "Range" && (
             <>
               <label>
                 Start{" "}
@@ -415,11 +512,20 @@ function RevenuePanel({
               {rangeError && <span role="alert">{rangeError}</span>}
             </>
           )}
-          <button type="submit" className="sp-period-select">
-            Apply
-          </button>
+          <div className="sp-overview-filter-actions">
+            <button
+              type="button"
+              className="sp-period-select"
+              onClick={() => dialog.current?.close()}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="sp-period-select">
+              Apply
+            </button>
+          </div>
         </form>
-      )}
+      </dialog>
     </section>
   );
 }
@@ -740,11 +846,20 @@ function SummaryPanel({ scope, hybrid }: { scope: Scope; hybrid: boolean }) {
         </p>
       )}
       {featured && (
-        <InsightSurface
-          title="Recommendations in latest completed run"
-          value={number.format(featured.recommended)}
-          detail={`${number.format(featured.processed)} processed · ${number.format(featured.held)} held`}
-        />
+        <dl className="sp-insight-findings">
+          <div>
+            <dt>Recommendations</dt>
+            <dd>{number.format(featured.recommended)}</dd>
+          </div>
+          <div>
+            <dt>Held for review</dt>
+            <dd>{number.format(featured.held)}</dd>
+          </div>
+          <div>
+            <dt>Processed</dt>
+            <dd>{number.format(featured.processed)}</dd>
+          </div>
+        </dl>
       )}
       {expanded && (
         <p className="sp-expanded-copy">

@@ -124,7 +124,7 @@ function Trend({
   ];
   const low = Math.min(...values),
     high = Math.max(...values);
-  const plotStart = grid ? 95 : 16;
+  const plotStart = 95;
   const plotWidth = 784 - plotStart;
   const x = (index: number) =>
     plotStart + (plotWidth * index) / Math.max(points.length - 1, 1);
@@ -210,11 +210,16 @@ function Trend({
             <stop offset="1" className="sp-area-end" />
           </linearGradient>
         </defs>
-        {grid &&
-          (high === low ? [0] : [0, 1, 2, 3, 4]).map((level) => {
-            const value = low + ((high - low) * level) / 4;
-            return (
-              <g key={level}>
+        {(high === low
+          ? [0]
+          : grid
+            ? [0, 0.25, 0.5, 0.75, 1]
+            : [0, 0.5, 1]
+        ).map((level) => {
+          const value = low + (high - low) * level;
+          return (
+            <g key={level}>
+              {grid && (
                 <line
                   x1={plotStart}
                   x2="784"
@@ -222,17 +227,18 @@ function Trend({
                   y2={y(value)}
                   className="sp-studio-gridline"
                 />
-                <text
-                  x={plotStart - 6}
-                  y={Math.max(13, y(value) + 3)}
-                  textAnchor="end"
-                  className="sp-studio-axis"
-                >
-                  {format(value)}
-                </text>
-              </g>
-            );
-          })}
+              )}
+              <text
+                x={plotStart - 6}
+                y={Math.max(13, y(value) + 3)}
+                textAnchor="end"
+                className="sp-studio-axis"
+              >
+                {format(value)}
+              </text>
+            </g>
+          );
+        })}
         <line
           x1={plotStart}
           x2="784"
@@ -727,6 +733,7 @@ export default function IntelligenceStudio({
             {config.chart === "Textured bars" ? (
               <TexturedHistory
                 title="Metric by period"
+                valueAxis
                 points={points}
                 format={format}
                 selectedDate={selected?.date}

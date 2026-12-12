@@ -41,7 +41,26 @@ export function Cashflow() {
   const [addSettlement, setAddSettlement] = useState(false);
   const [receipt, setReceipt] = useState<Settlement | null>(null);
   const summary = cashflow(workspace, filter, grouping);
-  const hasChartData = summary.rows.length > 0 || summary.opening !== 0;
+  const baseline = (workspace.cashEntries ?? []).reduce<string | null>(
+    (earliest, entry) => {
+      if (
+        entry.deleted ||
+        entry.category !== "Opening balance" ||
+        entry.currency !== filter.currency ||
+        (filter.marketplace !== "all" &&
+          entry.marketplace !== filter.marketplace)
+      )
+        return earliest;
+      return earliest === null || entry.date < earliest ? entry.date : earliest;
+    },
+    null,
+  );
+  const openingKnown = baseline !== null && baseline < filter.start;
+  const closingKnown = baseline !== null && baseline <= filter.end;
+  const balanceKnownAt = (date: string) =>
+    baseline !== null &&
+    date >= (grouping === "Monthly" ? baseline.slice(0, 7) : baseline);
+  const hasChartData = summary.rows.length > 0 || openingKnown;
   const formatPeriod = (period: string) =>
     grouping === "Monthly"
       ? formatDate(`${period}-01`, { month: "short", year: "numeric" })
@@ -56,7 +75,7 @@ export function Cashflow() {
     inflows: r.inflows / 100,
     outflows: -r.outflows / 100,
     net: r.net / 100,
-    balance: r.balance / 100,
+    balance: balanceKnownAt(r.date) ? r.balance / 100 : null,
   }));
   return (
     <>
@@ -92,23 +111,47 @@ export function Cashflow() {
         </p>
         <dl className="cash-summary">
           {[
-            ["Closing cash", summary.closing],
-            ["Opening cash", summary.opening],
-            ["Money in", summary.inflows],
-            ["Money out", summary.outflows],
-            ["Net cashflow", summary.net],
-          ].map(([label, amount]) => (
+            {
+              label: "Closing cash",
+              amount: closingKnown ? summary.closing : null,
+              missing: "Balance unavailable",
+            },
+            {
+              label: "Opening cash",
+              amount: openingKnown ? summary.opening : null,
+              missing: "Not recorded",
+            },
+            { label: "Money in", amount: summary.inflows },
+            { label: "Money out", amount: summary.outflows },
+            { label: "Net cashflow", amount: summary.net },
+          ].map(({ label, amount, missing }) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{money(Number(amount), filter.currency)}</dd>
+              <dd>
+                {amount === null ? (
+                  <span className="sp-cash-unavailable">{missing}</span>
+                ) : (
+                  money(amount, filter.currency)
+                )}
+              </dd>
             </div>
           ))}
         </dl>
+        {!openingKnown && (
+          <p className="sp-cash-empty">
+            Use Add cash entry and select Opening balance to record a starting
+            balance for this scope.
+          </p>
+        )}
         {hasChartData ? (
           <>
             <div
               role="img"
-              aria-label="Recorded cash inflows, outflows, net cashflow and cash balance"
+              aria-label={
+                closingKnown
+                  ? "Recorded cash inflows, outflows, net cashflow and cash balance"
+                  : "Recorded cash inflows, outflows and net cashflow"
+              }
             >
               <ResponsiveContainer width="100%" height={290}>
                 <ComposedChart
@@ -160,13 +203,15 @@ export function Cashflow() {
                     dot={false}
                     isAnimationActive={false}
                   />
-                  <Line
-                    name="Cash on hand"
-                    dataKey="balance"
-                    stroke="var(--sp-visual-ink, #477cd6)"
-                    dot={false}
-                    isAnimationActive={false}
-                  />
+                  {closingKnown && (
+                    <Line
+                      name="Cash on hand"
+                      dataKey="balance"
+                      stroke="var(--sp-visual-ink, #477cd6)"
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                  )}
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -197,7 +242,9 @@ export function Cashflow() {
                       }[key],
                       numeric: true,
                       render: (r: (typeof summary.timeline)[number]) =>
-                        money(r[key], filter.currency),
+                        key === "balance" && !balanceKnownAt(r.date)
+                          ? "Unavailable"
+                          : money(r[key], filter.currency),
                     }),
                   ),
                 ]}
@@ -309,7 +356,7 @@ export function Cashflow() {
                       s.date,
                       s.overdue ? "Yes" : "No",
                       s.amount / 100,
-                      s.balance / 100,
+                      closingKnown ? s.balance / 100 : null,
                       filter.currency,
                     ]),
                   );
@@ -505,7 +552,10 @@ export function Cashflow() {
                   key: "balance",
                   label: "Projected cash",
                   numeric: true,
-                  render: (s) => money(s.balance, filter.currency),
+                  render: (s) =>
+                    closingKnown
+                      ? money(s.balance, filter.currency)
+                      : "Unavailable",
                 },
               ]}
             />

@@ -7,7 +7,14 @@ import { ProductDetail } from "./ProductDetail";
 export function ProductsTable({ title = "Products" }: { title?: string }) {
   const { workspace, filter } = useWorkspace();
   const [selected, setSelected] = useState<Product | null>(null);
-  const rows = productAnalytics(workspace, filter);
+  const [requestedSku, setRequestedSku] = useState(() =>
+    location.hash.split("?")[0] === "#Products"
+      ? new URLSearchParams(location.hash.split("?")[1]).get("sku")
+      : null,
+  );
+  const rows = productAnalytics(workspace, filter).filter(
+    ({ product }) => !requestedSku || product.sku === requestedSku,
+  );
   const provisional =
     workspace.quality?.amazonReadImports ||
     workspace.products.some((p) => p.amazonObservedAt);
@@ -49,14 +56,29 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
                 provisional || !r.profitComplete ? null : r.margin,
                 provisional || !r.profitComplete ? null : r.roi,
                 [
-                  ...(provisional ? ["Provisional read imports; reconcile source completeness"] : []),
-                  ...(!r.profitComplete ? ["Incomplete profit — missing cost"] : []),
-                ].join("; ") || "Cost complete; source reconciliation unverified",
+                  ...(provisional
+                    ? [
+                        "Provisional read imports; reconcile source completeness",
+                      ]
+                    : []),
+                  ...(!r.profitComplete
+                    ? ["Incomplete profit — missing cost"]
+                    : []),
+                ].join("; ") ||
+                  "Cost complete; source reconciliation unverified",
               ]),
             )
           }
         />
       </div>
+      {requestedSku && (
+        <p className="panel-note">
+          Cost review for {requestedSku} ·{" "}
+          <button type="button" onClick={() => setRequestedSku(null)}>
+            Show all products
+          </button>
+        </p>
+      )}
       <DataTable
         rows={rows}
         rowKey={(r) => r.product.id}
@@ -130,7 +152,11 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             numeric: true,
             value: (r) => r.margin ?? 0,
             render: (r) =>
-              provisional ? "—" : r.profitComplete ? percent(r.margin) : "Incomplete — missing cost",
+              provisional
+                ? "—"
+                : r.profitComplete
+                  ? percent(r.margin)
+                  : "Incomplete — missing cost",
           },
           {
             key: "roi",
@@ -138,7 +164,11 @@ export function ProductsTable({ title = "Products" }: { title?: string }) {
             numeric: true,
             value: (r) => r.roi ?? 0,
             render: (r) =>
-              provisional ? "—" : r.profitComplete ? percent(r.roi) : "Incomplete — missing cost",
+              provisional
+                ? "—"
+                : r.profitComplete
+                  ? percent(r.roi)
+                  : "Incomplete — missing cost",
           },
         ]}
       />

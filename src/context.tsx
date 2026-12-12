@@ -6,6 +6,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { readFinancialScope } from "./ui/frontend";
 import type { Filter, Workspace } from "./domain/types";
 import {
   mutate,
@@ -38,12 +39,19 @@ function useWorkspaceState(initial: Workspace) {
       : new Intl.DateTimeFormat("en-CA", {
           timeZone: initial.preferences.timezone,
         }).format(new Date());
-  const [filter, setFilter] = useState<Filter>({
-    start: today.slice(0, 7) + "-01",
-    end: today,
-    currency: initial.preferences.currency ?? "INR",
-    marketplace: "all",
-    search: "",
+  const [filter, setFilter] = useState<Filter>(() => {
+    const [route, query] = location.hash.split("?");
+    const period =
+      route === "#Dashboard" || route === "#Products"
+        ? readFinancialScope(new URLSearchParams(query))
+        : null;
+    return {
+      start: period?.start ?? today.slice(0, 7) + "-01",
+      end: period?.end ?? today,
+      currency: period?.currency ?? initial.preferences.currency ?? "INR",
+      marketplace: period?.market ?? "all",
+      search: "",
+    };
   });
   const filterRef = useRef(filter);
   filterRef.current = filter;

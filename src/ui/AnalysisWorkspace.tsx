@@ -47,6 +47,7 @@ export function TexturedHistory({
   controls,
   selectedDate,
   onInspect,
+  valueAxis = false,
 }: {
   title: string;
   points: Point[];
@@ -54,6 +55,7 @@ export function TexturedHistory({
   controls?: React.ReactNode;
   selectedDate?: string;
   onInspect?: (date: string) => void;
+  valueAxis?: boolean;
 }) {
   const [selected, setSelected] = useState("");
   const hasLosses = points.some(({ value }) => value !== null && value < 0);
@@ -96,73 +98,96 @@ export function TexturedHistory({
         {controls}
       </header>
       {points.length ? (
-        <div
-          className="sp-analysis-chart"
-          role="group"
-          aria-label="Chart dates"
-          aria-description="Use Left and Right to inspect adjacent dates, or Home and End for the first and last dates."
-        >
+        <div className={valueAxis ? "sp-scaled-analysis" : undefined}>
+          {valueAxis && (
+            <div
+              className="sp-analysis-value-axis"
+              aria-label="Chart value scale"
+            >
+              {(hasLosses ? [1, 0.5, 0, -0.5, -1] : [1, 0.5, 0]).map(
+                (fraction) => (
+                  <span
+                    key={fraction}
+                    style={{
+                      top: hasLosses
+                        ? `${50 - fraction * usableHeight}%`
+                        : `calc(${100 - fraction * usableHeight}% - 29px)`,
+                    }}
+                  >
+                    {format(Math.round(scale * fraction))}
+                  </span>
+                ),
+              )}
+            </div>
+          )}
           <div
-            className="sp-analysis-bars"
-            style={{
-              gridTemplateColumns: `repeat(${points.length},minmax(${points.length > 20 ? 11 : 22}px,1fr))`,
-            }}
+            className="sp-analysis-chart"
+            role="group"
+            aria-label="Chart dates"
+            aria-description="Use Left and Right to inspect adjacent dates, or Home and End for the first and last dates."
           >
-            {points.map(({ date, value, comparison }, i) => (
-              <button
-                type="button"
-                className={`sp-bar-column ${active?.date === date ? "sp-chosen" : ""}`}
-                key={date}
-                aria-pressed={active?.date === date}
-                tabIndex={active?.date === date ? 0 : -1}
-                aria-label={`${formatDate(date)}: ${format(value)}${comparison === undefined ? "" : ", expected " + format(comparison)}`}
-                onClick={() => inspect(date)}
-                onKeyDown={(event) => {
-                  const last = points.length - 1;
-                  const next =
-                    event.key === "ArrowLeft"
-                      ? Math.max(0, i - 1)
-                      : event.key === "ArrowRight"
-                        ? Math.min(last, i + 1)
-                        : event.key === "Home"
-                          ? 0
-                          : event.key === "End"
-                            ? last
-                            : null;
-                  if (next === null) return;
-                  event.preventDefault();
-                  const button =
-                    event.currentTarget.parentElement?.children.item(next);
-                  if (button instanceof HTMLButtonElement) button.focus();
-                  inspect(points[next].date);
-                }}
-              >
-                {comparison !== undefined && (
-                  <span
-                    className="sp-comparison-bar"
-                    style={{
-                      height: `${(Math.abs(comparison) / scale) * usableHeight}%`,
-                    }}
-                  />
-                )}
-                {value !== null && value !== 0 && (
-                  <span
-                    className={`sp-bar ${value < 0 ? "sp-loss-bar" : ""}`}
-                    style={{
-                      height: `${Math.max(1, (Math.abs(value) / scale) * usableHeight)}%`,
-                      ...(hasLosses
-                        ? value < 0
-                          ? { top: "50%", bottom: "auto" }
-                          : { bottom: "50%" }
-                        : {}),
-                    }}
-                  />
-                )}
-                {i % tick === 0 && (
-                  <span className="sp-axis-date">{formatDate(date)}</span>
-                )}
-              </button>
-            ))}
+            <div
+              className="sp-analysis-bars"
+              style={{
+                gridTemplateColumns: `repeat(${points.length},minmax(${points.length > 20 ? 11 : 22}px,1fr))`,
+              }}
+            >
+              {points.map(({ date, value, comparison }, i) => (
+                <button
+                  type="button"
+                  className={`sp-bar-column ${active?.date === date ? "sp-chosen" : ""}`}
+                  key={date}
+                  aria-pressed={active?.date === date}
+                  tabIndex={active?.date === date ? 0 : -1}
+                  aria-label={`${formatDate(date)}: ${format(value)}${comparison === undefined ? "" : ", expected " + format(comparison)}`}
+                  onClick={() => inspect(date)}
+                  onKeyDown={(event) => {
+                    const last = points.length - 1;
+                    const next =
+                      event.key === "ArrowLeft"
+                        ? Math.max(0, i - 1)
+                        : event.key === "ArrowRight"
+                          ? Math.min(last, i + 1)
+                          : event.key === "Home"
+                            ? 0
+                            : event.key === "End"
+                              ? last
+                              : null;
+                    if (next === null) return;
+                    event.preventDefault();
+                    const button =
+                      event.currentTarget.parentElement?.children.item(next);
+                    if (button instanceof HTMLButtonElement) button.focus();
+                    inspect(points[next].date);
+                  }}
+                >
+                  {comparison !== undefined && (
+                    <span
+                      className="sp-comparison-bar"
+                      style={{
+                        height: `${(Math.abs(comparison) / scale) * usableHeight}%`,
+                      }}
+                    />
+                  )}
+                  {value !== null && value !== 0 && (
+                    <span
+                      className={`sp-bar ${value < 0 ? "sp-loss-bar" : ""}`}
+                      style={{
+                        height: `${Math.max(1, (Math.abs(value) / scale) * usableHeight)}%`,
+                        ...(hasLosses
+                          ? value < 0
+                            ? { top: "50%", bottom: "auto" }
+                            : { bottom: "50%" }
+                          : {}),
+                      }}
+                    />
+                  )}
+                  {i % tick === 0 && (
+                    <span className="sp-axis-date">{formatDate(date)}</span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       ) : (

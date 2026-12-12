@@ -478,58 +478,6 @@ function ListingWorkspace({
     );
   return (
     <section className="listing-shell" aria-label="Listing workspace">
-      {observations.some((p) => p.amazonObservedAt) && (
-        <section className="panel" aria-label="Imported Amazon catalog">
-          <h2>Imported Amazon listings · read-only</h2>
-          <p>
-            These observations are separate from editable listing drafts.
-            Publishing remains disabled.
-          </p>
-          <div
-            className="listing-table-wrap"
-            tabIndex={0}
-            aria-label="Imported catalog observations"
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th>SKU</th>
-                  <th>ASIN</th>
-                  <th>Title</th>
-                  <th>Observed</th>
-                  <th>Missing data</th>
-                </tr>
-              </thead>
-              <tbody>
-                {observations
-                  .filter((p) => p.amazonObservedAt)
-                  .slice(0, 100)
-                  .map((p) => (
-                    <tr key={p.id}>
-                      <td>{p.sku}</td>
-                      <td>{p.asin}</td>
-                      <td>{p.name}</td>
-                      <td>{new Date(p.amazonObservedAt!).toLocaleString()}</td>
-                      <td>
-                        {p.amazonMissing?.join(", ") ||
-                          "Review source completeness"}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-          <p>
-            {embedded ? (
-              <a className="sp-text-link" href="#Stock">
-                View paginated stock observations ↗
-              </a>
-            ) : (
-              "Showing up to 100 observations; use Products for the complete loaded catalog."
-            )}
-          </p>
-        </section>
-      )}
       <div className="listing-intro">
         <div>
           {!embedded && <p className="listing-eyebrow">CATALOG WORKSPACE</p>}
@@ -582,8 +530,15 @@ function ListingWorkspace({
         <span>
           {remoteReady
             ? `${settings!.connection!.marketplace} · ${settings!.connection!.sellerId}`
-            : "Save and edit drafts now. Current product requirements, Amazon preview and status checks need verified seller authorization."}
+            : "Current product requirements, Amazon preview and status checks need verified seller authorization."}
         </span>
+        {!draftReadPending && !draftReadFailed && (
+          <span>
+            {canWrite
+              ? "Draft editing is available in this workspace."
+              : "Draft editing is unavailable for your workspace access."}
+          </span>
+        )}
         <span>
           Live publishing{" "}
           {settings?.publishingEnabled
@@ -1552,6 +1507,58 @@ function ListingWorkspace({
             </div>
           )}
         </form>
+      )}
+      {!data && observations.some((p) => p.amazonObservedAt) && (
+        <details className="panel sp-listing-observations">
+          <summary>Imported Amazon listings · read-only</summary>
+          <p>
+            These observations are separate from editable listing drafts.
+            Publishing remains disabled.
+          </p>
+          <div
+            className="listing-table-wrap"
+            tabIndex={0}
+            aria-label="Imported catalog observations"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>ASIN</th>
+                  <th>Title</th>
+                  <th>Observed</th>
+                  <th>Missing data</th>
+                </tr>
+              </thead>
+              <tbody>
+                {observations
+                  .filter((p) => p.amazonObservedAt)
+                  .slice(0, 100)
+                  .map((p) => (
+                    <tr key={p.id}>
+                      <td>{p.sku}</td>
+                      <td>{p.asin}</td>
+                      <td>{p.name}</td>
+                      <td>{new Date(p.amazonObservedAt!).toLocaleString()}</td>
+                      <td>
+                        {p.amazonMissing?.join(", ") ||
+                          "Review source completeness"}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            {embedded ? (
+              <a className="sp-text-link" href="#Stock">
+                View paginated stock observations ↗
+              </a>
+            ) : (
+              "Showing up to 100 observations; use Products for the complete loaded catalog."
+            )}
+          </p>
+        </details>
       )}
     </section>
   );
