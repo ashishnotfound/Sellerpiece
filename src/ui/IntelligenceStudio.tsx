@@ -367,6 +367,8 @@ export default function IntelligenceStudio({
   const [saved, setSaved] = useState(() => savedViews(key));
   const [name, setName] = useState("");
   const [notice, setNotice] = useState("");
+  const [rangeError, setRangeError] = useState("");
+  const rangeErrorId = useId();
   const [config, setConfig] = useState(defaultConfig);
   const [dates, setDates] = useState(() => {
     const end = dateKey(new Date());
@@ -477,70 +479,83 @@ export default function IntelligenceStudio({
   }
   return (
     <div className="sp-analysis-workspace sp-studio">
-      <div className="sp-analysis-heading">
-        <p>Explore recorded financial performance by period and marketplace.</p>
-        <button
-          className="sp-period-select"
-          disabled={!points.length}
-          onClick={exportCsv}
-        >
-          Export visible data
-        </button>
-      </div>
       <form
-        className="sp-panel sp-analysis-toolbar sp-controls sp-module-filters"
+        className="sp-panel sp-analysis-toolbar sp-module-filters sp-studio-scope"
+        aria-label="Chart filters"
         onSubmit={(event) => {
           event.preventDefault();
-          if (draft.start > draft.end || spanDays(draft) > 366) {
-            setNotice("Choose a date range of 366 days or less.");
-            return;
-          }
+          const error =
+            draft.start > draft.end
+              ? "Start date must be on or before the end date."
+              : spanDays(draft) > 366
+                ? "Choose a date range of 366 days or less."
+                : "";
+          setRangeError(error);
+          if (error) return;
           setDates(draft);
           setZoom(0);
           setPan(0);
-          setNotice("");
         }}
       >
-        <label>
-          From
-          <input
-            required
-            type="date"
-            value={draft.start}
-            onChange={(e) => setDraft({ ...draft, start: e.target.value })}
-          />
-        </label>
-        <label>
-          Through
-          <input
-            required
-            type="date"
-            value={draft.end}
-            onChange={(e) => setDraft({ ...draft, end: e.target.value })}
-          />
-        </label>
-        <button type="submit" className="sp-period-select">
-          Apply date range
-        </button>
-        <Choice
-          label="Marketplace"
-          value={market}
-          options={[
-            { value: "all", label: "All" },
-            { value: "IN", label: "India" },
-            { value: "US", label: "United States" },
-          ]}
-          onChange={setMarket}
-        />
-        <Choice
-          label="Currency"
-          value={currency}
-          options={[
-            { value: "INR", label: "INR" },
-            { value: "USD", label: "USD" },
-          ]}
-          onChange={setCurrency}
-        />
+        <fieldset className="sp-studio-dates">
+          <legend>Date range</legend>
+          <div>
+            <label>
+              From
+              <input
+                required
+                type="date"
+                aria-invalid={Boolean(rangeError)}
+                aria-describedby={rangeError ? rangeErrorId : undefined}
+                value={draft.start}
+                onChange={(e) => setDraft({ ...draft, start: e.target.value })}
+              />
+            </label>
+            <label>
+              Through
+              <input
+                required
+                type="date"
+                aria-invalid={Boolean(rangeError)}
+                aria-describedby={rangeError ? rangeErrorId : undefined}
+                value={draft.end}
+                onChange={(e) => setDraft({ ...draft, end: e.target.value })}
+              />
+            </label>
+            <button type="submit" className="sp-period-select">
+              Apply date range
+            </button>
+          </div>
+          {rangeError && (
+            <p id={rangeErrorId} role="alert">
+              {rangeError}
+            </p>
+          )}
+        </fieldset>
+        <fieldset className="sp-studio-series">
+          <legend>Series scope</legend>
+          <div>
+            <Choice
+              label="Marketplace"
+              value={market}
+              options={[
+                { value: "all", label: "All" },
+                { value: "IN", label: "India" },
+                { value: "US", label: "United States" },
+              ]}
+              onChange={setMarket}
+            />
+            <Choice
+              label="Currency"
+              value={currency}
+              options={[
+                { value: "INR", label: "INR" },
+                { value: "USD", label: "USD" },
+              ]}
+              onChange={setCurrency}
+            />
+          </div>
+        </fieldset>
       </form>
       <section
         className={`sp-panel sp-studio-panel ${fullscreen ? "sp-studio-fullscreen" : ""}`}
@@ -556,13 +571,22 @@ export default function IntelligenceStudio({
       >
         <header className="sp-analysis-heading">
           <h2>{studioMetrics[config.metric]}</h2>
-          <button
-            className="sp-period-select"
-            aria-pressed={fullscreen}
-            onClick={() => setFullscreen(!fullscreen)}
-          >
-            {fullscreen ? "Exit full screen" : "Full screen"}
-          </button>
+          <div className="sp-studio-chart-actions">
+            <button
+              className="sp-period-select"
+              disabled={!points.length}
+              onClick={exportCsv}
+            >
+              Export visible data
+            </button>
+            <button
+              className="sp-period-select"
+              aria-pressed={fullscreen}
+              onClick={() => setFullscreen(!fullscreen)}
+            >
+              {fullscreen ? "Exit full screen" : "Full screen"}
+            </button>
+          </div>
         </header>
         <div
           className="sp-studio-options sp-chart-toolbar"
@@ -764,7 +788,11 @@ export default function IntelligenceStudio({
                 coverage={completeness(data.totals)}
               />
             )}
-            <div className="sp-studio-options">
+            <div
+              className="sp-studio-options sp-studio-viewport"
+              role="group"
+              aria-label="Chart view"
+            >
               <button
                 className="sp-period-select"
                 disabled={length <= 7}
@@ -811,7 +839,10 @@ export default function IntelligenceStudio({
         className="sp-panel sp-analysis-support"
         aria-label="Saved chart views"
       >
-        <h2>Saved chart views</h2>
+        <header className="sp-saved-views-heading">
+          <h2>Saved chart views</h2>
+          <p>Keep a chart setup for this workspace in this browser.</p>
+        </header>
         <div className="sp-studio-options">
           <label>
             View name

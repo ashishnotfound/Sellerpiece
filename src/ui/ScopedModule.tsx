@@ -352,9 +352,6 @@ function RecordTable<T>({
               ? "Search product name, SKU or ASIN and review recorded prices."
               : "Review recorded stock and compare Amazon inventory observations."}
           </p>
-          <a className="sp-period-select" href={"#" + config.workflow}>
-            Open management tools ↗
-          </a>
         </div>
       )}
       {config.analysis && (
@@ -380,7 +377,7 @@ function RecordTable<T>({
         </>
       )}
       <section
-        data-catalog={config.path === "/records/products" || undefined}
+        data-record-inspection={Boolean(config.inspection) || undefined}
         className={`sp-panel sp-module-panel ${config.analysis ? "sp-analysis-table" : ""}`}
         aria-label={title}
       >

@@ -952,6 +952,70 @@ export function AutomationWorkspace({
     : current.enabled
       ? current.mode
       : "Automation off";
+  const enrollControl =
+    page === "Repricer" ? (
+      <button className="button primary" onClick={() => openPicker("enroll")}>
+        Add Products to Repricer
+      </button>
+    ) : null;
+  const workspaceControls = (
+    <>
+      {workspace.mode === "fixture" && (
+        <button
+          className="button"
+          disabled={busy}
+          onClick={() => action({ type: "seedSimulation" })}
+        >
+          Refresh simulation observations & assumptions
+        </button>
+      )}
+      <button
+        className="button primary"
+        disabled={
+          busy ||
+          !current.enabled ||
+          current.emergencyStop ||
+          (module === "repricer" &&
+            (!selected.length || current.mode === "Read only"))
+        }
+        title={
+          module === "repricer" && !selected.length
+            ? "Select products to preview or run repricing"
+            : undefined
+        }
+        onClick={() =>
+          action({
+            type: "run",
+            module,
+            ...(module === "repricer"
+              ? {
+                  productIds: selected,
+                }
+              : {}),
+          })
+        }
+      >
+        <Play size={14} />
+        Run {module === "repricer" ? "repricer" : "PPC recommendations"}
+      </button>
+    </>
+  );
+  const safetyControls = (
+    <>
+      <button className="button" onClick={controls}>
+        <Settings2 size={14} />
+        Safety controls
+      </button>
+      <button
+        className="button danger"
+        disabled={workspace.automationV3?.actorId ? stopping : busy}
+        onClick={() => action({ type: "stop" })}
+      >
+        <Square size={14} />
+        Emergency stop all
+      </button>
+    </>
+  );
   return (
     <>
       {embedded && (
@@ -994,68 +1058,40 @@ export function AutomationWorkspace({
         {workspace.mode === "fixture"
           ? "SIMULATION · no Amazon prices, campaigns or spend are changed"
           : "Live financial records · provider writes are unavailable until authorized validation"}
-        . {current.enabled ? current.mode : "Automation OFF"}. Fee/cost
-        allowances are estimates; Featured Offer ownership is never guaranteed.
+        .{" "}
+        {!embedded && `${current.enabled ? current.mode : "Automation OFF"}. `}
+        Fee/cost allowances are estimates; Featured Offer ownership is never
+        guaranteed.
       </p>
-      <div className="automation-toolbar">
-        {page === "Repricer" && (
-          <button
-            className="button primary"
-            onClick={() => openPicker("enroll")}
-          >
-            Add Products to Repricer
-          </button>
+      <div
+        className="automation-toolbar"
+        data-embedded-actions={embedded || undefined}
+      >
+        {embedded ? (
+          <>
+            <div
+              className="sp-operation-actions"
+              role="group"
+              aria-label="Workspace actions"
+            >
+              {enrollControl}
+              {workspaceControls}
+            </div>
+            <div
+              className="sp-operation-actions sp-operation-safety"
+              role="group"
+              aria-label="Safety actions"
+            >
+              {safetyControls}
+            </div>
+          </>
+        ) : (
+          <>
+            {enrollControl}
+            {safetyControls}
+            {workspaceControls}
+          </>
         )}
-        <button className="button" onClick={controls}>
-          <Settings2 size={14} />
-          Safety controls
-        </button>
-        <button
-          className="button danger"
-          disabled={workspace.automationV3?.actorId ? stopping : busy}
-          onClick={() => action({ type: "stop" })}
-        >
-          <Square size={14} />
-          Emergency stop all
-        </button>
-        {workspace.mode === "fixture" && (
-          <button
-            className="button"
-            disabled={busy}
-            onClick={() => action({ type: "seedSimulation" })}
-          >
-            Refresh simulation observations & assumptions
-          </button>
-        )}
-        <button
-          className="button primary"
-          disabled={
-            busy ||
-            !current.enabled ||
-            current.emergencyStop ||
-            (module === "repricer" &&
-              (!selected.length || current.mode === "Read only"))
-          }
-          title={
-            module === "repricer" && !selected.length
-              ? "Select products to preview or run repricing"
-              : undefined
-          }
-          onClick={() =>
-            action({
-              type: "run",
-              module,
-              ...(module === "repricer"
-                ? {
-                    productIds: selected,
-                  }
-                : {}),
-            })
-          }
-        >
-          <Play size={14} />
-          Run {module === "repricer" ? "repricer" : "PPC recommendations"}
-        </button>
       </div>
       {page !== "Repricer" && (
         <div className="metric-cards">
@@ -1072,7 +1108,7 @@ export function AutomationWorkspace({
           ))}
         </div>
       )}
-      <div className="subtabs">
+      <nav className="subtabs" aria-label={`${page} views`}>
         {tabs.map((t) => (
           <button
             key={t}
@@ -1092,7 +1128,7 @@ export function AutomationWorkspace({
             {page === "Repricer" && t === "Rules" ? "Profiles" : t}
           </button>
         ))}
-      </div>
+      </nav>
       {page === "PPC Manager" && tab === "Overview" && campaigns.length > 0 && (
         <section className="panel">
           <div className="panel-heading">
@@ -1113,7 +1149,7 @@ export function AutomationWorkspace({
           </Suspense>
         </section>
       )}
-      <section className="panel">
+      <section className={embedded ? "panel sp-operation-detail" : "panel"}>
         <div className="panel-heading">
           <h2>
             {page} · {page === "Repricer" && tab === "Rules" ? "Profiles" : tab}

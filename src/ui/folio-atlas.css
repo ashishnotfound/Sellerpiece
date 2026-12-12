@@ -114,41 +114,42 @@
     }
   }
   @media (max-width: 650px) {
-    & [data-catalog] .sp-record-table {
+    & [data-record-inspection] .sp-record-table {
       min-width: 0;
       width: 100%;
     }
-    & [data-catalog] .sp-record-table thead,
-    & [data-catalog] .sp-record-table tbody {
+    & [data-record-inspection] .sp-record-table thead,
+    & [data-record-inspection] .sp-record-table tbody {
       display: block;
     }
-    & [data-catalog] thead tr {
+    & [data-record-inspection] thead tr {
       display: flex;
       flex-wrap: wrap;
       gap: 2px;
     }
-    & [data-catalog] thead th {
+    & [data-record-inspection] thead th {
       position: static;
       padding: 4px;
     }
-    & [data-catalog] tbody tr {
+    & [data-record-inspection] tbody tr {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       padding: 10px;
       border-bottom: 1px solid var(--sp-rule);
     }
-    & [data-catalog] tbody td {
+    & [data-record-inspection] tbody td {
       border: 0;
       padding: 4px;
       text-align: start;
+      white-space: normal;
       overflow-wrap: anywhere;
     }
-    & [data-catalog] tbody td:first-child {
+    & [data-record-inspection] tbody td:first-child {
       grid-column: 1/-1;
       font-size: 1.12em;
       font-weight: 600;
     }
-    & [data-catalog] tbody td[data-label]:not(:first-child)::before {
+    & [data-record-inspection] tbody td[data-label]:not(:first-child)::before {
       display: block;
       content: attr(data-label);
       font-size: 0.82em;
@@ -269,5 +270,72 @@
   }
   .sp-dashboard-shell[data-design="folio-atlas"] .sp-settings-sections > * {
     flex: none;
+  }
+}
+
+/* Analytical scope, display settings and view navigation occupy distinct bands. */
+.sp-studio-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 14px 24px;
+}
+.sp-studio-scope fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.sp-studio-scope legend {
+  color: var(--sp-caption);
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.sp-studio-scope fieldset > div,
+.sp-studio-chart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+}
+.sp-studio-scope fieldset [role="alert"] {
+  color: var(--sp-negative);
+  margin: 8px 0 0;
+}
+.sp-studio-scope [aria-invalid="true"] {
+  border-color: var(--sp-negative-edge);
+}
+.sp-studio-viewport {
+  border-top: 1px solid var(--sp-rule);
+  padding: 8px 0 0;
+}
+.sp-saved-views-heading p {
+  margin: 3px 0 0;
+  color: var(--sp-caption);
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-studio-panel > header {
+  border-bottom: 1px solid var(--sp-rule);
+  padding-bottom: 8px;
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-studio-panel > header h2 {
+  font-size: clamp(19px, 2vw, 28px);
+}
+.sp-dashboard-shell[data-design="folio-atlas"]
+  [data-record-inspection]
+  .sp-record-tools {
+  border-top-color: transparent;
+  padding-top: 2px;
+}
+@media (max-width: 650px) {
+  .sp-studio-scope fieldset > div {
+    align-items: end;
+  }
+  .sp-studio-scope fieldset label {
+    flex: 1 1 115px;
+  }
+  .sp-studio-scope fieldset input {
+    width: 100%;
+    min-width: 0;
   }
 }

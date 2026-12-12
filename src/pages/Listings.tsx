@@ -753,7 +753,11 @@ function ListingWorkspace({
           onSubmit={save}
           className={embedded ? "sp-listing-workspace" : undefined}
         >
-          <div className="listing-actions">
+          <div
+            className="listing-actions sp-draft-actions"
+            role="group"
+            aria-label="Draft actions"
+          >
             <button
               className="button"
               type="button"
@@ -774,7 +778,7 @@ function ListingWorkspace({
               <ArrowLeft size={14} />
               All drafts
             </button>
-            <span>
+            <span className="sp-draft-revision">
               {saved ? `Revision ${saved.revision}` : "Unsaved draft"}
             </span>
             <button className="button" type="button" onClick={exportDraft}>

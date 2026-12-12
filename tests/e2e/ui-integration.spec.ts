@@ -1698,3 +1698,89 @@ test("the first visible chart menu frame is anchored to its trigger", async ({
     page.getByRole("button", { name: "Textured bars", exact: true }),
   ).toBeFocused();
 });
+
+test("Studio shows invalid ranges with their fields and preserves the applied series", async ({
+  page,
+}) => {
+  const capture = await setup(page);
+  await page.goto("/app#Sales%20Intelligence");
+  await expect(
+    page.getByRole("region", { name: "Chart workspace" }),
+  ).toBeVisible();
+  const filters = page.getByRole("form", { name: "Chart filters" });
+  await filters.getByLabel("From").fill("2026-01-12");
+  const before = capture.calls.filter(({ path }) => path === "/finance").length;
+  await filters.getByRole("button", { name: "Apply date range" }).click();
+  await expect(filters.getByRole("alert")).toHaveText(
+    "Start date must be on or before the end date.",
+  );
+  await expect(filters.getByLabel("From")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  expect(capture.calls.filter(({ path }) => path === "/finance")).toHaveLength(
+    before,
+  );
+  await filters.getByLabel("From").fill("2026-01-01");
+  await filters.getByRole("button", { name: "Apply date range" }).click();
+  await expect(filters.getByRole("alert")).toHaveCount(0);
+});
+
+test("Catalog presents one workspace-level management entry", async ({
+  page,
+}) => {
+  await setup(page, { visual: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app#Catalog");
+  const main = page.locator("#sp-main");
+  await expect(main.getByRole("table")).toBeVisible();
+  await expect(main.locator('a[href="#Products"]:visible')).toHaveCount(1);
+  await expect(
+    main.getByRole("link", { name: /Open products workspace/ }),
+  ).toBeVisible();
+});
+
+test("mobile Stock keeps long observation timestamps in their cells", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/live/frontend/v1/records/inventory?**", (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          {
+            id: "fixture-stock",
+            name: "Synthetic stocked item",
+            sku: "SYN-STOCK",
+            asin: "B0TESTSTOCK",
+            marketplace: "IN",
+            currency: "INR",
+            stock: 21,
+            inbound: 7,
+            amazonFba: { quantity: 21, observedAt: "2026-01-11T12:35:00.000Z" },
+            amazonObservedAt: "2026-01-11T12:35:00.000Z",
+          },
+        ],
+        meta: { asOf, source: "live", nextCursor: null },
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app#Stock");
+  const cell = page
+    .getByRole("cell")
+    .filter({ hasText: "21 · 2026-01-11T12:35:00.000Z" });
+  await expect(cell).toBeVisible();
+  await expect
+    .poll(() =>
+      cell.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const { left, right } = element.getBoundingClientRect();
+        return Array.from(range.getClientRects()).every(
+          (rect) => rect.left >= left - 1 && rect.right <= right + 1,
+        );
+      }),
+    )
+    .toBe(true);
+});

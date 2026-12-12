@@ -1129,3 +1129,80 @@
     max-inline-size: calc(100vw - 16px);
   }
 }
+
+/* Keep recovery and upload feedback next to the action that owns it. */
+.sp-dashboard-shell .sp-read-state[data-state="failed"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.sp-dashboard-shell .sp-read-state[data-state="failed"] > span {
+  flex: 1 1 14ch;
+}
+.sp-dashboard-shell .sp-file-drop {
+  align-items: center;
+  color: var(--sp-caption);
+}
+.sp-dashboard-shell .sp-file-drop p {
+  overflow-wrap: anywhere;
+}
+.sp-dashboard-shell .sp-file-drop[data-file-selected="true"] {
+  border-style: solid;
+}
+.sp-dashboard-shell .sp-file-drop button:disabled {
+  cursor: not-allowed;
+}
+.sp-dashboard-shell .automation-toolbar[data-embedded-actions] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  border-block: 1px solid var(--sp-rule);
+  padding: 9px 0;
+}
+.sp-dashboard-shell [data-embedded-actions] .sp-operation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sp-dashboard-shell [data-embedded-actions] .sp-operation-safety .button.danger {
+  color: var(--sp-negative);
+  background: var(--sp-negative-fill);
+  border-color: var(--sp-negative-edge);
+}
+.sp-dashboard-shell [data-embedded-actions] .sp-operation-safety .button.danger:hover:not(:disabled) {
+  color: var(--sp-negative);
+  background: color-mix(in srgb, var(--sp-negative) 13%, var(--sp-panel));
+}
+.sp-dashboard-shell .sp-draft-actions {
+  align-items: center;
+  border-block-end: 1px solid var(--sp-rule);
+  padding-block-end: 8px;
+}
+.sp-dashboard-shell .sp-draft-revision {
+  margin-inline-end: auto;
+  color: var(--sp-caption);
+}
+@media (max-width: 650px) {
+  .sp-dashboard-shell [data-embedded-actions] .sp-operation-safety {
+    width: 100%;
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--sp-rule);
+  }
+  .sp-dashboard-shell .sp-draft-actions .sp-draft-revision {
+    flex-basis: calc(100% - 8rem);
+  }
+}
+
+@media (max-width: 650px) {
+  .sp-dashboard-shell .sp-operation-detail > .panel-heading {
+    display: grid;
+    justify-content: stretch;
+  }
+  .sp-dashboard-shell .sp-operation-detail > .panel-heading h2 {
+    overflow-wrap: normal;
+  }
+}

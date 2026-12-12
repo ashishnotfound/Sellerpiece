@@ -44,8 +44,8 @@ export function ReadState({
     </div>
   ) : (
     <div className="sp-read-state" data-state="failed" role="alert">
-      {read.message}{" "}
-      <button className="sp-text-link" onClick={retry}>
+      <span>{read.message}</span>
+      <button type="button" className="sp-period-select" onClick={retry}>
         Retry
       </button>
     </div>

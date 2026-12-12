@@ -1,5 +1,5 @@
 import { UploadCloud } from "lucide-react";
-import { useState, type ReactNode, type RefObject } from "react";
+import { useId, useState, type ReactNode, type RefObject } from "react";
 
 export function FileDrop({
   input,
@@ -16,11 +16,13 @@ export function FileDrop({
   disabled: boolean;
   children?: ReactNode;
 }) {
+  const detailId = useId();
   const [over, setOver] = useState(false);
   return (
     <div
       className="sp-file-drop"
-      data-drag-over={over}
+      data-drag-over={over && !disabled}
+      data-file-selected={Boolean(file)}
       onDragOver={(event) => {
         event.preventDefault();
         if (!disabled) {
@@ -54,12 +56,13 @@ export function FileDrop({
       />
       <button
         type="button"
+        aria-describedby={detailId}
         disabled={disabled}
         onClick={() => input.current?.click()}
       >
         <UploadCloud size={15} aria-hidden="true" /> Choose a file
       </button>
-      <p>{file?.name ?? "or drop a spreadsheet here"}</p>
+      <p id={detailId}>{file?.name ?? "or drop a spreadsheet here"}</p>
       {children}
     </div>
   );
