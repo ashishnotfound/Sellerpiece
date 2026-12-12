@@ -14,6 +14,7 @@ import {
   keywordSuggestions,
   ppcMetrics,
   estimatedAdContribution,
+  formatRoas,
   sumAdMetrics,
 } from "../domain/ppc";
 import type {
@@ -39,6 +40,8 @@ import {
   LazyPricingEditor,
 } from "../components/LazyFinancialReview";
 import { RepricerDecisionExplanation } from "../components/RepricerDecisionExplanation";
+import { DesignChoice } from "../ui/DesignChoice";
+import "./operations.css";
 import {
   AutomationForm,
   options,
@@ -899,6 +902,7 @@ export function AutomationWorkspace({
     const totals = sumAdMetrics(days);
     return {
       ...c,
+      recorded: days.length > 0,
       ...totals,
       ...ppcMetrics(totals),
       contribution: estimatedAdContribution(
@@ -914,6 +918,7 @@ export function AutomationWorkspace({
     spend = totals.spend,
     sales = totals.sales,
     totalSales = analytics(workspace, filter).netSales;
+  const recordedPerformance = data.some((campaign) => campaign.recorded);
   function proposalActions(p: Proposal) {
     return p.status === "Recommended" ? (
       <div className="actions">
@@ -1093,21 +1098,71 @@ export function AutomationWorkspace({
           </>
         )}
       </div>
-      {page !== "Repricer" && (
-        <div className="metric-cards">
-          {[
-            ["Ad spend", money(spend, filter.currency)],
-            ["Attributed sales", money(sales, filter.currency)],
-            ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
-            ["TACOS", percent(totalSales ? (spend / totalSales) * 100 : null)],
-          ].map(([label, value]) => (
-            <section key={label}>
-              <span>{label}</span>
-              <strong>{value}</strong>
-            </section>
-          ))}
-        </div>
-      )}
+      {page !== "Repricer" &&
+        (embedded ? (
+          <section
+            className="sp-ppc-performance"
+            aria-label="PPC performance summary"
+          >
+            <div className="sp-paid-headline">
+              <div>
+                <h2>Recorded campaign performance</h2>
+                <p>
+                  {recordedPerformance
+                    ? "Attributed campaign activity in the selected period."
+                    : "No reporting days for these campaigns in the selected period."}
+                </p>
+              </div>
+              <a className="button" href="#Advertising">
+                Investigate attribution
+              </a>
+            </div>
+            <div className="metric-cards sp-paid-metrics">
+              {[
+                [
+                  "Ad spend",
+                  recordedPerformance ? money(spend, filter.currency) : "—",
+                ],
+                [
+                  "Attributed sales",
+                  recordedPerformance ? money(sales, filter.currency) : "—",
+                ],
+                ["ROAS", formatRoas(spend ? sales / spend : null)],
+                ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
+                [
+                  "TACOS",
+                  percent(
+                    recordedPerformance && totalSales
+                      ? (spend / totalSales) * 100
+                      : null,
+                  ),
+                ],
+              ].map(([label, value]) => (
+                <section key={label}>
+                  <span>{label}</span>
+                  <strong>{value}</strong>
+                </section>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <div className="metric-cards">
+            {[
+              ["Ad spend", money(spend, filter.currency)],
+              ["Attributed sales", money(sales, filter.currency)],
+              ["ACOS", percent(sales ? (spend / sales) * 100 : null)],
+              [
+                "TACOS",
+                percent(totalSales ? (spend / totalSales) * 100 : null),
+              ],
+            ].map(([label, value]) => (
+              <section key={label}>
+                <span>{label}</span>
+                <strong>{value}</strong>
+              </section>
+            ))}
+          </div>
+        ))}
       <nav className="subtabs" aria-label={`${page} views`}>
         {tabs.map((t) => (
           <button
@@ -1381,7 +1436,11 @@ export function AutomationWorkspace({
                 Load older recommendations
               </button>
             )}
-            <p className="panel-note">
+            <p
+              className={
+                embedded ? "panel-note sp-approval-context" : "panel-note"
+              }
+            >
               Approvals are bound to the current configuration revision and
               expire after 15 minutes. Any intervening configuration or
               execution change requires regeneration. No live provider mutation
@@ -1390,6 +1449,8 @@ export function AutomationWorkspace({
             <DataTable
               rows={[...proposals].reverse()}
               rowKey={(p) => p.id}
+              ariaLabel="Recommendation approval queue"
+              stacked={embedded}
               columns={[
                 {
                   key: "entity",
@@ -1421,7 +1482,18 @@ export function AutomationWorkspace({
                         : "Paused"
                       : money(p.after, filter.currency),
                 },
-                { key: "status", label: "Status", render: (p) => p.status },
+                {
+                  key: "status",
+                  label: "Review state",
+                  render: (p) => (
+                    <span
+                      className="sp-review-state"
+                      data-review-state={p.status}
+                    >
+                      {p.status}
+                    </span>
+                  ),
+                },
                 {
                   key: "reason",
                   label: "Explanation",
@@ -1933,17 +2005,26 @@ export function AutomationWorkspace({
               reporting windows.
             </p>
             <div className="local-filters">
-              <label>
-                Campaign state{" "}
-                <select
+              {embedded ? (
+                <DesignChoice
+                  label="Campaign state"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                >
-                  {["All", "Paused", "Active", "Archived"].map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
-              </label>
+                  options={options(["All", "Paused", "Active", "Archived"])}
+                  onChange={setStatus}
+                />
+              ) : (
+                <label>
+                  Campaign state{" "}
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                  >
+                    {["All", "Paused", "Active", "Archived"].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {page === "PPC Automation" && (
                 <button className="button" onClick={() => ppcRuleForm()}>
                   Create PPC rule
@@ -1954,6 +2035,7 @@ export function AutomationWorkspace({
               rows={data}
               rowKey={(c) => c.id}
               defaultSort="spend"
+              stacked={embedded}
               columns={[
                 {
                   key: "select",
@@ -1999,14 +2081,16 @@ export function AutomationWorkspace({
                   label: "Spend",
                   numeric: true,
                   value: (c) => c.spend,
-                  render: (c) => money(c.spend, c.currency),
+                  render: (c) =>
+                    embedded && !c.recorded ? "—" : money(c.spend, c.currency),
                 },
                 {
                   key: "sales",
                   label: "Ad sales",
                   numeric: true,
                   value: (c) => c.sales,
-                  render: (c) => money(c.sales, c.currency),
+                  render: (c) =>
+                    embedded && !c.recorded ? "—" : money(c.sales, c.currency),
                 },
                 {
                   key: "roas",

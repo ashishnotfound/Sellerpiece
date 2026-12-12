@@ -168,6 +168,13 @@ export function OwnerAmazonConnection({
     setVisible({});
     setConfirmed(false);
   };
+  const stage = setup
+    ? 1
+    : status?.lastCompletedSync
+      ? 4
+      : status?.connected
+        ? 3
+        : 0;
   return (
     <section className="panel amazon-wizard">
       <h2>Connect your Amazon account</h2>
@@ -189,29 +196,59 @@ export function OwnerAmazonConnection({
         </p>
       ) : (
         <>
-          <ol className="amazon-steps" aria-label="Amazon connection stages">
-            <li>Choose private connection</li>
-            <li>Enter credentials securely</li>
-            <li>Verify &amp; Connect</li>
-            <li>Initial synchronization</li>
+          <ol
+            className="amazon-steps sp-connection-stages"
+            aria-label="Amazon connection stages"
+          >
+            {[
+              "Private connection",
+              "Credentials",
+              "Verification",
+              "Initial synchronization",
+            ].map((label, index) => (
+              <li
+                key={label}
+                aria-current={stage === index ? "step" : undefined}
+                data-complete={index < stage || undefined}
+              >
+                <span aria-hidden="true">{index + 1}</span>
+                {label}
+              </li>
+            ))}
           </ol>
-          <p role="status">
-            {status.connected
-              ? `Amazon account connected · ${status.marketplace} · Seller ${status.seller ?? "verified"}`
-              : "No verified Amazon connection saved."}
-          </p>
-          {status.verifiedAt && (
-            <p>
-              Last successful verification:{" "}
-              {new Date(status.verifiedAt).toLocaleString()}
+          <div className="sp-connection-summary">
+            <p role="status">
+              {status.connected
+                ? `Amazon account connected · ${status.marketplace} · Seller ${status.seller ?? "verified"}`
+                : "No verified Amazon connection saved."}
             </p>
-          )}
-          <p>
-            Last completed synchronization:{" "}
-            {status.lastCompletedSync
-              ? new Date(status.lastCompletedSync).toLocaleString()
-              : "Not completed yet"}
-          </p>
+            <dl>
+              <div>
+                <dt>Last successful verification</dt>
+                <dd>
+                  {status.verifiedAt ? (
+                    <time dateTime={status.verifiedAt}>
+                      {new Date(status.verifiedAt).toLocaleString()}
+                    </time>
+                  ) : (
+                    "No recorded verification"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Last completed synchronization</dt>
+                <dd>
+                  {status.lastCompletedSync ? (
+                    <time dateTime={status.lastCompletedSync}>
+                      {new Date(status.lastCompletedSync).toLocaleString()}
+                    </time>
+                  ) : (
+                    "Not completed yet"
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </div>
           <div className="actions">
             {!status.connected && !setup && (
               <button
@@ -637,7 +674,7 @@ export function OwnerAmazonConnection({
       )}
       {notice && <p role="status">{notice}</p>}
       {error && (
-        <div role="alert">
+        <div role="alert" className="sp-connection-failure">
           <p>
             {error === "Request failed"
               ? "SellerPiece could not complete this request."

@@ -189,3 +189,100 @@
     font-size: 11px;
   }
 }
+
+.sp-bulk-job-header {
+  align-items: baseline;
+}
+.sp-bulk-job-header > strong {
+  overflow-wrap: anywhere;
+}
+.sp-bulk-job-status {
+  padding: 12px 14px;
+  background: var(--sp-panel, #fffefa);
+  border-block: 1px solid var(--sp-rule, #d7dfe9);
+}
+.sp-bulk-job-status dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  gap: 8px 14px;
+  margin: 0;
+}
+.sp-bulk-job-status dt {
+  color: var(--sp-caption, #4c586c);
+}
+.sp-bulk-job-status dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.28em;
+  font-weight: 650;
+}
+.sp-bulk-job-status progress {
+  inline-size: 100%;
+  block-size: 8px;
+  margin: 8px 0 0;
+  accent-color: var(--sp-visual-ink, #5382ce);
+}
+.sp-bulk-job-status p {
+  margin: 7px 0 0;
+}
+.sp-local-bulk-library {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+.sp-local-bulk-library > section {
+  min-inline-size: 0;
+}
+.sp-local-drafts {
+  border-inline-start: 1px solid var(--sp-rule, #d7dfe9);
+  padding-inline-start: 16px;
+}
+.sp-local-drafts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sp-local-drafts li {
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+  border-block-start: 1px solid var(--sp-rule, #d7dfe9);
+}
+.sp-local-drafts li .actions {
+  margin-top: 5px;
+}
+@media (max-width: 850px) {
+  .sp-local-bulk-library {
+    grid-template-columns: 1fr;
+  }
+  .sp-local-drafts {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--sp-rule, #d7dfe9);
+    padding: 12px 0 0;
+  }
+}
+
+.sp-mass-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px 14px;
+  margin: 6px 0 12px;
+  padding: 12px 0;
+  border-block: 1px solid var(--sp-rule, #d7dfe9);
+}
+.sp-mass-summary dt {
+  color: var(--sp-caption, #4c586c);
+}
+.sp-mass-summary dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.sp-mass-workspace > progress {
+  inline-size: 100%;
+  accent-color: var(--sp-visual-ink, #5382ce);
+}
+.sp-mass-review .sp-mass-summary {
+  padding-inline: 12px;
+  background: var(--sp-panel, #fffefa);
+}

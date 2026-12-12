@@ -106,7 +106,13 @@ test("seller imports 1000 rows, confirms mapping, edits, builds a family and exp
     .getByRole("button", { name: "Validate all rows", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("Validation finished");
-  await expect(page.getByText(/1000 valid · 0 invalid/)).toBeVisible();
+  const counts = page.getByRole("region", { name: "Bulk job progress" });
+  await expect(
+    counts.getByText("Valid rows", { exact: true }).locator(".."),
+  ).toHaveText("Valid rows1000");
+  await expect(
+    counts.getByText("Invalid rows", { exact: true }).locator(".."),
+  ).toHaveText("Invalid rows0");
   const validationMs = Date.now() - validateStart;
   const feed = page.waitForEvent("download");
   await page.getByRole("button", { name: "Generate feed preview" }).click();

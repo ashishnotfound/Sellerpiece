@@ -463,18 +463,19 @@ export function AuthPage({
   return (
     <SiteFrame signedIn={Boolean(account)}>
       <section className="auth-layout">
-        <aside>
-          <p className="site-eyebrow">A CLEARER WORKING DAY</p>
-          <h2>Your next decision starts with a better view.</h2>
-          <p>
-            {staging
-              ? "This private staging site is for invited testers. An invitation and email verification are required before opening your separate seller workspace."
-              : "Your account gives you a separate seller workspace. Testing access is free after you verify your email."}
-          </p>
-          <ShieldCheck size={40} />
-        </aside>
         <div className="auth-card">
           <h1>{title}</h1>
+          {page === "/login" && (
+            <p>Use the email address for your seller account.</p>
+          )}
+          {page === "/forgot-password" && (
+            <p>Enter your account email to request a password reset link.</p>
+          )}
+          {page === "/onboarding" && (
+            <p>
+              Set the business name, country and timezone for your workspace.
+            </p>
+          )}
           {page === "/signup" && staging === null && !accessUnavailable && (
             <p role="note">
               Checking registration access. Private staging is invitation-only;
@@ -494,6 +495,16 @@ export function AuthPage({
               Registration access requirements could not be checked. Private
               staging requires an invitation. Ask the workspace owner if your
               address is admitted.
+            </p>
+          )}
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p className="auth-success" role="status">
+              {message}
             </p>
           )}
           {page === "/verify-email" || (recovery && link && !confirmed) ? (
@@ -534,6 +545,7 @@ export function AuthPage({
                     name="email"
                     type="email"
                     autoComplete="email"
+                    spellCheck={false}
                     required
                   />
                 </label>
@@ -594,16 +606,6 @@ export function AuthPage({
               </button>
             </form>
           )}
-          {error && (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
-          )}
-          {message && (
-            <p className="auth-success" role="status">
-              {message}
-            </p>
-          )}
           <div className="auth-links">
             {page === "/login" ? (
               <>
@@ -616,6 +618,32 @@ export function AuthPage({
             {page === "/account" && <a href="/app">Back to workspace</a>}
           </div>
         </div>
+        <aside
+          className="sp-auth-context"
+          aria-label="Account setup information"
+        >
+          <ShieldCheck size={26} aria-hidden="true" />
+          <h2>
+            {recovery || page === "/forgot-password"
+              ? "Account recovery"
+              : "Seller workspace access"}
+          </h2>
+          {recovery || page === "/forgot-password" ? (
+            <p>Open the link from your inbox to choose a new password.</p>
+          ) : page === "/onboarding" ? (
+            <ol>
+              <li>Verify email</li>
+              <li aria-current="step">Set up workspace</li>
+              <li>Connect Amazon when ready</li>
+            </ol>
+          ) : (
+            <p>
+              {staging
+                ? "Use the email address invited by the workspace owner."
+                : "A verified account keeps your listings and financial records in a separate seller workspace."}
+            </p>
+          )}
+        </aside>
       </section>
     </SiteFrame>
   );

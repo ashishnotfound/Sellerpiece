@@ -532,11 +532,15 @@ function ListingWorkspace({
       )}
       <div className="listing-intro">
         <div>
-          <p className="listing-eyebrow">CATALOG WORKSPACE</p>
+          {!embedded && <p className="listing-eyebrow">CATALOG WORKSPACE</p>}
           <h2>
             {data
-              ? "Build with verified product facts"
-              : "Your listings, from the first draft"}
+              ? embedded
+                ? data.name || "Untitled draft"
+                : "Build with verified product facts"
+              : embedded
+                ? "Listing drafts"
+                : "Your listings, from the first draft"}
           </h2>
           <p>
             Keep product facts, listing copy and Amazon feedback together. A
@@ -778,7 +782,7 @@ function ListingWorkspace({
               <ArrowLeft size={14} />
               All drafts
             </button>
-            <span className="sp-draft-revision">
+            <span className="sp-draft-revision" role="status">
               {saved ? `Revision ${saved.revision}` : "Unsaved draft"}
             </span>
             <button className="button" type="button" onClick={exportDraft}>
@@ -813,107 +817,120 @@ function ListingWorkspace({
           <fieldset disabled={!canWrite || busy} className="listing-fieldset">
             {tab === "Details" && (
               <div className="panel listing-editor">
-                <p>
-                  For many products, use{" "}
-                  <a href="#Local Bulk Builder">
-                    Bulk Listing — shared information and local images
-                  </a>
-                  .
-                </p>
-                <div className="listing-form-grid">
-                  <label>
-                    Draft name
-                    <input
-                      required
-                      maxLength={200}
-                      value={data.name}
-                      onChange={(e) => edit("name", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Seller SKU
-                    <input
-                      maxLength={200}
-                      value={data.sku}
-                      onChange={(e) => edit("sku", e.target.value)}
-                    />
-                    <small>
-                      A distinct SKU is required before Amazon validation.
-                    </small>
-                  </label>
-                  <label>
-                    Marketplace
-                    <select
-                      value={data.marketplace}
-                      onChange={(e) =>
-                        edit("marketplace", e.target.value as "IN" | "US")
-                      }
-                    >
-                      <option value="IN">Amazon India</option>
-                      <option value="US">Amazon United States</option>
-                    </select>
-                  </label>
-                  <label>
-                    Creation type
-                    <select
-                      value={data.creationType}
-                      onChange={(e) =>
-                        edit(
-                          "creationType",
-                          e.target.value as ListingData["creationType"],
-                        )
-                      }
-                    >
-                      <option value="new">New product</option>
-                      <option value="offer">Offer on an existing ASIN</option>
-                      <option value="parent">
-                        Variation parent (draft only)
-                      </option>
-                      <option value="child">
-                        Variation child (draft only)
-                      </option>
-                      <option value="import">
-                        Import a seller-owned listing
-                      </option>
-                    </select>
-                  </label>
-                  <label>
-                    Amazon product type
-                    <input
-                      value={data.productType}
-                      maxLength={100}
-                      placeholder="Amazon product type identifier"
-                      onChange={(e) =>
-                        edit("productType", e.target.value.toUpperCase())
-                      }
-                    />
-                    <small>
-                      Requirements are specific to your seller, marketplace and
-                      product type.
-                    </small>
-                  </label>
-                  <label>
-                    Existing ASIN
-                    <input
-                      value={data.asin}
-                      maxLength={10}
-                      onChange={(e) =>
-                        edit("asin", e.target.value.toUpperCase())
-                      }
-                    />
-                  </label>
-                  <label>
-                    Parent SKU
-                    <input
-                      value={data.parentSku}
-                      maxLength={200}
-                      onChange={(e) => edit("parentSku", e.target.value)}
-                    />
-                    <small>
-                      Variation eligibility must be confirmed by the product
-                      type definition.
-                    </small>
-                  </label>
+                <section
+                  className="sp-listing-edit-section"
+                  aria-labelledby="draft-identity"
+                >
+                  <h3 id="draft-identity">Product identity</h3>
+                  <div className="listing-form-grid">
+                    <label>
+                      Draft name
+                      <input
+                        required
+                        maxLength={200}
+                        value={data.name}
+                        onChange={(e) => edit("name", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Seller SKU
+                      <input
+                        maxLength={200}
+                        value={data.sku}
+                        onChange={(e) => edit("sku", e.target.value)}
+                      />
+                      <small>
+                        A distinct SKU is required before Amazon validation.
+                      </small>
+                    </label>
+                    <label>
+                      Marketplace
+                      <select
+                        value={data.marketplace}
+                        onChange={(e) =>
+                          edit("marketplace", e.target.value as "IN" | "US")
+                        }
+                      >
+                        <option value="IN">Amazon India</option>
+                        <option value="US">Amazon United States</option>
+                      </select>
+                    </label>
+                    <label>
+                      Creation type
+                      <select
+                        value={data.creationType}
+                        onChange={(e) =>
+                          edit(
+                            "creationType",
+                            e.target.value as ListingData["creationType"],
+                          )
+                        }
+                      >
+                        <option value="new">New product</option>
+                        <option value="offer">Offer on an existing ASIN</option>
+                        <option value="parent">
+                          Variation parent (draft only)
+                        </option>
+                        <option value="child">
+                          Variation child (draft only)
+                        </option>
+                        <option value="import">
+                          Import a seller-owned listing
+                        </option>
+                      </select>
+                    </label>
+                    <label>
+                      Amazon product type
+                      <input
+                        value={data.productType}
+                        maxLength={100}
+                        placeholder="Amazon product type identifier"
+                        onChange={(e) =>
+                          edit("productType", e.target.value.toUpperCase())
+                        }
+                      />
+                      <small>
+                        Requirements are specific to your seller, marketplace
+                        and product type.
+                      </small>
+                    </label>
+                  </div>
+                </section>
+                <section
+                  className="sp-listing-edit-section"
+                  aria-labelledby="draft-relationships"
+                >
+                  <h3 id="draft-relationships">Catalog relationships</h3>
+                  <div className="listing-form-grid">
+                    <label>
+                      Existing ASIN
+                      <input
+                        value={data.asin}
+                        maxLength={10}
+                        onChange={(e) =>
+                          edit("asin", e.target.value.toUpperCase())
+                        }
+                      />
+                    </label>
+                    <label>
+                      Parent SKU
+                      <input
+                        value={data.parentSku}
+                        maxLength={200}
+                        onChange={(e) => edit("parentSku", e.target.value)}
+                      />
+                      <small>
+                        Variation eligibility must be confirmed by the product
+                        type definition.
+                      </small>
+                    </label>
+                  </div>
+                </section>
+                <section
+                  className="sp-listing-edit-section"
+                  aria-labelledby="draft-product-facts"
+                >
+                  <h3 id="draft-product-facts">Source facts</h3>
                   <label>
                     Product facts and provenance
                     <textarea
@@ -923,17 +940,21 @@ function ListingWorkspace({
                       onChange={(e) => edit("notes", e.target.value)}
                     />
                   </label>
-                </div>
-                <ListingFields
-                  data={data}
-                  shared
-                  onChange={(field, value) => {
-                    const next = structuredClone(data);
-                    putField(next, field, value);
-                    setData(next);
-                    setValidation(null);
-                  }}
-                />
+                  <ListingFields
+                    data={data}
+                    shared
+                    onChange={(field, value) => {
+                      const next = structuredClone(data);
+                      putField(next, field, value);
+                      setData(next);
+                      setValidation(null);
+                    }}
+                  />
+                </section>
+                <p className="sp-listing-batch-link">
+                  Preparing several products?{" "}
+                  <a href="#Local Bulk Builder">Open Local Bulk Builder</a>.
+                </p>
                 {data.creationType === "import" && (
                   <div className="listing-connection">
                     <p>
@@ -964,80 +985,6 @@ function ListingWorkspace({
                     </button>
                   </div>
                 )}
-                <h3>Reference images</h3>
-                <p className="listing-muted">
-                  First image is the draft main image. URLs are references;
-                  Amazon acceptance and image compliance are not assumed. Add
-                  the required image attributes in the definition before
-                  submission.
-                </p>
-                <div className="listing-toolbar">
-                  <label>
-                    Image HTTPS URL
-                    <input
-                      type="url"
-                      value={image}
-                      onChange={(e) => setImage(e.target.value)}
-                    />
-                  </label>
-                  <button
-                    className="button"
-                    type="button"
-                    disabled={!image || data.images.length >= 20}
-                    onClick={() => {
-                      try {
-                        const u = new URL(image);
-                        if (u.protocol !== "https:" || u.username || u.password)
-                          throw new Error();
-                        edit("images", [...data.images, image]);
-                        setImage("");
-                      } catch {
-                        setError(
-                          "Use a public HTTPS image URL without credentials.",
-                        );
-                      }
-                    }}
-                  >
-                    Add image reference
-                  </button>
-                </div>
-                <ol className="listing-images">
-                  {data.images.map((url, i) => (
-                    <li key={i}>
-                      <a href={url} target="_blank" rel="noopener noreferrer">
-                        {i === 0 ? "Main image" : `Image ${i + 1}`}
-                      </a>
-                      <span>{url}</span>
-                      <button
-                        type="button"
-                        className="button small"
-                        disabled={!i}
-                        onClick={() => {
-                          const images = [...data.images];
-                          [images[i - 1], images[i]] = [
-                            images[i],
-                            images[i - 1],
-                          ];
-                          edit("images", images);
-                        }}
-                      >
-                        Move up
-                      </button>
-                      <button
-                        type="button"
-                        className="button small"
-                        onClick={() =>
-                          edit(
-                            "images",
-                            data.images.filter((_, j) => j !== i),
-                          )
-                        }
-                      >
-                        Remove
-                      </button>
-                    </li>
-                  ))}
-                </ol>
               </div>
             )}
             {tab === "Images" && (
@@ -1054,6 +1001,86 @@ function ListingWorkspace({
                   disabled={!canWrite || busy}
                   onChange={(ids) => edit("imageAssets", ids)}
                 />
+                <section className="sp-listing-edit-section">
+                  <h3>Reference images</h3>
+                  <p className="listing-muted">
+                    First image is the draft main image. URLs are references;
+                    Amazon acceptance and image compliance are not assumed. Add
+                    the required image attributes in the definition before
+                    submission.
+                  </p>
+                  <div className="listing-toolbar">
+                    <label>
+                      Image HTTPS URL
+                      <input
+                        type="url"
+                        value={image}
+                        onChange={(e) => setImage(e.target.value)}
+                      />
+                    </label>
+                    <button
+                      className="button"
+                      type="button"
+                      disabled={!image || data.images.length >= 20}
+                      onClick={() => {
+                        try {
+                          const u = new URL(image);
+                          if (
+                            u.protocol !== "https:" ||
+                            u.username ||
+                            u.password
+                          )
+                            throw new Error();
+                          edit("images", [...data.images, image]);
+                          setImage("");
+                        } catch {
+                          setError(
+                            "Use a public HTTPS image URL without credentials.",
+                          );
+                        }
+                      }}
+                    >
+                      Add image reference
+                    </button>
+                  </div>
+                  <ol className="listing-images">
+                    {data.images.map((url, i) => (
+                      <li key={i}>
+                        <a href={url} target="_blank" rel="noopener noreferrer">
+                          {i === 0 ? "Main image" : `Image ${i + 1}`}
+                        </a>
+                        <span>{url}</span>
+                        <button
+                          type="button"
+                          className="button small"
+                          disabled={!i}
+                          onClick={() => {
+                            const images = [...data.images];
+                            [images[i - 1], images[i]] = [
+                              images[i],
+                              images[i - 1],
+                            ];
+                            edit("images", images);
+                          }}
+                        >
+                          Move up
+                        </button>
+                        <button
+                          type="button"
+                          className="button small"
+                          onClick={() =>
+                            edit(
+                              "images",
+                              data.images.filter((_, j) => j !== i),
+                            )
+                          }
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
               </div>
             )}
             {tab === "Copy" && (
@@ -1427,7 +1454,11 @@ function ListingWorkspace({
               aria-label="Draft preview"
             >
               <h2>Draft preview</h2>
-              <p className="sp-draft-title">{data.name || "Unnamed draft"}</p>
+              <p className="sp-draft-title">
+                {textValue(data.attributes, "item_name") ||
+                  data.name ||
+                  "Unnamed draft"}
+              </p>
               <span className="sp-job-status">
                 {saved ? `Saved revision ${saved.revision}` : "Unsaved draft"}
               </span>

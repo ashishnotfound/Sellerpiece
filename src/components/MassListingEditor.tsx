@@ -179,12 +179,11 @@ export function MassListingEditor({
     : null;
   return (
     <section
-      className="listing-shell bulk-shell"
+      className="listing-shell bulk-shell sp-mass-workspace"
       aria-label="Mass listing workspace"
     >
       <div className="listing-intro">
         <div>
-          <span className="listing-eyebrow">SELLERPIECE / LOCAL DRAFT</span>
           <h2>Bulk Listing</h2>
           <p>
             Product information and images remain in this browser until you
@@ -195,6 +194,20 @@ export function MassListingEditor({
           Local draft library
         </button>
       </div>
+      <dl className="sp-mass-summary" aria-label="Batch summary">
+        <div>
+          <dt>Products</dt>
+          <dd>{job.rows.length}</dd>
+        </div>
+        <div>
+          <dt>Selected</dt>
+          <dd>{selected.length}</dd>
+        </div>
+        <div>
+          <dt>Shared information</dt>
+          <dd>{job.creation!.confirmed ? "Confirmed" : "Review required"}</dd>
+        </div>
+      </dl>
       <p role="status">
         {busy
           ? message
@@ -210,6 +223,7 @@ export function MassListingEditor({
         </p>
       )}
       {!busy && message && <p role="status">{message}</p>}
+      {busy && <progress aria-label="Saving drafts to SellerPiece" />}
       <div className="bulk-controls">
         <label>
           Batch name
@@ -813,7 +827,7 @@ export function MassListingEditor({
           ))}
         </div>
       )}
-      <div className="panel bulk-section">
+      <div className="panel bulk-section sp-mass-review">
         <h3>3. Mass Submit — save seller drafts</h3>
         <p>
           Creates server-saved SellerPiece drafts only. Local copies and
@@ -951,7 +965,23 @@ export function MassListingEditor({
         )}
         {result && (
           <>
-            <p>Server status: {result.status}</p>
+            <dl className="sp-mass-summary" aria-label="Server draft results">
+              <div>
+                <dt>Intake state</dt>
+                <dd>{result.status.replaceAll("_", " ")}</dd>
+              </div>
+              <div>
+                <dt>Saved drafts</dt>
+                <dd>{Object.keys(result.mass!.accepted).length}</dd>
+              </div>
+              <div>
+                <dt>Rows requiring review</dt>
+                <dd>
+                  {result.rows.length -
+                    Object.keys(result.mass!.accepted).length}
+                </dd>
+              </div>
+            </dl>
             <a href="#Listing Manager">Open server-saved listings</a>
             <button
               disabled={

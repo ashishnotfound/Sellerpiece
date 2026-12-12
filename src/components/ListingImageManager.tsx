@@ -40,7 +40,8 @@ export function ListingImageManager({
           const thumb = await new Promise<Blob | null>((r) =>
             canvas.toBlob(r, "image/png"),
           );
-          if (thumb && !cancelled) {
+          if (!thumb) throw new Error("Could not prepare the image preview");
+          if (!cancelled) {
             url = URL.createObjectURL(thumb);
             setPreview(url);
           }
@@ -72,7 +73,7 @@ export function ListingImageManager({
           onChange([...next]);
           setActive(meta.id);
         } catch (e) {
-          throw Error(file.name + ": " + (e as Error).message,{cause:e});
+          throw Error(file.name + ": " + (e as Error).message, { cause: e });
         }
       }
     } catch (e) {
@@ -84,14 +85,14 @@ export function ListingImageManager({
     }
   }
   return (
-    <section aria-label="Product image manager">
+    <section className="sp-listing-images" aria-label="Product image manager">
       <h3>Product images</h3>
       <p>
         PNG or JPEG, up to 5 MiB each, 100–10000 pixels per side, at most 40
         megapixels. First image is primary. Amazon category image rules still
         need review.
       </p>
-      <label>
+      <label className="sp-image-intake">
         Upload product images
         <input
           ref={input}
@@ -104,18 +105,35 @@ export function ListingImageManager({
       </label>
       {busy && <p role="status">Checking and storing image…</p>}
       {error && <p role="alert">{error}</p>}
-      {preview && (
-        <img
-          src={preview}
-          alt={"Product image " + (ids.indexOf(show) + 1)}
-          width={180}
-          style={{ maxWidth: "100%", height: "auto" }}
-        />
+      {ids.length > 0 && (
+        <figure className="sp-image-preview" aria-busy={!preview && !error}>
+          {preview && (
+            <img
+              src={preview}
+              alt={"Product image " + (ids.indexOf(show) + 1)}
+              width={360}
+              height={270}
+            />
+          )}
+          <figcaption>
+            {preview
+              ? show === ids[0]
+                ? "Primary image preview"
+                : "Selected image preview"
+              : error
+                ? "Preview unavailable"
+                : "Preparing preview…"}
+          </figcaption>
+        </figure>
       )}
-      <ol>
+      <ol className="sp-image-controls">
         {ids.map((id, i) => (
           <li key={id + ":" + i}>
-            <button type="button" onClick={() => setActive(id)}>
+            <button
+              type="button"
+              aria-pressed={show === id}
+              onClick={() => setActive(id)}
+            >
               {i === 0 ? "Primary image" : "Image " + (i + 1)}
             </button>
             <button

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -41,19 +41,32 @@ export function Modal({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
   useEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();
   }, []);
+  function dismiss() {
+    ref.current?.close();
+    onClose();
+  }
   return (
-    <dialog ref={ref} onCancel={onClose} className="modal">
+    <dialog
+      ref={ref}
+      aria-labelledby={headingId}
+      onCancel={(event) => {
+        event.preventDefault();
+        dismiss();
+      }}
+      className="modal"
+    >
       <header>
-        <h2>{title}</h2>
+        <h2 id={headingId}>{title}</h2>
         <button
           className="icon-button"
           aria-label="Close dialog"
-          onClick={onClose}
+          onClick={dismiss}
         >
           <X size={18} />
         </button>
@@ -91,6 +104,7 @@ export function DataTable<T>({
   defaultSort,
   onRow,
   ariaLabel = "Scrollable data table",
+  stacked = false,
   onVisibleKeys,
 }: {
   rows: T[];
@@ -100,6 +114,7 @@ export function DataTable<T>({
   defaultSort?: string;
   onRow?: (r: T) => void;
   ariaLabel?: string;
+  stacked?: boolean;
   onVisibleKeys?: (keys: string[]) => void;
 }) {
   const [sort, setSort] = useState({
@@ -128,17 +143,19 @@ export function DataTable<T>({
   return (
     <>
       <div
-        className="table-scroll"
+        className={stacked ? "table-scroll sp-stacked-ledger" : "table-scroll"}
         tabIndex={0}
         role="region"
         aria-label={ariaLabel}
       >
-        <table>
-          <thead>
-            <tr>
+        <table role={stacked ? "table" : undefined}>
+          <thead role={stacked ? "rowgroup" : undefined}>
+            <tr role={stacked ? "row" : undefined}>
               {columns.map((c) => (
                 <th
                   key={c.key}
+                  scope="col"
+                  role={stacked ? "columnheader" : undefined}
                   className={c.numeric ? "numeric" : ""}
                   aria-sort={
                     sort.key === c.key
@@ -175,11 +192,20 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody role={stacked ? "rowgroup" : undefined}>
             {shown.map((row) => (
-              <tr key={rowKey(row)}>
+              <tr key={rowKey(row)} role={stacked ? "row" : undefined}>
                 {columns.map((c, i) => (
-                  <td key={c.key} className={c.numeric ? "numeric" : ""}>
+                  <td
+                    key={c.key}
+                    className={c.numeric ? "numeric" : ""}
+                    role={stacked ? "cell" : undefined}
+                  >
+                    {stacked && (
+                      <span className="sp-ledger-label" aria-hidden="true">
+                        {c.label}
+                      </span>
+                    )}
                     {i === 0 && onRow ? (
                       <button className="row-link" onClick={() => onRow(row)}>
                         {c.render(row)}

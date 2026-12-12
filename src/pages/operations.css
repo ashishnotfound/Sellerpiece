@@ -1,0 +1,95 @@
+.sp-job-workspace {
+  display: grid;
+  gap: 14px;
+  padding: clamp(12px, 2vw, 22px);
+}
+
+.sp-job-queue-controls,
+.sp-job-results,
+.sp-job-lane {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.sp-job-queue-controls {
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--sp-rule, #d7dfe9);
+}
+
+.sp-job-workspace h3,
+.sp-job-workspace h4 {
+  margin: 0 0 8px;
+}
+
+.sp-job-queue-controls > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.sp-job-workspace p {
+  margin: 7px 0;
+  color: var(--sp-caption, #4c586c);
+}
+
+.sp-job-lane ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sp-job-record {
+  padding: 14px 0;
+  border-block-start: 1px solid var(--sp-rule, #d7dfe9);
+}
+
+.sp-job-state {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-job-state strong,
+.sp-review-state {
+  text-transform: capitalize;
+  font-weight: 650;
+}
+
+.sp-job-state [data-job-state="failed"],
+.sp-review-state[data-review-state="Rejected"] {
+  color: var(--sp-negative, #973843);
+}
+
+.sp-job-state [data-job-state="completed"] {
+  color: var(--sp-positive, #257352);
+}
+
+.sp-job-record progress {
+  inline-size: 100%;
+  block-size: 8px;
+  margin: 9px 0 4px;
+  accent-color: var(--sp-visual-ink, #5382ce);
+}
+
+.sp-job-workspace > .button {
+  justify-self: start;
+}
+
+.sp-job-results {
+  border-block-start: 1px solid var(--sp-rule, #d7dfe9);
+  padding-block-start: 14px;
+}
+
+.sp-approval-context {
+  border-inline-start: 2px solid var(--sp-visual-ink, #5382ce);
+  margin: 12px 16px;
+  padding: 8px 10px;
+}
+
+.sp-operation-detail .sp-review-state {
+  white-space: normal;
+}

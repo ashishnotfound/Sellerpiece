@@ -315,7 +315,16 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
               saves remain available. Amazon writes and paid AI are disabled.
             </p>
           )}
-          {!listingPage && !embeddedSettings && <Filters embedded={embedded} />}
+          {!listingPage && !embeddedSettings && (
+            <Filters
+              embedded={embedded}
+              searchLabel={
+                embedded && page === "Advertising"
+                  ? "Search campaigns"
+                  : undefined
+              }
+            />
+          )}
           {embeddedSettings ? (
             <Settings embedded />
           ) : listingPage ? (

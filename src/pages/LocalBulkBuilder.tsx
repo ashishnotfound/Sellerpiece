@@ -482,92 +482,102 @@ export function LocalBulkBuilder({ embedded = false }: { embedded?: boolean }) {
           {notice}
         </p>
       )}
-      <div className="panel bulk-section">
-        <div className="bulk-controls">
-          <label>
-            Local marketplace
-            <select
-              value={market}
-              onChange={(e) => setMarket(e.target.value as "IN" | "US")}
-            >
-              <option value="IN">India</option>
-              <option value="US">US</option>
-            </select>
-          </label>
-          {embedded ? (
-            <FileDrop
-              input={input}
-              label="Local spreadsheet"
-              file={localFile}
-              onFile={setLocalFile}
-              disabled={!scope.canWrite || busy}
-            />
-          ) : (
+      <div className="panel bulk-section sp-local-bulk-library">
+        <section aria-label="Start a local draft">
+          <h3>Create or import</h3>
+          <div className="bulk-controls">
             <label>
-              Local spreadsheet
-              <input
-                ref={input}
-                type="file"
-                accept=".csv,.xlsx,.json"
+              Local marketplace
+              <select
+                value={market}
+                onChange={(e) => setMarket(e.target.value as "IN" | "US")}
+              >
+                <option value="IN">India</option>
+                <option value="US">US</option>
+              </select>
+            </label>
+            {embedded ? (
+              <FileDrop
+                input={input}
+                label="Local spreadsheet"
+                file={localFile}
+                onFile={setLocalFile}
                 disabled={!scope.canWrite || busy}
               />
-            </label>
-          )}
-          <button
-            disabled={!scope.canWrite || busy || (embedded && !localFile)}
-            onClick={() => act(importFile)}
-          >
-            Import locally
-          </button>
-          <button
-            disabled={!scope.canWrite || busy}
-            onClick={() => {
-              setJob(createBatch(market));
-              setSelected([]);
-            }}
-          >
-            Create product batch
-          </button>
-          <a href="#Bulk Jobs">Cloud compatibility workflow</a>
-        </div>
-        <p>
-          Origin storage:{" "}
-          {usage.usage === undefined
-            ? "measurement unavailable"
-            : `${(usage.usage / 1048576).toFixed(2)} MiB used`}{" "}
-          {usage.quota
-            ? `of ${(usage.quota / 1048576).toFixed(0)} MiB quota`
-            : ""}
-          . Only this verified account/workspace’s drafts are shown.
-        </p>
-        <h3>Local drafts</h3>
-        <ul>
-          {drafts.map((d) => (
-            <li key={d.id}>
-              {d.job.filename} · {d.job.rows.length} rows{" "}
-              <button
-                onClick={() => {
-                  setJob(d.job);
-                  setMapping(d.job.mapping);
-                  setSelected([]);
-                }}
-              >
-                Restore local draft
-              </button>{" "}
-              <button
-                onClick={() =>
-                  act(async () => {
-                    await store.delete(scope, d.job.id);
-                    if (job?.id === d.job.id) setJob(null);
-                    await refreshDrafts(scope);
-                  })
-                }
-              >
-                Delete local draft
-              </button>
-            </li>
-          ))}
-        </ul>
+            ) : (
+              <label>
+                Local spreadsheet
+                <input
+                  ref={input}
+                  type="file"
+                  accept=".csv,.xlsx,.json"
+                  disabled={!scope.canWrite || busy}
+                />
+              </label>
+            )}
+            <button
+              disabled={!scope.canWrite || busy || (embedded && !localFile)}
+              onClick={() => act(importFile)}
+            >
+              Import locally
+            </button>
+            <button
+              disabled={!scope.canWrite || busy}
+              onClick={() => {
+                setJob(createBatch(market));
+                setSelected([]);
+              }}
+            >
+              Create product batch
+            </button>
+            <a href="#Bulk Jobs">Cloud compatibility workflow</a>
+          </div>
+          <p>
+            Origin storage:{" "}
+            {usage.usage === undefined
+              ? "measurement unavailable"
+              : `${(usage.usage / 1048576).toFixed(2)} MiB used`}{" "}
+            {usage.quota
+              ? `of ${(usage.quota / 1048576).toFixed(0)} MiB quota`
+              : ""}
+            . Only this verified account/workspace’s drafts are shown.
+          </p>
+        </section>
+        <section className="sp-local-drafts" aria-label="Local draft library">
+          <h3>Local drafts</h3>
+          {!drafts.length && <p>No drafts in this browser yet.</p>}
+          <ul>
+            {drafts.map((d) => (
+              <li key={d.id}>
+                <span>
+                  <strong>{d.job.filename}</strong> · {d.job.rows.length} rows
+                </span>
+                <div className="actions">
+                  <button
+                    onClick={() => {
+                      setJob(d.job);
+                      setMapping(d.job.mapping);
+                      setSelected([]);
+                    }}
+                  >
+                    Restore local draft
+                  </button>{" "}
+                  <button
+                    onClick={() =>
+                      act(async () => {
+                        await store.delete(scope, d.job.id);
+                        if (job?.id === d.job.id) setJob(null);
+                        await refreshDrafts(scope);
+                      })
+                    }
+                  >
+                    Delete local draft
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
       {job && (
         <>

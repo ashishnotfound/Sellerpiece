@@ -83,6 +83,9 @@ test("persisted job UI reconciles a lost submission response, displays completio
       .getByRole("button", { name: "Queue recommendations", exact: true })
       .click();
     await expect(panel.getByText("queued", { exact: true })).toBeVisible();
+    await expect(
+      panel.getByRole("progressbar", { name: "Listings processed" }),
+    ).toHaveAttribute("value", "0");
     expect(
       (
         await f.db.query<{ n: number }>(
@@ -95,6 +98,9 @@ test("persisted job UI reconciles a lost submission response, displays completio
       .getByRole("button", { name: "Refresh jobs", exact: true })
       .click();
     await expect(panel.getByText("completed", { exact: true })).toBeVisible();
+    await expect(
+      panel.getByRole("progressbar", { name: "Listings processed" }),
+    ).toHaveAttribute("value", "1");
     await panel
       .getByRole("button", { name: "View saved results", exact: true })
       .click();

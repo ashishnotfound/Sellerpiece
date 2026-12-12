@@ -1230,6 +1230,80 @@ test("fee and expense summaries come from reconciled finance with independent re
   expect(capture.workspaceCalls()).toBe(0);
 });
 
+test("campaign status scopes attribution, and inspection returns focus to the selected campaign", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.route("**/api/config", (route) =>
+    route.fulfill({
+      json: { mode: "live", supabaseUrl: null, publishableKey: null },
+    }),
+  );
+  const workspace = createFixture();
+  const campaigns = workspace.campaigns
+    .filter((campaign) => campaign.currency === "INR")
+    .slice(0, 2);
+  const [active, paused] = campaigns;
+  await page.route("**/api/live/workspace*", (route) =>
+    route.fulfill({
+      json: {
+        ...workspace,
+        mode: "live",
+        campaigns: campaigns.map((campaign, index) => ({
+          ...campaign,
+          status: index ? "Paused" : "Active",
+          daily: [
+            {
+              ...campaign.daily[0],
+              date: "2026-01-05",
+              spend: 1200,
+              sales: 7200,
+            },
+          ],
+        })),
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app#Advertising");
+  const ledger = page.getByRole("region", {
+    name: "Campaign performance ledger",
+  });
+  await expect(
+    ledger.getByRole("button", {
+      name: new RegExp(active.name.split("|")[0].trim()),
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Campaign status: All statuses" })
+    .click();
+  await page
+    .getByRole("group", { name: "Campaign status", exact: true })
+    .getByRole("button", { name: "Paused", exact: true })
+    .click();
+  await expect(ledger.getByText(active.name, { exact: true })).toHaveCount(0);
+  const inspect = ledger.getByRole("button", {
+    name: new RegExp(paused.name.split("|")[0].trim()),
+  });
+  await inspect.click();
+  const drawer = page.getByRole("dialog", { name: paused.name });
+  await expect(
+    drawer.getByText("Attributed sales", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    drawer.getByText("₹72.00", { exact: true }).first(),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(inspect).toBeFocused();
+  const search = page.getByRole("textbox", { name: "Search campaigns" });
+  await search.fill(active.name);
+  await search.press("Enter");
+  await expect(
+    page.getByText("No campaigns match these filters", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("₹0.00", { exact: true })).toHaveCount(0);
+});
+
 if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
   test.use({
     locale: "en-IN",
@@ -1429,7 +1503,18 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
       { theme: "System", scheme: "light" },
       { theme: "System", scheme: "dark" },
     ] as const;
+    const operationalPresets = [];
+    const operationalRoutes = [
+      "Advertising",
+      "PPC Manager",
+      "PPC Automation",
+      "Listing Manager",
+      "Create Listing",
+      "Bulk Jobs",
+      "Local Bulk Builder",
+    ];
     for (const { theme, scheme } of presetCases) {
+      await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto("/app#Appearance");
       await page.getByRole("radio", { name: theme, exact: true }).check();
@@ -1453,7 +1538,54 @@ if (process.env.SELLERPIECE_VISUAL_MATRIX === "1") {
         })),
       });
       await screenshot(`${theme.toLowerCase()}-${scheme}-1440-studio-menu.jpg`);
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 844 : 900,
+        });
+        for (const route of operationalRoutes) {
+          await page.goto("/app#" + encodeURIComponent(route));
+          const main = page.locator("#sp-main");
+          await expect(main).toBeVisible();
+          await expect(main.locator(".sp-bootstrap").first()).toBeHidden();
+          await expect(main.getByText(/^Loading .+…$/).first()).toBeHidden();
+          const overflow = await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          );
+          expect(overflow, `${theme} ${scheme} ${width} ${route}`).toBe(0);
+          if (route === "Advertising" && width === 390) {
+            const trigger = page.getByRole("button", {
+              name: "Campaign status: All statuses",
+            });
+            await trigger.press("ArrowDown");
+            await expect(
+              page.getByRole("group", { name: "Campaign status", exact: true }),
+            ).toBeVisible();
+            await screenshot(
+              `${theme.toLowerCase()}-${scheme}-390-campaign-menu.jpg`,
+            );
+            await page.keyboard.press("Escape");
+            await expect(trigger).toBeFocused();
+          }
+          const file = `${theme.toLowerCase()}-${scheme}-${width}-${route.toLowerCase().replace(/[^a-z]+/g, "-")}.jpg`;
+          await screenshot(file);
+          operationalPresets.push({
+            theme,
+            scheme,
+            width,
+            route,
+            file,
+            overflow,
+          });
+        }
+      }
     }
+    await writeFile(
+      `${output}/operational-presets.json`,
+      JSON.stringify(operationalPresets, null, 2) + "\n",
+    );
     await writeFile(
       `${output}/presets.json`,
       JSON.stringify(presets, null, 2) + "\n",

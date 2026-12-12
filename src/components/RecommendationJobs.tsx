@@ -6,6 +6,20 @@ import type { JobReview } from "../../server/recommendation-review";
 import { money } from "../domain/finance";
 
 const endpoint = "/api/live/automation/v3/jobs";
+const activeStates: JobProgress["state"][] = [
+  "queued",
+  "processing",
+  "retry_wait",
+];
+const jobFailure: Record<string, string> = {
+  contention:
+    "Inputs changed while processing. Revalidate before trying again.",
+  transient: "The processing service was temporarily unavailable.",
+  stopped: "The emergency stop interrupted processing.",
+  unauthorized: "The worker no longer has permission to continue this job.",
+  invalid_inputs: "Some inputs no longer pass recommendation checks.",
+};
+
 export function RecommendationJobs({ selected }: { selected: string[] }) {
   const { workspace, save, busy, stopping, refreshForReview } = useWorkspace();
   const [review, setReview] = useState<JobReview | null>(null);
@@ -16,6 +30,7 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
     processLocal: { requests: number; failures: number };
   } | null>(null);
   const [jobs, setJobs] = useState<JobProgress[]>([]);
+  const [jobsLoaded, setJobsLoaded] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -85,12 +100,9 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
         });
         if (!active) return;
         setJobs(rows);
+        setJobsLoaded(true);
         setError("");
-        if (
-          rows.some((j) =>
-            ["queued", "processing", "retry_wait"].includes(j.state),
-          )
-        )
+        if (rows.some((j) => activeStates.includes(j.state)))
           timer = setTimeout(() => void poll(), document.hidden ? 15000 : 2000);
       } catch (e) {
         if (active) setError((e as Error).message);
@@ -310,38 +322,43 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
     }
   }
   return (
-    <section aria-label="Background recommendation jobs">
-      <h3>Background recommendations</h3>
-      <p>
-        Select products in Products, then queue their recommendations here. Each
-        batch commits independently; cancellation preserves completed batches.
-        Recommendations still require manual approval. Amazon price updates
-        remain disabled.
-      </p>
-      <p>{selected.length} selected listings</p>
-      <label>
-        <input
-          type="checkbox"
-          checked={confirmed}
-          onChange={(e) => setConfirmed(e.target.checked)}
-        />{" "}
-        I understand completed batches remain saved if this job stops.
-      </label>
-      <div className="actions">
-        <button
-          className="button primary"
-          disabled={pending || !confirmed || selected.length === 0}
-          onClick={() => void submit()}
-        >
-          Queue recommendations
-        </button>
-        <button
-          className="button"
-          disabled={pending}
-          onClick={() => setRefresh((n) => n + 1)}
-        >
-          Refresh jobs
-        </button>
+    <section
+      className="sp-job-workspace"
+      aria-label="Background recommendation jobs"
+    >
+      <div className="sp-job-queue-controls">
+        <h3>Background recommendations</h3>
+        <p>
+          Select products in Products, then queue their recommendations here.
+          Each batch commits independently; cancellation preserves completed
+          batches. Recommendations still require manual approval. Amazon price
+          updates remain disabled.
+        </p>
+        <p>{selected.length} selected listings</p>
+        <label>
+          <input
+            type="checkbox"
+            checked={confirmed}
+            onChange={(e) => setConfirmed(e.target.checked)}
+          />{" "}
+          I understand completed batches remain saved if this job stops.
+        </label>
+        <div className="actions">
+          <button
+            className="button primary"
+            disabled={pending || !confirmed || selected.length === 0}
+            onClick={() => void submit()}
+          >
+            Queue recommendations
+          </button>
+          <button
+            className="button"
+            disabled={pending}
+            onClick={() => setRefresh((n) => n + 1)}
+          >
+            Refresh jobs
+          </button>
+        </div>
       </div>
       {error && <p role="alert">{error}</p>}
       <button className="button" onClick={() => void inspectOperations()}>
@@ -377,56 +394,96 @@ export function RecommendationJobs({ selected }: { selected: string[] }) {
           </button>
         </section>
       )}
-      {jobs.length === 0 && !error && (
+      {!jobsLoaded && !error && (
+        <p role="status">Loading recommendation jobs…</p>
+      )}
+      {jobsLoaded && jobs.length === 0 && !error && (
         <p>
           No recent jobs. Processing requires an explicitly enabled development
           worker.
         </p>
       )}
-      <ul>
-        {jobs.map((j) => (
-          <li key={j.id}>
-            <strong>{j.state.replaceAll("_", " ")}</strong> · {j.processed}/
-            {j.total} processed · {j.recommended} recommended · {j.held} held
-            {j.failure && <span> · {j.failure.replaceAll("_", " ")}</span>}
-            {j.checkpointCount > 0 && (
-              <button className="button" onClick={() => void inspect(j.id)}>
-                View saved results
-              </button>
-            )}
-            {["queued", "processing", "retry_wait"].includes(j.state) && (
-              <button
-                className="button"
-                disabled={pending}
-                onClick={() => void cancel(j.id)}
-              >
-                Cancel job
-              </button>
-            )}
-            {j.state === "completed" && (
-              <p>
-                Processing complete. Reload the workspace to inspect current
-                recommendations and approval checks. Held listings require
-                corrected inputs.
-              </p>
-            )}
-            {(j.state === "cancelled" || j.state === "failed") && (
-              <p>{j.processed} committed listings remain saved.</p>
-            )}
-            {j.state === "failed" && (
-              <button
-                className="button"
-                disabled={pending || !confirmed}
-                onClick={() => void retry(j.id)}
-              >
-                Revalidate unfinished work
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {(["Active jobs", "Job history"] as const).map((group) => {
+        const members = jobs.filter(
+          (job) =>
+            activeStates.includes(job.state) === (group === "Active jobs"),
+        );
+        if (!members.length) return null;
+        return (
+          <section key={group} className="sp-job-lane" aria-label={group}>
+            <h4>{group}</h4>
+            <ul>
+              {members.map((j) => (
+                <li key={j.id} className="sp-job-record">
+                  <div className="sp-job-state">
+                    <strong data-job-state={j.state}>
+                      {j.state.replaceAll("_", " ")}
+                    </strong>
+                    <span>
+                      {j.processed}/{j.total} listings processed
+                    </span>
+                  </div>
+                  {j.total > 0 && (
+                    <progress
+                      aria-label="Listings processed"
+                      value={j.processed}
+                      max={j.total}
+                    />
+                  )}
+                  <p>
+                    {j.recommended} recommended · {j.held} held
+                  </p>
+                  {j.failure && (
+                    <p>
+                      {jobFailure[j.failure] ?? j.failure.replaceAll("_", " ")}
+                    </p>
+                  )}
+                  <div className="actions">
+                    {j.checkpointCount > 0 && (
+                      <button
+                        className="button"
+                        onClick={() => void inspect(j.id)}
+                      >
+                        View saved results
+                      </button>
+                    )}
+                    {activeStates.includes(j.state) && (
+                      <button
+                        className="button"
+                        disabled={pending}
+                        onClick={() => void cancel(j.id)}
+                      >
+                        Cancel job
+                      </button>
+                    )}
+                    {j.state === "failed" && (
+                      <button
+                        className="button"
+                        disabled={pending || !confirmed}
+                        onClick={() => void retry(j.id)}
+                      >
+                        Revalidate unfinished work
+                      </button>
+                    )}
+                  </div>
+                  {j.state === "completed" && (
+                    <p>
+                      Processing complete. Reload the workspace to inspect
+                      current recommendations and approval checks. Held listings
+                      require corrected inputs.
+                    </p>
+                  )}
+                  {(j.state === "cancelled" || j.state === "failed") && (
+                    <p>{j.processed} committed listings remain saved.</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {results && (
-        <section aria-label="Saved job results">
+        <section className="sp-job-results" aria-label="Saved job results">
           <h4>
             Saved batch {results.checkpoint + 1} of {results.totalCheckpoints}
           </h4>

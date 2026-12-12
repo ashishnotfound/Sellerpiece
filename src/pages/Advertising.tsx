@@ -4,6 +4,7 @@ import { money, percent, ratio } from "../domain/finance";
 import { formatRoas } from "../domain/ppc";
 import { ChartInvestigation } from "../ui/ChartInvestigation";
 import { formatDate } from "../ui/frontend";
+import { DesignChoice } from "../ui/DesignChoice";
 import "./advertising-insights.css";
 import {
   DataTable,
@@ -16,9 +17,11 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
   const { workspace, filter } = useWorkspace();
   const [selected, setSelected] = useState<string | null>(null);
   const [inspection, setInspection] = useState("");
+  const [status, setStatus] = useState("all");
   const rows = workspace.campaigns
     .filter(
       (c) =>
+        (status === "all" || c.status === status) &&
         c.currency === filter.currency &&
         (filter.marketplace === "all" ||
           filter.marketplace === c.marketplace) &&
@@ -78,14 +81,43 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
     trend.find(([date]) => date === inspection) ?? trend.at(-1);
   return (
     <>
-      <p className="data-caption">
-        Sponsored ad attribution can differ from order dates. Ad sales are used
-        for ACOS and ROAS; they are not added to total sales.
-      </p>
-      <div className="metric-cards sp-advertising-metrics">
+      <section
+        className="sp-paid-headline"
+        aria-labelledby="paid-performance-heading"
+      >
+        <div>
+          <h2 id="paid-performance-heading">Campaign performance</h2>
+          <p>
+            Ad attribution can differ from order dates. Order revenue is tracked
+            separately.
+          </p>
+        </div>
+        <DesignChoice
+          label="Campaign status"
+          value={status}
+          options={[
+            { value: "all", label: "All statuses" },
+            { value: "Active", label: "Active" },
+            { value: "Paused", label: "Paused" },
+          ]}
+          onChange={setStatus}
+        />
+        {embedded && (
+          <a className="button" href="#PPC%20Manager">
+            Open PPC Manager
+          </a>
+        )}
+      </section>
+      <div className="metric-cards sp-advertising-metrics sp-paid-metrics">
         {[
-          ["Ad spend", money(total.spend, filter.currency)],
-          ["Attributed sales", money(total.sales, filter.currency)],
+          [
+            "Ad spend",
+            trend.length ? money(total.spend, filter.currency) : "—",
+          ],
+          [
+            "Attributed sales",
+            trend.length ? money(total.sales, filter.currency) : "—",
+          ],
           ["ACOS", percent(ratio(total.spend, total.sales))],
           ["ROAS", formatRoas(total.spend ? total.sales / total.spend : null)],
         ].map(([name, value]) => (
@@ -172,7 +204,7 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
           )}
         </section>
       )}
-      <section className="panel">
+      <section className="panel sp-campaign-ledger">
         <div className="panel-heading">
           <h2>Campaigns</h2>
           <ExportButton
@@ -205,10 +237,13 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
         </div>
         {rows.length ? (
           <DataTable
+            key={status}
             rows={rows}
             rowKey={(r) => r.id}
             onRow={(r) => setSelected(r.id)}
             defaultSort="spend"
+            ariaLabel="Campaign performance ledger"
+            stacked={embedded}
             columns={[
               {
                 key: "name",
@@ -242,7 +277,7 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
               },
               {
                 key: "sales",
-                label: "Ad sales",
+                label: "Attributed sales",
                 numeric: true,
                 value: (r) => r.sales,
                 render: (r) => money(r.sales, filter.currency),
@@ -265,36 +300,82 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
                 key: "acos",
                 label: "ACOS",
                 numeric: true,
-                value: (r) => r.acos ?? 0,
+                value: (r) => r.acos ?? -Infinity,
                 render: (r) => percent(r.acos),
               },
               {
                 key: "roas",
                 label: "ROAS",
                 numeric: true,
-                value: (r) => r.roas ?? 0,
+                value: (r) => r.roas ?? -Infinity,
                 render: (r) => formatRoas(r.roas),
               },
             ]}
           />
         ) : (
           <Empty
-            title="No campaign data"
+            title={
+              filter.search || status !== "all"
+                ? "No campaigns match these filters"
+                : "No campaign data"
+            }
             description={
-              workspace.mode === "fixture"
-                ? "Choose INR and the fixture period to view sample campaigns."
-                : "Choose a different filter or review your Amazon Ads connection in Settings."
+              filter.search || status !== "all"
+                ? "Try another campaign name or status."
+                : workspace.mode === "fixture"
+                  ? "Choose INR and the fixture period to view sample campaigns."
+                  : "Choose a different filter or review your Amazon Ads connection in Settings."
             }
           />
         )}
       </section>
       {campaign && (
         <Modal title={campaign.name} onClose={() => setSelected(null)}>
+          <div className="sp-campaign-inspection">
+            <p>
+              {campaign.status} · {campaign.type} · {campaign.marketplace}
+            </p>
+            <dl>
+              <div>
+                <dt>Ad spend</dt>
+                <dd>
+                  {campaign.days.length
+                    ? money(campaign.spend, filter.currency)
+                    : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt>Attributed sales</dt>
+                <dd>
+                  {campaign.days.length
+                    ? money(campaign.sales, filter.currency)
+                    : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt>ROAS</dt>
+                <dd>{formatRoas(campaign.roas)}</dd>
+              </div>
+              <div>
+                <dt>ACOS</dt>
+                <dd>{percent(campaign.acos)}</dd>
+              </div>
+            </dl>
+          </div>
+          <h3>Recorded days</h3>
           <DataTable
             rows={campaign.days}
             rowKey={(d) => d.date}
             columns={[
-              { key: "date", label: "Date", render: (d) => d.date },
+              {
+                key: "date",
+                label: "Date",
+                render: (d) => (
+                  <time title={d.date} dateTime={d.date}>
+                    {formatDate(d.date)}
+                  </time>
+                ),
+              },
               {
                 key: "spend",
                 label: "Spend",
@@ -303,7 +384,7 @@ export function Advertising({ embedded = false }: { embedded?: boolean }) {
               },
               {
                 key: "sales",
-                label: "Ad sales",
+                label: "Attributed sales",
                 numeric: true,
                 render: (d) => money(d.sales, filter.currency),
               },

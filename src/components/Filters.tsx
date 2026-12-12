@@ -10,7 +10,13 @@ import {
 import { useWorkspace } from "../context";
 import { Modal } from "./Shared";
 import { DesignChoice } from "../ui/DesignChoice";
-export function Filters({ embedded = false }: { embedded?: boolean }) {
+export function Filters({
+  embedded = false,
+  searchLabel = "Search by product, SKU, ASIN or tag",
+}: {
+  embedded?: boolean;
+  searchLabel?: string;
+}) {
   const { filter, setFilter, workspace } = useWorkspace();
   const [search, setSearch] = useState(filter.search);
   const [period, setPeriod] = useState(false);
@@ -59,8 +65,8 @@ export function Filters({ embedded = false }: { embedded?: boolean }) {
         <label className="search">
           <Search size={15} />
           <input
-            aria-label="Search by product, SKU, ASIN or tag"
-            placeholder="Search by product, SKU, ASIN or tag"
+            aria-label={searchLabel}
+            placeholder={searchLabel}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

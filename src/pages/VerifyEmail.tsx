@@ -121,20 +121,10 @@ export function VerifyEmail() {
   return (
     <SiteFrame>
       <section className="auth-layout">
-        <aside>
-          <p className="site-eyebrow">YOUR WORKSPACE, SECURELY</p>
-          <h2>A small step for a safer account.</h2>
-          <p>
-            Verifying your email keeps access to your seller workspace in your
-            hands. No administrator approval is needed.
-          </p>
-          <ShieldCheck size={40} />
-        </aside>
         <div className="auth-card inbox-card">
           <div className="inbox-icon">
             <MailCheck size={30} />
           </div>
-          <p className="site-eyebrow">EMAIL VERIFICATION</p>
           <h1>
             {hasLink && !consumed ? "Confirm your email" : "Check your inbox"}
           </h1>
@@ -164,6 +154,8 @@ export function VerifyEmail() {
               Email address
               <input
                 type="email"
+                name="email"
+                spellCheck={false}
                 autoComplete="email"
                 value={email}
                 maxLength={254}
@@ -188,6 +180,15 @@ export function VerifyEmail() {
             <a href="/signup">Use a different email</a>
           </div>
         </div>
+        <aside className="sp-auth-context" aria-label="Account setup stages">
+          <ShieldCheck size={26} aria-hidden="true" />
+          <h2>Workspace setup</h2>
+          <ol>
+            <li aria-current="step">Verify email</li>
+            <li>Set up workspace</li>
+            <li>Connect Amazon when ready</li>
+          </ol>
+        </aside>
       </section>
     </SiteFrame>
   );

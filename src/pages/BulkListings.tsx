@@ -717,7 +717,7 @@ function BulkWorkspace({
         </section>
       ) : (
         <>
-          <div className="listing-actions">
+          <div className="listing-actions sp-bulk-job-header">
             <button
               disabled={dirty || busy}
               onClick={() => {
@@ -741,17 +741,48 @@ function BulkWorkspace({
               Refresh
             </button>
           </div>
-          <div className="listing-connection">
-            <strong>
-              {job!.valid} valid · {job!.invalid} invalid · {job!.submitted}{" "}
-              submitted · {job!.successful} processed · {job!.failed} failed
-            </strong>
-            <span>
-              Processed means Amazon’s report accepted the message. Listing
-              availability requires a separate observation.
-            </span>
-            {job!.error && <span>{job!.error}</span>}
-          </div>
+          <section
+            className="sp-bulk-job-status"
+            aria-label="Bulk job progress"
+          >
+            <dl>
+              <div>
+                <dt>Valid rows</dt>
+                <dd>{job!.valid}</dd>
+              </div>
+              <div>
+                <dt>Invalid rows</dt>
+                <dd>{job!.invalid}</dd>
+              </div>
+              <div>
+                <dt>Submitted</dt>
+                <dd>{job!.submitted}</dd>
+              </div>
+              <div>
+                <dt>Accepted by Amazon report</dt>
+                <dd>{job!.successful}</dd>
+              </div>
+              <div>
+                <dt>Failed</dt>
+                <dd>{job!.failed}</dd>
+              </div>
+            </dl>
+            {job!.submitted > 0 && (
+              <progress
+                aria-label="Submitted rows with a processing result"
+                value={job!.successful + job!.failed}
+                max={job!.submitted}
+              />
+            )}
+            <p>Listing availability requires a separate observation.</p>
+            {job!.status === "requires_reconciliation" && (
+              <p>
+                Open Jobs to inspect the processing report and available
+                recovery actions.
+              </p>
+            )}
+            {job!.error && <p role="alert">{job!.error}</p>}
+          </section>
           <nav className="bulk-tabs" aria-label="Bulk workflow">
             {[
               "Mapping",
