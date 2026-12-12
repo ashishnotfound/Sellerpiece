@@ -1,5 +1,11 @@
 # SellerPiece release readiness
 
+## Premium UI overhaul continuation
+
+Local application source `fb08d05` continues Folio × Atlas across Studio, product and financial ledgers, Reports, Research, Settings and Alerts. All 625 unit and integration tests, all 110 browser cases, the visual matrix, lint, type checks and production builds passed locally. The seven-read startup budget and zero full-workspace startup reads held in the paired comparison.
+
+The remaining dedicated visual passes cover Advertising/PPC, automation approvals and recovery, listing and bulk editing, authentication, onboarding and Amazon connection. Managed release and external-provider gates remain in force. [Implementation, before-and-after captures, and remaining acceptance](PREMIUM_UI_OVERHAUL_PROGRESS.md)
+
 ## Folio × Atlas local increment
 
 Local application source `e4102de` introduces the approved default appearance and preserves saved designs. [Implementation, visual gallery, qualification and remaining acceptance](FOLIO_ATLAS_DESIGN_PROGRESS.md)

@@ -1,0 +1,178 @@
+[
+  {
+    "look": "Folio × Atlas",
+    "theme": "Light",
+    "scheme": "light",
+    "foreground": "rgb(27, 41, 50)",
+    "background": "rgb(240, 241, 238)",
+    "contrast": 13.14,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Folio × Atlas",
+    "theme": "Obsidian",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(27, 27, 31)",
+    "contrast": 15.62,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Folio × Atlas",
+    "theme": "Graphite",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(48, 50, 58)",
+    "contrast": 11.63,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Folio × Atlas",
+    "theme": "Midnight",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(28, 43, 70)",
+    "contrast": 12.88,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Folio × Atlas",
+    "theme": "Forest",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(32, 55, 43)",
+    "contrast": 11.63,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Folio × Atlas",
+    "theme": "System",
+    "scheme": "light",
+    "foreground": "rgb(24, 38, 44)",
+    "background": "rgb(232, 236, 235)",
+    "contrast": 13.03,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Folio × Atlas",
+    "theme": "System",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(27, 27, 31)",
+    "contrast": 15.62,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "Light",
+    "scheme": "light",
+    "foreground": "rgb(24, 38, 44)",
+    "background": "rgb(232, 236, 235)",
+    "contrast": 13.03,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "Obsidian",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(27, 27, 31)",
+    "contrast": 15.62,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "Graphite",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(48, 50, 58)",
+    "contrast": 11.63,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "Midnight",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(28, 43, 70)",
+    "contrast": 12.88,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "Forest",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(32, 55, 43)",
+    "contrast": 11.63,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "System",
+    "scheme": "light",
+    "foreground": "rgb(24, 38, 44)",
+    "background": "rgb(232, 236, 235)",
+    "contrast": 13.03,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Hybrid",
+    "theme": "System",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(27, 27, 31)",
+    "contrast": 15.62,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Original",
+    "theme": "Light",
+    "scheme": "light",
+    "foreground": "rgb(25, 37, 56)",
+    "background": "rgb(232, 237, 245)",
+    "contrast": 13.11,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  },
+  {
+    "look": "Original",
+    "theme": "Obsidian",
+    "scheme": "dark",
+    "foreground": "rgb(244, 244, 245)",
+    "background": "rgb(27, 27, 31)",
+    "contrast": 15.62,
+    "onScreen": true,
+    "focused": true,
+    "focusRestored": true
+  }
+]

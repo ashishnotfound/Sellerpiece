@@ -1,0 +1,27 @@
+[
+  {
+    "theme": "Graphite",
+    "scheme": "dark",
+    "violations": []
+  },
+  {
+    "theme": "Midnight",
+    "scheme": "dark",
+    "violations": []
+  },
+  {
+    "theme": "Forest",
+    "scheme": "dark",
+    "violations": []
+  },
+  {
+    "theme": "System",
+    "scheme": "light",
+    "violations": []
+  },
+  {
+    "theme": "System",
+    "scheme": "dark",
+    "violations": []
+  }
+]

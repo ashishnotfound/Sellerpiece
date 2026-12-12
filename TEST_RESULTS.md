@@ -1,5 +1,14 @@
 # Test results — integrated source, 20 November 2026
 
+## Premium UI overhaul continuation, 12 December 2026
+
+Final application source `fb08d055ade4c880f81728996ca1f8a91472d6c8` on `codex/premium-ui-overhaul`.
+
+- Vitest passed 625 of 625 unit and integration tests across 94 files in 159.13 seconds.
+- All 110 Playwright cases passed on the final source across two runs. The first 28 cases completed before the listing photo file, and the fresh resumed run passed the remaining 82. The separate visual matrix passed with 188 authenticated and 20 entry captures.
+- TypeScript, ESLint, Vite production build and the serverless bundle passed. The existing Vite large-chunk advisory remains.
+- Overview startup used seven scoped reads, 20,757 JSON response bytes and zero full-workspace reads in all five paired fixture runs. Rendering time was comparable to `6131e31`. The progress report records limitations, screenshots and exact evidence. [Overhaul verification and performance](docs/PREMIUM_UI_OVERHAUL_PROGRESS.md#qualification-on-fb08d05)
+
 ## Unified Hybrid UI, 11 December 2026
 
 Application source `16d3b20c32b318460516a1ec8ca9e3becf98a129` on `codex/unified-hybrid-ui`.

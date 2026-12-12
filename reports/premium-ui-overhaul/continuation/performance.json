@@ -1,0 +1,940 @@
+{
+  "summary": [
+    {
+      "commit": "6131e31",
+      "overview": {
+        "medianMs": 967,
+        "rangeMs": [
+          960,
+          1008
+        ]
+      },
+      "pulseAfterReveal": {
+        "medianMs": 881,
+        "rangeMs": [
+          867,
+          889
+        ]
+      }
+    },
+    {
+      "commit": "fb08d05",
+      "overview": {
+        "medianMs": 964,
+        "rangeMs": [
+          924,
+          1030
+        ]
+      },
+      "pulseAfterReveal": {
+        "medianMs": 879,
+        "rangeMs": [
+          874,
+          883
+        ]
+      }
+    }
+  ],
+  "samples": [
+    {
+      "commit": "6131e31",
+      "trial": 1,
+      "overviewMs": 1008,
+      "pulseMs": 884,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "fb08d05",
+      "trial": 1,
+      "overviewMs": 1030,
+      "pulseMs": 874,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "fb08d05",
+      "trial": 2,
+      "overviewMs": 976,
+      "pulseMs": 883,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "6131e31",
+      "trial": 2,
+      "overviewMs": 960,
+      "pulseMs": 874,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "6131e31",
+      "trial": 3,
+      "overviewMs": 967,
+      "pulseMs": 889,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "fb08d05",
+      "trial": 3,
+      "overviewMs": 924,
+      "pulseMs": 879,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "fb08d05",
+      "trial": 4,
+      "overviewMs": 962,
+      "pulseMs": 879,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "6131e31",
+      "trial": 4,
+      "overviewMs": 963,
+      "pulseMs": 881,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "6131e31",
+      "trial": 5,
+      "overviewMs": 967,
+      "pulseMs": 867,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    },
+    {
+      "commit": "fb08d05",
+      "trial": 5,
+      "overviewMs": 964,
+      "pulseMs": 876,
+      "startup": {
+        "requests": 7,
+        "bytes": 20757,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/bootstrap",
+            "status": 200,
+            "bytes": 127
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 8075
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/records/settlements",
+            "status": 200,
+            "bytes": 879
+          }
+        ]
+      },
+      "center": {
+        "requests": 7,
+        "bytes": 15648,
+        "legacyReads": 0,
+        "endpoints": [
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 9908
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance",
+            "status": 200,
+            "bytes": 486
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/finance/product-leaders",
+            "status": 200,
+            "bytes": 1940
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/inventory/health",
+            "status": 200,
+            "bytes": 2210
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/status",
+            "status": 200,
+            "bytes": 576
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/recommendations",
+            "status": 200,
+            "bytes": 284
+          },
+          {
+            "endpoint": "/api/live/frontend/v1/settlements/summary",
+            "status": 200,
+            "bytes": 244
+          }
+        ]
+      }
+    }
+  ]
+}
