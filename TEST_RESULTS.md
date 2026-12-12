@@ -470,3 +470,7 @@ Standalone Vitest passed 625/625 tests in 94 files (165.58 seconds). A concurren
 ## Premium UI polish, 11 December 2026
 
 Local source `fc57852` on `codex/premium-ui-polish`. The full Playwright suite passed 106/106 in 9.6 minutes. Vitest passed 625/625 in 94 files. TypeScript, ESLint, production and serverless builds passed. [Bug register, route review, performance and screenshots](docs/PREMIUM_UI_POLISH_PROGRESS.md)
+
+## Repository development standards, 12 December 2026
+
+Setup revision `002b3ba002490179ce9bdd0a69a514f213491b96`. Vitest passed 625/625, targeted UI/visual Playwright Test passed 23/23, and the opt-in screenshot matrix passed with 188 synthetic route/viewport rows. ESLint, TypeScript, Vite and serverless builds passed. [Setup verification](reports/agent-skills-setup/README.md)

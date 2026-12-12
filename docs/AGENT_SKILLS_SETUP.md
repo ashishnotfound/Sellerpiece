@@ -30,3 +30,7 @@ The install command updates `.gitignore` for `.playwright-cli/`. Session logs an
 | Native EGM | Installed plugin catalog and fresh-context tool | Deferred. Obtain permission for user-level configuration and qualify the full native package separately. [Evaluation](AGENT_SKILLS_EVALUATION.md). |
 
 Installed paths: `.agents/skills/{sellerpiece-development,unslop-audit,sellerpiece-design-taste,web-design-guidelines,sellerpiece-ponytail,playwright-cli}`. Use the named skill in the agent picker where supported, or explicitly request that the agent follow its `SKILL.md`. Use the [routing matrix](AGENT_SKILL_ROUTING.md) for implicit selection. Verify actual discovery before diagnosing invocation; a file on disk is only static evidence.
+
+## Setup evidence
+
+See the [verification report](../reports/agent-skills-setup/README.md) for actual discovery, critique and browser smoke results, test counts, current-state screenshots and remaining owner decisions.

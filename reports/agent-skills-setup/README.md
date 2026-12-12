@@ -1,0 +1,25 @@
+# Setup verification
+
+Verified setup revision `002b3ba002490179ce9bdd0a69a514f213491b96` on `codex/development-standards`, based on Folio × Atlas evidence commit `526b77c`.
+
+## Skills and host smoke tests
+
+- Codex CLI 0.164.0 app-server returned all six installed skill paths as enabled and repository-scoped, with no loader errors. Each manifest passed the skill-creator metadata validator. `node scripts/verify-agent-skills.mjs` verified the complete pinned file inventory. The installed Vercel guideline file matches its declared LF-normalized upstream SHA-256. Installed versions, exact pins, paths and license files are recorded in [the lock](../../skills-lock.json).
+- Read and applied the four review skills and coordinator directly in this setup session. This was a read-only smoke of their instructions. A second host-driven explicit model invocation was not exercised. Cursor 3.23.12 is registered on Windows, but its registered `G:/cursor/` executable path was unavailable. Its discovery and invocation remain unverified.
+- **Unslop audit, mobile Catalog** — actual 390px capture keeps product identity and price readable. At this width, both the opening management link and the products workspace link appear above the first row. Review their distinct destinations before consolidating actions. [Rendered Catalog](catalog-390.png)
+- **Taste critique, desktop Overview** — the large revenue numeral and spending ring establish the first row, and calendar spacing makes selection visible. The financial caption and investigation could be tightened vertically if a future design increment needs to surface more active insights. [Rendered Overview](overview-1440.png)
+- **Vercel guideline review, shared choice component** — `src/ui/DesignChoice.tsx:108` onwards uses a button with expanded state and a controlled group. Code review confirmed arrow and Escape handling and explicit focus return. Inspected both System Studio captures with the menu open. The options remain distinct and legible against each surface. [System light](system-light-1440-studio-menu.jpg) · [System dark](system-dark-1440-studio-menu.jpg)
+- **Ponytail review, fitted money** — `src/ui/FittedMoney.tsx:31` measures exact and compact text and observes size changes. Keeping the shared component avoids duplicating the measurement and exact-amount inspection in Spending and Settlements. Browser coverage exercises signed fitting. No simplification is justified in this setup.
+- **Coordinator routing rehearsal** — mobile dropdown defect → DESIGN, isolated reproduction, TDD and key/focus evidence. Backend pagination optimization → reuse, TDD, measured bounded reads and cursor equivalence. Tenant switch authorization → explicit spec, independent reviewer where authorized, adversarial cross-tenant tests and separate rollout approval. These are routing exercises in the setup context.
+- **Playwright CLI 0.1.26** — opened disposable Chrome 158.0.8127.109 against the synthetic loopback app and captured the 1440px Overview and 390px Catalog. Keyboard opened the first Catalog drawer and Escape restored focus to its invoking button. The initial smoke found the old preview stopped. After restarting it, Windows command quoting required the CLI's `run-code --filename` path. The final session closed normally. Console recorded one `/api/visitors/config` 404 from the standalone synthetic preview helper. The missing endpoint is recorded as a fixture gap.
+- **EGM and Agent Reach** — not installed. No native EGM review was simulated. User-level EGM plugin changes require separate authorization. Image generation and paid services were not used.
+
+## Playwright Test evidence
+
+The opt-in matrix passed and recorded 188 synthetic route/viewport rows with no positive document overflow. It also captured all six themes across the route and preset checks, including System with both OS schemes, and Original, Hybrid and Folio × Atlas Overview samples at 1440 and 390. All five Studio preset scans reported zero axe violations in their tested scope, including two System schemes. [Matrix](matrix.json) · [Preset scan results](presets.json) · [Captured Light Overview](light-1440-overview.jpg) · [Captured Obsidian Overview](obsidian-1440-overview.jpg)
+
+Playwright Test stayed at 1.64.0 with bundled Chromium 156.0.8078.4. The 23 existing UI integration and visual tests passed in 1.2 minutes, including the startup measurement of seven scoped reads, 20,296 fixture JSON bytes and zero legacy workspace reads. The existing baseline images were not updated. The full 106-case browser run recorded for Folio × Atlas is historical.
+
+ESLint and TypeScript passed, as did the production and serverless builds. The existing Vite chunk-size advisory remains. Setup introduced no changes to application source, authenticated workflows, the original prototype or production.
+
+The current unit and integration suite passed 625/625 in 94 files in 190.17 seconds. Commands: `npm test -- --maxWorkers=1`, `npm run test:e2e -- tests/e2e/ui-integration.spec.ts tests/e2e/visual.spec.ts`, the opt-in route matrix from the visual standard, `npm run lint` and `npm run build`.
