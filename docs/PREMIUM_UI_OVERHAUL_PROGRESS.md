@@ -1,0 +1,46 @@
+# Premium UI overhaul progress
+
+Branch: `codex/premium-ui-overhaul`. Started at `99626cc` (development standards), above Folio × Atlas qualification at `526b77c`. Folio × Atlas / Light / Aurora remains the default. Original, Hybrid, saved preferences, chart definitions, dashboard configuration, the approved Overview and the prototype remain available. This branch is local.
+
+## Skill workflow
+
+Consulted the project’s `sellerpiece-development` coordinator, `unslop-audit`, `sellerpiece-design-taste`, `sellerpiece-ponytail`, `web-design-guidelines` and `playwright-cli` manifests and the bundled guideline reference. The provenance verifier confirmed six bundles. Current Codex app-server discovery returned all six as enabled repo skills with no loader errors. This increment explicitly used the skill files in the project and invoked the installed Playwright CLI and the Playwright Test runner. It did not launch separate skill-picker model turns.
+
+- **Unslop** examined priority and duplication from actual browser pages. **Taste** identified analytics, stock and editing entry points users need before scrolling and kept Folio financial hierarchy. **Ponytail** reused the same filter and workspace actions, table renderer, choice menu, drawer, uploaded file control and workflow handlers.
+- **Guidelines** checked field error placement, native form naming, keyboard access, pending and disabled states, focus and responsive text. Browser screenshots exposed timestamp and heading collisions that viewport overflow checks by themselves would miss.
+- Red/green tests cover Studio's invalid-date behavior and Catalog's duplicate management entry, and element-level containment of long timestamps within mobile Stock cells. The test fixture and synthetic preview do not use production seller data or provider actions.
+
+## Visual issue register
+
+[Desktop before contact sheet](../reports/premium-ui-overhaul/sellerpiece-audit-1440.jpg) · [Mobile before contact sheet](../reports/premium-ui-overhaul/sellerpiece-audit-390.jpg). Playwright CLI captured 27 authenticated routes at each width and five public/account/setup entry points at mobile. Some initial-navigation frames caught lazy loading rather than settled content. The prior [approved gallery](../reports/folio-atlas/index.html) provides the settled baseline for those routes. The onboarding sample redirected the already-onboarded preview user. The click-to-reveal Command Center and incomplete-account onboarding remain covered by the prior baseline and final verification fixtures.
+
+| Priority | Workspaces | Observed cause and intended correction |
+| --- | --- | --- |
+| 1 | Sales Intelligence | Export was detached from the chart. Invalid range copy appeared below Saved chart views. Separate date scope from series scope, colocate chart actions and show validation next to its fields. |
+| 1 | Catalog, Stock | Two entry links above the same workspace competed for attention. Stock's dense desktop table hid useful cells on mobile. Preserve one workspace entry and reuse the labeled mobile ledger. Verify long timestamp containment inside its own cell. |
+| 1 | Repricer, PPC Manager, PPC Automation | Workflow and safety actions shared the same bar and status repeated. Group routine and safety actions and give emergency stop a distinct accessible treatment without changing guards. The first mobile pass exposed wrapping in the view heading when action buttons were wide. |
+| 2 | Listing Manager, Create Listing, Bulk Jobs, Local Bulk Builder | Draft status competed with save/export and upload feedback was separated from the named chooser. Distinguish draft navigation from actions and associate file names with the chooser. Review populated, validation and approval flows individually before redesigning their internal layouts. |
+| 2 | Sales History, Profit and Loss, Amazon fees, Expense History, Settlements, Cashflow, Product profitability, Returns, Refunds, Reimbursements | Preserve existing Folio summary bands, periods, estimates and ledgers. Shared read errors now have a defined recovery button. Purpose-specific filter density, reconciliation views and populated details still need review beyond the shared update. |
+| 2 | Advertising, Alerts, Research, Reports, Settings, Appearance | Keep existing attribution and provider boundaries. The next focused increment should cover campaign drill-down density, alert prioritization, long research sections, saved report browsing and the mobile settings index. |
+| 3 | Overview, Command Center, authentication, onboarding, Amazon connection and legacy editors | Keep approved compositions. Verify interaction, loading and recovery states rather than replacing working screens. The loopback preview reports its existing visitor-config 404 and the synthetic Amazon connection deliberately lacks a provider. |
+
+## Implemented changes
+
+- **Studio.** Date range and series scope are named groups. Invalid submissions identify both date fields and leave the prior series displayed. Export and full screen sit beside the chart title, and viewport controls sit beside the chart. Saved views retain their previous behavior and storage. [Mobile before](../reports/premium-ui-overhaul/before-studio-390.jpg) · [Desktop after](../reports/premium-ui-overhaul/final-studio-1440.jpg) · [Invalid range](../reports/premium-ui-overhaul/final-studio-invalid-range-390.jpg)
+- **Products and stock.** One workspace-level management action remains alongside search and results. Row inspection and its contextual management action remain. Stock reuses labeled narrow-screen rows. [Catalog before](../reports/premium-ui-overhaul/before-catalog-390.jpg) · [Catalog after](../reports/premium-ui-overhaul/final-catalog-390.jpg) · [Stock after](../reports/premium-ui-overhaul/final-stock-390.jpg)
+- **Automation workspaces.** Embedded Repricer and PPC separate workspace actions and safety actions, and navigation is named. Legacy fixture button order and safety conditions are preserved. [Repricer before](../reports/premium-ui-overhaul/before-repricer-390.jpg) · [Repricer after](../reports/premium-ui-overhaul/final-repricer-390.jpg)
+- **Drafts and shared controls.** Listing draft actions form a named group with status separated from actions. Bulk file description and chosen filename are associated with the chooser. Shared asynchronous errors offer a clearly styled Retry button beside the message. [Listing before](../reports/premium-ui-overhaul/before-listing-390.jpg) · [Listing after](../reports/premium-ui-overhaul/final-listing-390.jpg) · [Upload after](../reports/premium-ui-overhaul/final-bulk-390.jpg)
+
+## Local performance
+
+Three fresh desktop preview runs used seven scoped reads, 20,757 response bytes and zero full-workspace reads on initial Overview. Revealing the Command Center used seven scoped reads and 15,648 bytes. These counts and payloads match the [Folio × Atlas fixture baseline](../reports/folio-atlas/performance.json). Median local readiness was 1,075 ms for Overview and an additional 635 ms for Financial Pulse after reveal, compared with 1,055 ms and 528 ms in the earlier three-run recording. These small fixture samples expose timing variation and do not establish a production latency change. [Run data](../reports/premium-ui-overhaul/performance.json)
+
+## Remaining acceptance
+
+This branch provides application-wide audit evidence and a first implementation increment. Individual reconstructions of the remaining priority-two workspaces and full interaction-state sign-off across every appearance still require dedicated passes. Keep the established Overview, Command Center and analytical behavior as the comparison reference. Use populated synthetic fixtures to take on settlement reconciliation, approval queues, Research evidence, listing photo/validation flows and Settings. No backend changes or external deployment are included.
+
+## Recovered verification for application baseline `6131e31`
+
+The interrupted run stopped before its final Playwright summary, and the matrix had not started. The isolated rerun completed 104 of 109 cases on its first pass. Two snapshots encountered a linked-dependency font serving problem and three workflow cases lost their browser or navigation context during local dependency recovery. All five passed on targeted reruns against the exact baseline with the same assertions and snapshots. The last dashboard snapshot also passed independently after the matrix-run attempt timed out waiting for its lazy Chart view. The isolated Vite setup served fonts through the linked path. The application, fixtures and approved snapshots were unchanged.
+
+The recovered matrix captured 188 authenticated route, theme and viewport samples at 390, 768, 1024, 1280, 1440 and 1920 px, plus 20 entry samples across light and dark. Its authenticated samples reported zero document overflow and zero serious accessibility findings in the matrix checks. The preset menu scans passed for Graphite, Midnight, Forest and both System schemes. [Authenticated matrix](../reports/premium-ui-overhaul/baseline-matrix.json) · [Entry routes](../reports/premium-ui-overhaul/baseline-entry-points.json) · [Preset scans](../reports/premium-ui-overhaul/baseline-presets.json) · [Cold route reads](../reports/premium-ui-overhaul/baseline-cold-reads.json)
