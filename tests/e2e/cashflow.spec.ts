@@ -4,6 +4,10 @@ test("cashflow entry edit, settlement receipt, forecast and exports", async ({
   page,
 }) => {
   await page.goto("/#Cashflow");
+  await expect(
+    page.getByText("No opening balance or cash activity recorded for this scope."),
+  ).toBeVisible();
+  await expect(page.getByLabel("Cashflow grouping")).toBeDisabled();
   await page
     .getByRole("button", { name: "Add cash entry", exact: true })
     .click();
@@ -13,6 +17,7 @@ test("cashflow entry edit, settlement receipt, forecast and exports", async ({
   await expect(
     page.getByText("E2E cash purchase", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByLabel("Cashflow grouping")).toBeEnabled();
   await page.getByRole("button", { name: "Edit E2E cash purchase" }).click();
   await page.getByLabel("Cash amount (INR)").fill("1300");
   await page.getByRole("button", { name: "Save cash entry" }).click();

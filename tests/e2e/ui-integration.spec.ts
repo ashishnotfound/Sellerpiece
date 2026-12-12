@@ -411,8 +411,17 @@ test("financial rendering preserves missing manufacturing costs, unknown profit 
     .fill("Profit & loss");
   await page.getByRole("link", { name: "Profit & loss", exact: true }).click();
   const report = page.getByRole("region", { name: "Profit and loss" });
-  await expect(report.getByText("Unknown", { exact: true })).toBeVisible();
-  await expect(report.getByText("—", { exact: true })).toBeVisible();
+  const statement = report.getByRole("region", {
+    name: "Profit and loss statement",
+  });
+  await expect(statement.getByText("Unknown", { exact: true })).toBeVisible();
+  await expect(statement.getByText("—", { exact: true })).toBeVisible();
+  const summary = report
+    .getByText("Net profit", { exact: true })
+    .first()
+    .locator("..");
+  await expect(summary.getByText("—", { exact: true })).toBeVisible();
+  await expect(summary.getByText(/manufacturing costs missing/)).toBeVisible();
 });
 
 test("cursor navigation resets on filter changes and workspace switching uses authenticated scope", async ({

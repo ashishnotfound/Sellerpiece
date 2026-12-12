@@ -1,4 +1,5 @@
 import { chartTooltipStyle } from "../ui/chart-appearance";
+import { formatDate } from "../ui/frontend";
 import { useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import {
@@ -40,6 +41,11 @@ export function Cashflow() {
   const [addSettlement, setAddSettlement] = useState(false);
   const [receipt, setReceipt] = useState<Settlement | null>(null);
   const summary = cashflow(workspace, filter, grouping);
+  const hasChartData = summary.rows.length > 0 || summary.opening !== 0;
+  const formatPeriod = (period: string) =>
+    grouping === "Monthly"
+      ? formatDate(`${period}-01`, { month: "short", year: "numeric" })
+      : formatDate(period);
   const settlements = (workspace.settlements ?? []).filter(
     (s) =>
       s.currency === filter.currency &&
@@ -54,7 +60,7 @@ export function Cashflow() {
   }));
   return (
     <>
-      <section className="panel">
+      <section className="panel sp-cash-workspace">
         <div className="panel-heading">
           <h2>Cash on hand</h2>
           <div className="actions">
@@ -62,6 +68,7 @@ export function Cashflow() {
               Group by{" "}
               <select
                 aria-label="Cashflow grouping"
+                disabled={!hasChartData}
                 value={grouping}
                 onChange={(e) => setGrouping(e.target.value as typeof grouping)}
               >
@@ -83,103 +90,125 @@ export function Cashflow() {
           are separate. Product search does not affect this account-level
           ledger.
         </p>
-        <div className="cash-summary">
+        <dl className="cash-summary">
           {[
+            ["Closing cash", summary.closing],
             ["Opening cash", summary.opening],
             ["Money in", summary.inflows],
             ["Money out", summary.outflows],
             ["Net cashflow", summary.net],
-            ["Closing cash", summary.closing],
           ].map(([label, amount]) => (
             <div key={label}>
-              <span>{label}</span>
-              <strong>{money(Number(amount), filter.currency)}</strong>
+              <dt>{label}</dt>
+              <dd>{money(Number(amount), filter.currency)}</dd>
             </div>
           ))}
-        </div>
-        <div
-          role="img"
-          aria-label="Recorded cash inflows, outflows, net cashflow and cash balance"
-        >
-          <ResponsiveContainer width="100%" height={290}>
-            <ComposedChart
-              data={chart}
-              margin={{ top: 15, right: 25, bottom: 10, left: 10 }}
+        </dl>
+        {hasChartData ? (
+          <>
+            <div
+              role="img"
+              aria-label="Recorded cash inflows, outflows, net cashflow and cash balance"
             >
-              <CartesianGrid
-                stroke="var(--sp-rule, #eef0f3)"
-                vertical={false}
+              <ResponsiveContainer width="100%" height={290}>
+                <ComposedChart
+                  data={chart}
+                  margin={{ top: 15, right: 25, bottom: 10, left: 10 }}
+                >
+                  <CartesianGrid
+                    stroke="var(--sp-rule, #eef0f3)"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="date"
+                    tickFormatter={formatPeriod}
+                    minTickGap={16}
+                    tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
+                    width={70}
+                  />
+                  <Tooltip
+                    contentStyle={chartTooltipStyle}
+                    labelFormatter={(period) =>
+                      typeof period === "string" ? formatPeriod(period) : period
+                    }
+                    formatter={(value) =>
+                      money(Number(value) * 100, filter.currency)
+                    }
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Bar
+                    name="Money in"
+                    dataKey="inflows"
+                    fill="var(--sp-positive, #27815f)"
+                    maxBarSize={32}
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    name="Money out"
+                    dataKey="outflows"
+                    fill="var(--sp-negative, #ba424c)"
+                    maxBarSize={32}
+                    isAnimationActive={false}
+                  />
+                  <Line
+                    name="Net cashflow"
+                    dataKey="net"
+                    stroke="var(--sp-caption, #666666)"
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                  <Line
+                    name="Cash on hand"
+                    dataKey="balance"
+                    stroke="var(--sp-visual-ink, #477cd6)"
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+            <details className="chart-accessible">
+              <summary>View cashflow chart data as table</summary>
+              <DataTable
+                rows={summary.timeline}
+                rowKey={(r) => r.date}
+                columns={[
+                  {
+                    key: "date",
+                    label: "Period",
+                    value: (r) => r.date,
+                    render: (r) => (
+                      <time dateTime={r.date} title={r.date}>
+                        {formatPeriod(r.date)}
+                      </time>
+                    ),
+                  },
+                  ...(["inflows", "outflows", "net", "balance"] as const).map(
+                    (key) => ({
+                      key,
+                      label: {
+                        inflows: "Money in",
+                        outflows: "Money out",
+                        net: "Net cashflow",
+                        balance: "Cash on hand",
+                      }[key],
+                      numeric: true,
+                      render: (r: (typeof summary.timeline)[number]) =>
+                        money(r[key], filter.currency),
+                    }),
+                  ),
+                ]}
               />
-              <XAxis
-                dataKey="date"
-                tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
-              />
-              <YAxis
-                tick={{ fontSize: 11, fill: "var(--sp-caption, #626d7b)" }}
-                width={70}
-              />
-              <Tooltip
-                contentStyle={chartTooltipStyle}
-                formatter={(value) =>
-                  money(Number(value) * 100, filter.currency)
-                }
-              />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Bar
-                name="Money in"
-                dataKey="inflows"
-                fill="var(--sp-positive, #27815f)"
-                maxBarSize={32}
-                isAnimationActive={false}
-              />
-              <Bar
-                name="Money out"
-                dataKey="outflows"
-                fill="var(--sp-negative, #ba424c)"
-                maxBarSize={32}
-                isAnimationActive={false}
-              />
-              <Line
-                name="Net cashflow"
-                dataKey="net"
-                stroke="var(--sp-caption, #666666)"
-                dot={false}
-                isAnimationActive={false}
-              />
-              <Line
-                name="Cash on hand"
-                dataKey="balance"
-                stroke="var(--sp-visual-ink, #477cd6)"
-                dot={false}
-                isAnimationActive={false}
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-        <details className="chart-accessible">
-          <summary>View cashflow chart data as table</summary>
-          <DataTable
-            rows={summary.timeline}
-            rowKey={(r) => r.date}
-            columns={[
-              { key: "date", label: "Period", render: (r) => r.date },
-              ...(["inflows", "outflows", "net", "balance"] as const).map(
-                (key) => ({
-                  key,
-                  label: {
-                    inflows: "Money in",
-                    outflows: "Money out",
-                    net: "Net cashflow",
-                    balance: "Cash on hand",
-                  }[key],
-                  numeric: true,
-                  render: (r: (typeof summary.timeline)[number]) =>
-                    money(r[key], filter.currency),
-                }),
-              ),
-            ]}
-          />
-        </details>
+            </details>
+          </>
+        ) : (
+          <p className="sp-cash-empty">
+            No opening balance or cash activity recorded for this scope.
+          </p>
+        )}
       </section>
       <section className="panel">
         <div className="panel-heading">

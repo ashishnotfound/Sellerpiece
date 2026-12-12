@@ -329,6 +329,38 @@
   border-top: 1px solid var(--sp-rule);
   padding: 8px 0 0;
 }
+
+.sp-profit-analysis {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+.sp-profit-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  color: var(--sp-caption);
+  padding: 0 3px;
+}
+.sp-profit-coverage a {
+  color: var(--sp-ink);
+  text-underline-offset: 3px;
+}
+.sp-profit-workspace .sp-statement > div {
+  border-color: var(--sp-rule);
+}
+.sp-profit-workspace .sp-statement > [data-subtotal] {
+  font-weight: 700;
+}
+.sp-profit-workspace .sp-statement > [data-subtotal]:last-child {
+  border-block-start: 2px solid var(--sp-edge);
+  font-size: 1.12em;
+}
+.sp-dashboard-shell[data-design="folio-atlas"] .sp-profit-workspace .sp-analysis-metrics > div:first-child {
+  border-block-start: 2px solid var(--sp-visual-ink);
+}
 .sp-saved-views-heading p {
   margin: 3px 0 0;
   color: var(--sp-caption);

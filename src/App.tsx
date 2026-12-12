@@ -383,7 +383,7 @@ export default function App({ embedded = false }: { embedded?: boolean }) {
           ) : page === "Reports" ? (
             <Reports />
           ) : page === "Alerts" ? (
-            <Alerts />
+            <Alerts embedded={embedded} />
           ) : (
             <Settings embedded={embedded} />
           )}

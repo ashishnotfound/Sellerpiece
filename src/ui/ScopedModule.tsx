@@ -776,7 +776,10 @@ function ProfitLoss({ scope }: { scope: Scope }) {
     ["netProfit", "Net profit"],
   ] as const;
   return (
-    <section className="sp-analysis-workspace" aria-label="Profit and loss">
+    <section
+      className="sp-analysis-workspace sp-profit-workspace"
+      aria-label="Profit and loss"
+    >
       <div className="sp-analysis-heading">
         <p>
           Review recorded earnings, costs, and coverage for the selected period.
@@ -794,6 +797,11 @@ function ProfitLoss({ scope }: { scope: Scope }) {
           <MetricStrip
             metrics={[
               {
+                label: "Net profit",
+                value: money(read.data.totals.netProfit, filter.currency),
+                note: completeness(read.data.totals),
+              },
+              {
                 label: "Net sales",
                 value: money(read.data.totals.netSales, filter.currency),
               },
@@ -805,24 +813,18 @@ function ProfitLoss({ scope }: { scope: Scope }) {
                 label: "Operating expenses",
                 value: money(read.data.totals.expenses, filter.currency),
               },
-              {
-                label: "Financial completeness",
-                value: completeness(read.data.totals),
-                note: "Amazon source coverage unverified",
-              },
             ]}
           />
-          <TexturedHistory
-            title="Daily net sales"
-            points={read.data.daily.map((day) => ({
-              date: day.date,
-              value: day.netSales,
-            }))}
-            format={(value) => money(value, filter.currency)}
-          />
+          <div className="sp-profit-coverage">
+            <span>Amazon source coverage unverified</span>
+            <a href="#Settings">Open settings ↗</a>
+          </div>
           <div className="sp-analysis-split">
-            <section className="sp-panel sp-analysis-support">
-              <h2>Profit and loss statement</h2>
+            <section
+              className="sp-panel sp-analysis-support"
+              aria-labelledby="profit-statement-heading"
+            >
+              <h2 id="profit-statement-heading">Profit and loss statement</h2>
               <dl className="sp-statement">
                 {rows.map(([key, label]) => {
                   const { totals, currency } = read.data;
@@ -831,7 +833,12 @@ function ProfitLoss({ scope }: { scope: Scope }) {
                   const value =
                     isPartialCost && totals.cogs === 0 ? null : totals[key];
                   return (
-                    <div key={key}>
+                    <div
+                      key={key}
+                      data-subtotal={
+                        key === "netSales" || key === "netProfit" || undefined
+                      }
+                    >
                       <dt>{label}</dt>
                       <dd
                         className={
@@ -855,22 +862,32 @@ function ProfitLoss({ scope }: { scope: Scope }) {
                 })}
               </dl>
             </section>
-            <section className="sp-panel sp-analysis-support">
-              <h2>Operating expense categories</h2>
-              {!read.data.expenseBreakdown.length && (
-                <p>No recorded operating expenses in this period.</p>
-              )}
-              <dl className="sp-statement">
-                {read.data.expenseBreakdown.map(
-                  ({ category, amount: value }) => (
-                    <div key={category}>
-                      <dt>{category}</dt>
-                      <dd>{money(value, read.data.currency)}</dd>
-                    </div>
-                  ),
+            <div className="sp-profit-analysis">
+              <TexturedHistory
+                title="Daily net sales"
+                points={read.data.daily.map((day) => ({
+                  date: day.date,
+                  value: day.netSales,
+                }))}
+                format={(value) => money(value, filter.currency)}
+              />
+              <section className="sp-panel sp-analysis-support">
+                <h2>Operating expense categories</h2>
+                {!read.data.expenseBreakdown.length && (
+                  <p>No recorded operating expenses in this period.</p>
                 )}
-              </dl>
-            </section>
+                <dl className="sp-statement">
+                  {read.data.expenseBreakdown.map(
+                    ({ category, amount: value }) => (
+                      <div key={category}>
+                        <dt>{category}</dt>
+                        <dd>{money(value, read.data.currency)}</dd>
+                      </div>
+                    ),
+                  )}
+                </dl>
+              </section>
+            </div>
           </div>
         </>
       )}
