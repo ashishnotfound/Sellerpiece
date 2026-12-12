@@ -782,7 +782,7 @@ function ListingWorkspace({
               <ArrowLeft size={14} />
               All drafts
             </button>
-            <span className="sp-draft-revision" role="status">
+            <span className="sp-draft-revision">
               {saved ? `Revision ${saved.revision}` : "Unsaved draft"}
             </span>
             <button className="button" type="button" onClick={exportDraft}>
